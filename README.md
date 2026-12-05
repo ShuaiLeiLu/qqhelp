@@ -33,7 +33,18 @@ docker compose up -d --build
 
 ## 对照原软件的约定（摘要）
 
-- 选项默认值 = 原 DFM 值；状态机文案 = 原字符串（开始工作/休息中……/监控中……/罢工…/距离自动关机还剩 %d 秒…）。
+- 选项默认值 = 原 DFM 值；状态机文案 = 原字符串（开始工作/休息中……/监控中……/罢工…/距离自动关机还剩 %d 秒…/防降级自动退出农场）。
 - 端点/表/文件 = 原样（cgi_farm_*/cgi_fish_*/cgi_buy_animal；Lands/Animals；农场日志/牧场日志）。
-- 名称/阶段 = 原软件 xml/NCdata_zh_CN.xml（cropNames.ts 3885 条）。
+- 名称/阶段 = 原软件 xml/NCdata_zh_CN.xml（cropNames.ts 3885 条）；作物/动物主数据 = 原软件下载的 xml/crop.xml + xml/animal.xml。
+- 皮肤 = TsSkinManager(c:\Skins) 网页化：侧栏"皮肤"按钮暗/亮主题（localStorage 持久）。
 - 详见文档 §9（移植设计）与 §12（进度）。
+
+## 视图巡览
+
+`_tour_main/_friends/_shop/_bag/_storage/_opts/_dark.png`（headless 截图）；原软件原生运行截屏 `_shot1.png`。
+
+## 稳定性
+
+- `web/smoke.mjs`：13 项端到端断言（health/账号/默认值/商店+名称/背包/好友/系统动作/选项存取/更新/日志）全过。
+- Docker：`compose up -d --build` 冒烟 ✓（卷持久化 + xml 卷 + 容器内商店 2125 种）。
+- Git：初始提交 `145d889` + 校阅提交 `17a6262`（.gitignore 排除大语料）。

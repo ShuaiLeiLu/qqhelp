@@ -657,6 +657,12 @@ export default function App() {
   const [upd, setUpd] = useState<{ current: string; remote: string | null; newer: boolean; message: string; faq: string; bbs: string } | null>(null);
 
   useEffect(() => { void api.updateCheck().then(setUpd).catch(() => { /* 更新服务器不可达 */ }); }, []);
+  useEffect(() => {
+    try {
+      const s = localStorage.getItem('qqhelper-skin');
+      if (s === 'dark' || location.hash.includes('dark')) document.body.classList.add('dark');
+    } catch { /* ignore */ }
+  }, []);
 
   const refreshAccounts = useCallback(async () => {
     const list = await api.accounts();
@@ -710,6 +716,11 @@ export default function App() {
         )}
         <div className="sysrow">
           {upd && <span className="upd" title={upd.message}>{upd.remote ? `v${upd.remote}` : '更新?'}</span>}
+          <button onClick={() => {
+            const dark = !document.body.classList.contains('dark');
+            document.body.classList.toggle('dark', dark);
+            try { localStorage.setItem('qqhelper-skin', dark ? 'dark' : 'light'); } catch { /* ignore */ }
+          }}>皮肤</button>
           <a className="upd" href={upd?.faq ?? 'http://www.qqhelper.net/faq.html'} target="_blank" rel="noreferrer">问题反馈</a>
           <button onClick={() => location.reload()}>重启助手</button>
           {sel != null && <button onClick={() => void api.system(sel, 'clearStats').then(() => refreshDetail())}>清空昨日统计</button>}

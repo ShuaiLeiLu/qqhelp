@@ -63,6 +63,7 @@ export class AccountWorker {
   private lastAction = '';
   private freqWindow: number[] = [];   // 防降级：操作时间戳窗口
   private _loginWarned = false;
+  private _freqWarns = 0;
 
   constructor(
     public accountId: number,
@@ -136,6 +137,15 @@ export class AccountWorker {
       // "警告：农场操作频率过快，可以关闭不必要的扫描" / 防降级自动退出农场
       this.log('system', '警告：操作频率过快，可以关闭不必要的扫描');
       this.freqWindow = this.freqWindow.slice(-10);
+      this._freqWarns++;
+      if (this._freqWarns >= 2) {
+        // 防降级：自动退出农场（回空闲，等下一轮启动）
+        this.log('system', '防降级自动退出农场');
+        this._freqWarns = 0;
+        this.stop();
+      }
+    } else if (this.freqWindow.length < 20) {
+      this._freqWarns = 0;
     }
   }
 
