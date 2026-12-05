@@ -1,0 +1,14 @@
+import struct,re
+p=r'C:\workspace\qqhelper\QQHelper_1547.exe'
+d=open(p,'rb').read()
+# 1) find all ASCII strings >=4 with mixed case words that look like code identifiers
+words=set()
+for m in re.finditer(rb'[A-Za-z][A-Za-z0-9_\.]{3,}',d):
+    s=m.group().decode()
+    words.add(s)
+print('total word-like runs',len(words))
+# filter to those containing common API fragments
+frag=['Create','Destroy','Window','Dialog','Button','Edit','List','Tree','Timer','File','Socket','Http','Internet','Thread','Mutex','Event','Reg','Menu','Font','Bitmap','Icon','Paint','Mouse','Key','Print','Spool','Sound','Time','Date','Config','Ini','Setting','Save','Load','Log','Msg','Message','Notify','Tray','Task','Job','Queue','Buffer','Stream','Pipe','Client','Server','Connect','Send','Recv','Parse','Format','Convert','Encode','Decode','Encrypt','Decrypt','CRC','Hash','Zip','Compress','Extract','Install','Uninstall','Setup','Update','Version','Check','Scan','Find','Search','Sort','Filter','Copy','Paste','Delete','Add','Remove','Clear','Reset','Init','Exit','Quit','Run','Start','Stop','Pause','Resume','Enable','Disable','Show','Hide','Move','Resize','Click','Drag','Drop','Focus','Activate','Deactivate','Min','Max','Restore','Close','Open','Read','Write','Seek','Tell','Flush','Sync','Lock','Unlock','Wait','Signal','Sleep','Yield','Abort','Retry','Fail','Succeed','Error','Warn','Info','Debug','Trace','Assert','Verify','Validate','Test','Benchmark','Profile','Measure','Count','Sum','Avg','Min','Max','First','Last','Next','Prev','Top','Bottom','Left','Right','Center','Align','Grid','Layout','Dock','Tab','Panel','Pane','Frame','Border','Margin','Padding','Color','Brush','Pen','Rect','Point','Size','Region','Clip','Scroll','Zoom','Rotate','Flip','Scale','Stretch','Blur','Sharpen','Gray','Threshold','Mask','Blend','Composite','Layer','ZOrder','Hit','Bounds','Parent','Child','Sibling','Ancestor','Descendant','Root','Leaf','Node','Edge','Graph','Map','Set','Array','Vector','Stack','Heap','Pool','Cache','Table','Index','Key','Value','Pair','Tuple','Record','Struct','Class','Object','Instance','Type','Method','Property','Field','Attribute','Slot','Signal','Slot','Delegate','Callback','Hook','Handler','Listener','Observer','Subject','Publisher','Subscriber','Channel','Stream','Pipe','Port','Socket','Endpoint','Address','Route','Path','URL','URI','Query','Param','Header','Body','Cookie','Session','Token','Auth','Login','Logout','User','Role','Permission','Group','Policy','Rule','Action','Event','Command','Query','Request','Response','Result','Status','Code','Error','Message','Notification','Alert','Prompt','Confirm','Dialog','Form','Input','Output','Binding','Model','View','Controller','ViewModel','Presenter','Store','State','Reducer','Dispatch','Select','Subscribe','Emit','Broadcast','Multicast','Unicast','Broadcast']
+hits=[w for w in words if any(f in w for f in frag)]
+print('frag hits',len(hits))
+for w in sorted(hits)[:200]: print('  ',w)

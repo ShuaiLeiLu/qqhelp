@@ -1,0 +1,11 @@
+# 重建产物 / 依赖 / 大语料（可由 rea CLI 与 npm/tsc 重建）
+_pylibs/
+_wheels/
+_tmp/
+_decomp/
+node_modules/
+web/backend/dist/
+web/frontend/dist/
+*.log
+_docker-build*.log
+docker-build*.log

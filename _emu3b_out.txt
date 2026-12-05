@@ -1,0 +1,21 @@
+UcError: Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) at 0xf0fffcc insn 229673996
+stopped: None | insns: 229673996
+EIP = 0xf0fffcc
+code transitions: [(123211702, 4198400), (229411636, 7814336)]
+calls: 8 unique; top:
+       597  kernel32.dll!GetProcAddress
+        24  kernel32.dll!GetModuleHandleA
+         5  VirtualAlloc
+         5  VirtualFree
+         1  GetModuleHandleA
+         1  GetKeyboardType
+         1  GetCommandLineA
+         1  GetStartupInfoA
+dumped code.bin: 3620864 bytes (85.0% nonzero)
+dumped data.bin: 77824 bytes (61.7% nonzero)
+dumped bss.bin: 24576 bytes (0.2% nonzero)
+dumped idata.bin: 16384 bytes (67.7% nonzero)
+dumped rsrc.bin: 1708032 bytes (69.9% nonzero)
+dumped adata.bin: 4096 bytes (0.0% nonzero)
+flat image dumped: 0x581000 bytes
+code trace written: 207

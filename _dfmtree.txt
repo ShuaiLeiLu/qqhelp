@@ -1,0 +1,4446 @@
+
+===== TPF0 @ 008371F0 (ends +100868) =====
+TAboutForm (AboutForm)
+Left  = int16=422
+Top  = int16=283
+BorderStyle  = sym"bsDialog"
+Caption  = wide"关于"
+ClientHeight  = int16=129
+ClientWidth  = int16=381
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=240
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+ShowHint  = False
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=19
+  TImage (Image)
+  Left  = int8=32
+  Top  = int8=14
+  Width  = int8=32
+  Height  = int8=32
+  Picture.Data  = blob(99684)
+  TsLabel (VersionText)
+  Left  = int8=80
+  Top  = int8=25
+  Width  = int8=5
+  Height  = int8=19
+  TLabel (Label_Law)
+  Left  = int8=7
+  Top  = int8=88
+  Width  = int16=368
+  Height  = int8=32
+  Caption  = wide"本软件仅供学习交流之用，不可私自传播。
+若无意伤害你的权益，请联系我们将立刻配合处理！"
+  Font.Charset  = sym"GB2312_CHARSET"
+  Font.Color  = sym"clRed"
+  Font.Height  = int8=240
+  Font.Name  = wide"宋体"
+  Font.Style  = set{}
+  ParentFont  = True
+  TsLabel (WebSiteL)
+  Left  = int8=32
+  Top  = int8=61
+  Width  = int8=80
+  Height  = int8=19
+  Caption  = wide"官方网站："
+  TsWebLabel (WebSiteR)
+  Left  = int8=112
+  Top  = int8=61
+  Width  = int16=144
+  Height  = int8=16
+  Hint  = wide"点击访问网站"
+  Caption  = str"www.qqhelper.net"
+  ParentFont  = True
+  Font.Charset  = sym"GB2312_CHARSET"
+  Font.Color  = sym"clBlue"
+  Font.Height  = int8=240
+  Font.Name  = wide"宋体"
+  Font.Style  = set{fsBold,fsUnderline}
+  HoverFont.Charset  = sym"GB2312_CHARSET"
+  HoverFont.Color  = sym"clRed"
+  HoverFont.Height  = int8=240
+  HoverFont.Name  = wide"宋体"
+  HoverFont.Style  = set{fsBold,fsUnderline}
+  URL  = str"http://www.qqhelper.net"
+
+===== TPF0 @ 0084FBF4 (ends +162899) =====
+TauAutoUpgraderPasswordForm (auAutoUpgraderPasswordForm)
+Left  = int16=276
+Top  = int16=202
+BorderStyle  = sym"bsDialog"
+ClientHeight  = int16=141
+ClientWidth  = int16=297
+Color  = sym"clBtnFace"
+Font.Charset  = sym"ANSI_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Tahoma"
+Font.Style  = set{}
+OldCreateOrder  = False
+Position  = sym"poScreenCenter"
+OnClose  = sym"FormClose"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TLabel (Label1)
+  Left  = int8=45
+  Top  = int8=5
+  Width  = int8=24
+  Height  = int8=14
+  Caption  = str"label"
+  WordWrap  = False
+  TImage (Image1)
+  Left  = int8=7
+  Top  = int8=5
+  Width  = int8=32
+  Height  = int8=32
+  AutoSize  = False
+  Picture.Data  = blob(161868)
+  TPanel (BottomPanel)
+  Left  = int8=0
+  Top  = int8=43
+  Width  = int16=297
+  Height  = int8=98
+  Align  = sym"alBottom"
+  BevelOuter  = sym"bvNone"
+  TabOrder  = int8=0
+    TLabel (UsernameLab)
+    Left  = int8=45
+    Top  = int8=14
+    Width  = int8=24
+    Height  = int8=14
+    Caption  = str"User"
+    TLabel (PasswordLab)
+    Left  = int8=45
+    Top  = int8=38
+    Width  = int8=23
+    Height  = int8=14
+    Caption  = str"Pass"
+    TEdit (UsernameEdit)
+    Left  = int8=122
+    Top  = int8=10
+    Width  = int16=157
+    Height  = int8=22
+    TabOrder  = int8=0
+    TEdit (PasswordEdit)
+    Left  = int8=122
+    Top  = int8=34
+    Width  = int16=157
+    Height  = int8=22
+    PasswordChar  = str"*"
+    TabOrder  = int8=1
+    TButton (OKBtn)
+    Left  = int8=114
+    Top  = int8=68
+    Width  = int8=75
+    Height  = int8=23
+    Default  = False
+    ModalResult  = int8=1
+    TabOrder  = int8=2
+    OnClick  = sym"OKBtnClick"
+    TButton (CancelBtn)
+    Left  = int16=204
+    Top  = int8=68
+    Width  = int8=75
+    Height  = int8=23
+    Cancel  = False
+    ModalResult  = int8=2
+    TabOrder  = int8=3
+
+===== TPF0 @ 00877848 (ends +162712) =====
+TauAutoUpgraderUpgradeMessageForm (auAutoUpgraderUpgradeMessageForm)
+Left  = int16=271
+Top  = int16=218
+BorderStyle  = sym"bsDialog"
+ClientHeight  = int16=130
+ClientWidth  = int16=318
+Color  = sym"clBtnFace"
+Font.Charset  = sym"ANSI_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Tahoma"
+Font.Style  = set{}
+OldCreateOrder  = False
+Position  = sym"poScreenCenter"
+OnClose  = sym"FormClose"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TLabel (Label1)
+  Left  = int8=45
+  Top  = int8=5
+  Width  = int8=24
+  Height  = int8=14
+  Caption  = str"label"
+  WordWrap  = False
+  TImage (Icon)
+  Left  = int8=7
+  Top  = int8=5
+  Width  = int8=32
+  Height  = int8=32
+  Picture.Data  = blob(161868)
+  TPanel (BottomPanel)
+  Left  = int8=0
+  Top  = int8=75
+  Width  = int16=318
+  Height  = int8=55
+  Align  = sym"alBottom"
+  BevelOuter  = sym"bvNone"
+  TabOrder  = int8=0
+    TButton (YesBtn)
+    Left  = int8=68
+    Top  = int8=11
+    Width  = int8=75
+    Height  = int8=23
+    Caption  = wide"自动升级"
+    Default  = False
+    ModalResult  = int8=6
+    TabOrder  = int8=0
+    TButton (LaterBtn)
+    Left  = int16=173
+    Top  = int8=11
+    Width  = int8=75
+    Height  = int8=23
+    Caption  = wide"退出"
+    TabOrder  = int8=1
+    OnClick  = sym"LaterBtnClick"
+  TTimer (Timer)
+  OnTimer  = sym"TimerTimer"
+  Left  = int16=288
+  Top  = int8=83
+
+===== TPF0 @ 0089F3E0 (ends +105198) =====
+TauAutoUpgraderWizardForm (auAutoUpgraderWizardForm)
+Left  = int16=346
+Top  = int16=227
+BorderStyle  = sym"bsDialog"
+ClientHeight  = int16=281
+ClientWidth  = int16=463
+Color  = sym"clBtnFace"
+Font.Charset  = sym"ANSI_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Tahoma"
+Font.Style  = set{}
+OldCreateOrder  = False
+Position  = sym"poScreenCenter"
+OnClose  = sym"FormClose"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TBevel (Bevel1)
+  Left  = int8=10
+  Top  = int16=238
+  Width  = int16=447
+  Height  = int8=13
+  Shape  = sym"bsTopLine"
+  TLabel (WizardTitle)
+  Left  = int16=136
+  Top  = int8=10
+  Width  = int8=5
+  Height  = int8=22
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clWindowText"
+  Font.Height  = int8=237
+  Font.Name  = str"Times New Roman"
+  Font.Style  = set{fsBold,fsItalic}
+  ParentFont  = True
+  TLabel (AboutShadow)
+  Left  = int8=31
+  Top  = int16=234
+  Width  = int8=3
+  Height  = int8=13
+  Caption  = str" "
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBtnHighlight"
+  Font.Height  = int8=244
+  Font.Name  = str"MS Sans Serif"
+  Font.Style  = set{}
+  ParentFont  = True
+  TLabel (AboutLabel)
+  Left  = int8=30
+  Top  = int16=233
+  Width  = int8=3
+  Height  = int8=13
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBtnShadow"
+  Font.Height  = int8=244
+  Font.Name  = str"MS Sans Serif"
+  Font.Style  = set{}
+  ParentFont  = True
+  Transparent  = False
+  TLabel (AfterNote)
+  Left  = int16=136
+  Top  = int8=44
+  Width  = int16=319
+  Height  = int8=13
+  AutoSize  = True
+  WordWrap  = False
+  TPanel (Panel1)
+  Left  = int8=10
+  Top  = int8=10
+  Width  = int8=120
+  Height  = int16=220
+  BevelOuter  = sym"bvLowered"
+  TabOrder  = int8=0
+    TImage (Image1)
+    Left  = int8=1
+    Top  = int8=1
+    Width  = int8=118
+    Height  = int16=218
+    Align  = sym"alClient"
+    Picture.Data  = blob(102962)
+    Stretch  = False
+  TGroupBox (LCurrentFile)
+  Left  = int16=136
+  Top  = int8=34
+  Width  = int16=319
+  Height  = int8=125
+  TabOrder  = int8=1
+    TLabel (LDownloadingFileFrom)
+    Left  = int8=6
+    Top  = int8=14
+    Width  = int8=4
+    Height  = int8=14
+    TLabel (EstimatedTimeLeftLab)
+    Left  = int8=6
+    Top  = int8=76
+    Width  = int8=4
+    Height  = int8=14
+    TLabel (TransferRateLab)
+    Left  = int8=6
+    Top  = int8=60
+    Width  = int8=4
+    Height  = int8=14
+    TLabel (FileSizeLab)
+    Left  = int8=6
+    Top  = int8=44
+    Width  = int8=4
+    Height  = int8=14
+    TProgressBar (ProgressCurrentFile)
+    Left  = int8=6
+    Top  = int8=96
+    Width  = int16=307
+    Height  = int8=22
+    TabOrder  = int8=0
+    TEdit (FileURL)
+    Left  = int8=10
+    Top  = int8=28
+    Width  = int16=301
+    Height  = int8=13
+    TabStop  = True
+    BorderStyle  = sym"bsNone"
+    Color  = sym"clBtnFace"
+    Font.Charset  = sym"DEFAULT_CHARSET"
+    Font.Color  = sym"clHighlight"
+    Font.Height  = int8=244
+    Font.Name  = str"MS Sans Serif"
+    Font.Style  = set{}
+    ParentFont  = True
+    TabOrder  = int8=1
+    Visible  = True
+    OnKeyPress  = sym"FileURLKeyPress"
+  TGroupBox (LAllFiles)
+  Left  = int16=136
+  Top  = int16=162
+  Width  = int16=319
+  Height  = int8=67
+  TabOrder  = int8=2
+    TLabel (AllDownloading)
+    Left  = int8=6
+    Top  = int8=16
+    Width  = int8=4
+    Height  = int8=14
+    TProgressBar (ProgressAllFiles)
+    Left  = int8=6
+    Top  = int8=38
+    Width  = int16=307
+    Height  = int8=22
+    TabOrder  = int8=0
+  TButton (FinishBtn)
+  Left  = int16=296
+  Top  = int16=248
+  Width  = int8=75
+  Height  = int8=25
+  Enabled  = True
+  TabOrder  = int8=3
+  OnClick  = sym"FinishBtnClick"
+  TButton (CancelBtn)
+  Left  = int16=380
+  Top  = int16=248
+  Width  = int8=75
+  Height  = int8=25
+  Cancel  = False
+  Default  = False
+  ModalResult  = int8=2
+  TabOrder  = int8=4
+  Visible  = True
+  OnClick  = sym"CancelBtnClick"
+
+===== TPF0 @ 008B8ED0 (ends +509) =====
+TChat (Chat)
+Left  = int16=761
+Top  = int16=333
+BorderIcons  = set{biSystemMenu,biMinimize}
+BorderStyle  = sym"bsSingle"
+Caption  = wide"互加好友"
+ClientHeight  = int16=495
+ClientWidth  = int16=659
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+OldCreateOrder  = True
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TLabel (MyInfo)
+  Left  = int8=8
+  Top  = int16=447
+  Width  = int8=60
+  Height  = int8=14
+  Caption  = wide"我的信息："
+  TListView (ChatBox)
+  Left  = int8=0
+  Top  = int16=128
+  Width  = int16=659
+  Height  = int16=313
+  Hint  = wide"双击添加好友"
+  Columns  = coll(11)Caption
+
+===== TPF0 @ 008B9530 (ends +841) =====
+TCloseTipsFrm (CloseTipsFrm)
+Left  = int16=698
+Top  = int16=407
+BorderIcons  = set{biSystemMenu}
+BorderStyle  = sym"bsDialog"
+Caption  = wide"QQ农牧餐三合一助手"
+ClientHeight  = int8=125
+ClientWidth  = int16=375
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TLabel (TipsL)
+  Left  = int8=91
+  Top  = int8=32
+  Width  = int16=192
+  Height  = int8=19
+  Caption  = wide"距离自动关机还剩 %d 秒"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clRed"
+  Font.Height  = int8=240
+  Font.Name  = str"Default"
+  Font.Style  = set{fsBold}
+  ParentFont  = True
+  TButton (Now)
+  Left  = int8=96
+  Top  = int8=80
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = wide"立即关机"
+  ModalResult  = int8=1
+  TabOrder  = int8=0
+  TButton (Later)
+  Left  = int16=200
+  Top  = int8=80
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = wide"取消关机"
+  Default  = False
+  TabOrder  = int8=1
+  OnClick  = sym"LaterClick"
+  TTimer (Timer)
+  Enabled  = True
+  OnTimer  = sym"TimerTimer"
+  Left  = int16=320
+  Top  = int8=80
+
+===== TPF0 @ 008B987C (ends +1130856803) =====
+THotKeyForm (HotKeyForm)
+Left  = int16=495
+Top  = int16=255
+BorderStyle  = sym"bsDialog"
+Caption  = wide"设置老板键"
+ClientHeight  = int8=111
+ClientWidth  = int16=273
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsLabel (HotKeyL)
+  Left  = int8=32
+  Top  = int8=32
+  Width  = int8=72
+  Height  = int8=14
+  Caption  = wide"设置老板键："
+  THotKey (HotKeyEdt)
+  Left  = int8=112
+  Top  = int8=29
+  Width  = int8=121
+  Height  = int8=22
+  HotKey  = mk04@F2A55
+  À  	ModifiershkCtrlhkAlt TabOrder   TsButtonOKBtnLeftcTopHWidthKHei  = mk67@F2AA8
+  tCaption   nx[TabOrderOnClick
+OKBtnClickSkinData.SkinSectionBUTTON      TPF0TLoginLogin  = mk4C@F2B12
+  ftMToptBorderIconsbiSystemMenu BorderStylebsDialogCaption   {vU_ClientHeight)Client  = mk57@F2B79
+  dth$Color	clBtnFaceFont.CharsetGB2312_CHARSET
+Font.ColorclWindowTextFont.Heightô	Font.NameDe  = mk66@F2BE4
+  ult
+Font.Style 	FormStylefsStayOnTopOldCreateOrderPositionpoScreenCenterShowHint	OnCrea  = mk74@F2C47
+  
+FormCreate	OnDestroyFormDestroyOnShowFormShowPixelsPerInch`
+TextHeight TsLabelLoginSelec  = mk74@F2CAE
+  Left  = int8=66
+  Top  = int16=227
+  Width  = int8=60
+  Height  = int8=14
+  Caption  = wide"登录选择："
+  TsPageControl (LoginTabs)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=292
+  Height  = int16=217
+  ActivePage  = sym"NormalLogin"
+  Align  = sym"alTop"
+  TabOrder  = int8=0
+  OnChange  = sym"LoginTabsChange"
+  SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+    TsTabSheet (NormalLogin)
+    Caption  = wide"普通登录"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsLabel (QQL)
+      Left  = int8=3
+      Top  = int8=20
+      Width  = int8=42
+      Height  = int8=14
+      Caption  = wide"QQ帐号"
+      TsLabel (PWDL)
+      Left  = int8=3
+      Top  = int8=54
+      Width  = int8=42
+      Height  = int8=14
+      Caption  = wide"QQ密码"
+      TsLabel (ClearText)
+      Left  = int16=240
+      Top  = int8=20
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"清除"
+      ParentFont  = True
+      OnClick  = sym"ClearTextClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      TsLabel (NOV)
+      Left  = int8=22
+      Top  = int8=86
+      Width  = int16=240
+      Height  = int8=92
+      Alignment  = sym"taCenter"
+      Caption  = wide"扫码登录已升级【不掉线】
+授权后的帐号显示在列表中
+授权后无需每次扫码
+选中列表直接点登录"
+      ParentFont  = True
+      Font.Charset  = sym"GB2312_CHARSET"
+      Font.Color  = sym"clFuchsia"
+      Font.Height  = int8=237
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold}
+      TsEdit (PWDEdt)
+      Left  = int8=48
+      Top  = int8=50
+      Width  = int16=185
+      Height  = int8=22
+      Hint  = wide"请输入您的QQ密码"
+      MaxLength  = int8=16
+      PasswordChar  = str"*"
+      TabOrder  = int8=1
+      SkinData.SkinSection  = str"BUTTON"
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      TsCheckBox (RememberCheck)
+      Left  = int16=240
+      Top  = int8=50
+      Width  = int8=44
+      Height  = int8=20
+      Caption  = wide"记住"
+      Checked  = False
+      State  = sym"cbChecked"
+      TabOrder  = int8=3
+      SkinData.SkinSection  = str"CHECKBOX"
+      ImgChecked  = int8=0
+      ImgUnchecked  = int8=0
+      TsPanel (LoginTips)
+      Left  = int8=26
+      Top  = int8=101
+      Width  = int16=233
+      Height  = int8=57
+      Caption  = wide"读取验证码"
+      TabOrder  = int8=2
+      Visible  = True
+      SkinData.SkinSection  = str"PANEL"
+      TsComboBox (QQEdt)
+      Left  = int8=48
+      Top  = int8=16
+      Width  = int16=185
+      Height  = int8=22
+      Hint  = wide"请输入您的QQ号"
+      Alignment  = sym"taLeftJustify"
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"COMBOBOX"
+      VerticalAlignment  = sym"taAlignTop"
+      ItemHeight  = int8=16
+      ItemIndex  = int8=255
+      TabOrder  = int8=0
+      OnChange  = sym"QQEdtChange"
+      OnExit  = sym"QQEdtExit"
+      OnKeyPress  = sym"VCodeEdtKeyPress"
+      TWebBrowser (WebBrowser_JS)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int8=0
+      Height  = int8=0
+      TabOrder  = int8=4
+      ControlData  = blob(156)
+    TsTabSheet (SpeedLogin)
+    Caption  = wide"快速登录"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsListView (SpeedLoginList)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=284
+      Height  = int16=188
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"EDIT"
+      Align  = sym"alClient"
+      Columns  = coll(21)CaptionQQWidthd
+        = mk43@F37F7
+      ption   5fðyWidthþ	WidthTypeþ   	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsRe  = mk70@F385A
+      rt
+OnDblClickSpeedLoginListDblClick   
+TsTabSheetQRLoginCaption   kbx{vU_SkinData.CustomColorSkinData  = mk2E@F38CB
+      ustomFont TImageQR_ImageLeftVTop&WidthoHeightoOnClick  = mk51@F3910
+      _ImageClick  TsLabel	QRScanTipLeftTop  Widthú HeightCaption   ÷O(u  = mk10@F3964
+      Kb:gQ Q 0kbx{vU_
+ParentFontFont.CharsetGB2  = mk33@F3996
+      2_CHARSET
+Font.Color	clFuchsiaFont.Heightí	Fon  = mk74@F39C9
+      NameDefault
+Font.StylefsBold   TsLabel	QR  = mk57@F39F9
+      rningLeftTopWidthÿ HeightCaption   kbx{vU_ò]GS§~ÿc:gNc¿~
+ParentFontFont.  = mk43@F3A5C
+      arsetGB2312_CHARSET
+Font.ColorclRedFont.Heightð	Font.NameDefault
+Font.StylefsBold     
+TsCheck  = mk42@F3AC6
+      xAutoWorkLeftDTopõ WidthhHeightCaption   {vU_Tê¨Rå]\OChecked	State	cbCheckedTabOrderSkinD  = mk61@F3B37
+      a.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   
+TsCheckBoxNCLeftzTopà Width,HeightCaption   Q:W  = mk43@F3BAD
+      ecked	State	cbCheckedTabOrderSkinData.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   
+TsCheckB  = mk6F@F3C17
+      MCLeft² Topà Width,HeightCaption   gr:WChecked	State	cbCheckedTabOrderSkinData.SkinSectionCHECKBOX  = blob(1130851657)
+
+===== TPF0 @ 008B9B00 (ends +1130856159) =====
+TLogin (Login)
+Left  = int16=589
+Top  = int16=372
+BorderIcons  = set{biSystemMenu}
+BorderStyle  = sym"bsDialog"
+Caption  = wide"登录"
+ClientHeight  = int16=297
+ClientWidth  = int16=292
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+ShowHint  = False
+OnCreate  = sym"FormCreate"
+OnDestroy  = sym"FormDestroy"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsLabel (LoginSelect)
+  Left  = int8=66
+  Top  = int16=227
+  Width  = int8=60
+  Height  = int8=14
+  Caption  = wide"登录选择："
+  TsPageControl (LoginTabs)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=292
+  Height  = int16=217
+  ActivePage  = sym"NormalLogin"
+  Align  = sym"alTop"
+  TabOrder  = int8=0
+  OnChange  = sym"LoginTabsChange"
+  SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+    TsTabSheet (NormalLogin)
+    Caption  = wide"普通登录"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsLabel (QQL)
+      Left  = int8=3
+      Top  = int8=20
+      Width  = int8=42
+      Height  = int8=14
+      Caption  = wide"QQ帐号"
+      TsLabel (PWDL)
+      Left  = int8=3
+      Top  = int8=54
+      Width  = int8=42
+      Height  = int8=14
+      Caption  = wide"QQ密码"
+      TsLabel (ClearText)
+      Left  = int16=240
+      Top  = int8=20
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"清除"
+      ParentFont  = True
+      OnClick  = sym"ClearTextClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      TsLabel (NOV)
+      Left  = int8=22
+      Top  = int8=86
+      Width  = int16=240
+      Height  = int8=92
+      Alignment  = sym"taCenter"
+      Caption  = wide"扫码登录已升级【不掉线】
+授权后的帐号显示在列表中
+授权后无需每次扫码
+选中列表直接点登录"
+      ParentFont  = True
+      Font.Charset  = sym"GB2312_CHARSET"
+      Font.Color  = sym"clFuchsia"
+      Font.Height  = int8=237
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold}
+      TsEdit (PWDEdt)
+      Left  = int8=48
+      Top  = int8=50
+      Width  = int16=185
+      Height  = int8=22
+      Hint  = wide"请输入您的QQ密码"
+      MaxLength  = int8=16
+      PasswordChar  = str"*"
+      TabOrder  = int8=1
+      SkinData.SkinSection  = str"BUTTON"
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      TsCheckBox (RememberCheck)
+      Left  = int16=240
+      Top  = int8=50
+      Width  = int8=44
+      Height  = int8=20
+      Caption  = wide"记住"
+      Checked  = False
+      State  = sym"cbChecked"
+      TabOrder  = int8=3
+      SkinData.SkinSection  = str"CHECKBOX"
+      ImgChecked  = int8=0
+      ImgUnchecked  = int8=0
+      TsPanel (LoginTips)
+      Left  = int8=26
+      Top  = int8=101
+      Width  = int16=233
+      Height  = int8=57
+      Caption  = wide"读取验证码"
+      TabOrder  = int8=2
+      Visible  = True
+      SkinData.SkinSection  = str"PANEL"
+      TsComboBox (QQEdt)
+      Left  = int8=48
+      Top  = int8=16
+      Width  = int16=185
+      Height  = int8=22
+      Hint  = wide"请输入您的QQ号"
+      Alignment  = sym"taLeftJustify"
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"COMBOBOX"
+      VerticalAlignment  = sym"taAlignTop"
+      ItemHeight  = int8=16
+      ItemIndex  = int8=255
+      TabOrder  = int8=0
+      OnChange  = sym"QQEdtChange"
+      OnExit  = sym"QQEdtExit"
+      OnKeyPress  = sym"VCodeEdtKeyPress"
+      TWebBrowser (WebBrowser_JS)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int8=0
+      Height  = int8=0
+      TabOrder  = int8=4
+      ControlData  = blob(156)
+    TsTabSheet (SpeedLogin)
+    Caption  = wide"快速登录"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsListView (SpeedLoginList)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=284
+      Height  = int16=188
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"EDIT"
+      Align  = sym"alClient"
+      Columns  = coll(21)CaptionQQWidthd
+        = mk43@F37F7
+      ption   5fðyWidthþ	WidthTypeþ   	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsRe  = mk70@F385A
+      rt
+OnDblClickSpeedLoginListDblClick   
+TsTabSheetQRLoginCaption   kbx{vU_SkinData.CustomColorSkinData  = mk2E@F38CB
+      ustomFont TImageQR_ImageLeftVTop&WidthoHeightoOnClick  = mk51@F3910
+      _ImageClick  TsLabel	QRScanTipLeftTop  Widthú HeightCaption   ÷O(u  = mk10@F3964
+      Kb:gQ Q 0kbx{vU_
+ParentFontFont.CharsetGB2  = mk33@F3996
+      2_CHARSET
+Font.Color	clFuchsiaFont.Heightí	Fon  = mk74@F39C9
+      NameDefault
+Font.StylefsBold   TsLabel	QR  = mk57@F39F9
+      rningLeftTopWidthÿ HeightCaption   kbx{vU_ò]GS§~ÿc:gNc¿~
+ParentFontFont.  = mk43@F3A5C
+      arsetGB2312_CHARSET
+Font.ColorclRedFont.Heightð	Font.NameDefault
+Font.StylefsBold     
+TsCheck  = mk42@F3AC6
+      xAutoWorkLeftDTopõ WidthhHeightCaption   {vU_Tê¨Rå]\OChecked	State	cbCheckedTabOrderSkinD  = mk61@F3B37
+      a.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   
+TsCheckBoxNCLeftzTopà Width,HeightCaption   Q:W  = mk43@F3BAD
+      ecked	State	cbCheckedTabOrderSkinData.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   
+TsCheckB  = mk6F@F3C17
+      MCLeft² Topà Width,HeightCaption   gr:WChecked	State	cbCheckedTabOrderSkinData.SkinSectionCHECKBOX  = blob(1130851657)
+
+===== TPF0 @ 008BAED4 (ends +9174) =====
+TMain (Main)
+Left  = int16=569
+Top  = int16=286
+BorderIcons  = set{biSystemMenu,biMinimize}
+BorderStyle  = sym"bsSingle"
+ClientHeight  = int16=604
+ClientWidth  = int16=706
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+PrintScale  = sym"poNone"
+Scaled  = True
+ShowHint  = False
+OnCloseQuery  = sym"FormCloseQuery"
+OnCreate  = sym"FormCreate"
+OnDestroy  = sym"FormDestroy"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsPanel (TipsPanel)
+  Left  = int16=226
+  Top  = int16=288
+  Width  = int16=253
+  Height  = int8=41
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clRed"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=2
+  Visible  = True
+  SkinData.SkinSection  = str"PANEL"
+  TPanel (PanelTips)
+  Left  = int16=177
+  Top  = int16=281
+  Width  = int16=353
+  Height  = int8=70
+  ParentBackground  = True
+  TabOrder  = int8=4
+  Visible  = True
+    TLabel (TipsText)
+    Left  = int16=147
+    Top  = int8=8
+    Width  = int8=60
+    Height  = int8=14
+    Caption  = wide"→请稍候←"
+    Font.Charset  = sym"DEFAULT_CHARSET"
+    Font.Color  = sym"clRed"
+    Font.Height  = int8=244
+    Font.Name  = str"Default"
+    Font.Style  = set{}
+    ParentFont  = True
+    Transparent  = True
+    TProgressBar (TipsProgress)
+    Left  = int8=16
+    Top  = int8=48
+    Width  = int16=321
+    Height  = int8=17
+    Max  = int8=12
+    Smooth  = False
+    Step  = int8=1
+    TabOrder  = int8=0
+  TsPageControl (MainPages)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=706
+  Height  = int16=604
+  ActivePage  = sym"NC"
+  Align  = sym"alClient"
+  MultiLine  = False
+  TabOrder  = int8=1
+  SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+    TsTabSheet (NC)
+    Caption  = wide"农场"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsPanel (NCTopPanel)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=698
+      Height  = int8=57
+      Align  = sym"alTop"
+      BorderWidth  = int8=5
+      TabOrder  = int8=0
+      SkinData.SkinSection  = str"TOOLBAR"
+        TsSpeedButton (NCBag)
+        Left  = int8=93
+        Top  = int8=3
+        Width  = int8=94
+        Height  = int8=51
+        Hint  = wide"我的物品"
+        Caption  = wide"背包"
+        OnClick  = sym"NCBagClick"
+        SkinData.SkinSection  = str"SPEEDBUTTON"
+        ImageIndex  = int8=5
+        Images  = sym"MainUI"
+        Reflected  = False
+        TsSpeedButton (NCStorage)
+        Left  = int16=186
+        Top  = int8=3
+        Width  = int8=94
+        Height  = int8=51
+        Hint  = wide"我的仓库"
+        Caption  = wide"仓库"
+        OnClick  = sym"NCStorageClick"
+        SkinData.SkinSection  = str"SPEEDBUTTON"
+        ImageIndex  = int8=6
+        Images  = sym"MainUI"
+        Reflected  = False
+        TsSpeedButton (NCShop)
+        Left  = int16=279
+        Top  = int8=3
+        Width  = int8=94
+        Height  = int8=51
+        Hint  = wide"查看商店"
+        Caption  = wide"商店"
+        OnClick  = sym"NCShopClick"
+        SkinData.SkinSection  = str"SPEEDBUTTON"
+        ImageIndex  = int8=7
+        Images  = sym"MainUI"
+        Reflected  = False
+        TsSpeedButton (NCOption)
+        Left  = int16=372
+        Top  = int8=3
+        Width  = int8=94
+        Height  = int8=51
+        Hint  = wide"农场设置"
+        Caption  = wide"设置"
+        OnClick  = sym"NCOptionClick"
+        SkinData.SkinSection  = str"SPEEDBUTTON"
+        ImageIndex  = int8=8
+        Images  = sym"MainUI"
+        Reflected  = False
+        TsSpeedButton (NCLoginBtn)
+        Left  = int8=0
+        Top  = int8=3
+        Width  = int8=94
+        Height  = int8=51
+        Hint  = wide"登录QQ农场"
+        Caption  = wide"登录"
+        OnClick  = sym"NCLoginBtnClick"
+        SkinData.SkinSection  = str"SPEEDBUTTON"
+        ImageIndex  = int8=0
+        Images  = sym"MainUI"
+        Reflected  = False
+        TImage (Image1)
+        Left  = int16=467
+        Top  = int8=3
+        Width  = int16=230
+        Height  = int8=50
+        OnClick  = sym"ImageClick"
+        OnMouseMove  = sym"Image1MouseMove"
+      TsPanel (NCBottomLog)
+      Left  = int8=0
+      Top  = int16=426
+      Width  = int16=698
+      Height  = int16=130
+      Align  = sym"alBottom"
+      TabOrder  = int8=5
+      SkinData.SkinSection  = str"PANEL"
+        TRichEdit (NCLog)
+        Left  = int8=1
+        Top  = int8=1
+        Width  = int16=696
+        Height  = int16=128
+        Align  = sym"alClient"
+        Font.Charset  = sym"GB2312_CHARSET"
+        Font.Color  = sym"clWindowText"
+        Font.Height  = int8=244
+        Font.Name  = str"Default"
+        Font.Style  = set{}
+        ParentFont  = True
+        ReadOnly  = False
+        ScrollBars  = sym"ssVertical"
+        TabOrder  = int8=0
+      TsStatusBar (NCTStatusBar)
+      Left  = int8=0
+      Top  = int16=407
+      Width  = int16=698
+      Height  = int8=19
+      Panels  = coll(0)
+      ParentFont  = False
+      UseSystemFont  = True
+      SkinData.SkinSection  = str"STATUSBAR"
+        TsPanel (NCPanel)
+        Left  = int8=0
+        Top  = int8=4
+        Width  = int16=697
+        Height  = int8=19
+        BevelOuter  = sym"bvNone"
+        Ctl3D  = True
+        ParentCtl3D  = True
+        TabOrder  = int8=0
+        SkinData.SkinSection  = str"PANEL"
+          TsWebLabel (BBSNCText)
+          Left  = int16=448
+          Top  = int8=0
+          Width  = int16=250
+          Height  = int8=19
+          AutoSize  = True
+          Color  = sym"clBtnFace"
+          ParentColor  = True
+          ParentFont  = True
+          Font.Charset  = sym"DEFAULT_CHARSET"
+          Font.Color  = sym"clBlue"
+          Font.Height  = int8=244
+          Font.Name  = str"Default"
+          Font.Style  = set{fsUnderline}
+          HoverFont.Charset  = sym"DEFAULT_CHARSET"
+          HoverFont.Color  = sym"clRed"
+          HoverFont.Height  = int8=244
+          HoverFont.Name  = str"Default"
+          HoverFont.Style  = set{}
+          TsLabel (NCTodayMoneyR)
+          Left  = int16=152
+          Top  = int8=255
+          Width  = int8=7
+          Height  = int8=14
+          Hint  = wide"收获+偷取"
+          Caption  = str"0"
+          TsLabel (NCTodayMoneyL)
+          Left  = int8=116
+          Top  = int8=255
+          Width  = int8=36
+          Height  = int8=14
+          Caption  = wide"金币："
+          TsLabel (NCTodayExpR)
+          Left  = int8=43
+          Top  = int8=255
+          Width  = int8=7
+          Height  = int8=14
+          Cursor  = sym"crHandPoint"
+          Hint  = wide"收获+帮忙"
+          Caption  = str"0"
+          OnClick  = sym"NCTodayExpRClick"
+          TsLabel (NCTodayExpL)
+          Left  = int8=4
+          Top  = int8=255
+          Width  = int8=36
+          Height  = int8=14
+          Caption  = wide"经验："
+          TsLabel (NCTodayDQL)
+          Left  = int16=267
+          Top  = int8=255
+          Width  = int8=36
+          Height  = int8=14
+          Caption  = wide"点券："
+          TsLabel (NCTodayDQR)
+          Left  = int16=303
+          Top  = int8=255
+          Width  = int8=7
+          Height  = int8=14
+          Hint  = wide"收获+偷取"
+          Caption  = str"0"
+      TsStatusBar (NCBStatusBar)
+      Left  = int8=0
+      Top  = int16=556
+      Width  = int16=698
+      Height  = int8=19
+      Panels  = coll(9)0105576964746803dc
+         (ext   Íd\O!kpeÿWidthn Text   (W¿~öeôÿWidthx Text   g¡RhVöeôÿWid)
+        hù   
+ParentFont	UseSystemFontSkinData.SkinSection	STATUSBAR  TsPanel
+NCLeftInfoLeft Top9WidthIHeight  = mk5E@F4EDA
+          = mk41@F4EDD
+        ignalLeftTabOrderSkinData.SkinSectionDIALOG TsLabelNCUserNameLLeftTopWidth$HeightCapti  = mk6F@F4F4B
+           5fðyÿ  TsLabel
+NCUserNameLeft,TopWidth]HeightAutoSize  TsLabelNCLevelLLeft TopWidt  = mk68@F4FBB
+        $  = mk48@F4FBF
+        ightCaption   I{§~ÿ  TsLabelNCLevelLeft´ TopWidthHeight  TsLabelNCMoneyLLeftØ   = int16=28500
+        Width$HeightCaption   Ñ^ÿ  TsLabelNCMoneyLeftü TopWidthHeight  TsLabel	NCExpTextLeft  = int16=144
+        Top  = int8=25
+        Width  = int8=19
+        Height  = int8=14
+        Caption  = str"0/0"
+        TsLabel (Dog)
+        Left  = int8=105
+        Top  = int8=48
+        Width  = int8=4
+        Height  = int8=14
+        TsLabel (DogL)
+        Left  = int8=69
+        Top  = int8=48
+        Width  = int8=36
+        Height  = int8=14
+        Caption  = wide"狗狗："
+        TsLabel (isHungryL)
+        Left  = int8=5
+        Top  = int8=48
+        Width  = int8=36
+        Height  = int8=14
+        Caption  = wide"狗粮："
+        TsLabel (isHungry)
+        Left  = int8=41
+        Top  = int8=48
+        Width  = int8=4
+        Height  = int8=14
+        TsLabel (RPTextL)
+        Left  = int16=233
+        Top  = int8=25
+        Width  = int8=36
+        Height  = int8=14
+        Caption  = wide"点券："
+        TsLabel (RPText)
+        Left  = int16=266
+        Top  = int8=25
+        Width  = int8=4
+        Height  = int8=14
+        TsPageControl (FarmFishHivePage)
+        Left  = int8=1
+        Top  = int8=64
+        Width  = int16=327
+        Height  = int16=287
+        ActivePage  = sym"FarmPage"
+        TabOrder  = int8=4
+        OnChange  = sym"FarmFishHivePageChange"
+        SkinData.SkinSection  = str"PAGECONTROL"
+          TsTabSheet (FarmPage)
+          Caption  = wide"菜地"
+          SkinData.CustomColor  = True
+          SkinData.CustomFont  = True
+            TsListView (FarmList)
+            Left  = int8=0
+            Top  = int8=0
+            Width  = int16=319
+            Height  = int16=258
+            BoundLabel.Indent  = int8=0
+            BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+            BoundLabel.Font.Color  = sym"clWindowText"
+            BoundLabel.Font.Height  = int8=245
+            BoundLabel.Font.Name  = str"MS Sans Serif"
+            BoundLabel.Font.Style  = set{}
+            BoundLabel.Layout  = sym"sclLeft"
+            BoundLabel.MaxWidth  = int8=0
+            BoundLabel.UseSkinColor  = False
+            SkinData.SkinSection  = str"PANEL"
+            Align  = sym"alClient"
+            Columns  = coll(11)Caption
+            ÷SWidth( Caption (   \)
+            irTðyWidthd Caption   I{§~Width( Caption   c[Width Caption   = (nil)
+              bq¡öeWidthþ	 (idthTypeþ   Font.CharsetGB2312_CHARSET
+Font.ColorclWindowTextFont.Heightô	Font)
+              NameDefault
+Font.Style 	GridLines	ReadOnly  = False
+              RowSelect  = False
+              ParentFont  = True
+              PopupMenu  = sym"FarmMenu"
+              TabOrder  = int8=0
+              ViewStyle  = sym"vsReport"
+              OnColumnClick  = sym"ListView_ViewColumnClick"
+              OnCompare  = sym"ListView_ViewCompare"
+              OnCustomDrawItem  = sym"FarmListCustomDrawItem"
+            TsTabSheet (FarmTimePage)
+            Caption  = wide"时光"
+            SkinData.CustomColor  = True
+            SkinData.CustomFont  = True
+              TsListView (FarmTimeList)
+              Left  = int8=0
+              Top  = int8=0
+              Width  = int16=319
+              Height  = int16=258
+              BoundLabel.Indent  = int8=0
+              BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+              BoundLabel.Font.Color  = sym"clWindowText"
+              BoundLabel.Font.Height  = int8=245
+              BoundLabel.Font.Name  = str"MS Sans Serif"
+              BoundLabel.Font.Style  = set{}
+              BoundLabel.Layout  = sym"sclLeft"
+              BoundLabel.MaxWidth  = int8=0
+              BoundLabel.UseSkinColor  = False
+              SkinData.SkinSection  = str"PANEL"
+              Align  = sym"alClient"
+              Columns  = coll(11)Caption
+              ÷SWidth( Caption (   \)
+              irTðyWidthd Caption   I{§~Width( Caption   c[Width Caption   = (nil)
+                bq¡öeWidthþ	 (idthTypeþ   Font.CharsetGB2312_CHARSET
+Font.ColorclWindowTextFont.Heightô	Font)
+                NameDefault
+Font.Style 	GridLines	ReadOnly  = False
+                RowSelect  = False
+                ParentFont  = True
+                PopupMenu  = sym"FarmMenu"
+                TabOrder  = int8=0
+                ViewStyle  = sym"vsReport"
+                OnColumnClick  = sym"ListView_ViewColumnClick"
+                OnCompare  = sym"ListView_ViewCompare"
+                OnCustomDrawItem  = sym"FarmListCustomDrawItem"
+              TsTabSheet (FishPage)
+              Caption  = wide"鱼塘"
+              SkinData.CustomColor  = True
+              SkinData.CustomFont  = True
+                TsLabel (Pearl)
+                Left  = int8=45
+                Top  = int8=28
+                Width  = int8=4
+                Height  = int8=14
+                TsLabel (PearlL)
+                Left  = int8=13
+                Top  = int8=28
+                Width  = int8=36
+                Height  = int8=14
+
+===== TPF0 @ 00935CE8 (ends +1130859972) =====
+TMCOptionForm (MCOptionForm)
+Left  = int16=675
+Top  = int16=299
+BorderStyle  = sym"bsDialog"
+Caption  = wide"牧场设置"
+ClientHeight  = int16=575
+ClientWidth  = int16=538
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsLabel (ReSetAll)
+  Left  = int16=296
+  Top  = int16=547
+  Width  = int8=72
+  Height  = int8=14
+  Cursor  = sym"crHandPoint"
+  Caption  = wide"还原默认设置"
+  ParentFont  = True
+  OnClick  = sym"ReSetAllClick"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlue"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{fsUnderline}
+  TsPageControl (SettingTabs)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=538
+  Height  = int16=489
+  ActivePage  = sym"Base"
+  Align  = sym"alTop"
+  Style  = sym"tsButtons"
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (Base)
+    Caption  = wide"基本设置"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsGroupBox (MyPasture)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=530
+      Height  = int16=209
+      Align  = sym"alTop"
+      Caption  = wide"我的牧场"
+      TabOrder  = int8=0
+      CaptionLayout  = sym"clTopCenter"
+      SkinData.SkinSection  = str"GROUPBOX"
+        TsLabel (RefreshMyFarmR)
+        Left  = int8=112
+        Top  = int8=19
+        Width  = int16=156
+        Height  = int8=14
+        Caption  = wide"分钟刷新我的牧场（防掉线）"
+        TsLabel (AutoBuyFoodM)
+        Left  = int16=160
+        Top  = int8=91
+        Width  = int8=48
+        Height  = int8=14
+        Caption  = wide"棵时加满"
+        TsCheckBox (RefreshMyPasture)
+        Left  = int8=8
+        Top  = int8=16
+        Width  = int8=32
+        Height  = int8=20
+        Caption  = wide"每"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=0
+        OnClick  = sym"RefreshMyPastureClick"
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsSpinEdit (RefreshMyPastureEdt)
+        Left  = int8=48
+        Top  = int8=15
+        Width  = int8=57
+        Height  = int8=22
+        Color  = sym"clWhite"
+        MaxLength  = int8=3
+        TabOrder  = int8=1
+        Text  = str"30"
+        SkinData.SkinSection  = str"EDIT"
+        BoundLabel.Indent  = int8=0
+        BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+        BoundLabel.Font.Color  = sym"clWindowText"
+        BoundLabel.Font.Height  = int8=245
+        BoundLabel.Font.Name  = str"MS Sans Serif"
+        BoundLabel.Font.Style  = set{}
+        BoundLabel.Layout  = sym"sclLeft"
+        BoundLabel.MaxWidth  = int8=0
+        BoundLabel.UseSkinColor  = False
+        MaxValue  = int8=120
+        MinValue  = int8=30
+        Value  = int8=30
+        TsCheckBox (MyHelp)
+        Left  = int8=8
+        Top  = int8=40
+        Width  = int16=140
+        Height  = int8=20
+        Caption  = wide"自动打蚊子和收集便便"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=2
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (UpWo)
+        Left  = int8=8
+        Top  = int8=64
+        Width  = int8=80
+        Height  = int8=20
+        Caption  = wide"自动升级窝"
+        TabOrder  = int8=3
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (UpPe)
+        Left  = int8=104
+        Top  = int8=64
+        Width  = int8=80
+        Height  = int8=20
+        Caption  = wide"自动升级棚"
+        TabOrder  = int8=4
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (MyPost)
+        Left  = int16=160
+        Top  = int8=40
+        Width  = int8=80
+        Height  = int8=20
+        Caption  = wide"赶动物生产"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=5
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (AutoBuyFood)
+        Left  = int8=8
+        Top  = int8=88
+        Width  = int8=80
+        Height  = int8=20
+        Caption  = wide"当牧草小于"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=6
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsSpinEdit (AutoBuyFoodLow)
+        Left  = int8=96
+        Top  = int8=87
+        Width  = int8=57
+        Height  = int8=22
+        Color  = sym"clWhite"
+        MaxLength  = int8=4
+        TabOrder  = int8=7
+        Text  = str"100"
+        SkinData.SkinSection  = str"EDIT"
+        BoundLabel.Indent  = int8=0
+        BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+        BoundLabel.Font.Color  = sym"clWindowText"
+        BoundLabel.Font.Height  = int8=245
+        BoundLabel.Font.Name  = str"MS Sans Serif"
+        BoundLabel.Font.Style  = set{}
+        BoundLabel.Layout  = sym"sclLeft"
+        BoundLabel.MaxWidth  = int8=0
+        BoundLabel.UseSkinColor  = False
+        Increment  = int8=10
+        MaxValue  = int16=6600
+        MinValue  = int8=10
+        Value  = int8=100
+        TsCheckBox (AutoBuy)
+        Left  = int16=224
+        Top  = int8=88
+        Width  = int8=116
+        Height  = int8=20
+        Caption  = wide"牧草不足花钱购买"
+        TabOrder  = int8=8
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (UseTool)
+        Left  = int8=8
+        Top  = int8=112
+        Width  = int16=200
+        Height  = int8=20
+        Caption  = wide"可赶产前智能喂罐头立即赶产收获"
+        TabOrder  = int8=9
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (AutoFreshExp)
+        Left  = int8=8
+        Top  = int16=156
+        Width  = int16=200
+        Height  = int8=20
+        Caption  = wide"每天自动刷经验（窝动物刷肉鸡）"
+        TabOrder  = int8=10
+        OnClick  = sym"AutoFreshExpClick"
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (AutoFreshExpOnly)
+        Left  = int16=208
+        Top  = int16=156
+        Width  = int16=210
+        Height  = int8=20
+        Caption  = wide"收获动物后刷经验(刷完按设置放养)"
+        TabOrder  = int8=11
+        OnClick  = sym"AutoFreshExpOnlyClick"
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (CloseLoginSign)
+        Left  = int8=8
+        Top  = int16=134
+        Width  = int8=92
+        Height  = int8=20
+        Caption  = wide"关闭自动签到"
+        TabOrder  = int8=12
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (NOHarvest)
+        Left  = int16=280
+        Top  = int8=16
+        Width  = int16=246
+        Height  = int8=20
+        Caption  = utf8"延迟               分钟收获副产品(适合小号)"
+        TabOrder  = int8=13
+        OnClick  = sym"NOHarvestClick"
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsSpinEdit (NOHarvestEdt)
+        Left  = int16=325
+        Top  = int8=15
+        Width  = int8=52
+        Height  = int8=22
+        Color  = sym"clWhite"
+        Enabled  = True
+        MaxLength  = int8=3
+        TabOrder  = int8=14
+        Text  = str"30"
+        SkinData.SkinSection  = str"EDIT"
+        BoundLabel.Indent  = int8=0
+        BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+        BoundLabel.Font.Color  = sym"clWindowText"
+        BoundLabel.Font.Height  = int8=245
+        BoundLabel.Font.Name  = str"MS Sans Serif"
+        BoundLabel.Font.Style  = set{}
+        BoundLabel.Layout  = sym"sclLeft"
+        BoundLabel.MaxWidth  = int8=0
+        BoundLabel.UseSkinColor  = False
+        MaxValue  = int8=120
+        MinValue  = int8=1
+        Value  = int8=30
+        TsCheckBox (NOMCFullBag)
+        Left  = int8=110
+        Top  = int16=134
+        Width  = int8=68
+        Height  = int8=20
+        Caption  = wide"不开福袋"
+        TabOrder  = int8=15
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (AutoXunBao)
+        Left  = int8=8
+        Top  = int16=178
+        Width  = int8=68
+        Height  = int8=20
+        Caption  = wide"自动寻宝"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=16
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+      TsGroupBox (FriendPasture)
+      Left  = int8=0
+      Top  = int16=209
+      Width  = int16=530
+      Height  = int16=153
+      Align  = sym"alTop"
+      Caption  = wide"好友牧场"
+      TabOrder  = int8=1
+      CaptionLayout  = sym"clTopCenter"
+      SkinData.SkinSection  = str"GROUPBOX"
+        TsLabel (LowLevelR)
+        Left  = int16=344
+        Top  = int8=67
+        Width  = int8=48
+        Height  = int8=14
+        Caption  = wide"级的好友"
+        TsLabel (ScroungeDelayTo)
+        Left  = int16=328
+        Top  = int8=91
+        Width  = int8=12
+        Height  = int8=14
+        Caption  = wide"至"
+        TsLabel (ScroungeDelayR)
+        Left  = int16=416
+        Top  = int8=91
+        Width  = int8=24
+        Height  = int8=14
+        Caption  = wide"毫秒"
+        TsLabel (HelpScanR)
+        Left  = int8=96
+        Top  = int8=19
+        Width  = int16=204
+        Height  = int8=14
+        Caption  = wide"分钟刷新可偷、可打蚊子列表（小手）"
+        TsCheckBox (FriendHelp)
+        Left  = int8=8
+        Top  = int8=40
+        Width  = int16=140
+        Height  = int8=20
+        Caption  = wide"自动打蚊子和收集便便"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=0
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsCheckBox (LowLevel)
+        Left  = int16=200
+        Top  = int8=64
+        Width  = int8=104
+        Height  = int8=20
+        Caption  = wide"不扫描等级低于"
+        TabOrder  = int8=1
+        OnClick  = sym"LowLevelClick"
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsEdit (LowLevelEdt)
+        Left  = int16=304
+        Top  = int8=63
+        Width  = int8=33
+        Height  = int8=22
+        Color  = sym"clWhite"
+        Enabled  = True
+        MaxLength  = int8=3
+        TabOrder  = int8=2
+        Text  = str"0"
+        OnKeyPress  = sym"LowLevelEdtKeyPress"
+        SkinData.SkinSection  = str"EDIT"
+        BoundLabel.Indent  = int8=0
+        BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+        BoundLabel.Font.Color  = sym"clWindowText"
+        BoundLabel.Font.Height  = int8=245
+        BoundLabel.Font.Name  = str"MS Sans Serif"
+        BoundLabel.Font.Style  = set{}
+        BoundLabel.Layout  = sym"sclLeft"
+        BoundLabel.MaxWidth  = int8=0
+        BoundLabel.UseSkinColor  = False
+        TsCheckBox (ScroungeDelay)
+        Left  = int16=200
+        Top  = int8=88
+        Width  = int8=68
+        Height  = int8=20
+        Caption  = wide"偷取延时"
+        Checked  = False
+        State  = sym"cbChecked"
+        TabOrder  = int8=3
+        OnClick  = sym"ScroungeDelayClick"
+        SkinData.SkinSection  = str"CHECKBOX"
+        ImgChecked  = int8=0
+        ImgUnchecked  = int8=0
+        TsSpinEdit (ScroungeDelayL)
+        Left  = int16=272
+        Top  = int8=87
+        Width  = int8=49
+        Height  = int8=22
+        Color  = sym"clWhite"
+        Enabled  = True
+        MaxLength  = int8=3
+        ReadOnly  = False
+        TabOrder  = int8=4
+        Text  = str"100"
+        SkinData.SkinSection  = str"EDIT"
+        BoundLabel.Indent  = int8=0
+        BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+        BoundLabel.Font.Color  = sym"clWindowText"
+        BoundLabel.Font.Height  = int8=245
+        BoundLabel.Font.Name  = str"MS Sans Serif"
+
+===== TPF0 @ 0093DDE0 (ends +1456) =====
+TMCShopForm (MCShopForm)
+Left  = int16=423
+Top  = int16=177
+BorderStyle  = sym"bsDialog"
+Caption  = wide"牧场商店"
+ClientHeight  = int16=441
+ClientWidth  = int16=557
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsPageControl (ShopPages)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=557
+  Height  = int16=441
+  ActivePage  = sym"WoAnimal"
+  Align  = sym"alClient"
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (WoAnimal)
+    Caption  = wide"窝养动物"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsListView (WoAnimalView)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=549
+      Height  = int16=369
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"MS Sans Serif"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"PANEL"
+      Align  = sym"alTop"
+      Columns  = coll(11)Caption
+      ÷S Caption   ¨Rir (TðyWidthx )
+      Caption  = wide"等级"
+         (aption   -÷N Caption   .U÷N Caption   Ñ±/ \öeWidthP)
+           (aption   Ï~/ \öeWidthP Caption   þVt  	GridLines	ReadO)
+          ly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_View  = mk43@1772D8
+          mpare  TsButtonWoBuyBtnLeftí TopxWidthKHeightCaption   -pNDefault	TabOrderOnClickWoBuyBt  = mk6E@177349
+          lickSkinData.SkinSectionBUTTON   
+TsTabSheetPeAnimalCaption   = (nil)
+
+===== TPF0 @ 0093EFEC (ends +5448) =====
+TMyBags (MyBags)
+Left  = int16=435
+Top  = int16=201
+BorderStyle  = sym"bsDialog"
+Caption  = wide"我的背包"
+ClientHeight  = int16=405
+ClientWidth  = int16=480
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsPageControl (ReFreshFishTool)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=480
+  Height  = int16=405
+  ActivePage  = sym"SeedsStore"
+  Align  = sym"alClient"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clWindowText"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (SeedsStore)
+    Caption  = wide"我的种子"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsLabel (MoneyText)
+      Left  = int8=8
+      Top  = int16=328
+      Width  = int8=96
+      Height  = int8=14
+      Caption  = wide"选中的种子总价："
+      TsLabel (Money)
+      Left  = int8=104
+      Top  = int16=328
+      Width  = int8=4
+      Height  = int8=14
+      TsLabel (All)
+      Left  = int8=8
+      Top  = int16=354
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"全选"
+      ParentFont  = True
+      OnClick  = sym"AllClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      UseSkinColor  = True
+      TsLabel (reAll)
+      Left  = int8=48
+      Top  = int16=354
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"反选"
+      ParentFont  = True
+      OnClick  = sym"reAllClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      UseSkinColor  = True
+      TsButton (SaleSeed)
+      Left  = int8=104
+      Top  = int16=344
+      Width  = int8=75
+      Height  = int8=25
+      Caption  = wide"卖出"
+      TabOrder  = int8=0
+      OnClick  = sym"SaleSeedClick"
+      SkinData.SkinSection  = str"BUTTON"
+      TsButton (ReFreshSeeds)
+      Left  = int16=360
+      Top  = int16=344
+      Width  = int8=75
+      Height  = int8=25
+      Caption  = wide"刷新"
+      TabOrder  = int8=1
+      OnClick  = sym"ReFreshSeedsClick"
+      SkinData.SkinSection  = str"BUTTON"
+      TsButton (LockSeedBtn)
+      Left  = int16=277
+      Top  = int16=343
+      Width  = int8=75
+      Height  = int8=25
+      Hint  = wide"锁定后将不播种"
+      Caption  = wide"锁（种植）"
+      TabOrder  = int8=3
+      OnClick  = sym"LockSeedBtnClick"
+      SkinData.SkinSection  = str"BUTTON"
+      TsButton (LockSaleSeedBtn)
+      Left  = int16=192
+      Top  = int16=343
+      Width  = int8=75
+      Height  = int8=25
+      Hint  = wide"锁定后将不卖出"
+      Caption  = wide"锁（出售）"
+      TabOrder  = int8=4
+      OnClick  = sym"LockSaleSeedBtnClick"
+      SkinData.SkinSection  = str"BUTTON"
+      TsListView (MySeedsViews)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=472
+      Height  = int16=313
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"Tahoma"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"EDIT"
+      Align  = sym"alTop"
+      Checkboxes  = False
+      Columns  = coll(11)Caption
+      [ Cap (ion   ÍyP[TðyWidthP Caption   NVS Caption   NÍy Caption   ¹p®N Caption   I{§~ Caption   Ä)
+      0OR<P Caption   .U÷N Caption   peÏ Caption   ¢ Caption    R Caption   gr:W  	GridLines	MultiSelect	ReadOnly		RowSe  = mk6C@1789FD
+      ct	TabOrder	ViewStylevsReportOnClickMySeedsViewsClickOnColumnClickListView_ViewColumnClick  = False
+      nCompareListView_ViewCompare	OnMouseUpMySeedsViewsMouseUp   
+TsTabSheetFis  = mk68@178AB5
+      Caption  = wide"我的鱼苗"
+      SkinData.CustomColor  = True
+      SkinData.CustomFont  = True
+        TsListView (Fishes)
+        Left  = int8=0
+        Top  = int8=0
+        Width  = int16=472
+        Height  = int16=313
+        BoundLabel.Indent  = int8=0
+        BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+        BoundLabel.Font.Color  = sym"clWindowText"
+        BoundLabel.Font.Height  = int8=245
+        BoundLabel.Font.Name  = str"MS Sans Serif"
+        BoundLabel.Font.Style  = set{}
+        BoundLabel.Layout  = sym"sclLeft"
+        BoundLabel.MaxWidth  = int8=0
+        BoundLabel.UseSkinColor  = False
+        SkinData.SkinSection  = str"PANEL"
+        Align  = sym"alTop"
+        Columns  = coll(11)Caption
+        ÷S Caption   |× (TðyWidthP )
+        Caption  = wide"等级"
+           (aption   Ä0OR<PWidthP Caption   peÏ  	GridLines	MultiSe)
+          ect	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompare  = mk4C@178D53
+          stView_ViewCompare  TsButtonReFreshFishLeft³ TopHWidthKHeightCaption   7R°eTabOrderOnC  = mk6C@178DBE
+          ckReFreshFishClickSkinData.SkinSectionBUTTON   
+TsTabSheetMyToolsCaption   bvS¥SkinData.Cus  = mk74@178E29
+          mColorSkinData.CustomFont 
+TsListView
+ToolsViewsLeft Top WidthØHeight9BoundLabel.Indent BoundLa  = mk62@178E9A
+          l.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.HeightõBoundLab  = mk65@178F01
+          .Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabe  = mk6C@178F6F
+          UseSkinColor	SkinData.SkinSectionPANELAlig  = mk6E@178F9F
+          alTop  = mk43@178FA8
+          lumnsCaption   ÷S Caption   S¥TðyWidthP Caption   peÏ Caption   Yèl  	GridLines	Mult  = mk69@179019
+          elect	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnClickMySeedsViewsCli  = mk63@17906E
+          OnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsButtonBuyToolsLeft0TopH  = mk57@1790DB
+          dth HeightCaption   t^9Ä»| V I P ánS¥TabOrderOnClickBuyToolsClickSkinData.SkinSecti  = mk6F@179146
+          BUTTON  TsButtonReFreshToolLeftû TopHWidthKHeightCaption   7R°eTabOrderOnClickReFreshTo  = mk6F@1791B6
+          ClickSkinData.SkinSectionBUTTON   
+TsTabSheetMyFishToolsCaption   bv|ßSkinData.CustomColorSkin  = mk44@179224
+          ta.CustomFont 
+TsListViewFishsToolViewsLeft Top WidthØHeight9BoundLabel.Indent Bou  = mk6E@179287
+          Label.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.HeightõBou  = mk6E@1792ED
+          Label.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidt  = mk68@179353
+             = mk42@179357
+          undLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   ÷S Caption   S¥T  = mkF0@1793C8
+          WidthP Caption   peÏ Caption   Yèl  	GridLines	MultiSelect	ReadOnly		RowSelect	TabOrder 	ViewStylevsRep  = mk6F@179443
+          tOnClickMySeedsViewsClickOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsButtonsB  = mk75@1794B7
+          ton2Left³ TopHWidthKHeightCaption   7R°eTabOrderOnClicksButton2ClickSkinData.SkinSectionBUTTON  = (nil)
+
+===== TPF0 @ 00940534 (ends +1832) =====
+TMyMCBags (MyMCBags)
+Left  = int16=395
+Top  = int16=168
+BorderStyle  = sym"bsDialog"
+Caption  = wide"我的背包"
+ClientHeight  = int16=466
+ClientWidth  = int16=593
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsPageControl (MyBagPages)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=593
+  Height  = int16=466
+  ActivePage  = sym"MyBag"
+  Align  = sym"alClient"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clWindowText"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (MyBag)
+    Caption  = wide"我的幼崽"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsLabel (All)
+      Left  = int8=8
+      Top  = int16=415
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"全选"
+      ParentFont  = True
+      OnClick  = sym"AllClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      UseSkinColor  = True
+      TsLabel (reAll)
+      Left  = int8=48
+      Top  = int16=415
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"反选"
+      ParentFont  = True
+      OnClick  = sym"reAllClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      UseSkinColor  = True
+      TsLabel (MoneyText)
+      Left  = int8=28
+      Top  = int16=390
+      Width  = int8=108
+      Height  = int8=14
+      Caption  = wide"当前选定动物总价："
+      TsLabel (Money)
+      Left  = int16=140
+      Top  = int16=390
+      Width  = int8=7
+      Height  = int8=14
+      Caption  = str"0"
+      TsListView (MyBagViews)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=585
+      Height  = int16=385
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"MS Sans Serif"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"PANEL"
+      Align  = sym"alTop"
+      Checkboxes  = False
+      Columns  = coll(11)Caption
+      [ Cap (ion   ¨RirTðyWidthx Caption   z/ Úh Caption   NVS Caption   N{Q Caption   ¹p®N Caption  )
+
+===== TPF0 @ 009413B4 (ends +2445) =====
+TMyMCStorage (MyMCStorage)
+Left  = int16=402
+Top  = int16=171
+BorderStyle  = sym"bsDialog"
+Caption  = wide"我的仓库"
+ClientHeight  = int16=423
+ClientWidth  = int16=505
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsLabel (MoneyText)
+  Left  = int8=16
+  Top  = int16=368
+  Width  = int8=108
+  Height  = int8=14
+  Caption  = wide"当前选定动物总价："
+  TsLabel (Money)
+  Left  = int16=128
+  Top  = int16=368
+  Width  = int8=7
+  Height  = int8=14
+  Caption  = str"0"
+  TsLabel (All)
+  Left  = int8=8
+  Top  = int16=400
+  Width  = int8=26
+  Height  = int8=14
+  Cursor  = sym"crHandPoint"
+  Caption  = wide"全选"
+  ParentFont  = True
+  OnClick  = sym"AllClick"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlue"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{fsBold,fsUnderline}
+  UseSkinColor  = True
+  TsLabel (reAll)
+  Left  = int8=48
+  Top  = int16=400
+  Width  = int8=26
+  Height  = int8=14
+  Cursor  = sym"crHandPoint"
+  Caption  = wide"反选"
+  ParentFont  = True
+  OnClick  = sym"reAllClick"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlue"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{fsBold,fsUnderline}
+  UseSkinColor  = True
+  TsListView (MyProductViews)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=505
+  Height  = int16=361
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+  BoundLabel.Font.Color  = sym"clWindowText"
+  BoundLabel.Font.Height  = int8=245
+  BoundLabel.Font.Name  = str"MS Sans Serif"
+  BoundLabel.Font.Style  = set{}
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"PANEL"
+  Align  = sym"alTop"
+  Checkboxes  = False
+  Columns  = coll(11)Caption
+  [ Cap (ion   ¨RirTðyWidthP Caption    Caption   I{§~ Caption   peÏ Caption   .U÷N  	GridLines	Read)
+  nly		RowSelect	TabOrder 	ViewStylevsReportOnClickMyProductViewsClickOnC  = mk6F@17A9E9
+  umnClickListView_ViewColumnClick	OnCompareListView_ViewCompare	OnMouseUpMyProductViewsMouseUp  TsButt  = mk6F@17AA57
+  SaleBtnLeft`TopWidthKHeightCaption   VSúQTabOrderOnClickSaleBtnClickSkinData.SkinSection  = str"BUTTON"
+  TsButton (ReFreshBtn)
+  Left  = int16=424
+  Top  = int16=387
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = wide"刷新"
+  TabOrder  = int8=2
+  OnClick  = sym"ReFreshBtnClick"
+  SkinData.SkinSection  = str"BUTTON"
+  TButton (LockBtn)
+  Left  = int16=336
+  Top  = int16=387
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = wide"锁定/解锁"
+  TabOrder  = int8=3
+  OnClick  = sym"LockBtnClick"
+  TsButton (AllSale)
+  Left  = int16=256
+  Top  = int16=387
+  Width  = int8=75
+  Height  = int8=25
+  Hint  = wide"自动使用刷倍数卡，然后卖出周末翻倍动物"
+  Caption  = wide"全部卖出"
+  TabOrder  = int8=4
+  OnClick  = sym"AllSaleClick"
+  SkinData.SkinSection  = str"BUTTON"
+  TsButton (WeekendSale)
+  Left  = int16=177
+  Top  = int16=387
+  Width  = int8=75
+  Height  = int8=25
+  Hint  = wide"自动使用刷倍数卡，然后卖出周末翻倍作物"
+  Caption  = wide"翻倍卖出"
+  TabOrder  = int8=5
+  Visible  = True
+  OnClick  = sym"WeekendSaleClick"
+  SkinData.SkinSection  = str"BUTTON"
+
+===== TPF0 @ 00941D44 (ends +1732) =====
+TMyStorage (MyStorage)
+Left  = int16=401
+Top  = int16=228
+BorderStyle  = sym"bsDialog"
+Caption  = wide"我的仓库"
+ClientHeight  = int16=414
+ClientWidth  = int16=570
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsPageControl (Pages)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=570
+  Height  = int16=414
+  ActivePage  = sym"Crops"
+  Align  = sym"alClient"
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (Crops)
+    Caption  = wide"果实"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsLabel (MoneyText)
+      Left  = int8=8
+      Top  = int16=328
+      Width  = int8=96
+      Height  = int8=14
+      Caption  = wide"选中的果实总价："
+      TsLabel (All)
+      Left  = int8=8
+      Top  = int16=362
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"全选"
+      ParentFont  = True
+      OnClick  = sym"AllClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      UseSkinColor  = True
+      TsLabel (reAll)
+      Left  = int8=48
+      Top  = int16=362
+      Width  = int8=26
+      Height  = int8=14
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"反选"
+      ParentFont  = True
+      OnClick  = sym"reAllClick"
+      Font.Charset  = sym"DEFAULT_CHARSET"
+      Font.Color  = sym"clBlue"
+      Font.Height  = int8=244
+      Font.Name  = str"Default"
+      Font.Style  = set{fsBold,fsUnderline}
+      UseSkinColor  = True
+      TsLabel (Money)
+      Left  = int8=104
+      Top  = int16=328
+      Width  = int8=7
+      Height  = int8=14
+      Caption  = str"0"
+      TsListView (MyCropsViews)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=562
+      Height  = int16=313
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"MS Sans Serif"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"PANEL"
+      Align  = sym"alTop"
+      Checkboxes  = False
+      Columns  = coll(11)Caption
+      [ Cap (ion   g[TðyWidthP Caption   Width Caption   I{§~ Caption   .U÷N Caption   peÏ Caption)
+         ¢ Caption  = (nil)
+
+===== TPF0 @ 00943864 (ends +10015) =====
+TNCOptionForm (NCOptionForm)
+Left  = int16=621
+Top  = int16=281
+BorderStyle  = sym"bsDialog"
+ClientHeight  = int16=583
+ClientWidth  = int16=683
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+ShowHint  = False
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsLabel (ReSetAll)
+  Left  = int16=368
+  Top  = int16=556
+  Width  = int8=72
+  Height  = int8=14
+  Cursor  = sym"crHandPoint"
+  Caption  = wide"还原默认设置"
+  ParentFont  = True
+  OnClick  = sym"ReSetAllClick"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlue"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{fsUnderline}
+  TsPageControl (SettingTabs)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=683
+  Height  = int16=497
+  ActivePage  = sym"Base"
+  Align  = sym"alTop"
+  Style  = sym"tsButtons"
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (Base)
+    Caption  = wide"基本设置"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsPageControl (sPageControl_Base)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=675
+      Height  = int16=465
+      ActivePage  = sym"MyFarmPage"
+      Align  = sym"alClient"
+      TabOrder  = int8=0
+      SkinData.SkinSection  = str"PAGECONTROL"
+        TsTabSheet (MyFarmPage)
+        Caption  = wide"我的农场"
+        SkinData.CustomColor  = True
+        SkinData.CustomFont  = True
+          TGroupBox (GroupBox_Farm)
+          Left  = int8=8
+          Top  = int8=0
+          Width  = int16=649
+          Height  = int8=113
+          Caption  = wide"普通农地"
+          TabOrder  = int8=0
+            TsLabel (NCToolFirst)
+            Left  = int16=160
+            Top  = int8=64
+            Width  = int8=48
+            Height  = int8=14
+            Caption  = wide"优先施肥"
+            TsLabel (AutoTool)
+            Left  = int8=8
+            Top  = int8=64
+            Width  = int8=48
+            Height  = int8=14
+            Caption  = wide"施肥规则"
+            TsLabel (AutoFishTool)
+            Left  = int16=400
+            Top  = int8=64
+            Width  = int8=48
+            Height  = int8=14
+            Caption  = wide"鱼食规则"
+            TsLabel (AutoUpgradeText)
+            Left  = int8=108
+            Top  = int8=42
+            Width  = int8=36
+            Height  = int8=14
+            Alignment  = sym"taRightJustify"
+            Caption  = wide"自动升"
+            OnClick  = sym"ScroungeDelayClick"
+            TsCheckBox (RefreshMyFarm)
+            Left  = int8=8
+            Top  = int8=16
+            Width  = int16=256
+            Height  = int8=20
+            Caption  = utf8"每                 分钟刷新我的农场（防掉线）"
+            Checked  = False
+            State  = sym"cbChecked"
+            TabOrder  = int8=0
+            OnClick  = sym"RefreshMyFarmClick"
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsSpinEdit (RefreshMyFarmEdt)
+            Left  = int8=40
+            Top  = int8=15
+            Width  = int8=57
+            Height  = int8=22
+            Color  = sym"clWhite"
+            MaxLength  = int8=3
+            TabOrder  = int8=1
+            Text  = str"30"
+            SkinData.SkinSection  = str"EDIT"
+            BoundLabel.Indent  = int8=0
+            BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+            BoundLabel.Font.Color  = sym"clWindowText"
+            BoundLabel.Font.Height  = int8=245
+            BoundLabel.Font.Name  = str"MS Sans Serif"
+            BoundLabel.Font.Style  = set{}
+            BoundLabel.Layout  = sym"sclLeft"
+            BoundLabel.MaxWidth  = int8=0
+            BoundLabel.UseSkinColor  = False
+            MaxValue  = int8=120
+            MinValue  = int8=15
+            Value  = int8=30
+            TsCheckBox (MyHelp)
+            Left  = int16=496
+            Top  = int8=16
+            Width  = int16=140
+            Height  = int8=20
+            Caption  = wide"自动除草、除虫、浇水"
+            Checked  = False
+            State  = sym"cbChecked"
+            TabOrder  = int8=2
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenLand)
+            Left  = int8=8
+            Top  = int8=39
+            Width  = int8=68
+            Height  = int8=20
+            Caption  = wide"自动扩地"
+            TabOrder  = int8=3
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenRedLand)
+            Left  = int16=152
+            Top  = int8=39
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"红土地"
+            TabOrder  = int8=4
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenBlackLand)
+            Left  = int16=216
+            Top  = int8=39
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"黑土地"
+            TabOrder  = int8=5
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenGlodLand)
+            Left  = int16=280
+            Top  = int8=39
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"金土地"
+            TabOrder  = int8=6
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenPurpleLand)
+            Left  = int16=344
+            Top  = int8=39
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"紫晶地"
+            TabOrder  = int8=7
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsComboBox (FirstToolBox)
+            Left  = int16=212
+            Top  = int8=60
+            Width  = int8=85
+            Height  = int8=22
+            Alignment  = sym"taLeftJustify"
+            BoundLabel.Indent  = int8=0
+            BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+            BoundLabel.Font.Color  = sym"clWindowText"
+            BoundLabel.Font.Height  = int8=245
+            BoundLabel.Font.Name  = str"Tahoma"
+            BoundLabel.Font.Style  = set{}
+            BoundLabel.Layout  = sym"sclLeft"
+            BoundLabel.MaxWidth  = int8=0
+            BoundLabel.UseSkinColor  = False
+            SkinData.SkinSection  = str"COMBOBOX"
+            VerticalAlignment  = sym"taAlignTop"
+            Style  = sym"csDropDownList"
+            ItemHeight  = int8=16
+            ItemIndex  = int8=255
+            TabOrder  = int8=8
+            TsCheckBox (AutoFreshExpOnly)
+            Left  = int16=248
+            Top  = int8=85
+            Width  = int16=186
+            Height  = int8=20
+            Caption  = wide"挖地后刷经验(刷完按设置播种)"
+            TabOrder  = int8=9
+            OnClick  = sym"AutoFreshExpOnlyClick"
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (AutoFreshExp)
+            Left  = int8=8
+            Top  = int8=85
+            Width  = int16=236
+            Height  = int8=20
+            Caption  = wide"每天自动刷经验（最后一块地只种牧草）"
+            TabOrder  = int8=10
+            OnClick  = sym"AutoFreshExpClick"
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (NOHarvest)
+            Left  = int16=264
+            Top  = int8=16
+            Width  = int16=226
+            Height  = int8=20
+            Caption  = utf8"延迟                   分钟收获(适合小号)"
+            Checked  = False
+            State  = sym"cbChecked"
+            TabOrder  = int8=11
+            OnClick  = sym"NOHarvestClick"
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsSpinEdit (NOHarvestEdt)
+            Left  = int16=309
+            Top  = int8=15
+            Width  = int8=68
+            Height  = int8=22
+            Color  = sym"clWhite"
+            Enabled  = True
+            MaxLength  = int8=4
+            TabOrder  = int8=12
+            Text  = str"30"
+            SkinData.SkinSection  = str"EDIT"
+            BoundLabel.Indent  = int8=0
+            BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+            BoundLabel.Font.Color  = sym"clWindowText"
+            BoundLabel.Font.Height  = int8=245
+            BoundLabel.Font.Name  = str"MS Sans Serif"
+            BoundLabel.Font.Style  = set{}
+            BoundLabel.Layout  = sym"sclLeft"
+            BoundLabel.MaxWidth  = int8=0
+            BoundLabel.UseSkinColor  = False
+            MaxValue  = int16=2880
+            MinValue  = int8=1
+            Value  = int8=30
+            TsCheckBox (OpenBlueLand)
+            Left  = int16=416
+            Top  = int8=39
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"蓝晶地"
+            TabOrder  = int8=13
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsComboBox (AutoToolCmb)
+            Left  = int8=60
+            Top  = int8=60
+            Width  = int8=85
+            Height  = int8=22
+            Alignment  = sym"taLeftJustify"
+            BoundLabel.Indent  = int8=0
+            BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+            BoundLabel.Font.Color  = sym"clWindowText"
+            BoundLabel.Font.Height  = int8=245
+            BoundLabel.Font.Name  = str"Tahoma"
+            BoundLabel.Font.Style  = set{}
+            BoundLabel.Layout  = sym"sclLeft"
+            BoundLabel.MaxWidth  = int8=0
+            BoundLabel.UseSkinColor  = False
+            SkinData.SkinSection  = str"COMBOBOX"
+            VerticalAlignment  = sym"taAlignTop"
+            Style  = sym"csDropDownList"
+            ItemHeight  = int8=16
+            ItemIndex  = int8=0
+            TabOrder  = int8=14
+            Text  = wide"不施肥"
+            Items.Strings  = mk01@17DCD3
+               N½e¥   6e·  = mk83@17DCE7
+            R½e¥   Ïk6µk½e¥   
+TsComboBoxAutoFishToolCmbLeftÄTop<WidthUHeig  = mk68@17DD36
+            	AlignmenttaLeftJustifyBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWi  = mk6E@17DDAC
+            owTextBoundLabel.Font.HeightõBoundLabel.Font.NameTahomaBoundLabel.Font.Style BoundLabel.Layo  = mk75@17DE12
+            sclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionCOMBOBOXVerticalAlignment
+taAlignTo  = mk70@17DE88
+            Style  = sym"csDropDownList"
+            ItemHeight  = int8=16
+            ItemIndex  = int8=0
+            TabOrder  = int8=15
+            Text  = wide"不喂食"
+            Items.Strings  = mk01@17DEE1
+               NUß   6e·  = mk83@17DEF5
+            RUß   Ïk6µkUß   
+TsCheckBox	UseDQToolLeft8Top=WidthPHeightC  = mk61@17DF44
+            tion   O(u¹p8R¥TabOrderSkinData.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   
+TsCheckBoxUseDQFish  = mk54@17DFB6
+            olLeft(Top=Width\HeightCaption   O(u¹p8R|ßTabOrderSkinData.SkinSectionCHECKBOX
+ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenBlackGoldLand)
+            Left  = int16=488
+            Top  = int8=39
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"黑晶地"
+            TabOrder  = int8=18
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsCheckBox (OpenVIPLand)
+            Left  = int16=552
+            Top  = int8=39
+            Width  = int8=63
+            Height  = int8=20
+            Caption  = utf8"VIP土地"
+            TabOrder  = int8=19
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+          TGroupBox (GroupBox_WishTree)
+          Left  = int8=8
+          Top  = int16=264
+          Width  = int16=649
+          Height  = int8=41
+          Caption  = wide"许愿树"
+          TabOrder  = int8=1
+            TsLabel (WishGift)
+            Left  = int8=16
+            Top  = int8=18
+            Width  = int8=48
+            Height  = int8=14
+            Caption  = wide"愿望奖励"
+            TsCheckBox (NOMakeWish)
+            Left  = int16=216
+            Top  = int8=15
+            Width  = int8=56
+            Height  = int8=20
+            Caption  = wide"不许愿"
+            TabOrder  = int8=0
+            OnClick  = sym"NOMakeWishClick"
+            SkinData.SkinSection  = str"CHECKBOX"
+            ImgChecked  = int8=0
+            ImgUnchecked  = int8=0
+            TsComboBox (WishGiftBox)
+            Left  = int8=68
+            Top  = int8=14
+            Width  = int8=125
+            Height  = int8=22
+            Alignment  = sym"taLeftJustify"
+            BoundLabel.Indent  = int8=0
+            BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+            BoundLabel.Font.Color  = sym"clWindowText"
+            BoundLabel.Font.Height  = int8=245
+            BoundLabel.Font.Name  = str"Tahoma"
+            BoundLabel.Font.Style  = set{}
+            BoundLabel.Layout  = sym"sclLeft"
+            BoundLabel.MaxWidth  = int8=0
+            BoundLabel.UseSkinColor  = False
+            SkinData.SkinSection  = str"COMBOBOX"
+            VerticalAlignment  = sym"taAlignTop"
+            Style  = sym"csDropDownList"
+            ItemHeight  = int8=16
+            ItemIndex  = int8=1
+            TabOrder  = int8=1
+            Text  = wide"优先化肥"
+            Items.Strings  = mk01@17E48E
+               :g¸?a     = mk4F@17E4A2
+            QS¥   OHQ|ß   OHQÍyP[   OHQÏ~   OHQvfów0sbKb   
+TsChe  = mk63@17E4EC
+            BoxNOToSelfWishLeft TopWidthtHeightCaption   N]yyê¶[¸?ahTabOrderSkinData.SkinSectio  = mk6E@17E559
+            CHECK  = mk42@17E561
+            X
+ImgChecked ImgUnchecked   
+TsCheckBox
+NOAllStarsLeft(TopWidthPHei  = mk67@17E5B2
+            tCaption   O(uTÕlÒhTabOrderSkinData.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   
+TsCom  = mk62@17E61C
+            BoxWishPoolEdtLeftTopWidth}Height	AlignmenttaLeftJustifyBoundLabel.Indent BoundLabel.Font.Cha  = mk72@17E68D
+            etDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.HeightõBoundLabel.Font.NameTahomaBound  = mk4C@17E702
+            bel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinDa  = mk74@17E765
+            .SkinSectionCOMBOBOXVerticalAlignment
+taAlignTopStylecsDropDownList
+ItemHeight	ItemIndex  = int8=0
+            TabOrder  = int8=4
+            Text  = wide"优先许愿余下进阶"
+            Items.Strings  = mk01@17E7FD
+               OHQ¸?aYONÛ  = mk36@17E811
+
+===== TPF0 @ 0095DDA4 (ends +1852403925) =====
+TNCShopForm (NCShopForm)
+Left  = int16=431
+Top  = int16=173
+BorderStyle  = sym"bsDialog"
+Caption  = wide"农场商店"
+ClientHeight  = int16=457
+ClientWidth  = int16=637
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TsPageControl (ShopPages)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=637
+  Height  = int16=457
+  ActivePage  = sym"NormalSeeds"
+  Align  = sym"alClient"
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PAGECONTROL"
+    TsTabSheet (NormalSeeds)
+    Caption  = wide"普通种子"
+    SkinData.CustomColor  = True
+    SkinData.CustomFont  = True
+      TsListView (NormalViews)
+      Left  = int8=0
+      Top  = int8=0
+      Width  = int16=629
+      Height  = int16=369
+      BoundLabel.Indent  = int8=0
+      BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+      BoundLabel.Font.Color  = sym"clWindowText"
+      BoundLabel.Font.Height  = int8=245
+      BoundLabel.Font.Name  = str"MS Sans Serif"
+      BoundLabel.Font.Style  = set{}
+      BoundLabel.Layout  = sym"sclLeft"
+      BoundLabel.MaxWidth  = int8=0
+      BoundLabel.UseSkinColor  = False
+      SkinData.SkinSection  = str"PANEL"
+      Align  = sym"alTop"
+      Columns  = coll(11)Caption
+      ÷S Caption   ÍyP[ (TðyWidthP )
+      Caption  = wide"等级"
+         (aption   -÷N Caption   c[ Caption   Ä0OR<PWidthP C)
+        ption   ¢ Caption    R Caption   gr:W Caption   þVt  	GridLines	ReadOnly		RowSel  = mk65@19724D
+        t	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewC  = mk6F@1972B2
+        pare  TsBitBtn	NormalBuyLeftTopWidthKHeightCaption   -pNTabOrderOnClickNormalBuyClick  = utf8"Data.SkinSectionBUTTON   
+TsTabSheetRedSeedsCaption   �~W�yP[SkinData.CustomColorSkinData.CustomFont 
+TsListViewRedViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   �yP[T�yWidthP Caption   I{�~ Caption   -��N Caption   c[ Caption   ċ0OR<PWidthP Caption   �� Caption   �R Caption   gr:W Caption   �Vt�  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsBitBtnRedBuyLeftTop�WidthKHeightCaption   -�pNTabOrderOnClickRedBuyClickSkinData.SkinSectionBUTTON   
+TsTabSheet
+BlackSeedsCaption   ўW�yP[SkinData.CustomColorSkinData.CustomFont 
+TsListView
+BlackViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   �yP[T�yWidthP Caption   I{�~ Caption   -��N Caption   c[ Caption   ċ0OR<P Caption   �� Caption   �R Caption   gr:W Caption   �Vt�  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsBitBtnBlackBuyLeftTop�WidthKHeightCaption   -�pNTabOrderOnClickBlackBuyClickSkinData.SkinSectionBUTTON   
+TsTabSheet	GoldSeedsCaption   ёW�yP[SkinData.CustomColorSkinData.CustomFont 
+TsListView	GoldViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   �yP[T�yWidthP Caption   I{�~ Caption   -��N Caption   c[ Caption   ċ0OR<P Caption   �� Caption   �R Caption   gr:W Caption   �Vt�  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsBitBtnGoldBuyLeftTop�WidthKHeightCaption   -�pNTabOrderOnClickGoldBuyClickSkinData.SkinSectionBUTTON   
+TsTabSheetPurpleSeedsCaption   +}vf�yP[SkinData.CustomColorSkinData.CustomFont 
+TsListViewPurpleViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   �yP[T�yWidthP Caption   I{�~ Caption   -��N Caption   c[ Caption   ċ0OR<P Caption   �� Caption   �R Caption   gr:W Caption   �Vt�  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsBitBtn	PurpleBuyLeftTop�WidthKHeightCaption   -�pNTabOrderOnClickPurpleBuyClickSkinData.SkinSectionBUTTON   
+TsTabSheet	BlueSeedsCaption   ݄vf�yP[SkinData.CustomColorSkinData.CustomFont 
+TsListView	BlueViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   �yP[T�yWidthP Caption   I{�~ Caption   -��N Caption   c[ Caption   ċ0OR<P Caption   �� Caption   �R Caption   gr:W Caption   �Vt�  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsBitBtnBlueBuyLeftTop�WidthKHeightCaption   -�pNTabOrderOnClickBlueBuyClickSkinData.SkinSectionBUTTON   
+TsTabSheetBlackGoldSeedsCaption   ўvf�yP[SkinData.CustomColorSkinData.CustomFont 
+TsListViewBlackGoldViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   �yP[T�yWidthP Caption   I{�~ Caption   -��N Caption   c[ Caption   ċ0OR<P Caption   �� Caption   �R Caption   gr:W Caption   �Vt�  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  TsBitBtnBlackGoldBuyLeftTop�WidthKHeightCaption   -�pNTabOrderOnClickBlackGoldBuyClickSkinData.SkinSectionBUTTON   
+TsTabSheetFishesCaption   |�ׂSkinData.CustomColorSkinData.CustomFont TsBitBtn
+FishBuyBtnLeftTop�WidthKHeightCaption   -�pNTabOrder OnClickFishBuyBtnClickSkinData.SkinSectionBUTTON  
+TsListViewFishViewLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTopColumnsCaption   �S Caption   |�ׂT�yWidthP Caption   I{�~ Caption   ċ0OR<PWidthP Caption   -��N Caption   ё��/ \�eWidthP Caption   �~��/ \�eWidthP Caption   `S(u�[ϑWidthP  	GridLines	ReadOnly		RowSelect	TabOrder	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare   
+TsTabSheetItemsCaption   ňp�SkinData.CustomColorSkinData.CustomFont TsLabelTipsLeftTopxWidthHeightCaption   )n���c:y�'`�N�k:N�_0R1 �p�~��@b �ё�����\��}Y
+ParentFontFont.CharsetDEFAULT_CHARSET
+Font.ColorclRedFont.Height�	Font.NameDefault
+Font.Style   
+TsListView
+ItemsViewsLeft Top WidthuHeightqBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionPANELAlignalTop
+Checkboxes	ColumnsCaption   	��[ Caption   ňp�T�yWidthP Caption   -��N Caption   �~�� Caption   ċ0OR<PWidthP Caption
+   '`�N�k( -��N� �~��) Widthx Caption   b�v	gHegWidthP  	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompareOnCustomDrawItemItemsViewsCustomDrawItem  TsBitBtnItemsBuyBtnLeft� Top�WidthdHeightCaption   -�pN	�-Nňp�TabOrderOnClickItemsBuyBtnClickSkinData.SkinSectionBUTTON  TsBitBtn
+AutoBuyBtnLeft� Top�WidthhHeightCaption   -�pN*g-�ňp�TabOrderOnClickAutoBuyBtnClickSkinData.SkinSectionBUTTON  TsBitBtnReFreshItemLeftmTop�WidthdHeightCaption   7R�eTabOrderOnClickReFreshItemClickSkinData.SkinSectionBUTTON   
+TsTabSheetSeedsMixCaption   Bg�N�yP[TbSkinData.CustomColorSkinData.CustomFont TsLabelMixSeedsTipsLeft`TopWidth,HeightCaptionG   合成                                      ×                      ==>  TsLabelMixSeedsSaysLeft`TopXWidth HeightCaption   �d\O�b�]��p�Q
+Nb�Rh��yP[�1\�Sc�[N�eTb�yP[
+ParentFontFont.CharsetGB2312_CHARSET
+Font.ColorclRedFont.Height�	Font.NameDefault
+Font.Style   
+TsListViewMixSeedsViewsLeft Top WidthuHeightQBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameTahomaBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITAlignalTopColumnsCaption   Bg�N�yP[WidthP Caption   I{�~ Caption   S_MRpeϑWidthP Caption   �Vt�Width�   	GridLines	ReadOnly		RowSelect	TabOrder 	ViewStylevsReportOnClickMixSeedsViewsClickOnColumnClickListView_ViewColumnClick	OnCompareListView_ViewCompare  
+TsComboBoxComboBox_SeedsMixLeft� Top{Width� Height	AlignmenttaLeftJustifyBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameTahomaBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionCOMBOBOXVerticalAlignment
+taAlignTopStylecsDropDownList
+ItemHeight	ItemIndex�TabOrder  
+TsSpinEditSeedsMixEdtLeft Top{WidthIHeightColorclWhite	MaxLengthTabOrderText1SkinData.SkinSectionEDITBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	MaxValue'MinValueValue  TsButtonMixSeedsBtnLeft�TopyWidthKHeightCaption    _�YTbTabOrderOnClickMixSeedsBtnClickSkinData.SkinSectionBUTTON  
+TsCheckBoxUseHasLeft�Top|Width\HeightCaption   O(u�s	g�yP[TabOrderSkinData.SkinSectionCHECKBOX
+ImgChecked ImgUnchecked   TsButton
+ReFreshBagLeftTopyWidthKHeightCaption   7R�eTabOrderOnClickReFreshBagClickSkinData.SkinSectionBUTTON    TsPanel
+NumberTipsLeft� Top� Width� HeightBTabOrderVisibleSkinData.SkinSectionPANEL TsLabelBuyTextLeftTopWidth0HeightCaption   -�pNpeϑ  
+TsSpinEditBuyEdtLeft@TopWidth1HeightColorclWhite	MaxLengthTabOrder Text1SkinData.SkinSectionEDITBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameMS Sans SerifBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	MaxValue'MinValueValue  TsButtonOKBtnLeftxTopWidthKHeightCaption   nx�[TabOrderOnClick
+OKBtnClickSkinData.SkinSectionBUTTON  TsButton	CancelBtnLeftxTop"WidthKHeightCaption   �S�mTabOrderOnClickCancelBtnClickSkinData.SkinSectionBUTTON     TPF0TPathDialogFormPathDialogFormLeft�Top6CaptionSelect directoryClientHeight�ClientWidthrColor	clBtnFaceConstraints.MinHeight�Constraints.MinWidthrOldCreateOrder	PositionpoScreenCenterScaled	PixelsPerInch`
+TextHeight TsLabelsLabel1LeftTopWidthHeight  TsBitBtnsBitBtn1Left� TopxWidthKHeightCaptionOKDefault	ModalResultTabOrderOnClicksBitBtn1ClickSkinData.SkinSectionBUTTON	ShowFocus  TsBitBtnsBitBtn2LeftTopxWidthKHeightCancel	CaptionCancelModalResultTabOrderOnClicksBitBtn2ClickSkinData.SkinSectionBUTTON	ShowFocus  TsBitBtnsBitBtn3LeftTopxWidthKHeightCaptionCreateEnabledTabOrderOnClicksBitBtn3ClickSkinData.SkinSectionBUTTON	ShowFocus  TsShellTreeViewsShellTreeView1LeftTopWidthYHeight]ColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style Indent
+ParentFontShowRootTabOrder OnChangesShellTreeView1ChangeBoundLabel.Active	BoundLabel.Caption BoundLabel.IndentBoundLabel.Layout
+sclTopLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITObjectTypes	otFoldersotHidden Root	rfDesktopUseShellImages	AutoRefreshShowExtseSystem  TsScrollBoxsScrollBox1LeftTopWidtheHeight]VertScrollBar.Tracking	TabOrderVisibleSkinData.SkinSectionBAR  TsSkinProvidersSkinProvider1SkinData.SkinSectionDIALOGGripModegmRightBottomShowAppIconTitleButtons Left� Top�   TsAlphaImageList
+ImageList1ShareImages	Left� Top�    TPF0TRzFrmCustomizeToolbarRzFrmCustomizeToolbarLeftToprBorderIconsbiSystemMenu BorderStylebsDialogCaptionCustomize ToolbarClientHeightClientWidthQColor	clBtnFaceFont.CharsetDEFAULT_CHARSET
+Font.ColorclWindowTextFont.Height�	Font.NameVerdana
+Font.Style OldCreateOrder	ShowHint	OnCreate
+FormCreatePixelsPerInch`
+TextHeight TSpeedButton	BtnSpacerLeftgTop� WidthHeightHintAdd a SpacerFlat	
+Glyph.Data
+:  6  BM6      6  (                   3  3            3   f   �   �   �    3  33  f3  �3  �3  �3   f  3f  ff  �f  �f  �f   �  3�  f�  ��  ̙  ��   �  3�  f�  ��  ��  ��   �  3�  f�  ��  ��  ��    3 3 3 f 3 � 3 � 3 � 3  33 333 f33 �33 �33 �33  f3 3f3 ff3 �f3 �f3 �f3  �3 3�3 f�3 ��3 ̙3 ��3  �3 3�3 f�3 ��3 ��3 ��3  �3 3�3 f�3 ��3 ��3 ��3   f 3 f f f � f � f � f  3f 33f f3f �3f �3f �3f  ff 3ff fff �ff �ff �ff  �f 3�f f�f ��f ̙f ��f  �f 3�f f�f ��f ��f ��f  �f 3�f f�f ��f ��f ��f   � 3 � f � � � � � � �  3� 33� f3� �3� �3� �3�  f� 3f� ff� �f� �f� �f�  �� 3�� f�� ��� ̙� ���  ̙ 3̙ f̙ �̙ �̙ �̙  �� 3�� f�� ��� ��� ���   � 3 � f � � � � � � �  3� 33� f3� �3� �3� �3�  f� 3f� ff� �f� �f� �f�  �� 3�� f�� ��� ̙� ���  �� 3�� f�� ��� ��� ���  �� 3�� f�� ��� ��� ���   � 3 � f � � � � � � �  3� 33� f3� �3� �3� �3�  f� 3f� ff� �f� �f� �f�  �� 3�� f�� ��� ̙� ���  �� 3�� f�� ��� ��� ���  �� 3�� f�� ��� ��� ���   �  �   �� �   � � ��  ��� ���  LLL ��� ��� Ȭ( ��f �� ��$ ��� �3f �u� ��� doq ��� ���                                                                     ����		�		�		�������聁聁聁��������	������	����������������������	������	��������������������������������������������������������������������������������������	������	����������������������	������	��������������������������������������������������������������������������������������	������	����������������������	������	��������������������������������������������������������������������������������������	������	����������������������	������	����������������������		�		�		�������聁聁聁����	NumGlyphsTransparentVisible  TSpeedButtonBtnGrooveSpacerLeft�Top� WidthHeightHintAdd a Grooved SpacerFlat	
+Glyph.Data
+:  6  BM6      6  (                   3  3            3   f   �   �   �    3  33  f3  �3  �3  �3   f  3f  ff  �f  �f  �f   �  3�  f�  ��  ̙  ��   �  3�  f�  ��  ��  ��   �  3�  f�  ��  ��  ��    3 3 3 f 3 � 3 � 3 � 3  33 333 f33 �33 �33 �33  f3 3f3 ff3 �f3 �f3 �f3  �3 3�3 f�3 ��3 ̙3 ��3  �3 3�3 f�3 ��3 ��3 ��3  �3 3�3 f�3 ��3 ��3 ��3   f 3 f f f � f � f � f  3f 33f f3f �3f �3f �3f  ff 3ff fff �ff �ff �ff  �f 3�f f�f ��f ̙f ��f  �f 3�f f�f ��f ��f ��f  �f 3�f f�f ��f ��f ��f   � 3 � f � � � � � � �  3� 33� f3� �3� �3� �3�  f� 3f� ff� �f� �f� �f�  �� 3�� f�� ��� ̙� ���  ̙ 3̙ f̙ �̙ �̙ �̙  �� 3�� f�� ��� ��� ���   � 3 � f � � � � � � �  3� 33� f3� �3� �3� �3�  f� 3f� ff� �f� �f� �f�  �� 3�� f�� ��� ̙� ���  �� 3�� f�� ��� ��� ���  �� 3�� f�� ��� ��� ���   � 3 � f � � � � � � �  3� 33� f3� �3� �3� �3�  f� 3f� ff� �f� �f� �f�  �� 3�� f�� ��� ̙� ���  �� 3�� f�� ��� ��� ���  �� 3�� f�� ��� ��� ���   �  �   �� �   � � ��  ��� ���  LLL ��� ��� Ȭ( ��f �� ��$ ��� �3f �u� ��� doq ��� ���                                                                     ��������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������������	NumGlyphsTransparentVisible  TRzLabelLblHintLeftTopWidth&HeightCaptionLblHint  TRzLabelLblTextOptionsLeftTop� WidthTHeightCaptionLblTextOptions  	TRzButtonBtnCloseLeft� TopWidthUModalResultCaptionCloseColor��� HotTrack	TabOrder  TRzCheckListLstControlsLeftTopWidth� Height� OnChangeLstControlsChangeDragModedmAutomatic
+ItemHeightTabOrder OnClickLstControlsClick
+OnDragDropLstControlsDragDrop
+OnDragOverLstControlsDragOver
+OnDrawItemListBoxDrawItem	OnEndDragLstControlsEndDragOnMouseDownLstControlsMouseDown  TRzComboBoxCbxTextOptionsLeftTop� Width� HeightStylecsDropDownList
+ItemHeightTabOrderOnClickCbxTextOptionsClick  	TRzButton	BtnMoveUpLeft� TopTWidthUCaptionMoveUpColor��� HotTrack	TabOrderOnClickBtnMoveUpClick  	TRzButtonBtnMoveDownLeft� ToptWidthUCaptionMoveDownColor��� HotTrack	TabOrderOnClickBtnMoveDownClick  TTimerTimer1EnabledIntervaldOnTimerTimer1TimerLeft�Top�    TPF0
+TsCalcForm	sCalcFormTag�Left�Top�BorderStylebsNoneCaption
+CalculatorClientHeight� ClientWidth� Color	clBtnFace
+KeyPreview	PositionpoMainFormCenterScaledShowHintOnCreate
+FormCreateOnDeactivateFormDeactivate
+OnKeyPressFormKeyPressOnShowFormShow TsPanel
+FMainPanelLeft Top Width� Height� AlignalClientBorderWidthBorderStylebsSingleCtl3DParentCtl3D	PopupMenu
+PopupMenu1TabOrder SkinData.SkinSectionPANEL TsPanelFCalculatorPanelLeftTopWidth� Height� AlignalBottom
+BevelOuterbvNoneBorderWidthCaption TabOrder SkinData.SkinSectionPANEL TsSpeedButtonsSpeedButton1LeftYTopWidth7HeightCursorcrHandPointCaption<-Spacing OnClicksSpeedButton1ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton2Left� TopWidth7HeightCursorcrHandPointCaptionCSpacingOnClicksSpeedButton2ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton3LeftTop3WidthHeightCursorcrHandPointCaptionMCSpacingOnClicksSpeedButton3ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton4TagLeft&Top3WidthHeightCursorcrHandPointCaption7SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton5TagLeftGTop3WidthHeightCursorcrHandPointCaption8SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton6Tag	LefthTop3WidthHeightCursorcrHandPointCaption9SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton7Left� Top3WidthHeightCursorcrHandPointCaption/SpacingOnClicksSpeedButton7ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton8Left� Top3WidthHeightCursorcrHandPointCaptionsqrtSpacingOnClicksSpeedButton8ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton9LeftTopIWidthHeightCursorcrHandPointCaptionMRSpacingOnClicksSpeedButton9ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton10TagLeft&TopIWidthHeightCursorcrHandPointCaption4SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton11TagLeftGTopIWidthHeightCursorcrHandPointCaption5SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton12TagLefthTopIWidthHeightCursorcrHandPointCaption6SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton13Left� TopIWidthHeightCursorcrHandPointCaption*SpacingOnClicksSpeedButton13ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton14Left� TopIWidthHeightCursorcrHandPointCaption%SpacingOnClicksSpeedButton14ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton15LeftTop_WidthHeightCursorcrHandPointCaptionMSSpacingOnClicksSpeedButton15ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton16TagLeft&Top_WidthHeightCursorcrHandPointCaption1SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton17TagLeftGTop_WidthHeightCursorcrHandPointCaption2SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton18TagLefthTop_WidthHeightCursorcrHandPointCaption3SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton19Left� Top_WidthHeightCursorcrHandPointCaption-SpacingOnClicksSpeedButton19ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton20Left� Top_WidthHeightCursorcrHandPointCaption1/%SpacingVisibleOnClicksSpeedButton20ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton21LeftTopuWidthHeightCursorcrHandPointCaptionMPSpacingOnClicksSpeedButton21ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton22Left&TopuWidthHeightCursorcrHandPointCaption0SpacingOnClicksSpeedButton22ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton23LeftGTopuWidthHeightCursorcrHandPointCaption   � SpacingOnClicksSpeedButton23ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton24LefthTopuWidthHeightCursorcrHandPointCaption.SpacingOnClicksSpeedButton24ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton25Left� TopuWidthHeightCursorcrHandPointCaption+SpacingOnClicksSpeedButton25ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsSpeedButtonsSpeedButton26Left� TopuWidthHeightCursorcrHandPointCaption=SpacingOnClicksSpeedButton26ClickSkinData.SkinSectionSPEEDBUTTON_SMALLDisabledGlyphKind   TsPanel
+FCalcPanelLeftTopWidthQHeight
+BevelOuter	bvLoweredCaption TabOrder SkinData.SkinSectionPANEL  TsPanelFDisplayPanelLeftTopWidth� HeightAlignalTop	AlignmenttaRightJustifyCaption0 ColorclWhiteCtl3D	BorderStylebsSingleParentCtl3D
+BevelOuterbvNoneBorderWidth	PopupMenu
+PopupMenu1TabOrderSkinData.SkinSectionEDIT   	TsDragBar	sDragBar1LeftTopWidth� HeightCursorcrHandPointCaption
+CalculatorTabOrderSkinData.SkinSectionDRAGBARDraggedControlOwner TsSpeedButtonsToolButton3Left� TopWidthHeightCursorcrHandPointAlignalRightCaption_SpacingOnClicksToolButton3ClickSkinData.SkinSection
+TOOLBUTTONDisabledGlyphKind   TsSpeedButtonsToolButton1Left� TopWidthHeightCursorcrHandPointAlignalRightCaptionXSpacingOnClicksToolButton1ClickSkinData.SkinSection
+TOOLBUTTONDisabledGlyphKind     
+TPopupMenu
+PopupMenu1OnPopupPopupMenu1PopupLeft� Top 	TMenuItemN1Caption&CopyShortCut-@OnClickN1Click  	TMenuItemN2Caption&PasteShortCut- OnClickN2Click  	TMenuItemOK1CaptionOKShortCutVisibleOnClickOK1Click  	TMenuItemCancel1CaptionCancelShortCutVisibleOnClickCancel1Click     TPF0TsColorDialogFormsColorDialogFormLeft]TopdBorderIconsbiSystemMenu
+biMinimize BorderStylebsSingleCaptionColorClientHeight�ClientWidthColor	clBtnFaceConstraints.MaxHeight�Constraints.MaxWidth!Constraints.MinHeight�Constraints.MinWidth� 
+ParentFont	OldCreateOrderPositionpoScreenCenterOnCreate
+FormCreate	OnDestroyFormDestroyOnMouseDownFormMouseDownOnMouseMoveFormMouseMove	OnMouseUpFormMouseUpOnPaint	FormPaintOnShowFormShowScaled	PixelsPerInch`
+TextHeight TsLabelsLabel1LeftTopWidthBHeightCaptionMain palette :  TsLabelsLabel2LeftTop� WidthUHeightCaptionAdditional colors :  TsLabelsLabel4Left�TopWidthHeightCaptiono  TsLabelsLabel5Left�Top0WidthHeightCaption%  TsLabelsLabel6Left�TopHWidthHeightCaption%  TsSpeedButtonsSpeedButton1LeftTop4Width%Height!Flat	
+Glyph.Data
+
+    BM      6   (               �                  � ��� �� �� �� �� �� �� � �� �� �� �� �� �� �� ��� ��          �� �� �� �� �� � �� �� �� �� �� �� ���    �� ��    �� �� �� � �� �� �� �� �� �� �� �� �   ��������    � �� �� �� �� �� �� �� �� �� �� �� �   ��������    � �� �� �� �� �� �� �� �� �� �� �� �   ��������    � �� �� �� �� �� �� �� �� �� �� �� �   ���������   � �� �� �� �� �� �� �� �� �� �� �� �   ���������   � �   � �� �� �� �� �� �� �� �� �� �   ���������      � �� �� �� �� �� �� �� �� �� �� �   ���            � �� �� �� �� �� �� �� �� �� �� �                  � �� �� �� �� �� �� �� �� �                        � �� �� �� �� �� �� �� �� �� �                  � �� �� �� �� �� �� �� �� �� �� �   ���         � �� �� �� �� �� �� �� �� �� �� �� �         � �OnClicksSpeedButton1ClickSkinData.SkinSectionSPEEDBUTTON  TShapeSelectedPanelLeft� TopWidth� HeightEBrush.ColorclGreen	Pen.StylepsInsideFrame  TsBitBtnsBitBtn1LeftTop`WidthEHeightCaptionOKDefault	TabOrderOnClicksBitBtn1ClickSkinData.SkinSectionBUTTON	ShowFocus  TsBitBtnsBitBtn2LeftMTop`WidthEHeightCancel	CaptionCancelModalResultTabOrder	OnClicksBitBtn2ClickSkinData.SkinSectionBUTTON	ShowFocus  TsPanel
+ColorPanelLeft� TopWidthHeight
+BevelOuterbvNoneCaption Ctl3DParentCtl3DTabOrderTabStop	OnMouseDownColorPanelMouseDownOnMouseMoveColorPanelMouseMove	OnMouseUpColorPanelMouseUpSkinData.SkinSectionCHECKBOXOnPaintColorPanelPaint  TsPanel	GradPanelLeft�TopWidthHeight
+BevelOuterbvNoneCaption Ctl3DParentCtl3DTabOrderTabStop	OnMouseDownGradPanelMouseDownOnMouseMoveGradPanelMouseMove	OnMouseUpGradPanelMouseUpSkinData.SkinSectionCHECKBOXOnPaintGradPanelPaint  TsCurrencyEditsREditLeft�TopWidth!Height	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesREditChangeBoundLabel.Active	BoundLabel.CaptionRed :BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  TsCurrencyEditsGEditLeft�Top,Width!Height	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesREditChangeBoundLabel.Active	BoundLabel.CaptionGreen :BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  TsCurrencyEditsBEditLeft�TopDWidth!Height	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesREditChangeBoundLabel.Active	BoundLabel.CaptionBlue :BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  TsBitBtnsBitBtn3Left� Top`Width#HeightCaptionAdd to custom colors setTabOrderOnClicksBitBtn3ClickSkinData.SkinSectionBUTTON	ShowFocus  TsBitBtnsBitBtn4LeftTopWidth� HeightCaptionDefine colorsEnabledTabOrderOnClicksBitBtn4ClickSkinData.SkinSectionBUTTON	ShowFocus  TsCurrencyEditsHEditLeft�TopWidth!Height	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesHEditChangeBoundLabel.Active	BoundLabel.CaptionH :BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  TsCurrencyEditsSEditLeft�Top,Width!Height	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesHEditChangeBoundLabel.Active	BoundLabel.CaptionS :BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  TsCurrencyEditsVEditLeft�TopDWidth!Height	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesHEditChangeBoundLabel.Active	BoundLabel.CaptionB :BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  TsColorsPanelMainPalLeftTopWidth� Height� 
+BevelOuterbvNoneCaption TabOrderTabStop	
+OnDblClickMainPalDblClickSkinData.SkinSectionCHECKBOXColCountColors.Strings8080FF80FFFF80FF8080FF00FFFF80FF8000C080FFFF80FF0000FF00FFFF00FF8040FF00FFFF00C08000C08080FF00FF4040804080FF00FF00808000804000FF80804000808000FF0000800080FF008000408000FF0000A00000800080FF0080000040004080004000004040800000400000400040800040000000008080408080808080808040C0C0C0400040FFFFFF RowCountOnChangeMainPalChange  TsColorsPanelAddPalLeftTop� Width� Height;
+BevelOuterbvNoneCaption TabOrderTabStop	
+OnDblClickAddPalDblClickSkinData.SkinSectionCHECKBOXColCountColors.StringsFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF OnChangeMainPalChange  TsCurrencyEditsEditDecimalLeft� TopCWidthFHeight	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChangesEditDecimalChangeBoundLabel.Active	BoundLabel.Caption
+Decimal - BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.GrayedDecimalPlaces DisplayFormat0  
+TsMaskEditsEditHexLeft� Top.WidthFHeightCharCaseecUpperCaseColorclWhiteEditMask
+AAAAAA;1; Font.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height�	Font.NameTahoma
+Font.Style 	MaxLength
+ParentFontTabOrder Text      OnChangesEditHexChange
+OnKeyPresssEditHexKeyPressBoundLabel.Active	BoundLabel.CaptionHex - BoundLabel.Indent BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDIT  TsBitBtnsBitBtn5Left� Top`WidthEHeightCaptionHelpTabOrder
+OnClicksBitBtn5ClickSkinData.SkinSectionBUTTON	ShowFocus  TsSkinProvidersSkinProvider1CaptionAlignmenttaCenterSkinData.SkinSectionDIALOG
+ScreenSnap	ShowAppIconTitleButtons Left@Top    TPF0TsPopupCalendarsPopupCalendarTag�Left TopBorderStylebsNoneCaptionMgnClientHeight� ClientWidth� Color	clBtnFaceFont.CharsetDEFAULT_CHARSET
+Font.ColorclWindowTextFont.Height�	Font.NameTahoma
+Font.Style 
+KeyPreview	OldCreateOrder	ScaledOnClose	FormCloseOnDeactivateFormDeactivateOnShowFormShowPixelsPerInch`
+TextHeight TsMonthCalendarsMonthCalendar1Left Top Width� Height� AlignalClient
+BevelWidthBorderWidthCaption TabOrder SkinData.SkinSectionPANEL  
+TPopupMenu
+PopupMenu1Left� Top 	TMenuItemN1Caption&CopyShortCut-@  	TMenuItemN2Caption&PasteShortCut-   	TMenuItemOK1CaptionOKShortCutVisible  	TMenuItemCancel1CaptionCancelShortCutVisible     TPF0	TTipsFormTipsFormLeft�ToprBorderIconsbiSystemMenu BorderStylebsDialogClientHeight�ClientWidth,Color	clBtnFaceFont.CharsetDEFAULT_CHARSET
+Font.ColorclWindowTextFont.Height�	Font.NameTahoma
+Font.Style 	FormStylefsStayOnTopOldCreateOrderPositionpoScreenCenterOnCloseQueryFormCloseQueryOnCreate
+FormCreateOnShowFormShowPixelsPerInch`
+TextHeight TWebBrowserTipsWBLeft Top Width,Height�AlignalClientTabOrder OnBeforeNavigate2TipsWBBeforeNavigate2OnNewWindow2TipsWBNewWindow2OnDocumentCompleteTipsWBDocumentCompleteControlData
+�   L     O(                          L              ��W s5��i +.b       L        �      F�                                                            TApplicationEventsApplicationEvents	OnMessageApplicationEventsMessageLeftXTop  TTimerTimer_loginEnabledInterval�OnTimerTimer_loginTimerLeft� Top    TPF0TWebFormWebFormLeftkTop�BorderIconsbiSystemMenu
+biMaximize BorderStylebsDialogCaption   Qu�HrClientHeight� ClientWidth3Color	clBtnFaceFont.CharsetGB2312_CHARSET
+Font.ColorclWindowTextFont.Height�	Font.NameDefault
+Font.Style 	FormStylefsStayOnTopOldCreateOrderPositionpoScreenCenterOnCloseQueryFormCloseQueryPixelsPerInch`
+TextHeight TButtonOpenBtnLeftFTop{WidthKHeightCaption   nx�[Default	TabOrder OnClickOpenBtnClick  TButtonCloseBtnLeft� Top{WidthKHeightCancel	Caption   �S�mTabOrderOnClickCloseBtnClick  TsPanel
+VCodePanelLeft<TopWidth� HeightaTabOrderSkinData.SkinSectionPANEL
+DesignSize� a  TsLabelVCodeLLeft
+TopHWidth0HeightCaption   ����x�  TsLabelNOVLeft9TopWidthHHeightCaption   ����x���S-N  TsLabelChangeVLeft� TopHWidthHeightCursorcrHandPointCaption   ͑ՋEnabled
+ParentFontOnClickChangeVClickFont.CharsetDEFAULT_CHARSET
+Font.ColorclBlueFont.Height�	Font.NameDefault
+Font.StylefsBoldfsUnderline   TImageVCodeImgLeftTopWidth� Height7CursorcrHandPointAnchorsakLeftakTopakRightakBottom Enabled  TsEditVCodeEdtLeft<TopDWidthAHeightCharCaseecUpperCaseEnabledFont.CharsetGB2312_CHARSET
+Font.ColorclWindowTextFont.Height�	Font.NameDefault
+Font.StylefsBold 
+ParentFontTabOrder SkinData.SkinSectionBUTTONBoundLabel.Indent BoundLabel.Font.CharsetDEFAULT_CHARSETBoundLabel.Font.ColorclWindowTextBoundLabel.Font.Height�BoundLabel.Font.NameTahomaBoundLabel.Font.Style BoundLabel.LayoutsclLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	             @   4         @   4         @   4         @   4         @   4         @   4         @   4         @   4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   "
+
+===== TPF0 @ 00960EC0 (ends +1600) =====
+TPathDialogForm (PathDialogForm)
+Left  = int16=434
+Top  = int16=310
+Caption  = str"Select directory"
+ClientHeight  = int16=415
+ClientWidth  = int16=370
+Color  = sym"clBtnFace"
+Constraints.MinHeight  = int16=415
+Constraints.MinWidth  = int16=370
+OldCreateOrder  = False
+Position  = sym"poScreenCenter"
+Scaled  = False
+PixelsPerInch  = int8=96
+TextHeight  = int8=13
+  TsLabel (sLabel1)
+  Left  = int8=18
+  Top  = int8=3
+  Width  = int8=3
+  Height  = int8=13
+  TsBitBtn (sBitBtn1)
+  Left  = int16=204
+  Top  = int16=376
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = str"OK"
+  Default  = False
+  ModalResult  = int8=1
+  TabOrder  = int8=1
+  OnClick  = sym"sBitBtn1Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsBitBtn (sBitBtn2)
+  Left  = int16=281
+  Top  = int16=376
+  Width  = int8=75
+  Height  = int8=25
+  Cancel  = False
+  Caption  = str"Cancel"
+  ModalResult  = int8=2
+  TabOrder  = int8=2
+  OnClick  = sym"sBitBtn2Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsBitBtn (sBitBtn3)
+  Left  = int8=19
+  Top  = int16=376
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = str"Create"
+  Enabled  = True
+  TabOrder  = int8=3
+  OnClick  = sym"sBitBtn3Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsShellTreeView (sShellTreeView1)
+  Left  = int8=15
+  Top  = int8=20
+  Width  = int16=345
+  Height  = int16=349
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  Indent  = int8=19
+  ParentFont  = True
+  ShowRoot  = True
+  TabOrder  = int8=0
+  OnChange  = sym"sShellTreeView1Change"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str" "
+  BoundLabel.Indent  = int8=4
+  BoundLabel.Layout  = sym"sclTopLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  ObjectTypes  = set{otFolders,otHidden}
+  Root  = str"rfDesktop"
+  UseShellImages  = False
+  AutoRefresh  = True
+  ShowExt  = sym"seSystem"
+  TsScrollBox (sScrollBox1)
+  Left  = int8=15
+  Top  = int8=20
+  Width  = int8=101
+  Height  = int16=349
+  VertScrollBar.Tracking  = False
+  TabOrder  = int8=4
+  Visible  = True
+  SkinData.SkinSection  = str"BAR"
+  TsSkinProvider (sSkinProvider1)
+  SkinData.SkinSection  = str"DIALOG"
+  GripMode  = sym"gmRightBottom"
+  ShowAppIcon  = True
+  TitleButtons  = coll(0)
+  Left  = int16=219
+  Top  = int16=168
+  TsAlphaImageList (ImageList1)
+  ShareImages  = False
+  Left  = int16=187
+  Top  = int16=168
+
+===== TPF0 @ 00961500 (ends +11763) =====
+TRzFrmCustomizeToolbar (RzFrmCustomizeToolbar)
+Left  = int16=258
+Top  = int8=114
+BorderIcons  = set{biSystemMenu}
+BorderStyle  = sym"bsDialog"
+Caption  = str"Customize Toolbar"
+ClientHeight  = int16=280
+ClientWidth  = int16=337
+Color  = sym"clBtnFace"
+Font.Charset  = sym"DEFAULT_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=245
+Font.Name  = str"Verdana"
+Font.Style  = set{}
+OldCreateOrder  = False
+ShowHint  = False
+OnCreate  = sym"FormCreate"
+PixelsPerInch  = int8=96
+TextHeight  = int8=13
+  TSpeedButton (BtnSpacer)
+  Left  = int16=359
+  Top  = int16=227
+  Width  = int8=25
+  Height  = int8=25
+  Hint  = str"Add a Spacer"
+  Flat  = False
+  Glyph.Data  = blob(1594)
+  NumGlyphs  = int8=2
+  Transparent  = True
+  Visible  = True
+  TSpeedButton (BtnGrooveSpacer)
+  Left  = int16=384
+  Top  = int16=227
+  Width  = int8=25
+  Height  = int8=25
+  Hint  = str"Add a Grooved Spacer"
+  Flat  = False
+  Glyph.Data  = blob(1594)
+  NumGlyphs  = int8=2
+  Transparent  = True
+  Visible  = True
+  TRzLabel (LblHint)
+  Left  = int8=8
+  Top  = int8=8
+  Width  = int8=38
+  Height  = int8=13
+  Caption  = str"LblHint"
+  TRzLabel (LblTextOptions)
+  Left  = int8=8
+  Top  = int16=236
+  Width  = int8=84
+  Height  = int8=13
+  Caption  = str"LblTextOptions"
+  TRzButton (BtnClose)
+  Left  = int16=244
+  Top  = int8=24
+  Width  = int8=85
+  ModalResult  = int8=1
+  Caption  = str"Close"
+  Color  = mk04@19B4D6
+  ôð HotTrack	TabOrder  TRzCheckListLstControlsLeftTopWidthá HeightÍ OnChangeLstControlsChangeDragModedmAutomatic
+ItemHeightTabOrder OnClickLstControlsClick
+OnDragDropLstControlsDragDrop
+OnDragOverLstControlsDragO  = mk76@19B5CC
+  r
+OnDrawItemListBoxDrawItem	OnEndDragLstControlsEndDragOnMouseDownLstControlsMouseDown  TRzCo  = mk6D@19B633
+  oBoxCbxTextOptionsLeftTopü Widthá HeightStylecsDropDownList
+ItemHeightTabOrder  = mk4F@19B697
+  ClickCbxTextOptionsClick  	TRzButton	BtnMoveUpLeftô TopTWidthUCaptionMoveUpColorôôð HotTrack	Ta  = mk62@19B707
+  rderOnClickBtnMoveUpClick  	TRzButtonBtnMoveDownLeftô ToptWidthUCa  = mk70@19B758
+  ionMoveDownColorôôð HotTrack	TabOrderOnClickBtnMoveDownClick  TTimerTimer1EnabledIntervaldOnTimer  = set{?54}
+  imer1TimerLeft Topà    TPF0
+TsCalcForm	sCalcFormTagLeftÈTopBorderSty  = mk6C@19B824
+  bsNoneCaption
+CalculatorClientHeight¬ ClientWidthÖ Color	clBtnFace
+KeyPreview	Positionpo  = mk4D@19B88B
+  inFormCenterScaledShowHintOnCreate
+FormCreateOnDeactivateFormDeactivate
+OnKeyPressForm  = mk4B@19B8EE
+  yPressOnShowFormShow TsPanel
+FMainPanelLeft Top WidthÖ Height¬ AlignalClientBorderWid  = mk74@19B955
+  BorderStylebsSingleCtl3DParentCtl3D	PopupMenu
+PopupMenu1TabOrder SkinData.SkinSectionPANE  = mk4C@19B9BF
+    TsPanel (FCalculatorPanel)
+    Left  = int8=3
+    Top  = int8=25
+    Width  = int16=206
+    Height  = int16=142
+    Align  = sym"alBottom"
+    BevelOuter  = sym"bvNone"
+    BorderWidth  = int8=4
+    Caption  = str" "
+    TabOrder  = int8=0
+    SkinData.SkinSection  = str"PANEL"
+      TsSpeedButton (sSpeedButton1)
+      Left  = int8=89
+      Top  = int8=29
+      Width  = int8=55
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"<-"
+      Spacing  = int8=0
+      OnClick  = sym"sSpeedButton1Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton2)
+      Left  = int16=146
+      Top  = int8=29
+      Width  = int8=55
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"C"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton2Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton3)
+      Left  = int8=5
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MC"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton3Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton4)
+      Tag  = int8=7
+      Left  = int8=38
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"7"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton5)
+      Tag  = int8=8
+      Left  = int8=71
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"8"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton6)
+      Tag  = int8=9
+      Left  = int8=104
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"9"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton7)
+      Left  = int16=137
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"/"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton7Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton8)
+      Left  = int16=170
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"sqrt"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton8Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton9)
+      Left  = int8=5
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MR"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton9Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton10)
+      Tag  = int8=4
+      Left  = int8=38
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"4"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton11)
+      Tag  = int8=5
+      Left  = int8=71
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"5"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton12)
+      Tag  = int8=6
+      Left  = int8=104
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"6"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton13)
+      Left  = int16=137
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"*"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton13Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton14)
+      Left  = int16=170
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"%"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton14Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton15)
+      Left  = int8=5
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MS"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton15Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton16)
+      Tag  = int8=1
+      Left  = int8=38
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"1"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton17)
+      Tag  = int8=2
+      Left  = int8=71
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"2"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton18)
+      Tag  = int8=3
+      Left  = int8=104
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"3"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton19)
+      Left  = int16=137
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"-"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton19Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton20)
+      Left  = int16=170
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"1/%"
+      Spacing  = int8=3
+      Visible  = True
+      OnClick  = sym"sSpeedButton20Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton21)
+      Left  = int8=5
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MP"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton21Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton22)
+      Left  = int8=38
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"0"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton23)
+      Left  = int8=71
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"±"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton23Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton24)
+      Left  = int8=104
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"."
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton24Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton25)
+      Left  = int16=137
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"+"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton25Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton26)
+      Left  = int16=170
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"="
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton26Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsPanel (FCalcPanel)
+      Left  = int8=5
+      Top  = int8=29
+      Width  = int8=81
+      Height  = int8=19
+      BevelOuter  = sym"bvLowered"
+      Caption  = str" "
+      TabOrder  = int8=0
+      SkinData.SkinSection  = str"PANEL"
+      TsPanel (FDisplayPanel)
+      Left  = int8=4
+      Top  = int8=4
+      Width  = int16=198
+      Height  = int8=20
+      Align  = sym"alTop"
+      Alignment  = sym"taRightJustify"
+      Caption  = str"0 "
+      Color  = sym"clWhite"
+      Ctl3D  = False
+      BorderStyle  = sym"bsSingle"
+      ParentCtl3D  = True
+      BevelOuter  = sym"bvNone"
+
+===== TPF0 @ 009627EC (ends +6919) =====
+TsCalcForm (sCalcForm)
+Tag  = int8=158
+Left  = int16=456
+Top  = int16=384
+BorderStyle  = sym"bsNone"
+Caption  = str"Calculator"
+ClientHeight  = int16=172
+ClientWidth  = int16=214
+Color  = sym"clBtnFace"
+KeyPreview  = False
+Position  = sym"poMainFormCenter"
+Scaled  = True
+ShowHint  = True
+OnCreate  = sym"FormCreate"
+OnDeactivate  = sym"FormDeactivate"
+OnKeyPress  = sym"FormKeyPress"
+OnShow  = sym"FormShow"
+  TsPanel (FMainPanel)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=214
+  Height  = int16=172
+  Align  = sym"alClient"
+  BorderWidth  = int8=2
+  BorderStyle  = sym"bsSingle"
+  Ctl3D  = True
+  ParentCtl3D  = True
+  PopupMenu  = sym"PopupMenu1"
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PANEL"
+    TsPanel (FCalculatorPanel)
+    Left  = int8=3
+    Top  = int8=25
+    Width  = int16=206
+    Height  = int16=142
+    Align  = sym"alBottom"
+    BevelOuter  = sym"bvNone"
+    BorderWidth  = int8=4
+    Caption  = str" "
+    TabOrder  = int8=0
+    SkinData.SkinSection  = str"PANEL"
+      TsSpeedButton (sSpeedButton1)
+      Left  = int8=89
+      Top  = int8=29
+      Width  = int8=55
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"<-"
+      Spacing  = int8=0
+      OnClick  = sym"sSpeedButton1Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton2)
+      Left  = int16=146
+      Top  = int8=29
+      Width  = int8=55
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"C"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton2Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton3)
+      Left  = int8=5
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MC"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton3Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton4)
+      Tag  = int8=7
+      Left  = int8=38
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"7"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton5)
+      Tag  = int8=8
+      Left  = int8=71
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"8"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton6)
+      Tag  = int8=9
+      Left  = int8=104
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"9"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton7)
+      Left  = int16=137
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"/"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton7Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton8)
+      Left  = int16=170
+      Top  = int8=51
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"sqrt"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton8Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton9)
+      Left  = int8=5
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MR"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton9Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton10)
+      Tag  = int8=4
+      Left  = int8=38
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"4"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton11)
+      Tag  = int8=5
+      Left  = int8=71
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"5"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton12)
+      Tag  = int8=6
+      Left  = int8=104
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"6"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton13)
+      Left  = int16=137
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"*"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton13Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton14)
+      Left  = int16=170
+      Top  = int8=73
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"%"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton14Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton15)
+      Left  = int8=5
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MS"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton15Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton16)
+      Tag  = int8=1
+      Left  = int8=38
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"1"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton17)
+      Tag  = int8=2
+      Left  = int8=71
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"2"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton18)
+      Tag  = int8=3
+      Left  = int8=104
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"3"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton19)
+      Left  = int16=137
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"-"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton19Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton20)
+      Left  = int16=170
+      Top  = int8=95
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"1/%"
+      Spacing  = int8=3
+      Visible  = True
+      OnClick  = sym"sSpeedButton20Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton21)
+      Left  = int8=5
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"MP"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton21Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton22)
+      Left  = int8=38
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"0"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton22Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton23)
+      Left  = int8=71
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = wide"±"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton23Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton24)
+      Left  = int8=104
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"."
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton24Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton25)
+      Left  = int16=137
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"+"
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton25Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sSpeedButton26)
+      Left  = int16=170
+      Top  = int8=117
+      Width  = int8=31
+      Height  = int8=20
+      Cursor  = sym"crHandPoint"
+      Caption  = str"="
+      Spacing  = int8=3
+      OnClick  = sym"sSpeedButton26Click"
+      SkinData.SkinSection  = str"SPEEDBUTTON_SMALL"
+      DisabledGlyphKind  = set{}
+      TsPanel (FCalcPanel)
+      Left  = int8=5
+      Top  = int8=29
+      Width  = int8=81
+      Height  = int8=19
+      BevelOuter  = sym"bvLowered"
+      Caption  = str" "
+      TabOrder  = int8=0
+      SkinData.SkinSection  = str"PANEL"
+      TsPanel (FDisplayPanel)
+      Left  = int8=4
+      Top  = int8=4
+      Width  = int16=198
+      Height  = int8=20
+      Align  = sym"alTop"
+      Alignment  = sym"taRightJustify"
+      Caption  = str"0 "
+      Color  = sym"clWhite"
+      Ctl3D  = False
+      BorderStyle  = sym"bsSingle"
+      ParentCtl3D  = True
+      BevelOuter  = sym"bvNone"
+      BorderWidth  = int8=3
+      PopupMenu  = sym"PopupMenu1"
+      TabOrder  = int8=1
+      SkinData.SkinSection  = str"EDIT"
+    TsDragBar (sDragBar1)
+    Left  = int8=3
+    Top  = int8=3
+    Width  = int16=206
+    Height  = int8=20
+    Cursor  = sym"crHandPoint"
+    Caption  = str"Calculator"
+    TabOrder  = int8=1
+    SkinData.SkinSection  = str"DRAGBAR"
+    DraggedControl  = sym"Owner"
+      TsSpeedButton (sToolButton3)
+      Left  = int16=172
+      Top  = int8=1
+      Width  = int8=16
+      Height  = int8=18
+      Cursor  = sym"crHandPoint"
+      Align  = sym"alRight"
+      Caption  = str"_"
+      Spacing  = int8=3
+      OnClick  = sym"sToolButton3Click"
+      SkinData.SkinSection  = str"TOOLBUTTON"
+      DisabledGlyphKind  = set{}
+      TsSpeedButton (sToolButton1)
+      Left  = int16=188
+      Top  = int8=1
+      Width  = int8=17
+      Height  = int8=18
+      Cursor  = sym"crHandPoint"
+      Align  = sym"alRight"
+      Caption  = str"X"
+      Spacing  = int8=3
+      OnClick  = sym"sToolButton1Click"
+      SkinData.SkinSection  = str"TOOLBUTTON"
+      DisabledGlyphKind  = set{}
+  TPopupMenu (PopupMenu1)
+  OnPopup  = sym"PopupMenu1Popup"
+  Left  = int16=153
+
+===== TPF0 @ 009642F4 (ends +8156) =====
+TsColorDialogForm (sColorDialogForm)
+Left  = int16=349
+Top  = int16=356
+BorderIcons  = set{biSystemMenu,biMinimize}
+BorderStyle  = sym"bsSingle"
+Caption  = str"Color"
+ClientHeight  = int16=385
+ClientWidth  = int16=532
+Color  = sym"clBtnFace"
+Constraints.MaxHeight  = int16=416
+Constraints.MaxWidth  = int16=545
+Constraints.MinHeight  = int16=413
+Constraints.MinWidth  = int16=235
+ParentFont  = False
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCreate  = sym"FormCreate"
+OnDestroy  = sym"FormDestroy"
+OnMouseDown  = sym"FormMouseDown"
+OnMouseMove  = sym"FormMouseMove"
+OnMouseUp  = sym"FormMouseUp"
+OnPaint  = sym"FormPaint"
+OnShow  = sym"FormShow"
+Scaled  = False
+PixelsPerInch  = int8=96
+TextHeight  = int8=13
+  TsLabel (sLabel1)
+  Left  = int8=8
+  Top  = int8=8
+  Width  = int8=66
+  Height  = int8=13
+  Caption  = str"Main palette :"
+  TsLabel (sLabel2)
+  Left  = int8=8
+  Top  = int16=192
+  Width  = int8=85
+  Height  = int8=13
+  Caption  = str"Additional colors :"
+  TsLabel (sLabel4)
+  Left  = int16=430
+  Top  = int16=276
+  Width  = int8=6
+  Height  = int8=13
+  Caption  = str"o"
+  TsLabel (sLabel5)
+  Left  = int16=429
+  Top  = int16=304
+  Width  = int8=11
+  Height  = int8=13
+  Caption  = str"%"
+  TsLabel (sLabel6)
+  Left  = int16=429
+  Top  = int16=328
+  Width  = int8=11
+  Height  = int8=13
+  Caption  = str"%"
+  TsSpeedButton (sSpeedButton1)
+  Left  = int8=20
+  Top  = int16=308
+  Width  = int8=37
+  Height  = int8=33
+  Flat  = False
+  Glyph.Data  = blob(778)
+  OnClick  = sym"sSpeedButton1Click"
+  SkinData.SkinSection  = str"SPEEDBUTTON"
+  TShape (SelectedPanel)
+  Left  = int16=234
+  Top  = int16=276
+  Width  = int16=131
+  Height  = int8=69
+  Brush.Color  = sym"clGreen"
+  Pen.Style  = sym"psInsideFrame"
+  TsBitBtn (sBitBtn1)
+  Left  = int8=7
+  Top  = int16=352
+  Width  = int8=69
+  Height  = int8=25
+  Caption  = str"OK"
+  Default  = False
+  TabOrder  = int8=8
+  OnClick  = sym"sBitBtn1Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsBitBtn (sBitBtn2)
+  Left  = int8=77
+  Top  = int16=352
+  Width  = int8=69
+  Height  = int8=25
+  Cancel  = False
+  Caption  = str"Cancel"
+  ModalResult  = int8=2
+  TabOrder  = int8=9
+  OnClick  = sym"sBitBtn2Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsPanel (ColorPanel)
+  Left  = int16=234
+  Top  = int8=8
+  Width  = int16=260
+  Height  = int16=260
+  BevelOuter  = sym"bvNone"
+  Caption  = str" "
+  Ctl3D  = True
+  ParentCtl3D  = True
+  TabOrder  = int8=15
+  TabStop  = False
+  OnMouseDown  = sym"ColorPanelMouseDown"
+  OnMouseMove  = sym"ColorPanelMouseMove"
+  OnMouseUp  = sym"ColorPanelMouseUp"
+  SkinData.SkinSection  = str"CHECKBOX"
+  OnPaint  = sym"ColorPanelPaint"
+  TsPanel (GradPanel)
+  Left  = int16=502
+  Top  = int8=8
+  Width  = int8=20
+  Height  = int16=260
+  BevelOuter  = sym"bvNone"
+  Caption  = str" "
+  Ctl3D  = True
+  ParentCtl3D  = True
+  TabOrder  = int8=16
+  TabStop  = False
+  OnMouseDown  = sym"GradPanelMouseDown"
+  OnMouseMove  = sym"GradPanelMouseMove"
+  OnMouseUp  = sym"GradPanelMouseUp"
+  SkinData.SkinSection  = str"CHECKBOX"
+  OnPaint  = sym"GradPanelPaint"
+  TsCurrencyEdit (sREdit)
+  Left  = int16=494
+  Top  = int16=276
+  Width  = int8=33
+  Height  = int8=19
+  Alignment  = sym"taLeftJustify"
+  AutoSize  = True
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=5
+  OnChange  = sym"sREditChange"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str"Red :"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  GlyphMode.Blend  = int8=0
+  GlyphMode.Grayed  = True
+  DecimalPlaces  = int8=0
+  DisplayFormat  = str"0"
+  TsCurrencyEdit (sGEdit)
+  Left  = int16=494
+  Top  = int16=300
+  Width  = int8=33
+  Height  = int8=19
+  Alignment  = sym"taLeftJustify"
+  AutoSize  = True
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=6
+  OnChange  = sym"sREditChange"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str"Green :"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  GlyphMode.Blend  = int8=0
+  GlyphMode.Grayed  = True
+  DecimalPlaces  = int8=0
+  DisplayFormat  = str"0"
+  TsCurrencyEdit (sBEdit)
+  Left  = int16=494
+  Top  = int16=324
+  Width  = int8=33
+  Height  = int8=19
+  Alignment  = sym"taLeftJustify"
+  AutoSize  = True
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=7
+  OnChange  = sym"sREditChange"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str"Blue :"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  GlyphMode.Blend  = int8=0
+  GlyphMode.Grayed  = True
+  DecimalPlaces  = int8=0
+  DisplayFormat  = str"0"
+  TsBitBtn (sBitBtn3)
+  Left  = int16=236
+  Top  = int16=352
+  Width  = int16=291
+  Height  = int8=25
+  Caption  = str"Add to custom colors set"
+  TabOrder  = int8=11
+  OnClick  = sym"sBitBtn3Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsBitBtn (sBitBtn4)
+  Left  = int8=8
+  Top  = int16=268
+  Width  = int16=209
+  Height  = int8=25
+  Caption  = str"Define colors"
+  Enabled  = True
+  TabOrder  = int8=12
+  OnClick  = sym"sBitBtn4Click"
+  SkinData.SkinSection  = str"BUTTON"
+  ShowFocus  = True
+  TsCurrencyEdit (sHEdit)
+  Left  = int16=394
+  Top  = int16=276
+  Width  = int8=33
+  Height  = int8=19
+  Alignment  = sym"taLeftJustify"
+  AutoSize  = True
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=2
+  OnChange  = sym"sHEditChange"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str"H :"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  GlyphMode.Blend  = int8=0
+  GlyphMode.Grayed  = True
+  DecimalPlaces  = int8=0
+  DisplayFormat  = str"0"
+  TsCurrencyEdit (sSEdit)
+  Left  = int16=394
+  Top  = int16=300
+  Width  = int8=33
+  Height  = int8=19
+  Alignment  = sym"taLeftJustify"
+  AutoSize  = True
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=3
+  OnChange  = sym"sHEditChange"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str"S :"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  GlyphMode.Blend  = int8=0
+  GlyphMode.Grayed  = True
+  DecimalPlaces  = int8=0
+  DisplayFormat  = str"0"
+  TsCurrencyEdit (sVEdit)
+  Left  = int16=394
+  Top  = int16=324
+  Width  = int8=33
+  Height  = int8=19
+  Alignment  = sym"taLeftJustify"
+  AutoSize  = True
+  Color  = sym"clWhite"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlack"
+  Font.Height  = int8=245
+  Font.Name  = str"Tahoma"
+  Font.Style  = set{}
+  ParentFont  = True
+  TabOrder  = int8=4
+  OnChange  = sym"sHEditChange"
+  BoundLabel.Active  = False
+  BoundLabel.Caption  = str"B :"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
+  SkinData.SkinSection  = str"EDIT"
+  GlyphMode.Blend  = int8=0
+  GlyphMode.Grayed  = True
+  DecimalPlaces  = int8=0
+  DisplayFormat  = str"0"
+  TsColorsPanel (MainPal)
+  Left  = int8=1
+  Top  = int8=21
+  Width  = int16=223
+  Height  = int16=167
+  BevelOuter  = sym"bvNone"
+  Caption  = str" "
+  TabOrder  = int8=13
+  TabStop  = False
+  OnDblClick  = sym"MainPalDblClick"
+  SkinData.SkinSection  = str"CHECKBOX"
+  ColCount  = int8=8
+  Colors.Strings  = mk01@19EAE7
+  8080F  = mk46@19EAEF
+  80FFF  = mk46@19EAF7
+  80FF8  = mk30@19EAFF
+  80FF0  = mk30@19EB07
+  FFFF8  = mk30@19EB0F
+  FF800  = mk30@19EB17
+  C080F  = mk46@19EB1F
+  FF80F  = mk46@19EB27
+  0000F  = mk46@19EB2F
+  00FFF  = mk46@19EB37
+  00FF8  = mk30@19EB3F
+  40FF0  = mk30@19EB47
+  FFFF0  = mk30@19EB4F
+  C0800  = mk30@19EB57
+  C0808  = mk30@19EB5F
+  FF00F  = mk46@19EB67
+  40408  = mk30@19EB6F
+  4080F  = mk46@19EB77
+  00FF0  = mk30@19EB7F
+  80800  = mk30@19EB87
+  80400  = mk30@19EB8F
+  FF808  = mk30@19EB97
+  40008  = mk30@19EB9F
+  8000F  = mk46@19EBA7
+  00008  = mk30@19EBAF
+  0080F  = mk46@19EBB7
+  00800  = mk30@19EBBF
+  40800  = mk30@19EBC7
+  FF000  = mk30@19EBCF
+  A0000  = mk30@19EBD7
+  80008  = mk30@19EBDF
+  FF008  = mk30@19EBE7
+  00004  = mk30@19EBEF
+  00408  = mk30@19EBF7
+  00400  = mk30@19EBFF
+  00404  = mk30@19EC07
+  80000  = mk30@19EC0F
+  40000  = mk30@19EC17
+  40004  = mk30@19EC1F
+  80004  = mk30@19EC27
+  00000  = mk30@19EC2F
+  00808  = mk30@19EC37
+  40808  = mk30@19EC3F
+  80808  = mk30@19EC47
+  80804  = mk30@19EC4F
+  C0C0C  = mk30@19EC57
+  40004  = mk30@19EC5F
+  FFFFF  = mk46@19EC67
+    RowCount ()
+    nChangeMainPalChange  TsColorsPanelAddPalLeftTopÍ Widthß Height;
+B  = mk65@19ECC5
+    elOuterbvNoneCaption TabOrderTabStop	
+OnDblClickAddPalDblClickSkinData.SkinSectionCHECKBOXColCountCo  = mk6C@19ED3D
+    rs.StringsFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF  = mk46@19EDAE
+    FFFFFFFFFFFFFFFFFFFF OnChangeMainPalChange  TsCurrencyEdits  = mk45@19EDF6
+    itDecimalLeft TopCWidthFHeight	AlignmenttaLeftJustifyAutoSizeColorclWhiteFont.Cha  = mk72@19EE5C
+    etDEFAULT_CHARSET
+Font.ColorclBlackFont.Heightõ	Font.NameTahoma
+Font.Style 
+ParentFontTabOrderOnChang  = mk65@19EED1
+    sEditD  = mk65@19EEDA
+    imalChangeBoundLabel.Active	BoundLabel.Caption
+Decimal - BoundLabel.Indent BoundLabel.Layout  = sym"clLeftBoundLabel.MaxWidth BoundLabel.UseSkinColor	SkinData.SkinSectionEDITGlyphMode.Blend GlyphMode.Grayed"
+    Decimal  = mk50@19EFBD
+    aces DisplayFormat0  
+TsMaskEditsEditHexLeft Top.WidthFHeightCharCaseecUpperCaseColorc  = mk6C@19F02B
+    hiteEditMask
+AAAAAA;1; Font.CharsetDEFAULT_CHARSET
+Font.ColorclBlackFont.Height  = int8=245
+    Font.Name  = str"Tahoma"
+    Font.Style  = set{}
+    MaxLength  = int8=6
+    ParentFont  = True
+    TabOrder  = int8=0
+    Text  = str"      "
+    OnChange  = sym"sEditHexChange"
+    OnKeyPress  = sym"sEditHexKeyPress"
+    BoundLabel.Active  = False
+    BoundLabel.Caption  = str"Hex - "
+    BoundLabel.Indent  = int8=0
+    BoundLabel.Layout  = sym"sclLeft"
+    BoundLabel.MaxWidth  = int8=0
+    BoundLabel.UseSkinColor  = False
+    SkinData.SkinSection  = str"EDIT"
+    TsBitBtn (sBitBtn5)
+    Left  = int16=147
+
+===== TPF0 @ 009662D0 (ends +755) =====
+TsPopupCalendar (sPopupCalendar)
+Tag  = int8=158
+Left  = int16=512
+Top  = int16=268
+BorderStyle  = sym"bsNone"
+Caption  = str"Mgn"
+ClientHeight  = int16=132
+ClientWidth  = int16=189
+Color  = sym"clBtnFace"
+Font.Charset  = sym"DEFAULT_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=245
+Font.Name  = str"Tahoma"
+Font.Style  = set{}
+KeyPreview  = False
+OldCreateOrder  = False
+Scaled  = True
+OnClose  = sym"FormClose"
+OnDeactivate  = sym"FormDeactivate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=13
+  TsMonthCalendar (sMonthCalendar1)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=189
+  Height  = int16=132
+  Align  = sym"alClient"
+  BevelWidth  = int8=1
+  BorderWidth  = int8=3
+  Caption  = str" "
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"PANEL"
+  TPopupMenu (PopupMenu1)
+  Left  = int16=153
+  Top  = int8=24
+    TMenuItem (N1)
+    Caption  = str"&Copy"
+    ShortCut  = int16=16429
+    TMenuItem (N2)
+    Caption  = str"&Paste"
+    ShortCut  = int16=8237
+    TMenuItem (OK1)
+    Caption  = str"OK"
+    ShortCut  = int8=13
+    Visible  = True
+    TMenuItem (Cancel1)
+    Caption  = str"Cancel"
+    ShortCut  = int8=27
+    Visible  = True
+
+===== TPF0 @ 009665C4 (ends +935) =====
+TTipsForm (TipsForm)
+Left  = int16=686
+Top  = int16=370
+BorderIcons  = set{biSystemMenu}
+BorderStyle  = sym"bsDialog"
+ClientHeight  = int16=390
+ClientWidth  = int16=300
+Color  = sym"clBtnFace"
+Font.Charset  = sym"DEFAULT_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=245
+Font.Name  = str"Tahoma"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCloseQuery  = sym"FormCloseQuery"
+OnCreate  = sym"FormCreate"
+OnShow  = sym"FormShow"
+PixelsPerInch  = int8=96
+TextHeight  = int8=13
+  TWebBrowser (TipsWB)
+  Left  = int8=0
+  Top  = int8=0
+  Width  = int16=300
+  Height  = int16=390
+  Align  = sym"alClient"
+  TabOrder  = int8=0
+  OnBeforeNavigate2  = sym"TipsWBBeforeNavigate2"
+  OnNewWindow2  = sym"TipsWBNewWindow2"
+  OnDocumentComplete  = sym"TipsWBDocumentComplete"
+  ControlData  = blob(156)
+  TApplicationEvents (ApplicationEvents)
+  OnMessage  = sym"ApplicationEventsMessage"
+  Left  = int8=88
+  Top  = int8=24
+  TTimer (Timer_login)
+  Enabled  = True
+  Interval  = int16=500
+  OnTimer  = sym"Timer_loginTimer"
+  Left  = int16=224
+  Top  = int8=24
+
+===== TPF0 @ 0096696C (ends +1696) =====
+TWebForm (WebForm)
+Left  = int16=619
+Top  = int16=449
+BorderIcons  = set{biSystemMenu,biMaximize}
+BorderStyle  = sym"bsDialog"
+Caption  = wide"网页版"
+ClientHeight  = int16=158
+ClientWidth  = int16=307
+Color  = sym"clBtnFace"
+Font.Charset  = sym"GB2312_CHARSET"
+Font.Color  = sym"clWindowText"
+Font.Height  = int8=244
+Font.Name  = str"Default"
+Font.Style  = set{}
+FormStyle  = sym"fsStayOnTop"
+OldCreateOrder  = True
+Position  = sym"poScreenCenter"
+OnCloseQuery  = sym"FormCloseQuery"
+PixelsPerInch  = int8=96
+TextHeight  = int8=14
+  TButton (OpenBtn)
+  Left  = int8=70
+  Top  = int8=123
+  Width  = int8=75
+  Height  = int8=25
+  Caption  = wide"确定"
+  Default  = False
+  TabOrder  = int8=0
+  OnClick  = sym"OpenBtnClick"
+  TButton (CloseBtn)
+  Left  = int16=158
+  Top  = int8=123
+  Width  = int8=75
+  Height  = int8=25
+  Cancel  = False
+  Caption  = wide"取消"
+  TabOrder  = int8=1
+  OnClick  = sym"CloseBtnClick"
+  TsPanel (VCodePanel)
+  Left  = int8=60
+  Top  = int8=8
+  Width  = int16=185
+  Height  = int8=97
+  TabOrder  = int8=2
+  SkinData.SkinSection  = str"PANEL"
+  DesignSize  = mk01@19FC2A
+  ¹   = mk61@19FC2F
+  TsLabel (VCodeL)
+  Left  = int8=10
+  Top  = int8=72
+  Width  = int8=48
+  Height  = int8=14
+  Caption  = wide"验证码："
+  TsLabel (NOV)
+  Left  = int8=57
+  Top  = int8=29
+  Width  = int8=72
+  Height  = int8=14
+  Caption  = wide"验证码读取中"
+  TsLabel (ChangeV)
+  Left  = int16=136
+  Top  = int8=72
+  Width  = int8=26
+  Height  = int8=14
+  Cursor  = sym"crHandPoint"
+  Caption  = wide"重试"
+  Enabled  = True
+  ParentFont  = True
+  OnClick  = sym"ChangeVClick"
+  Font.Charset  = sym"DEFAULT_CHARSET"
+  Font.Color  = sym"clBlue"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{fsBold,fsUnderline}
+  TImage (VCodeImg)
+  Left  = int8=18
+  Top  = int8=7
+  Width  = int16=150
+  Height  = int8=55
+  Cursor  = sym"crHandPoint"
+  Anchors  = set{akLeft,akTop,akRight,akBottom}
+  Enabled  = True
+  TsEdit (VCodeEdt)
+  Left  = int8=60
+  Top  = int8=68
+  Width  = int8=65
+  Height  = int8=22
+  CharCase  = sym"ecUpperCase"
+  Enabled  = True
+  Font.Charset  = sym"GB2312_CHARSET"
+  Font.Color  = sym"clWindowText"
+  Font.Height  = int8=244
+  Font.Name  = str"Default"
+  Font.Style  = set{fsBold}
+  ParentFont  = True
+  TabOrder  = int8=0
+  SkinData.SkinSection  = str"BUTTON"
+  BoundLabel.Indent  = int8=0
+  BoundLabel.Font.Charset  = sym"DEFAULT_CHARSET"
+  BoundLabel.Font.Color  = sym"clWindowText"
+  BoundLabel.Font.Height  = int8=245
+  BoundLabel.Font.Name  = str"Tahoma"
+  BoundLabel.Font.Style  = set{}
+  BoundLabel.Layout  = sym"sclLeft"
+  BoundLabel.MaxWidth  = int8=0
+  BoundLabel.UseSkinColor  = False
