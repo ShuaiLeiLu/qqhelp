@@ -203,8 +203,8 @@ Windows 主机直接 `Start-Process QQHelper_1547.exe`：主窗体（工具栏 5
 | 5 | TCloseTipsFrm / CloseTipsFrm | 375×125 | QQ农牧餐三合一助手 | "距离自动关机还剩 %d 秒" + 立即关机/取消关机 + Timer 倒计时 |
 | 6 | TTipsForm / TipsForm | 300×390 | — | TipsWB（TWebBrowser 全客户区）+ ApplicationEvents + Timer_login(500ms) |
 | 7 | TWebForm / WebForm | 307×158 | 网页版 | 验证码读取：VCodeImg + VCodeEdt + "验证码读取中"/重试 + 确定/取消 |
-| 8 | TNCOptionForm / NCOptionForm | 675×465 | 农场设置 | 见 §8.10 |
-| 9 | TMCOptionForm / MCOptionForm | 538×575 | 牧场设置 | 见 §8.10 |
+| 8 | TNCOptionForm / NCOptionForm | 675×465 | 农场设置 | 见 §7.10 |
+| 9 | TMCOptionForm / MCOptionForm | 538×575 | 牧场设置 | 见 §7.10 |
 | 10 | TNCShopForm / NCShopForm | 637×457 | 农场商店 | ShopPages：普通种子(NormalViews+NormalBuy)/红钻种子(RedViews)…；列可排序 |
 | 11 | TMCShopForm / MCShopForm | 557×441 | 牧场商店 | WoAnimal 窝养动物(WoAnimalView+WoBuyBtn)/PeAnimal 棚养动物 |
 | 12 | TMyBags / MyBags | 480×405 | 我的背包（农场） | 我的种子(MySeedsViews+全选/反选/卖出/刷新/锁种植/锁出售+总价)/我的鱼苗(Fishes+刷新)/我的工具(ToolsViews+BuyTools)/我的鱼具(FishsToolViews) |
@@ -225,7 +225,7 @@ Windows 主机直接 `Start-Process QQHelper_1547.exe`：主窗体（工具栏 5
 - **NC 页状态栏**：NCTodayExpL/R"经验："（Hint 收获+帮忙，OnClick=NCTodayExpRClick）、NCTodayMoneyL/R"金币："（Hint 收获+偷取）、NCTodayDQL/R"点券："（Hint 收获+偷取）、BBSNCText（TsWebLabel 链接）。
 - **NCBottomLog**：NCLog（TRichEdit，垂直滚动条）= 农场日志。
 - **NCBStatusBar**：NCUserNameL/NCUserName、NCLevelL/NCLevel、NCMoneyL/NCMoney、NCExpText"0/0"、RPTextL/RPText"点券："、isHungryL/isHungry"狗粮："、DogL/Dog"狗狗："、NCLeftInfo。
-- **FarmFishHivePage**（327×287，OnChange=FarmFishHivePageChange）：**FarmPage"菜地"**（FarmList：vsReport、11 列、FarmMenu 右键、排序+自绘 FarmListCustomDrawItem；列=编号/作物名称/等级/季/成熟计时）/ **FarmTimePage"时光"**（FarmTimeList 同构）/ **FishPage"鱼塘"**（Pearl"珍珠："/FishPearl"抽奖倒计时："/NewPoolLvel"等级："/Mussle"珍珠蚌计时：+ **FishList** 列=编号/鱼苗名称/成熟计时）/ 蜂巢页（"蜂巢…倒计时："标签）/ **NC20Page**（TsTabSheet+列表，caption 未恢复 —— 未决）。
+- **FarmFishHivePage**（327×287，OnChange=FarmFishHivePageChange）：**FarmPage"菜地"**（FarmList：vsReport、11 列、FarmMenu 右键、排序+自绘 FarmListCustomDrawItem；列=编号/作物名称/等级/季/成熟计时）/ **FarmTimePage"时光"**（FarmTimeList 同构）/ **FishPage"鱼塘"**（Pearl"珍珠："/FishPearl"抽奖倒计时："/NewPoolLvel"等级："/Mussle"珍珠蚌计时：+ **FishList** 列=编号/鱼苗名称/成熟计时）/ 蜂巢页（"蜂巢…倒计时："标签）/ **NC20Page"常规"**（TsTabSheet+列表；caption 已恢复="常规"）。
 - **MC 页**（松散扫描恢复）：MCTopPanel（MCLoginBtn/MCBag/MCStorage/MCShop/MCOption + 各自 Click）、**MCStartStopBtn"开始工作"**、MCRest/MCRestTimer（休息）、MCRefresh"刷新数据"、**MCFRe Hint"检查小手列表" Caption"检查"**、**MCFriendList（列=昵称/等级/赶产倒计时；Hint"右键菜单更精彩"；OnClick/OnColumnClick/OnCompare/OnCustomDrawItem）**、MCSearch/MCSearchEdt/MCSearchFriendList（好友搜索）、MCScanOver/MCScanProcessBar（扫描进度）、MCExpBar/MCExpText、MCProcessL/MCProcessText、MCLog/MCBottomLog、MCTStatusBar/MCBStatusBar（**操作次数：/在线时间：/服务器时间：/昵称：/金币：/等级：/工资：isWorkOff/猎人：Hunter/牧草：**）、MCLeftInfo/MCRightInfo/MCPanel/MCShowTimeStyle/MCTimer/MCBtn。
 - **TipsPanel/PanelTips**：TipsText"→请稍候←" + TipsProgress（Max=12）—— 启动/同步进度提示。
 
@@ -389,7 +389,7 @@ SpeedLoginList×2（登录账号）、FarmList（菜地：地块/作物/状态/�
 | TRichEdit 日志 + rtf | 日志面板 + 服务端滚动文件（保留 rtf 导出兼容） |
 | TTimer（500ms/N 分钟） | 服务端调度器（node-cron/setInterval）+ WS 推送 |
 | CreateThread 农场/牧场/监控 | worker 队列（每账号：farm-worker/ranch-worker/monitor-worker） |
-| Indy HTTP + OpenSSL | fetch/undici + cookie jar（或代理转发处理 QQ 反爬） |
+| Indy HTTP + OpenSSL | **httpx.ts**（node:http/https + 跟随重定向 + 自带 Agent 绕宿主死代理）+ cookie jar |
 | ADO + Jet MDB（Lands/Animals） | SQLite（同表结构 uId/LandID/sId） |
 | Options/setting/user.dat | SQLite 配置表 / JSON 文件（保留备份+损坏恢复语义） |
 | TWebBrowser（登录/验证码/提示） | 后端无头渲染或前端 iframe + 验证码图片接口 |
@@ -445,7 +445,7 @@ SpeedLoginList×2（登录账号）、FarmList（菜地：地块/作物/状态/�
 | 阶段 | 状态 | 说明 |
 |---|---|---|
 | 逆向分析 + 文档 | ✅ 完成 | 本文档 §1-§11 |
-| 后端骨架 | ✅ 跑通 | express + node:sqlite；accounts/settings/lands/animals/logs；ptlogin2 会话（密码/扫码/快速登录）；CGI 客户端；GameData XML（2125 作物/1149 动物解析成功）；worker 状态机（空闲/工作中/休息中/监控中/罢工）+ 小/大循环 + 防掉线刷新 + 自动关机；SSE 日志流 |
+| 后端骨架 | ✅ 跑通 | express + node:sqlite；accounts/settings/lands/animals/logs；ptlogin2 会话（密码/扫码/快速登录）；CGI 客户端；GameData XML（本地 xml/crop.xml 2125 作物 + xml/animal.xml 1588 动物 主源）；worker 状态机（空闲/工作中/休息中/监控中/罢工）+ 小/大循环 + 防掉线刷新 + 自动关机；SSE 日志流 + 落库持久化 |
 | 前端骨架 | ✅ 跑通 | React+Vite；登录页（普通/扫码/快速）；主面板（农场/牧场页 + 菜地/时光/鱼塘/蜂巢 + 状态栏 + 工具栏 + 日志）；设置页（NC/MC/全局全选项 + 还原默认） |
 | Docker | ✅ 跑通 | 多阶段构建（daocloud 镜像源 `docker.m.daocloud.io/library/node:24-alpine`）；`docker compose up -d` 冒烟 ✓（卷持久化 ✓ health ✓ index 200 ✓） |
 | 右键菜单/托盘/定时器 | ✅ 恢复+部分接线 | §6.3；前端 CtxMenu 组件接 FarmMenu/PastureMenu/SpriteMenu（/action 端点） |
@@ -462,7 +462,8 @@ SpeedLoginList×2（登录账号）、FarmList（菜地：地块/作物/状态/�
 | 视图巡览 | ✅ | 六视图 headless 截图：`_tour_main/_friends/_shop/_bag/_storage/_opts.png`；商店=2125 种+中文名+购买/搜索/分页；设置=原 DFM 默认值全对 |
 | MC 搜索/标题徽标 | ✅ | MCSearchEdt 语义搜索框；document.title = 状态文案 · qq（托盘语义网页化） |
 | 日志持久化 | ✅ | LogHub→db.logs + /log/history + 前端回灌（重启不丢） |
-| 待开发 | ⏳ | ① 真账号 CGI 回包校准 + 名称映射；② 商店/背包接真数据；③ 文案状态机逐条核对；④ 托盘/通知、皮肤切换等桌面特性取舍 |
+| Git 快照 | ✅ | 初始提交 145d889（18.2 MiB；.gitignore 排除 _pylibs/_wheels/_tmp/_decomp/node_modules/dist/日志） |
+| 待开发 | ⏳ | ① 真账号 CGI 回包校准 + encrypt.js 签名参数；② 商店/背包/仓库接真数据；③ 文案状态机逐条核对；④ 托盘/通知、皮肤切换等桌面特性取舍 |
 
 **部署卫生备忘**：宿主 8080 曾被 docker compose 容器占用（旧镜像）导致"路由像是没生效"；重启后端用 cmdline 匹配 `dist/server.js` 杀进程（`Get-Process node` 会误杀 REA MCP server）。
 
