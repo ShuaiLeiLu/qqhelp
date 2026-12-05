@@ -61,3 +61,17 @@ ul.quick li { display: flex; justify-content: space-between; align-items: center
 .sysrow { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .sysrow button, .sysrow a.upd { font-size: 11px; padding: 3px 6px; color: #eee; background: #4c566a; border: 1px solid #5e81ac; border-radius: 3px; text-decoration: none; cursor: pointer; }
 .sysrow .upd { background: #a3be8c; color: #222; font-weight: bold; }
+
+/* 皮肤主题（TsSkinManager c:\Skins 的网页化：默认/暗色） */
+body.dark { background: #20242c; color: #d8dee9; }
+body.dark .side { background: #171b21; }
+body.dark .content .main, body.dark .content .panel, body.dark .content .opts, body.dark .content .login { background: #262b34; border-color: #3b4252; }
+body.dark .toolbar, body.dark .statusbar, body.dark .sysline { background: #2e3440; border-color: #3b4252; color: #d8dee9; }
+body.dark table.grid th { background: #2e3440; }
+body.dark table.grid th, body.dark table.grid td { border-color: #3b4252; }
+body.dark .tabs button, body.dark .subtabs button, body.dark .toolbar button, body.dark .panel .row button, body.dark .opts button { background: #3b4252; color: #d8dee9; border: 1px solid #4c566a; }
+body.dark .tabs button.on, body.dark .subtabs button.on { background: #5e81ac; }
+body.dark .side nav button.on { background: #a3be8c; color: #222; }
+body.dark input, body.dark select { background: #2e3440; color: #d8dee9; border: 1px solid #4c566a; }
+body.dark .msg { color: #bf616a; }
+body.dark .dim { color: #616e88; }
