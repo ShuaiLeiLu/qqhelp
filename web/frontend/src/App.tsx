@@ -636,6 +636,13 @@ function OptionsPanel({ id, options, onSaved }: { id: number; options: Options; 
         <Chk label="安全模式不监控成熟倒计时，防止被检测" value={!!glob.safeMode} onChange={v => setG('safeMode', v)} />
         <Chk label="自动校验服务器时间" value={!!glob.serverTimeSync} onChange={v => setG('serverTimeSync', v)} />
         <Chk label="操作频率保护（防降级）" value={!!glob.antiFreqGuard} onChange={v => setG('antiFreqGuard', v)} />
+        <label className="num">老板键（THotKey，如 Ctrl+Alt+Q）
+          <input type="text" style={{ width: 140 }} value={String(glob.bossKey ?? '')} placeholder="Ctrl+Alt+Q"
+            onChange={e => setG('bossKey', e.target.value || null)} />
+        </label>
+        <label className="num">自动关机秒（CloseTipsFrm）
+          <input type="number" value={Number(glob.autoShutdownSeconds ?? 0)} onChange={e => setG('autoShutdownSeconds', parseInt(e.target.value, 10) || 0)} />
+        </label>
       </fieldset>
 
       <div className="row">
@@ -655,6 +662,25 @@ export default function App() {
   const [showOpts, setShowOpts] = useState(false);
   const [view, setView] = useState<View>('main');
   const [upd, setUpd] = useState<{ current: string; remote: string | null; newer: boolean; message: string; faq: string; bbs: string } | null>(null);
+  const [boss, setBoss] = useState(false);
+
+  // 老板键（THotKeyForm）：匹配修饰键+键值 → 隐藏主内容
+  useEffect(() => {
+    const h = (e: KeyboardEvent) => {
+      const spec = String(detail?.options.global.bossKey ?? '').trim();
+      if (!spec) return;
+      const parts = spec.toLowerCase().split('+').map(s => s.trim()).filter(Boolean);
+      if (!parts.length) return;
+      const key = parts[parts.length - 1];
+      const needCtrl = parts.includes('ctrl'), needAlt = parts.includes('alt'), needShift = parts.includes('shift');
+      if (key.length === 1 && e.key.toLowerCase() !== key) return;
+      if (needCtrl !== e.ctrlKey || needAlt !== e.altKey || needShift !== e.shiftKey) return;
+      if (['control', 'alt', 'shift', 'meta'].includes(key)) return;
+      setBoss(b => !b);
+    };
+    window.addEventListener('keydown', h);
+    return () => window.removeEventListener('keydown', h);
+  }, [detail]);
 
   useEffect(() => { void api.updateCheck().then(setUpd).catch(() => { /* 更新服务器不可达 */ }); }, []);
   useEffect(() => {
@@ -721,15 +747,23 @@ export default function App() {
             document.body.classList.toggle('dark', dark);
             try { localStorage.setItem('qqhelper-skin', dark ? 'dark' : 'light'); } catch { /* ignore */ }
           }}>皮肤</button>
+          <button onClick={() => setBoss(b => !b)}>老板键</button>
           <a className="upd" href={upd?.faq ?? 'http://www.qqhelper.net/faq.html'} target="_blank" rel="noreferrer">问题反馈</a>
           <button onClick={() => location.reload()}>重启助手</button>
           {sel != null && <button onClick={() => void api.system(sel, 'clearStats').then(() => refreshDetail())}>清空昨日统计</button>}
           {sel != null && <button onClick={() => void api.system(sel, 'rest', 300).then(() => refreshDetail())}>休息5分钟</button>}
           {sel != null && <button onClick={() => void api.system(sel, 'monitor').then(() => refreshDetail())}>监控</button>}
         </div>
+        <div className="about">
+          QQ农牧助手 V1.547 ·{' '}
+          <a href="http://www.qqhelper.net" target="_blank" rel="noreferrer">官方网站</a>
+          <br />本软件仅供学习交流之用
+        </div>
       </aside>
       <main className="content">
-        {sel == null || !detail ? (
+        {boss ? (
+          <div className="bosscr">（老板键：主内容已隐藏 —— 再按老板键或点侧栏恢复）</div>
+        ) : sel == null || !detail ? (
           <LoginPage
             accounts={accounts}
             onResume={(a) => { void api.resume(a.id).then(() => { void refreshAccounts(); setSel(a.id); }); }}

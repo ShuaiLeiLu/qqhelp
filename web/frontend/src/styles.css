@@ -75,3 +75,6 @@ body.dark .side nav button.on { background: #a3be8c; color: #222; }
 body.dark input, body.dark select { background: #2e3440; color: #d8dee9; border: 1px solid #4c566a; }
 body.dark .msg { color: #bf616a; }
 body.dark .dim { color: #616e88; }
+.bosscr { display: flex; align-items: center; justify-content: center; min-height: 60vh; color: #888; font-size: 15px; }
+.about { margin-top: 12px; font-size: 10px; color: #8895aa; line-height: 1.6; }
+.about a { color: #a3be8c; }
