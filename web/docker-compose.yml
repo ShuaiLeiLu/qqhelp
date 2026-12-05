@@ -1,0 +1,10 @@
+services:
+  qqhelper:
+    build: .
+    container_name: qqhelper
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/data
+      - ../xml:/xml:ro
+    restart: unless-stopped
