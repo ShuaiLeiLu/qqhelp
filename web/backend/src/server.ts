@@ -6,7 +6,7 @@
  */
 import express from 'express';
 import { join } from 'node:path';
-import { openDb, listAccounts, getAccountById, upsertAccount, loadAllOptions, saveOptions, appendLog, getDb, readLogs } from './db.js';
+import { openDb, listAccounts, getAccountById, upsertAccount, clearAccountCookie, deleteAccount, loadAllOptions, saveOptions, appendLog, getDb, readLogs } from './db.js';
 import { LogHub } from './log.js';
 import { QqSession } from './qq/session.js';
 import { CgiClient } from './qq/cgi.js';
@@ -62,26 +62,32 @@ app.get('/api/accounts', (_req, res) => {
   res.json(listAccounts().map(a => {
     const ctx = workers.get(a.id);
     const st = ctx ? ctx.worker.snapshot() : null;
-    return { ...a, state: st?.state ?? 'idle', stateText: st?.stateText ?? '空闲中', loggedIn: ctx?.session.loggedIn ?? false };
+    const loggedIn = ctx?.session.loggedIn ?? false;
+    return { ...a, state: loggedIn ? (st?.state ?? 'idle') : 'idle', stateText: loggedIn ? (st?.stateText ?? '空闲中') : '未登录', loggedIn };
   }));
 });
 
 app.post('/api/accounts', async (req, res) => {
   const { qq, password, verifycode = '', remember = 0 } = req.body ?? {};
   if (!qq || !password) { res.status(400).json({ error: '需要 qq 与 password' }); return; }
-  const acc = upsertAccount(String(qq), '', remember ? 1 : 0);
-  const ctx = ensureWorker(acc.id, acc.qq, acc.cookie);
-  const r = await ctx.session.loginPassword(String(qq), String(password), String(verifycode));
+  const tempSession = new QqSession({});
+  const r = await tempSession.loginPassword(String(qq), String(password), String(verifycode));
   if (r.ok) {
-    ctx.session.nickname = r.nickname || String(qq);
-    upsertAccount(acc.qq, ctx.session.nickname, remember ? 1 : 0, JSON.stringify(ctx.session.jar));
+    const nick = r.nickname || String(qq);
+    const cookieJson = JSON.stringify(tempSession.jar);
+    const acc = upsertAccount(String(qq), nick, remember ? 1 : 0, cookieJson);
+    const ctx = ensureWorker(acc.id, acc.qq, cookieJson);
+    ctx.session.jar = { ...tempSession.jar };
+    ctx.session.qq = acc.qq;
+    ctx.session.nickname = nick;
+    ctx.session.loggedIn = true;
     logs.push(acc.id, 'system', `登录成功：${acc.qq}`);
     const g = loadAllOptions(acc.id);
     if (g.global.autoWorkAfterLogin) ctx.worker.start();
+    res.json({ account: { ...acc, loggedIn: true }, login: r });
   } else {
-    logs.push(acc.id, 'system', r.message + (r.needCaptcha ? '（请带 verifycode 重试）' : ''));
+    res.json({ account: null, login: r });
   }
-  res.json({ account: acc, login: r });
 });
 
 app.get('/api/accounts/:id', (req, res) => {
@@ -108,8 +114,12 @@ app.post('/api/accounts/:id/start', (req, res) => {
   const id = parseInt(req.params.id, 10);
   const acc = getAccountById(id); if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(id, acc.qq, acc.cookie);
+  if (!ctx.session.loggedIn && Object.keys(ctx.session.jar).length === 0) {
+    res.json({ ok: false, message: '请先登录 QQ 账号后再开始工作', status: ctx.worker.snapshot() });
+    return;
+  }
   ctx.worker.start();
-  res.json({ status: ctx.worker.snapshot() });
+  res.json({ ok: true, status: ctx.worker.snapshot() });
 });
 
 app.post('/api/accounts/:id/stop', (req, res) => {
@@ -117,6 +127,30 @@ app.post('/api/accounts/:id/stop', (req, res) => {
   const ctx = workers.get(id);
   if (ctx) ctx.worker.stop();
   res.json({ status: ctx?.worker.snapshot() ?? null });
+});
+
+app.post('/api/accounts/:id/logout', (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const ctx = workers.get(id);
+  if (ctx) {
+    ctx.worker.stop();
+    ctx.session.jar = {};
+    ctx.session.loggedIn = false;
+    logs.push(id, 'system', '已退出登录');
+  }
+  clearAccountCookie(id);
+  res.json({ ok: true, status: ctx?.worker.snapshot() ?? null });
+});
+
+app.delete('/api/accounts/:id', (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const ctx = workers.get(id);
+  if (ctx) {
+    ctx.worker.stop();
+    workers.delete(id);
+  }
+  deleteAccount(id);
+  res.json({ ok: true });
 });
 
 app.get('/api/accounts/:id/log', (req, res) => {
@@ -186,11 +220,16 @@ app.post('/api/accounts/:id/resume', (req, res) => {
   const acc = getAccountById(id);
   if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(id, acc.qq, acc.cookie);
-  ctx.session.loggedIn = Object.keys(ctx.session.jar).length > 0;
+  const hasCookie = Object.keys(ctx.session.jar).length > 0;
+  ctx.session.loggedIn = hasCookie;
+  if (!hasCookie) {
+    res.json({ ok: false, message: '该账号尚未登录或登录态已过期，请使用密码或扫码登录', account: acc, status: ctx.worker.snapshot() });
+    return;
+  }
   const g = loadAllOptions(id);
   if (g.global.autoWorkAfterLogin) ctx.worker.start();
   logs.push(id, 'system', `快速登录：${acc.qq}`);
-  res.json({ account: acc, status: ctx.worker.snapshot() });
+  res.json({ ok: true, account: acc, status: ctx.worker.snapshot() });
 });
 
 /* ---- 商店 / 背包 / 仓库（TNCShopForm / TMyBags / TMyStorage 的网页对应） ---- */

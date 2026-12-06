@@ -15,6 +15,14 @@ const CHANNEL_LABELS: Record<string, string> = {
   system: '系统',
 };
 
+function formatLogTime(ts: string): string {
+  const d = new Date(ts);
+  if (!Number.isNaN(d.getTime())) {
+    return d.toLocaleTimeString('zh-CN', { hour12: false });
+  }
+  return ts.slice(11, 19) || '--:--:--';
+}
+
 export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
   const linesRef = useRef<LogLine[]>([]);
   const [lines, setLines] = useState<LogLine[]>([]);
@@ -103,6 +111,7 @@ export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
           {drawerState !== 'collapsed' && (
             <div className="mac-hide-xs">
               <SegmentedControl
+                ariaLabel="日志频道过滤"
                 value={channel}
                 onChange={setChannel}
                 options={[
@@ -161,7 +170,7 @@ export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
             const ch = l.channel === 'farm' || l.channel === 'ranch' ? l.channel : 'system';
             return (
               <div key={l.id} className="mac-console-row">
-                <span className="mac-log-ts">{l.ts.slice(11, 19) || '--:--:--'}</span>
+                <span className="mac-log-ts">{formatLogTime(l.ts)}</span>
                 <span className={`mac-log-tag mac-log-tag--${ch}`}>
                   {CHANNEL_LABELS[ch] ?? '系统'}
                 </span>

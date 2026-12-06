@@ -83,6 +83,7 @@ export function FriendsView({ id }: FriendsViewProps) {
     <div className="mac-stage-scroll">
       <div className="mac-subbar">
         <SegmentedControl
+          ariaLabel="好友名单分类"
           value={tab}
           onChange={setTab}
           options={[
@@ -96,7 +97,7 @@ export function FriendsView({ id }: FriendsViewProps) {
         <SearchField
           value={search}
           onChange={setSearch}
-          placeholder="搜索好友（MCSearch）"
+          placeholder="搜索 QQ 号码或好友…"
           style={{ width: 210 }}
         />
       </div>
@@ -208,7 +209,7 @@ export function FriendsView({ id }: FriendsViewProps) {
             <thead>
               <tr>
                 <th style={{ width: 160 }}>QQ 号码</th>
-                <th>快捷操作（WhiteMenu）</th>
+                <th>快捷操作</th>
               </tr>
             </thead>
             <tbody>

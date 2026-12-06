@@ -305,12 +305,8 @@ export function Sidebar({
               >
                 问题反馈
               </a>
-              <a href="http://www.qqhelper.net" target="_blank" rel="noreferrer">
-                官方网站
-              </a>
             </div>
           </div>
-          <div style={{ opacity: 0.78 }}>QQ农牧助手 · 仅供学习交流之用</div>
         </footer>
       </aside>
     </>

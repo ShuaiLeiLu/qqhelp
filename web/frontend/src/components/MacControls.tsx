@@ -40,14 +40,20 @@ export function SegmentedControl<T extends string>({
   value,
   onChange,
   size = 'md',
+  ariaLabel,
 }: {
   options: SegmentOption<T>[];
   value: T;
   onChange: (val: T) => void;
   size?: 'md' | 'lg';
+  ariaLabel?: string;
 }) {
   return (
-    <div className={`mac-segmented ${size === 'lg' ? 'mac-segmented--lg' : ''}`} role="tablist">
+    <div
+      className={`mac-segmented ${size === 'lg' ? 'mac-segmented--lg' : ''}`}
+      role="tablist"
+      aria-label={ariaLabel}
+    >
       {options.map((opt) => (
         <button
           key={opt.value}

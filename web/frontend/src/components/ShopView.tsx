@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api';
 import { IconChevron, IconStore } from './Icons';
 import { EmptyState, SearchField } from './MacControls';
@@ -8,7 +8,8 @@ interface ShopViewProps {
 }
 
 export function ShopView({ id }: ShopViewProps) {
-  const [data, setData] = useState<{ total: number; page: number; rows: Array<Record<string, unknown>> } | null>(null);
+  const [allRows, setAllRows] = useState<Array<Record<string, unknown>>>([]);
+  const [totalCatalog, setTotalCatalog] = useState(0);
   const [page, setPage] = useState(0);
   const [q, setQ] = useState('');
   const [num, setNum] = useState(1);
@@ -21,9 +22,12 @@ export function ShopView({ id }: ShopViewProps) {
     let alive = true;
     setLoading(true);
     api
-      .shop(id, page, pageSize)
+      .shop(id, 0, 5000)
       .then((r) => {
-        if (alive) setData(r);
+        if (alive) {
+          setAllRows(r.rows ?? []);
+          setTotalCatalog(r.total ?? r.rows?.length ?? 0);
+        }
       })
       .catch((e) => {
         if (alive) setMsg(String(e));
@@ -34,15 +38,25 @@ export function ShopView({ id }: ShopViewProps) {
     return () => {
       alive = false;
     };
-  }, [id, page]);
+  }, [id]);
 
-  const rows = (data?.rows ?? []).filter((row) => {
-    if (!q) return true;
-    const s = String(row.id ?? '') + String(row.name ?? '');
-    return s.toLowerCase().includes(q.toLowerCase());
-  });
+  const filtered = useMemo(() => {
+    const term = q.trim().toLowerCase();
+    if (!term) return allRows;
+    return allRows.filter((row) => {
+      const s = `${String(row.id ?? '')} ${String(row.name ?? '')}`.toLowerCase();
+      return s.includes(term);
+    });
+  }, [allRows, q]);
 
-  const totalPages = Math.max(1, Math.ceil((data?.total ?? 0) / pageSize));
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages - 1);
+  const rows = filtered.slice(safePage * pageSize, (safePage + 1) * pageSize);
+
+  const handleSearch = (val: string) => {
+    setQ(val);
+    setPage(0);
+  };
 
   const buy = async (seedId: number) => {
     try {
@@ -59,9 +73,9 @@ export function ShopView({ id }: ShopViewProps) {
         <div className="mac-subbar-group">
           <SearchField
             value={q}
-            onChange={setQ}
-            placeholder="搜索编号 / 种子名称…"
-            style={{ width: 220 }}
+            onChange={handleSearch}
+            placeholder="搜索全部编号 / 种子名称…"
+            style={{ width: 230 }}
           />
           <label
             style={{
@@ -83,7 +97,11 @@ export function ShopView({ id }: ShopViewProps) {
           </label>
         </div>
         <div className="mac-subbar-group">
-          <span className="mac-pill mac-pill--accent tabular">共 {data?.total ?? 0} 种作物</span>
+          <span className="mac-pill mac-pill--accent tabular">
+            {q.trim()
+              ? `匹配 ${filtered.length} / ${totalCatalog} 种作物`
+              : `共 ${totalCatalog} 种作物`}
+          </span>
         </div>
       </div>
 
@@ -135,7 +153,7 @@ export function ShopView({ id }: ShopViewProps) {
                   <EmptyState
                     icon={<IconStore size={18} />}
                     title={loading ? '正在加载商店目录…' : '暂无匹配种子'}
-                    desc={loading ? '请稍候，正在读取官方作物目录。' : '尝试清空搜索框或翻页查看其他种子。'}
+                    desc={loading ? '请稍候，正在读取官方作物目录。' : '尝试更换搜索关键词或清除筛选。'}
                   />
                 </td>
               </tr>
@@ -146,13 +164,13 @@ export function ShopView({ id }: ShopViewProps) {
 
       <div className="mac-pager">
         <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }} className="tabular">
-          第 {page + 1} / {totalPages} 页 · 本页显示 {rows.length} 条
+          第 {safePage + 1} / {totalPages} 页 · 本页显示 {rows.length} 条（共 {filtered.length} 条）
         </span>
         <div className="mac-subbar-group">
           <button
             type="button"
             className="mac-btn"
-            disabled={page <= 0}
+            disabled={safePage <= 0}
             onClick={() => setPage((p) => Math.max(0, p - 1))}
           >
             <IconChevron dir="left" size={13} />
@@ -161,8 +179,8 @@ export function ShopView({ id }: ShopViewProps) {
           <button
             type="button"
             className="mac-btn"
-            disabled={page + 1 >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
+            disabled={safePage + 1 >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages - 1, p + 1))}
           >
             <span>下一页</span>
             <IconChevron dir="right" size={13} />

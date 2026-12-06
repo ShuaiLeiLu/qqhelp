@@ -98,6 +98,7 @@ export function MainWorkspace({ id, status, tab }: MainWorkspaceProps) {
           {/* 农场子页切换 */}
           <div className="mac-subbar">
             <SegmentedControl
+              ariaLabel="农场子页面"
               value={page}
               onChange={setPage}
               options={[
@@ -325,7 +326,7 @@ export function MainWorkspace({ id, status, tab }: MainWorkspaceProps) {
               <SearchField
                 value={mcSearch}
                 onChange={setMcSearch}
-                placeholder="搜索好友（MCSearch）"
+                placeholder="搜索好友昵称或等级…"
                 style={{ width: 220 }}
               />
               <button
