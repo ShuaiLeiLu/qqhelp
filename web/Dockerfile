@@ -53,3 +53,6 @@ CMD ["node", "dist/server.js"]
 # ---- CI 发布镜像（构建时传入 gamedata=./xml）----
 FROM prod AS release
 COPY --from=gamedata / /xml/
+
+# 保留不传额外构建上下文时的默认生产镜像
+FROM prod

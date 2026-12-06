@@ -52,6 +52,12 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 数据卷 `./data`：qqhelper.db + logs/（农场日志/牧场日志/系统日志）。容器常驻 = 挂机；重启自动恢复账号会话与工作状态（`autoWorkAfterLogin`）。
 
+## GitHub Actions 生产发布
+
+推送 `main` 或手动触发「发布 QQ Helper」会构建带游戏 XML 的镜像，在独立容器中运行冒烟测试，再通过 SSH 发送镜像。服务器上的数据保存在 `/opt/qqhelp/data`。反代应使用 `127.0.0.1:18080`，并要求用户认证，因为应用 API 可以读取和操作已导入的账号。
+
+首次部署时，将 `deploy/compose.yml` 和 `deploy/receive-release.sh` 安装到服务器的 `/opt/qqhelp/deploy/`，将脚本设为可执行，并创建仅管理员可访问的 `/opt/qqhelp/data`。把专用部署公钥加入服务器 `/root/.ssh/authorized_keys`，在公钥行前加上 `restrict,command="/opt/qqhelp/deploy/receive-release.sh"`。将对应私钥保存到仓库的 Actions Secret `QQHELP_DEPLOY_SSH_KEY`，然后触发发布。服务器完成健康检查后才会记录新版本，检查失败会恢复上一版。
+
 ## 对照原软件的约定
 
 - 选项默认值 = 原 DFM 值（刷新 30 分钟、延迟收获 30、牧草阈值 100、蜂巢 2 级、偷取延时 100ms…）。
