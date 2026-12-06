@@ -1971,7 +1971,7 @@ export const RANCH_20_SETTINGS_TABS: SettingTab[] = [
     groups: [
       {
         id: 'ranch_family_main',
-        title: '牧场家族签到、任务与商店',
+        title: '牧场家族签到、任务、商店与联动精灵日常',
         fields: [
           { kind: 'switch', key: 'mcFamilyEnable', label: '启用牧场家族自动托管', accentGreen: true },
           {
@@ -1979,13 +1979,22 @@ export const RANCH_20_SETTINGS_TABS: SettingTab[] = [
             key: 'mcFamilySignMode',
             label: '牧场家族签到方式',
             options: [
-              { value: 'normal', label: '普通签到' },
-              { value: 'ticket', label: '粮票签到' },
+              { value: 'normal', label: '普通签到 (id=1)' },
+              { value: 'ticket', label: '粮票签到 (id=2)' },
             ],
           },
           { kind: 'switch', key: 'mcFamilyAutoTask', label: '自动完成并领取牧场家族任务奖励', accentGreen: true },
           { kind: 'text', key: 'mcFamilyShopItems', label: '家族商店自动兑换物品名（逗号分隔）', prefix: '如 结义帖,玄铁石' },
-          { kind: 'switch', key: 'mcFamilySponsorBox', label: '自动收取精灵表演场赞助箱', accentGreen: true },
+          { kind: 'switch', key: 'mcFamilySponsorBox', label: '自动收取精灵表演场赞助箱 (sponorShip)', accentGreen: true },
+          { kind: 'switch', key: 'mcFamilyDailyMission', label: '自动领取表演场每日任务与活跃点奖励', accentGreen: true },
+          { kind: 'switch', key: 'mcFamilyBaokuFree', label: '精灵宝库每日免费单抽 (a17draw)', accentGreen: true },
+          { kind: 'switch', key: 'mcFamilyQihuanFree', label: '奇幻商店每日免费单抽 (a22draw)', accentGreen: true },
+          { kind: 'text', key: 'mcFamilySpriteShopIds', label: '精灵商店自动购买编号（523~536 逗号分隔）', prefix: '如 529,536' },
+          { kind: 'switch', key: 'mcFamilyMonthTaskDraw', label: '自动领取精灵花园月度福利任务奖励', accentGreen: true },
+          { kind: 'text', key: 'mcFamilyMonthTaskExcIds', label: '月度福利兑换序号（1~5 逗号分隔）', prefix: '1=SS精灵 2=技能书' },
+          { kind: 'switch', key: 'mcFamilyShiguangEnable', label: '自动完成收获时光(a16)任务与兑换' },
+          { kind: 'text', key: 'mcFamilyShiguangExcIds', label: '收获时光商店兑换序号（逗号分隔）', prefix: '例 4,5,8,10' },
+          { kind: 'switch', key: 'mcFamilySpriteBattleEnable', label: '自动参与精灵竞技排位赛与领奖' },
         ],
       },
     ],

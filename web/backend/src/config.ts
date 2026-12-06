@@ -225,6 +225,7 @@ export interface FarmOptions {
   workUseCdTool: boolean;
   workStrategy: string;
   workStockTarget: number;
+  workSelectedRecipeId: number;
   noPayWorkTool: boolean;
   forZjOrder: boolean;
 
@@ -632,6 +633,15 @@ export interface RanchOptions {
   mcFamilyAutoTask: boolean;
   mcFamilyShopItems: string;
   mcFamilySponsorBox: boolean;
+  mcFamilyDailyMission: boolean;
+  mcFamilyBaokuFree: boolean;
+  mcFamilyQihuanFree: boolean;
+  mcFamilySpriteShopIds: string;
+  mcFamilyMonthTaskDraw: boolean;
+  mcFamilyMonthTaskExcIds: string;
+  mcFamilyShiguangEnable: boolean;
+  mcFamilyShiguangExcIds: string;
+  mcFamilySpriteBattleEnable: boolean;
   dreamlandEnable: boolean;
   dreamlandAutoUpgrade: boolean;
   dreamlandAutoStudy: boolean;
@@ -742,7 +752,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   autoExchangeMussel: false, autoExchangeMusselItem: '白色&黄色营养液和升级所需稀有鱼碎片',
   // 加工坊
   autoWorkUpgrade: true, autoWorkUpgradeLevel: 2, autoWorkRecipe: true, autoWorkRecipeCount: 2,
-  autoSaleRecipe: false, workUseCdTool: false, workStrategy: '每个都加工达到库存N个', workStockTarget: 3,
+  autoSaleRecipe: false, workUseCdTool: false, workStrategy: '每个都加工达到库存N个', workStockTarget: 3, workSelectedRecipeId: 0,
   noPayWorkTool: false, forZjOrder: false,
   // 种子精华
   autoFuse: false, fuseMode: '只用已3星种子', autoSaleFuse: false, autoSaleFuseKeep: 200,
@@ -886,6 +896,9 @@ export const RANCH_DEFAULTS: RanchOptions = {
   spriteSecretBox: false, spriteSecretBoxSixOnly: false, spriteWarehouseUpLv: 0, spriteAutoSellWarehouse: false,
   spriteGoldTree: true, spriteLordDailyGift: true,
   mcFamilyEnable: false, mcFamilySignMode: 'normal', mcFamilyAutoTask: true, mcFamilyShopItems: '', mcFamilySponsorBox: true,
+  mcFamilyDailyMission: true, mcFamilyBaokuFree: true, mcFamilyQihuanFree: true, mcFamilySpriteShopIds: '',
+  mcFamilyMonthTaskDraw: true, mcFamilyMonthTaskExcIds: '', mcFamilyShiguangEnable: false, mcFamilyShiguangExcIds: '',
+  mcFamilySpriteBattleEnable: false,
   dreamlandEnable: false, dreamlandAutoUpgrade: false, dreamlandAutoStudy: false,
   dreamlandAutoForge: false, dreamlandAutoArena: false, dreamlandAutoGift: true,
   dreamlandDreamPrayer: true, dreamlandWeekBoss: true, dreamlandShanzhaiLevel: 0,

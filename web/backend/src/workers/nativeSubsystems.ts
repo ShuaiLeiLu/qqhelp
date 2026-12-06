@@ -77,6 +77,13 @@ import {
   runDreamlandUpgrade,
 } from './modules/dreamland.js';
 import {
+  fetchRanchFamilySnapshot,
+  runRanchFamilyCompanionSuite,
+  runRanchFamilyShop,
+  runRanchFamilySign,
+  runRanchFamilyTasks,
+} from './modules/ranchFamily.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -493,61 +500,14 @@ export async function fetchNativeModuleSnapshot(
   }
 
   if (module === 'ranch_family') {
-    const [rFam, rTask, rShop, rFd] = await Promise.all([
-      callCgi(ctx, 'mc', 'cgi_pasture_family?act=index', { uIdx }, '查询牧场家族', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_family?act=task&task_type=query', { uIdx }, '查询牧场家族任务', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_family?act=shop&shop_type=query', { uIdx }, '查询牧场家族商店', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_altas_fudai', { uIdx }, '查询牧场福袋', 'ranch', true),
-    ]);
-    if ([rFam, rTask, rShop, rFd].some((x) => x.authExpired)) {
-      return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['任务 / 商店项', '进度 / 价格', '奖励 / 说明', '状态'] };
-    }
-    const df = rec(rFam.data);
-    const dtk = rec(rTask.data);
-    const dsh = rec(rShop.data);
-    const famName = String(df.name ?? df.familyName ?? rec(df.family).name ?? '牧场家族');
-    const tasks = asArray(dtk.task ?? dtk.tasks ?? dtk.list);
-    const shopItems = asArray(dsh.shop ?? dsh.items ?? dsh.list);
-    const rows: NativeRow[] = [];
-    for (const t of tasks.slice(0, 30)) {
-      const tid = String(t.id ?? t.taskId ?? t._key ?? rows.length + 1);
-      rows.push({
-        id: `mft-${tid}`,
-        name: String(t.name ?? t.title ?? `家族任务 #${tid}`),
-        col1: `${num(t.cur ?? t.num)}/${num(t.max ?? t.target) || 1}`,
-        col2: String(t.reward ?? t.desc ?? '家族任务奖励'),
-        status: num(t.status) === 2 ? '可领取' : num(t.status) === 3 ? '已领' : '进行中',
-        action: { label: '领取', actionId: 'task_claim', payload: { id: num(t.id ?? t.taskId) } },
-      });
-    }
-    for (const s of shopItems.slice(0, 20)) {
-      const sid = String(s.id ?? s.itemId ?? s._key ?? rows.length + 1);
-      rows.push({
-        id: `mfs-${sid}`,
-        name: `商店 · ${String(s.name ?? `商品#${sid}`)}`,
-        col1: `需 ${num(s.price ?? s.cost)} 贡献`,
-        col2: `限购 ${num(s.left ?? s.limit) || '-'}`,
-        status: '商店兑换',
-        action: { label: '兑换', actionId: 'shop_buy', payload: { id: num(s.id ?? s.itemId) } },
-      });
-    }
-    if (rows.length === 0) {
-      rows.push(
-        { id: 'mf-sign', name: `${famName} · 家族签到`, col1: ctx.ranch.mcFamilySignMode === 'ticket' ? '粮票签到' : '普通签到', col2: '每日牧场家族签到领贡献', status: rFam.ok ? '已同步' : pickMsg(rFam), action: { label: '立即签到', actionId: 'sign' } },
-        { id: 'mf-fudai', name: '牧场福袋 & 赞助箱', col1: '一键处理', col2: '开启牧场福袋与收取表演场赞助箱', status: rFd.ok ? '已同步' : pickMsg(rFd), action: { label: '开福袋', actionId: 'open_fudai' } },
-      );
-    }
+    const snap = await fetchRanchFamilySnapshot(ctx);
     return {
-      ok: true,
+      ok: snap.ok,
       module,
       updatedAt: now,
-      metrics: [
-        { label: '牧场家族', value: famName },
-        { label: '家族任务', value: `${tasks.length} 项`, tone: 'orange' },
-        { label: '家族商店', value: `${shopItems.length} 商品`, tone: 'accent' },
-        { label: '签到模式', value: ctx.ranch.mcFamilySignMode === 'ticket' ? '粮票签到' : '普通签到', tone: 'green' },
-      ],
-      rows,
+      message: snap.message,
+      metrics: snap.metrics,
+      rows: snap.rows,
       columns: ['家族任务 / 商品', '进度 / 价格', '说明', '状态'],
     };
   }
@@ -820,23 +780,28 @@ export async function executeNativeModuleAction(
     notes.push(`仓库锁解:${lr.summary}`);
   } else if (module === 'ranch_family') {
     if (action === 'sign' || action === 'run') {
-      const signType = ctx.ranch.mcFamilySignMode === 'ticket' ? 2 : 1;
-      await step('mc', 'cgi_pasture_family?act=sign', { uIdx, type: signType }, '牧场家族签到');
+      const r1 = await runRanchFamilySign(ctx);
+      actions += r1.actions;
+      if (r1.authExpired) authExpired = true;
+      notes.push(`签到:${r1.summary}`);
     }
     if (action === 'task_claim' || (action === 'run' && ctx.ranch.mcFamilyAutoTask)) {
-      const taskId = num(payload.id);
-      await step('mc', 'cgi_pasture_family?act=task&task_type=exchange', taskId ? { uIdx, id: taskId } : { uIdx }, '领取牧场家族任务奖励');
+      const r2 = await runRanchFamilyTasks(ctx, num(payload.id) || undefined);
+      actions += r2.actions;
+      if (r2.authExpired) authExpired = true;
+      notes.push(`任务:${r2.summary}`);
     }
     if (action === 'shop_buy' || (action === 'run' && ctx.ranch.mcFamilyShopItems.trim())) {
-      const itemId = num(payload.id);
-      if (itemId > 0) {
-        await step('mc', 'cgi_pasture_family?act=shop&shop_type=exchange', { uIdx, id: itemId }, `兑换家族商品 #${itemId}`);
-      } else {
-        await step('mc', 'cgi_pasture_family?act=shop&shop_type=query', { uIdx }, '检查牧场家族商店');
-      }
+      const r3 = await runRanchFamilyShop(ctx, num(payload.id) || undefined);
+      actions += r3.actions;
+      if (r3.authExpired) authExpired = true;
+      notes.push(`商店:${r3.summary}`);
     }
-    if (action === 'open_fudai' || (action === 'run' && ctx.ranch.mcAutoLuckyBag)) {
-      await step('mc', 'cgi_pasture_altas_fudai', { uIdx }, '开启牧场福袋');
+    if (action === 'open_fudai' || action === 'sponsor_and_daily' || action === 'run') {
+      const r4 = await runRanchFamilyCompanionSuite(ctx);
+      actions += Math.max(1, r4.actions);
+      if (r4.authExpired) authExpired = true;
+      notes.push(`联动:${r4.summary}`);
     }
   } else if (module === 'dreamland') {
     if (action === 'gift' || (action === 'run' && ctx.ranch.dreamlandAutoGift)) {
