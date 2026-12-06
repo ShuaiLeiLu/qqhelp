@@ -1,8 +1,8 @@
 # ---- 前端开发（Vite HMR 热重载）----
 FROM node:24-alpine AS dev-frontend
 WORKDIR /app
-COPY frontend/package.json ./
-RUN npm install --no-audit --no-fund
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 ENV PORT=8080 \
     CHOKIDAR_USEPOLLING=true \
@@ -13,8 +13,8 @@ CMD ["npm", "run", "dev"]
 # ---- 后端开发（tsx watch 热重启）----
 FROM node:24-alpine AS dev-backend
 WORKDIR /app
-COPY backend/package.json ./
-RUN npm install --no-audit --no-fund
+COPY backend/package.json backend/package-lock.json ./
+RUN npm ci --no-audit --no-fund
 COPY backend/ ./
 ENV QQHELPER_DATA=/data \
     QQHELPER_XML=/xml \
@@ -49,3 +49,7 @@ ENV QQHELPER_DATA=/data \
 VOLUME /data
 EXPOSE 8080
 CMD ["node", "dist/server.js"]
+
+# ---- CI 发布镜像（构建时传入 gamedata=./xml）----
+FROM prod AS release
+COPY --from=gamedata / /xml/

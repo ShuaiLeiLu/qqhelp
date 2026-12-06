@@ -10,6 +10,7 @@ import {
 } from './Icons';
 import { ContextMenu, EmptyState, SegmentedControl, TablePager, useContextMenu, usePagination } from './MacControls';
 import { getLandStyle, LandBadge, magicLandColorByLevel } from './LandBadge';
+import { NativeModulePanel } from './NativeModulePanel';
 import { OptionFormPanel } from './OptionFormPanel';
 
 interface System20ViewProps {
@@ -20,8 +21,20 @@ interface System20ViewProps {
   onStatusUpdate?: (s: Status) => void;
 }
 
-type Farm20Page = 'Normal' | 'Hive' | 'Order' | 'Fuse' | 'OnSale' | 'MagicPool' | 'DeepSea' | 'Settings';
-type Ranch20Page = 'Research' | 'HighAnimal' | 'Tree' | 'Sprite' | 'Settings';
+type Farm20Page =
+  | 'Normal'
+  | 'Hive'
+  | 'Order'
+  | 'Fuse'
+  | 'OnSale'
+  | 'MagicPool'
+  | 'DeepSea'
+  | 'Mine'
+  | 'LingBao'
+  | 'Family'
+  | 'Activities'
+  | 'Settings';
+type Ranch20Page = 'Research' | 'HighAnimal' | 'Tree' | 'Sprite' | 'RanchFamily' | 'Dreamland' | 'Settings';
 
 export function System20View({
   id,
@@ -34,7 +47,7 @@ export function System20View({
   const [farmPage, setFarmPage] = useState<Farm20Page>('Normal');
   const [ranchPage, setRanchPage] = useState<Ranch20Page>('Research');
   const [farmSettingTab, setFarmSettingTab] = useState<string>('WishTree');
-  const [ranchSettingTab] = useState<string>('Research');
+  const [ranchSettingTab, setRanchSettingTab] = useState<string>('Research');
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [ctx, openCtx, closeCtx] = useContextMenu();
@@ -132,8 +145,40 @@ export function System20View({
         actionLabel: '查看',
         onAction: () => setFarmPage('DeepSea'),
       },
+      {
+        key: 'mine',
+        name: '矿山 & 矿工装备',
+        progress: options.farm.mineAutoEnable ? '自动托管中' : '手动模式',
+        detail: '经典矿山、梦幻矿山、合作社、青铜熔炉、化石蛋与矿工装备组套',
+        actionLabel: '进入',
+        onAction: () => setFarmPage('Mine'),
+      },
+      {
+        key: 'lingbao',
+        name: '灵宝系统',
+        progress: options.farm.lingbaoAutoEnable ? '自动托管中' : '手动模式',
+        detail: '灵宝背包同步、常驻/特选抽奖、低星分解灵粹与守卫装配',
+        actionLabel: '进入',
+        onAction: () => setFarmPage('LingBao'),
+      },
+      {
+        key: 'family',
+        name: '家族科技 & 神兽供奉',
+        progress: options.farm.familyTechAutoUpgrade || options.farm.familyBeastAutoDonate ? '自动托管中' : '手动模式',
+        detail: '家族签到、任务领奖、22 项家族科技升级与神兽材料供奉',
+        actionLabel: '进入',
+        onAction: () => setFarmPage('Family'),
+      },
+      {
+        key: 'activities',
+        name: '限时活动中心',
+        progress: options.farm.activityAutoEnable ? '自动巡检中' : '手动模式',
+        detail: '农场/牧场限时活动、手农星爵VIP、补领商店与矿山常驻活动',
+        actionLabel: '进入',
+        onAction: () => setFarmPage('Activities'),
+      },
     ],
-    [f],
+    [f, options.farm],
   );
 
   const essenceRows = useMemo(
@@ -240,6 +285,10 @@ export function System20View({
                 { value: 'OnSale', label: '小摊', badge: f.xiaotan?.shelves?.length || undefined },
                 { value: 'MagicPool', label: '魔法池', badge: f.magicPool?.lands?.length || undefined },
                 { value: 'DeepSea', label: '深海探险', badge: f.deepSea?.submarines?.length || undefined },
+                { value: 'Mine', label: '矿山' },
+                { value: 'LingBao', label: '灵宝' },
+                { value: 'Family', label: '家族' },
+                { value: 'Activities', label: '限时活动' },
                 { value: 'Settings', label: '2.0设置', icon: <IconSettings size={13} /> },
               ]}
             />
@@ -650,6 +699,22 @@ export function System20View({
                 </table>
               </div>
               <TablePager pagination={magicLandsPager} />
+              <NativeModulePanel
+                id={id}
+                module="magic_ext"
+                title="魔法池进阶 · 宝石 / 守卫装备 / 言灵 / 梦幻竞技场 / 牧野争霸"
+                subtitle="已原生融合宝石合成、守卫装备整备、言灵升星培养、梦幻竞技场与牧野争霸官方接口"
+                compactHeader
+                quickActions={[
+                  { label: '宝石合成', actionId: 'gem_synth' },
+                  { label: '言灵升星培养', actionId: 'yanling_up' },
+                  { label: '牧野争霸领奖', actionId: 'pasture_battle' },
+                  { label: '领取玄元奖', actionId: 'xuanyuan_claim' },
+                  { label: '执行全部', actionId: 'run', primary: true },
+                ]}
+                onOpenSettings={() => { setFarmSettingTab('MagicPool'); setFarmPage('Settings'); }}
+                onStatusUpdate={onStatusUpdate}
+              />
             </>
           )}
 
@@ -751,6 +816,76 @@ export function System20View({
             </>
           )}
 
+          {farmPage === 'Mine' && (
+            <NativeModulePanel
+              id={id}
+              module="mine"
+              title="矿山 & 矿工装备组套"
+              subtitle="经典矿山、梦幻矿山、矿山合作社、化石蛋、青铜熔炉与矿工装备自动组套"
+              quickActions={[
+                { label: '砸化石蛋', actionId: 'egg' },
+                { label: '开青铜熔炉', actionId: 'furnace' },
+                { label: '装备组套同步', actionId: 'equip_suit' },
+                { label: '合作社同步', actionId: 'cooperation' },
+                { label: '一键巡检', actionId: 'run', primary: true },
+              ]}
+              onOpenSettings={() => { setFarmSettingTab('Mine'); setFarmPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
+          )}
+
+          {farmPage === 'LingBao' && (
+            <NativeModulePanel
+              id={id}
+              module="lingbao"
+              title="灵宝系统"
+              subtitle="常驻/特选灵宝抽奖、低星未锁定灵宝分解灵粹与守卫灵宝装配"
+              quickActions={[
+                { label: '灵宝免费抽奖', actionId: 'lottery' },
+                { label: '检查低星分解', actionId: 'decompose' },
+                { label: '守卫灵宝检查', actionId: 'equip' },
+                { label: '一键处理', actionId: 'run', primary: true },
+              ]}
+              onOpenSettings={() => { setFarmSettingTab('LingBao'); setFarmPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
+          )}
+
+          {farmPage === 'Family' && (
+            <NativeModulePanel
+              id={id}
+              module="family"
+              title="农场家族 · 科技升级 & 神兽材料供奉"
+              subtitle="家族签到与任务奖励、22 项家族科技按科技点升级及神兽材料供奉"
+              quickActions={[
+                { label: '签到与任务', actionId: 'sign_task' },
+                { label: '科技升级', actionId: 'tech_up' },
+                { label: '神兽供奉', actionId: 'beast_donate' },
+                { label: '一键巡检', actionId: 'run', primary: true },
+              ]}
+              onOpenSettings={() => { setFarmSettingTab('Family'); setFarmPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
+          )}
+
+          {farmPage === 'Activities' && (
+            <NativeModulePanel
+              id={id}
+              module="activities"
+              title="限时活动中心"
+              subtitle="农场/牧场限时活动、手农星爵 VIP、牧场 VIP 积分、补领与每周特惠及矿山常驻活动"
+              quickActions={[
+                { label: '扫描农场活动', actionId: 'claim_nc' },
+                { label: '扫描牧场活动', actionId: 'claim_mc' },
+                { label: '星爵/VIP礼包', actionId: 'claim_vip' },
+                { label: '矿山常驻活动', actionId: 'claim_mine_act' },
+                { label: '全量扫描领取', actionId: 'run', primary: true },
+              ]}
+              onOpenSettings={() => { setFarmSettingTab('Activities'); setFarmPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
+          )}
+
           {farmPage === 'Settings' && (
             <OptionFormPanel
               id={id}
@@ -805,6 +940,8 @@ export function System20View({
                 { value: 'HighAnimal', label: '饲养大厅', badge: r.highAnimals?.length || undefined },
                 { value: 'Tree', label: '栖息大树', badge: r.birds?.length || undefined },
                 { value: 'Sprite', label: '精灵花园', badge: r.sprites?.length || undefined },
+                { value: 'RanchFamily', label: '牧场家族' },
+                { value: 'Dreamland', label: '老农梦境' },
                 { value: 'Settings', label: '2.0设置', icon: <IconSettings size={13} /> },
               ]}
             />
@@ -1001,7 +1138,58 @@ export function System20View({
               </table>
             </div>
             <TablePager pagination={spritesPager} />
+            <NativeModulePanel
+              id={id}
+              module="sprite_ext"
+              title="精灵花园扩展 · 金钻树 / 表演场派遣与PK / 神秘礼盒"
+              subtitle="已原生融合精灵花园金钻树、领主每日礼包、表演场留家/外派派遣、自动PK与神秘礼盒"
+              compactHeader
+              quickActions={[
+                { label: '金钻树', actionId: 'gold_tree' },
+                { label: '领主礼包', actionId: 'lord_gift' },
+                { label: '表演场派遣', actionId: 'perform_home' },
+                { label: '表演场PK', actionId: 'perform_pk' },
+                { label: '开神秘礼盒', actionId: 'secret_box', primary: true },
+              ]}
+              onOpenSettings={() => { setRanchSettingTab('HighAinmalsTree'); setRanchPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
             </>
+          )}
+
+          {ranchPage === 'RanchFamily' && (
+            <NativeModulePanel
+              id={id}
+              module="ranch_family"
+              title="牧场家族 · 签到 / 任务 / 商店 / 福袋"
+              subtitle="牧场家族每日签到、家族任务领奖、家族商店按需兑换与牧场福袋开启"
+              quickActions={[
+                { label: '家族签到', actionId: 'sign' },
+                { label: '领任务奖励', actionId: 'task_claim' },
+                { label: '开牧场福袋', actionId: 'open_fudai' },
+                { label: '一键执行', actionId: 'run', primary: true },
+              ]}
+              onOpenSettings={() => { setRanchSettingTab('RanchFamily'); setRanchPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
+          )}
+
+          {ranchPage === 'Dreamland' && (
+            <NativeModulePanel
+              id={id}
+              module="dreamland"
+              title="老农梦境"
+              subtitle="梦境大殿/军营建筑升级、兵法与课程研习、装备锻造补兵、梦境竞技场与每日礼包"
+              quickActions={[
+                { label: '领梦境礼包', actionId: 'gift' },
+                { label: '大殿/军营检查', actionId: 'upgrade' },
+                { label: '兵法课程', actionId: 'study' },
+                { label: '梦境竞技场', actionId: 'arena' },
+                { label: '一键巡检', actionId: 'run', primary: true },
+              ]}
+              onOpenSettings={() => { setRanchSettingTab('Dreamland'); setRanchPage('Settings'); }}
+              onStatusUpdate={onStatusUpdate}
+            />
           )}
 
           {ranchPage === 'Settings' && (

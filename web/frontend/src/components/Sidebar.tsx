@@ -3,7 +3,6 @@ import type { Account } from '../api';
 import {
   IconClock,
   IconGrid,
-  IconPlugin,
   IconPlus,
   IconRadar,
   IconSettings,
@@ -12,7 +11,7 @@ import {
   IconUsers,
 } from './Icons';
 
-export type NavView = 'main' | 'friends' | 'opts' | 'shark';
+export type NavView = 'main' | 'friends' | 'opts';
 
 interface SidebarProps {
   accounts: Account[];
@@ -166,26 +165,6 @@ export function Sidebar({
               ))}
             </section>
           )}
-
-          {/* 功能库（shark 插件功能目录，未登录亦可浏览） */}
-          <section className="mac-side-section">
-            <div className="mac-side-heading">
-              <span>功能库</span>
-            </div>
-            <button
-              type="button"
-              className={`mac-side-item ${currentView === 'shark' ? 'is-active' : ''}`}
-              onClick={() => {
-                onSelectView('shark');
-                onCloseMobile();
-              }}
-            >
-              <span className="mac-side-ico">
-                <IconPlugin size={14} />
-              </span>
-              <span className="mac-side-item-label">插件功能</span>
-            </button>
-          </section>
 
           {/* 托管控制（仅已登录时展示） */}
           {hasLoggedInActive && (

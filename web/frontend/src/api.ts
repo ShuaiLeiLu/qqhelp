@@ -142,42 +142,49 @@ async function jsend<T>(url: string, method: string, body?: unknown): Promise<T>
   return data as T;
 }
 
-export interface SharkKey { key: string; def: unknown; desc: string }
-export interface SharkFeature { id: string; name: string; desc: string; canonical: boolean; merged: string[]; keys: SharkKey[] }
-export interface SharkModule { id: string; name: string; features: SharkFeature[] }
-export interface SharkPlugin {
+export type NativeModuleId =
+  | 'mine'
+  | 'magic_ext'
+  | 'lingbao'
+  | 'family'
+  | 'activities'
+  | 'storage_lock'
+  | 'ranch_family'
+  | 'dreamland'
+  | 'sprite_ext';
+
+export interface NativeMetric {
+  label: string;
+  value: string;
+  tone?: 'green' | 'orange' | 'accent';
+}
+
+export interface NativeRow {
   id: string;
-  plugin: string;
-  dir: string;
-  author: string;
-  version: string;
-  domain: 'farm' | 'ranch';
-  description: string;
-  restart: string;
-  order: number | null;
-  spz: string;
-  sha256: string;
-  cgiEndpoints?: string[];
-  defaultRule?: Record<string, unknown>;
-  modules: SharkModule[];
-  dedupNotes: string;
+  name: string;
+  col1: string;
+  col2: string;
+  status: string;
+  action?: { label: string; actionId: string; payload?: Record<string, unknown> };
 }
-export interface SharkPluginUserState {
-  enabled: boolean;
-  rule: Record<string, unknown>;
-  lastRunAt?: number;
-  lastResult?: string;
+
+export interface NativeModuleSnapshot {
+  ok: boolean;
+  module: NativeModuleId;
+  updatedAt: number;
+  message?: string;
+  metrics: NativeMetric[];
+  rows: NativeRow[];
+  columns: [string, string, string, string];
 }
-export interface SharkStats {
-  plugins: number;
-  farm: { plugins: number; modules: number; features: number; canonical: number; mergedSources: number; keys: number };
-  ranch: { plugins: number; modules: number; features: number; canonical: number; mergedSources: number; keys: number };
-  mergedPlugins: string[];
-}
-export interface SharkCatalog {
-  domains: Array<{ id: 'farm' | 'ranch'; label: string }>;
-  plugins: SharkPlugin[];
-  stats: SharkStats;
+
+export interface NativeActionResult {
+  ok: boolean;
+  module: NativeModuleId;
+  action: string;
+  actions: number;
+  message: string;
+  authExpired?: boolean;
 }
 
 export const api = {
@@ -288,15 +295,13 @@ export const api = {
   saveFriends: (id: number, lists: { white: number[]; bless: number[]; gift: number[] }, label?: string) =>
     jsend<{ ok: boolean }>(`/api/accounts/${id}/friends`, 'POST', { lists, label }),
   system: (id: number, action: string, seconds?: number) => jsend<{ ok: boolean; status: Status }>(`/api/accounts/${id}/system`, 'POST', { action, seconds }),
-  shark: () => jget<SharkCatalog>('/api/shark'),
-  sharkAccountConfig: (id: number) => jget<{ config: Record<string, SharkPluginUserState> }>(`/api/accounts/${id}/shark`),
-  saveSharkPlugin: (id: number, pluginId: string, payload: { enabled?: boolean; rule?: Record<string, unknown> }) =>
-    jsend<{ ok: boolean; state: SharkPluginUserState }>(`/api/accounts/${id}/shark/${encodeURIComponent(pluginId)}`, 'PUT', payload),
-  runSharkPlugin: (id: number, pluginId: string, rule?: Record<string, unknown>) =>
-    jsend<{ result: { ok: boolean; pluginId: string; pluginName: string; actions: number; summary: string }; status: Status }>(
-      `/api/accounts/${id}/shark/${encodeURIComponent(pluginId)}/run`,
+  nativeModule: (id: number, mod: NativeModuleId) =>
+    jget<NativeModuleSnapshot>(`/api/accounts/${id}/native/${mod}`),
+  nativeAction: (id: number, mod: NativeModuleId, action: string, payload?: Record<string, unknown>) =>
+    jsend<{ result: NativeActionResult; snapshot: NativeModuleSnapshot | null; status: Status }>(
+      `/api/accounts/${id}/native/${mod}/action`,
       'POST',
-      rule ? { rule } : {},
+      { action, ...(payload ? { payload } : {}) },
     ),
   reaCoverage: () => jget<Record<string, unknown>>('/api/rea/coverage'),
   friendInspect: (id: number, uid: string | number, qq?: string | number) =>

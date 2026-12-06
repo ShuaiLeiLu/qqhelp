@@ -33,7 +33,6 @@ const VIEW_META: Record<NavView, { title: string; subtitle: string }> = {
   main: { title: '主面板', subtitle: '农场、牧场与 2.0 系统实时托管' },
   friends: { title: '好友名单', subtitle: '双击查看好友农牧场 · 白名单、祝福与送礼' },
   opts: { title: '偏好设置', subtitle: '农场、牧场与全局策略配置' },
-  shark: { title: '插件功能', subtitle: 'shark 插件功能库 · 农场/牧场目录' },
 };
 
 export function Titlebar({

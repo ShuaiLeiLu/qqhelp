@@ -145,6 +145,27 @@ export function StorageView({ id, domain, embedded }: StorageViewProps) {
             <IconRefresh size={12} />
             <span>{loading ? '同步中…' : '刷新'}</span>
           </button>
+          {(tab === 'crop' || tab === 'fish') && (
+            <button
+              type="button"
+              className="mac-btn mac-btn--sm"
+              disabled={loading}
+              onClick={async () => {
+                setLoading(true);
+                try {
+                  const res = await api.nativeAction(id, 'storage_lock', 'lock_jieqi');
+                  setMsg(`批量锁定：${res.result.message}`);
+                  await load(tab);
+                } catch (e) {
+                  setMsg(`批量锁定失败：${String(e)}`);
+                } finally {
+                  setLoading(false);
+                }
+              }}
+            >
+              一键锁定节气/规则项
+            </button>
+          )}
           {tab !== 'stone' && (
             <button
               type="button"
