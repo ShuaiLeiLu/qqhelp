@@ -12,6 +12,10 @@ concurrency:
   group: qqhelp-production
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   release:
     if: github.ref == 'refs/heads/main'
@@ -34,7 +38,8 @@ jobs:
           trap 'docker rm -f qqhelp-smoke >/dev/null 2>&1 || true; rm -rf "$data"' EXIT
           mkdir -p "$data/accounts/10000"
           printf '%s\n' '{"account":"10000","nickname":"Smoke Test"}' > "$data/accounts/10000/account.json"
-          docker run -d --name qqhelp-smoke --mount "type=bind,src=$data,dst=/data" \
+          docker run -d --name qqhelp-smoke --user "$(id -u):$(id -g)" \
+            --mount "type=bind,src=$data,dst=/data" \
             --publish 127.0.0.1::8080 "qqhelper:$GITHUB_SHA"
           base="http://$(docker port qqhelp-smoke 8080/tcp)"
           curl --fail --silent --show-error --retry 15 --retry-all-errors \
