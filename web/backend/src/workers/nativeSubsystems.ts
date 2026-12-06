@@ -58,6 +58,11 @@ import {
 } from './modules/submarineAuto.js';
 import { runStorageFruitLock } from './modules/storageLock.js';
 import {
+  fetchLingbaoSnapshot,
+  runLingbaoAutoEquip,
+  runLingbaoLottery,
+} from './modules/lingbao.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -373,53 +378,15 @@ export async function fetchNativeModuleSnapshot(
   }
 
   if (module === 'lingbao') {
-    const [rBag, rPool, rConf] = await Promise.all([
-      callCgi(ctx, 'nc', 'query?act=2291001', { uIdx }, '查询灵宝背包', 'farm', true),
-      callCgi(ctx, 'nc', 'query?act=2288001', { uIdx }, '查询灵宝奖池', 'farm', true),
-      callCgi(ctx, 'nc', 'magicquery?act=2010092', { uIdx }, '查询守卫灵宝', 'farm', true),
-    ]);
-    if ([rBag, rPool, rConf].some((x) => x.authExpired)) {
-      return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['灵宝', '等级/星级', '归属/锁定', '状态'] };
-    }
-    const db = rec(rBag.data);
-    const dp = rec(rPool.data);
-    const list = asArray(db.lb_list ?? db.lingbaos ?? db.list ?? db.bag);
-    const lingcui = num(db.lingcui ?? db.lc ?? dp.lingcui);
-    const freeDraw = num(dp.freeNum ?? dp.free ?? dp.leftFree);
-    const rows: NativeRow[] = list.slice(0, 80).map((lb, idx) => {
-      const id = String(lb.lingbaoIndex ?? lb.idx ?? lb.id ?? idx + 1);
-      const star = num(lb.lingbaoStar ?? lb.star);
-      const lv = num(lb.lingbaoLevel ?? lb.lv ?? lb.level);
-      const locked = num(lb.lock ?? lb.isLock) > 0;
-      return {
-        id: `lb-${id}`,
-        name: String(lb.name ?? `灵宝 #${num(lb.lingbaoId ?? lb.id) || id}`),
-        col1: `Lv.${lv} · ${star}星`,
-        col2: locked ? '已锁定' : '未锁定',
-        status: num(lb.heroIndex ?? lb.wear) > 0 ? `已装配(守卫#${num(lb.heroIndex ?? lb.wear)})` : '背包中',
-      };
-    });
-    if (rows.length === 0) {
-      rows.push({
-        id: 'lb-empty',
-        name: '灵宝系统',
-        col1: `灵粹 ${lingcui}`,
-        col2: `免费抽奖 ${freeDraw} 次`,
-        status: rBag.ok ? '背包暂无灵宝' : pickMsg(rBag),
-      });
-    }
+    const snap = await fetchLingbaoSnapshot(ctx);
     return {
-      ok: true,
+      ok: snap.ok,
       module,
       updatedAt: now,
-      metrics: [
-        { label: '灵宝数量', value: `${list.length} 件`, tone: 'accent' },
-        { label: '灵粹存量', value: lingcui.toLocaleString(), tone: 'orange' },
-        { label: '免费抽奖', value: `${freeDraw} 次`, tone: 'green' },
-        { label: '锁定保护', value: ctx.farm.lingbaoKeepLocked ? '已开启' : '未开启' },
-      ],
-      rows,
-      columns: ['灵宝名称', '等级 / 星级', '锁定状态', '装配状态'],
+      message: snap.message,
+      metrics: snap.metrics,
+      rows: snap.rows,
+      columns: ['灵宝名称', '等级 / 星级 / 战力', '属性 / 锁定', '装配状态'],
     };
   }
 
@@ -794,16 +761,17 @@ export async function executeNativeModuleAction(
       notes.push(`潜艇自动化:${sr.summary}`);
     }
   } else if (module === 'lingbao') {
-    await step('nc', 'query?act=2291001', { uIdx }, '同步灵宝背包');
-    if (action === 'lottery' || (action === 'run' && ctx.farm.lingbaoAutoLottery)) {
-      await step('nc', 'query?act=2288001', { uIdx }, '检查灵宝奖池');
-      await step('nc', 'exchange?act=2288002', { uIdx, type: 1 }, '执行灵宝免费抽奖');
+    if (action === 'lottery' || action === 'run') {
+      const lr = await runLingbaoLottery(ctx);
+      actions += Math.max(1, lr.actions);
+      if (lr.authExpired) authExpired = true;
+      notes.push(`灵宝抽奖:${lr.summary}`);
     }
-    if (action === 'decompose' || (action === 'run' && ctx.farm.lingbaoAutoDecompose)) {
-      await step('nc', 'query?act=2291002', { uIdx }, '检查可分解低星灵宝');
-    }
-    if (action === 'equip' || (action === 'run' && ctx.farm.lingbaoAutoEquip)) {
-      await step('nc', 'magicquery?act=2010092', { uIdx }, '检查守卫灵宝装配');
+    if (action === 'equip' || action === 'organize' || action === 'run') {
+      const er = await runLingbaoAutoEquip(ctx, action === 'equip' || action === 'organize');
+      actions += Math.max(1, er.actions);
+      if (er.authExpired) authExpired = true;
+      notes.push(`灵宝穿戴:${er.summary}`);
     }
   } else if (module === 'family') {
     if (action === 'sign_task' || action === 'run') {

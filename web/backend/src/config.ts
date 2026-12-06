@@ -459,6 +459,16 @@ export interface FarmOptions {
   lingbaoAutoDecompose: boolean;
   lingbaoKeepLocked: boolean;
   lingbaoAutoEquip: boolean;
+  lingbaoNormalDraws: string[];
+  lingbaoSpecialDraws: string[];
+  lingbaoLingcuiChoice: string;
+  lingbaoSpecialPool: string;
+  lingbaoReplaceOrder: string;
+  lingbaoHeroIndices: string;
+  lingbaoForbid1Star: boolean;
+  lingbaoForbid1Level: boolean;
+  lingbaoForbidSameQuality: boolean;
+  lingbaoIntervalMinutes: number;
 
   // ===== 15. 农场 2.0 原生扩展：家族科技升级 & 神兽供奉 =====
   familyTechAutoUpgrade: boolean;
@@ -790,6 +800,9 @@ export const FARM_DEFAULTS: FarmOptions = {
   mineEquipIgnoreIdx: '', mineEquipExcludeQualities: [],
   // 灵宝
   lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
+  lingbaoNormalDraws: [], lingbaoSpecialDraws: [], lingbaoLingcuiChoice: '1', lingbaoSpecialPool: '1',
+  lingbaoReplaceOrder: '1', lingbaoHeroIndices: '', lingbaoForbid1Star: false, lingbaoForbid1Level: false,
+  lingbaoForbidSameQuality: false, lingbaoIntervalMinutes: 60,
   // 家族科技 & 神兽供奉
   familyTechAutoUpgrade: false, familyTechKeepPoints: 30000, familyTechPriority: '',
   familyBeastAutoDonate: false, familyBeastDonateLimit: -1, familyBeastKeepCount: 0,
