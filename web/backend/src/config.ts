@@ -399,6 +399,38 @@ export interface FarmOptions {
   jieqiScoreReward: boolean;
   jieqiSkillUpgrade: boolean;
   jieqiToolExchange: boolean;
+  // 20/25 农•功能[番茄] 原生扩展
+  funcTransportEnable: boolean;
+  funcTransportAutoRefresh: boolean;
+  funcTransportFreeCd: boolean;
+  funcSeedEssenceEnable: boolean;
+  funcSeedEssenceIds: string;
+  funcSeedEssenceKeep: number;
+  funcSeedEssenceSaleKeep: number;
+  funcBeeEnable: boolean;
+  funcBeeHoneyMode: string;
+  funcXiaotanEnable: boolean;
+  funcXiaotanAutoUpgrade: boolean;
+  funcXiaotanAutoAdv: boolean;
+  funcWorkshopEnable: boolean;
+  funcWorkshopAutoUpgrade: boolean;
+  funcWorkshopFreeCd: boolean;
+  funcWorkshopRecipeIds: string;
+  funcWorkshopSaleKeep: number;
+  funcWishEnable: boolean;
+  funcWishMagicWand: boolean;
+  funcWishVstarMode: string;
+  funcWishHelpFriend: boolean;
+  funcOrderHouseEnable: boolean;
+  funcOrderHouseDiamondOnly: boolean;
+  funcOrderHouseAutoRefresh: boolean;
+  funcFishEnable: boolean;
+  funcFishFoodId: number;
+  funcFishPieceCompose: boolean;
+  funcBulingExchangeIds: string;
+  funcOpenLuckyBags: boolean;
+  funcPkgAutoOpen: boolean;
+  funcPkgIds: string;
 
   // ===== 12. 农场 2.0 原生扩展：魔法池(宝石/守卫装备/言灵/梦幻竞技场/牧野争霸) =====
   mpAutoGemSynth: boolean;
@@ -848,6 +880,15 @@ export const FARM_DEFAULTS: FarmOptions = {
   friendFarmScanEnable: false, friendFarmScanModes: ['operable'], friendFarmPriorityUins: '',
   xiaoxianAddFriends: [], xiaoxianDeleteFriend: false,
   jieqiScoreReward: true, jieqiSkillUpgrade: false, jieqiToolExchange: false,
+  funcTransportEnable: false, funcTransportAutoRefresh: false, funcTransportFreeCd: false,
+  funcSeedEssenceEnable: false, funcSeedEssenceIds: '', funcSeedEssenceKeep: 10, funcSeedEssenceSaleKeep: 1000000,
+  funcBeeEnable: false, funcBeeHoneyMode: 'keep',
+  funcXiaotanEnable: false, funcXiaotanAutoUpgrade: true, funcXiaotanAutoAdv: true,
+  funcWorkshopEnable: false, funcWorkshopAutoUpgrade: true, funcWorkshopFreeCd: false, funcWorkshopRecipeIds: '', funcWorkshopSaleKeep: -1,
+  funcWishEnable: false, funcWishMagicWand: false, funcWishVstarMode: 'none', funcWishHelpFriend: false,
+  funcOrderHouseEnable: false, funcOrderHouseDiamondOnly: false, funcOrderHouseAutoRefresh: false,
+  funcFishEnable: false, funcFishFoodId: 0, funcFishPieceCompose: false,
+  funcBulingExchangeIds: '', funcOpenLuckyBags: false, funcPkgAutoOpen: false, funcPkgIds: '171,31,105',
   // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
   mpAutoGemSynth: false, mpGemTypes: ['红玛瑙', '绿翡翠', '蓝水晶', '虎眼石'], mpGemTargetLevel: 8,
   mpGemRoundGap: 12, mpGemEmbedOn: true, mpGemEmbedLv: 7, mpGemUngemThreshold: 7,

@@ -110,6 +110,16 @@ import {
   runXiaoxianAndJieqiExtras,
 } from './modules/farmHelperSuite.js';
 import {
+  runFishAndPkgRound,
+  runHiveRound,
+  runOrderHouseRound,
+  runSeedEssenceRound,
+  runTransportOrderRound,
+  runWishTreeRound,
+  runWorkshopExtRound,
+  runXiaotanRound,
+} from './modules/farmFuncSuite.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -865,6 +875,61 @@ export async function executeNativeModuleAction(
       if (xx.authExpired) authExpired = true;
       notes.push(`小仙节气:${xx.summary}`);
     }
+    if (action === 'transport' || (action === 'run' && ctx.farm.funcTransportEnable)) {
+      const r = await runTransportOrderRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`运输机:${r.summary}`);
+    }
+    if (action === 'seed_essence' || (action === 'run' && ctx.farm.funcSeedEssenceEnable)) {
+      const r = await runSeedEssenceRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`种子精华:${r.summary}`);
+    }
+    if (action === 'hive' || (action === 'run' && ctx.farm.funcBeeEnable)) {
+      const r = await runHiveRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`蜂巢:${r.summary}`);
+    }
+    if (action === 'xiaotan' || (action === 'run' && ctx.farm.funcXiaotanEnable)) {
+      const r = await runXiaotanRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`路边小摊:${r.summary}`);
+    }
+    if (action === 'workshop_ext' || (action === 'run' && ctx.farm.funcWorkshopEnable)) {
+      const r = await runWorkshopExtRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`加工坊:${r.summary}`);
+    }
+    if (action === 'wish_tree' || (action === 'run' && ctx.farm.funcWishEnable)) {
+      const r = await runWishTreeRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`许愿树:${r.summary}`);
+    }
+    if (action === 'order_house' || (action === 'run' && ctx.farm.funcOrderHouseEnable)) {
+      const r = await runOrderHouseRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`订单小屋:${r.summary}`);
+    }
+    if (
+      action === 'fish_pkg' ||
+      (action === 'run' &&
+        (ctx.farm.funcFishEnable ||
+          ctx.farm.funcOpenLuckyBags ||
+          ctx.farm.funcPkgAutoOpen ||
+          Boolean(ctx.farm.funcBulingExchangeIds.trim())))
+    ) {
+      const r = await runFishAndPkgRound(ctx);
+      actions += Math.max(1, r.actions);
+      if (r.authExpired) authExpired = true;
+      notes.push(`鱼塘包裹:${r.summary}`);
+    }
   } else if (module === 'ranch_family') {
     if (action === 'sign' || action === 'run') {
       const r1 = await runRanchFamilySign(ctx);
@@ -1021,7 +1086,16 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Prom
         ctx.farm.yingyangyeFreeBuy ||
         ctx.farm.vipGardenEnable ||
         ctx.farm.friendFarmScanEnable ||
-        ctx.farm.xiaoxianEnable,
+        ctx.farm.xiaoxianEnable ||
+        ctx.farm.funcTransportEnable ||
+        ctx.farm.funcSeedEssenceEnable ||
+        ctx.farm.funcBeeEnable ||
+        ctx.farm.funcXiaotanEnable ||
+        ctx.farm.funcWorkshopEnable ||
+        ctx.farm.funcWishEnable ||
+        ctx.farm.funcOrderHouseEnable ||
+        ctx.farm.funcFishEnable ||
+        ctx.farm.funcPkgAutoOpen,
       module: 'farm_ext',
     },
     { enabled: ctx.ranch.mcFamilyEnable, module: 'ranch_family' },
