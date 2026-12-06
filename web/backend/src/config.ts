@@ -137,6 +137,27 @@ export interface FarmOptions {
   qtBanNumbList: string;
   qtAutoOrderMuch: boolean;
   qtExchangeItems: string[];
+  qtRunMode: string;
+  qtUseFreeWrench: boolean;
+  qtUsePaidWrench: boolean;
+  qtKeepPaidWrench: number;
+  qtOresLength: string;
+  qtOrderMinCoin: number;
+  qtOrderMinExp: number;
+  qtOrderMinOre: number;
+  qtKeepCoin: number;
+  qtAutoResetShip: boolean;
+  qtAutoSkill: boolean;
+  qtAutoInstallSkill: boolean;
+  qtAutoUnlockArea: string;
+  qtGoodsIds: string;
+  qtMinShipDepth: number;
+  qtAutoSelectShip: boolean;
+  qtShipIds: string;
+  qtAutoSelectArea: string;
+  qtAreaIds: string;
+  qtUpgradeShipId: number;
+  qtUpgradeDepth: number;
 
   // ===== 基本设置 · 好友增删 =====
   autoDelFriendsActive: string;
@@ -650,6 +671,12 @@ export const FARM_DEFAULTS: FarmOptions = {
   qtAutoLevelUpDeep: false, qtAutoLevelUpNumb: 2, qtAutoLevelUpToDeep: 2,
   qtBanNumb: false, qtBanNumbList: '', qtAutoOrderMuch: false,
   qtExchangeItems: [],
+  qtRunMode: '2', qtUseFreeWrench: true, qtUsePaidWrench: false, qtKeepPaidWrench: 0,
+  qtOresLength: '1', qtOrderMinCoin: 0, qtOrderMinExp: 0, qtOrderMinOre: 1,
+  qtKeepCoin: 10000, qtAutoResetShip: false, qtAutoSkill: false, qtAutoInstallSkill: false,
+  qtAutoUnlockArea: '0', qtGoodsIds: '', qtMinShipDepth: 0,
+  qtAutoSelectShip: true, qtShipIds: '', qtAutoSelectArea: '1', qtAreaIds: '',
+  qtUpgradeShipId: 0, qtUpgradeDepth: 0,
   // 好友增删
   autoDelFriendsActive: '不删除任何好友', autoAcceptFriends: true,
   // 节气系统

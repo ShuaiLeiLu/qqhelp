@@ -52,6 +52,11 @@ import {
   runMagicPoolPlantRound,
 } from './modules/magicPoolPlant.js';
 import {
+  fetchSubmarineSnapshot,
+  runSubmarineAutoRound,
+  runSubmarineSkillOp,
+} from './modules/submarineAuto.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -62,6 +67,7 @@ import {
 export type NativeModuleId =
   | 'mine'
   | 'magic_ext'
+  | 'deepsea'
   | 'lingbao'
   | 'family'
   | 'activities'
@@ -349,6 +355,19 @@ export async function fetchNativeModuleSnapshot(
       ],
       rows,
       columns: ['魔法池子模块', '实时数据', '策略说明', '状态'],
+    };
+  }
+
+  if (module === 'deepsea') {
+    const snap = await fetchSubmarineSnapshot(ctx);
+    return {
+      ok: snap.ok,
+      module,
+      updatedAt: now,
+      message: snap.message,
+      metrics: snap.metrics,
+      rows: snap.rows,
+      columns: ['潜艇名称', '等级 / 深度', '技能与属性', '状态'],
     };
   }
 
@@ -759,6 +778,19 @@ export async function executeNativeModuleAction(
       actions += Math.max(1, xr.actions);
       if (xr.authExpired) authExpired = true;
       notes.push(`玄元奖励:${xr.summary}`);
+    }
+  } else if (module === 'deepsea') {
+    if (action === 'skill_levelup' || action === 'skill_install' || action === 'skill_compose') {
+      const op = action.replace('skill_', '') as 'levelup' | 'install' | 'compose';
+      const sr = await runSubmarineSkillOp(ctx, op, payload);
+      actions += sr.actions;
+      if (sr.authExpired) authExpired = true;
+      notes.push(`潜艇技能:${sr.summary}`);
+    } else {
+      const sr = await runSubmarineAutoRound(ctx);
+      actions += Math.max(1, sr.actions);
+      if (sr.authExpired) authExpired = true;
+      notes.push(`潜艇自动化:${sr.summary}`);
     }
   } else if (module === 'lingbao') {
     await step('nc', 'query?act=2291001', { uIdx }, '同步灵宝背包');

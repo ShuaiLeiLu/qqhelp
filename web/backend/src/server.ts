@@ -19,6 +19,7 @@ import {
   clearAccountCookie,
   deleteAccount,
   loadAllOptions,
+  loadOptions,
   saveOptions,
   appendLog,
   getDb,
@@ -703,6 +704,24 @@ app.post('/api/accounts/:id/action', async (req, res) => {
   const channel = (body.channel as 'farm' | 'ranch' | 'system') ?? 'farm';
   if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
+  const listAction = body.menu === 'WhiteMenu' ? friendListActions.get(label) : undefined;
+  if (listAction) {
+    const qq = Number(body.targetId);
+    if (!Number.isSafeInteger(qq) || qq <= 0) {
+      res.status(400).json({ ok: false, message: '缺少好友 QQ 号' });
+      return;
+    }
+    const lists = readFriendsLists(id);
+    const { list, add } = listAction;
+    if (lists[list].includes(qq) !== add) {
+      lists[list] = add ? [...lists[list], qq] : lists[list].filter((item) => item !== qq);
+      saveOptions(id, 'friends', lists);
+    }
+    const message = `${label} (${qq})`;
+    ctx.worker.userAction(message, channel);
+    res.json({ ok: true, message, status: ctx.worker.snapshot() });
+    return;
+  }
   const result = await ctx.worker.executePopupAction(label, channel, body);
   res.json({ ok: result.ok, message: result.message, status: ctx.worker.snapshot() });
 });
@@ -741,6 +760,15 @@ app.post('/api/accounts/:id/system', (req, res) => {
 });
 
 interface FriendsLists { white: number[]; bless: number[]; gift: number[]; }
+const friendListActions = new Map<string, { list: keyof FriendsLists; add: boolean }>([
+  ['加入白名单', { list: 'white', add: true }],
+  ['从白名单去除', { list: 'white', add: false }],
+  ['加入祝福(加工次数)名单', { list: 'bless', add: true }],
+]);
+
+function readFriendsLists(accountId: number): FriendsLists {
+  return loadOptions<FriendsLists>(accountId, 'friends', { white: [], bless: [], gift: [] });
+}
 interface RealFriendRow {
   qq: number;
   uid: number;
@@ -754,9 +782,7 @@ function expToLv(exp: number): number {
 }
 app.get('/api/accounts/:id/friends', async (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const row = getDb().prepare('SELECT value FROM settings WHERE account_id = ? AND section = ?').get(id, 'friends') as { value: string } | undefined;
-  let lists: FriendsLists = { white: [], bless: [], gift: [] };
-  try { if (row) lists = { ...lists, ...JSON.parse(row.value) }; } catch { /* 损坏 → 空 */ }
+  const lists = readFriendsLists(id);
   const acc = getAccountById(id);
   let chat: unknown[] = [];
   let friends: RealFriendRow[] = [];
@@ -850,6 +876,7 @@ app.post('/api/accounts/:id/timeyard/action', async (req, res) => {
 const NATIVE_MODULES = new Set<NativeModuleId>([
   'mine',
   'magic_ext',
+  'deepsea',
   'lingbao',
   'family',
   'activities',
