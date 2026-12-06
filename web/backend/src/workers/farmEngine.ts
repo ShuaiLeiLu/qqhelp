@@ -288,7 +288,7 @@ export class FarmEngine {
     if (this.lastDailyDay !== today) {
       this.lastDailyDay = today;
       if (!f.closeLoginSign) {
-        await ctx.cgi.callNC('SignHome', { v: 1 });
+        const sh = await ctx.cgi.callNC('SignHome', { v: 1 });
         await ctx.cgi.callNC('BeforeSign', { v: 1 });
         await sleep(120);
         const r = await ctx.cgi.callNC('SignDay', { uIdx: ctx.uId });
@@ -297,7 +297,11 @@ export class FarmEngine {
           ctx.noteAction('农场每日签到');
           ctx.log('farm', `农场每日签到：${replyMsg(r)}`);
         }
-        await ctx.cgi.callNC('SignDraw', { uIdx: ctx.uId });
+        const shObj = (sh.ok && sh.data && typeof sh.data === 'object' ? sh.data : {}) as Record<string, unknown>;
+        const drawId = num(shObj.signin_can_draw_id);
+        if (num(shObj.can_draw) > 0 && drawId > 0) {
+          await ctx.cgi.callNC('SignDraw', { id: drawId, uIdx: ctx.uId });
+        }
         await sleep(140);
         const newVip = await ctx.cgi.farmNewVipGift(ctx.uId);
         if (!check(newVip)) return false;
@@ -316,7 +320,7 @@ export class FarmEngine {
           ['NCBooksGift', '图鉴礼包', {}],
           ['NCTaskCommit', '农场日常任务提交', { params: '1,2,3,4,5,6,7,8,9,10' }],
           ['NCGetGift', '检查免费礼物', { id: 1 }],
-          ['NCRecvNewGifts', '领取农场免费礼物', { uin: ctx.qq, appid: 353, cb: 1 }],
+          ['NCRecvNewGifts', '领取农场免费礼物', { uin: ctx.qq, appid: 353, action: 'accept', id_list: '', cb: 1 }],
           ['NCNewLandHome', '新土地任务主页', {}],
           ['NCNewLandTask', '新土地任务领取', { type: 1, id: 1 }],
           ['NCGetBound', '检查种子红包', {}],
@@ -334,6 +338,7 @@ export class FarmEngine {
           await ctx.cgi.callNC('NCSendGifts', {
             appid: 353,
             freegift_id: 1,
+            uinX: ctx.qq,
             friends: [...ctx.whiteList].slice(0, 5).join(','),
             uin: ctx.qq,
             cb: 1,
@@ -395,19 +400,29 @@ export class FarmEngine {
           if (isReplyOk(tr)) ctx.log('farm', `家族摇钱树领奖：${replyMsg(tr)}`);
           const tl = await ctx.cgi.callNC('NCJZTaskList', {});
           if (!check(tl)) return false;
-          const tg = await ctx.cgi.callNC('NCJZTaskGift', {});
-          if (!check(tg)) return false;
-          if (isReplyOk(tg)) ctx.log('farm', `家族任务领奖：${replyMsg(tg)}`);
+          const jzTasks = tl.data && typeof tl.data === 'object' && Array.isArray((tl.data as Record<string, unknown>).task ?? (tl.data as Record<string, unknown>).list)
+            ? (((tl.data as Record<string, unknown>).task ?? (tl.data as Record<string, unknown>).list) as Array<Record<string, unknown>>)
+            : [];
+          for (const tk of jzTasks) {
+            const done = num(tk.bit) === 0 && num(tk.compeleted_num) >= Math.max(1, num(tk.needNum));
+            if (done || num(tk.status) === 1 || num(tk.canDraw) > 0) {
+              const tg = await ctx.cgi.callNC('NCJZTaskGift', { draw_id: num(tk.taskid ?? tk.draw_id ?? tk.id) || 1 });
+              if (!check(tg)) return false;
+              if (isReplyOk(tg)) ctx.log('farm', `家族任务领奖：${replyMsg(tg)}`);
+            }
+          }
         }
         if (f.jzExchange) {
           const sl = await ctx.cgi.callNC('NCJZShopList', {});
           if (!check(sl)) return false;
-          const items = sl.data && typeof sl.data === 'object' && Array.isArray((sl.data as Record<string, unknown>).list)
-            ? ((sl.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          const items = sl.data && typeof sl.data === 'object' && Array.isArray((sl.data as Record<string, unknown>).gifts ?? (sl.data as Record<string, unknown>).list)
+            ? (((sl.data as Record<string, unknown>).gifts ?? (sl.data as Record<string, unknown>).list) as Array<Record<string, unknown>>)
             : [];
           const want = f.jzExchangeItem || '';
-          const hit = items.find((it) => want && String(it.name ?? '').includes(want.split('&')[0])) ?? items[0];
-          const sg = await ctx.cgi.callNC('NCJZShopGift', hit ? { draw_id: num(hit.id ?? hit.draw_id) || 1 } : {});
+          const hitIdx = items.findIndex((it) => want && String(it.name ?? '').includes(want.split('&')[0]));
+          const idx = hitIdx >= 0 ? hitIdx : 0;
+          const hit = items[idx];
+          const sg = await ctx.cgi.callNC('NCJZShopGift', hit ? { draw_id: num(hit.draw_id) || (idx + 1) } : { draw_id: 1 });
           if (!check(sg)) return false;
           if (isReplyOk(sg)) ctx.log('farm', `家族贡献兑换 [${f.jzExchangeItem}]：${replyMsg(sg)}`);
         }
@@ -446,13 +461,13 @@ export class FarmEngine {
         if (f.familyXianBiExchange.length > 0) {
           const xb = await ctx.cgi.callNC('NCJZXBHome', {});
           if (!check(xb)) return false;
-          const xList = xb.data && typeof xb.data === 'object' && Array.isArray((xb.data as Record<string, unknown>).list)
-            ? ((xb.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          const xList = xb.data && typeof xb.data === 'object' && Array.isArray((xb.data as Record<string, unknown>).pool_gift ?? (xb.data as Record<string, unknown>).list)
+            ? (((xb.data as Record<string, unknown>).pool_gift ?? (xb.data as Record<string, unknown>).list) as Array<Record<string, unknown>>)
             : [];
           for (const wantName of f.familyXianBiExchange) {
             const hit = xList.find((it) => String(it.name ?? '').includes(wantName));
             if (hit) {
-              const ex = await ctx.cgi.callNC('NCJZXBExchange', { id: num(hit.id) });
+              const ex = await ctx.cgi.callNC('NCJZXBExchange', { id: num(hit.groupid ?? hit.id) });
               if (!check(ex)) return false;
               if (isReplyOk(ex)) ctx.log('farm', `家族仙币兑换 [${wantName}]：${replyMsg(ex)}`);
             }
@@ -497,7 +512,7 @@ export class FarmEngine {
           for (const item of list.slice(0, 10)) {
             const fuin = num(item.uin ?? item.uId);
             if (fuin > 0) {
-              const ac = await ctx.cgi.callNC('NCAcceptFri', { fuin, uin: fuin });
+              const ac = await ctx.cgi.callNC('NCAcceptFri', { fuin, t: 1 });
               if (!check(ac)) return false;
               if (isReplyOk(ac)) ctx.log('farm', `自动通过好友申请 [${fuin}]：${replyMsg(ac)}`);
             }
@@ -860,9 +875,9 @@ export class FarmEngine {
         if (isReplyOk(r)) ctx.log('farm', `喂养珍珠蚌：${replyMsg(r)}`);
       }
       if (f.autoExchangeMussel) {
-        await ctx.cgi.callNC('NCMussleGift', { uId: ctx.uId });
+        await ctx.cgi.callNC('NCMussleGift', { id: 1, uId: ctx.uId });
         await ctx.cgi.callNC('NCMussleTool', { uId: ctx.uId });
-        const ex = await ctx.cgi.callNC('NCMussleBuy', { item: f.autoExchangeMusselItem, id: 1 });
+        const ex = await ctx.cgi.callNC('NCMussleBuy', { id: 285, num: 1 });
         if (!check(ex)) return false;
         if (isReplyOk(ex)) ctx.log('farm', `珍珠蚌兑换 [${f.autoExchangeMusselItem}]：${replyMsg(ex)}`);
         if (!isReplyOk(ex)) await ctx.cgi.callNC('NCMussleRef', {});
@@ -870,14 +885,27 @@ export class FarmEngine {
       // 鱼塘图鉴/配对/碎片等扩展查询每日执行一次，避免每 60 秒循环阻塞
       if (this.lastFishExtraDay !== today) {
         this.lastFishExtraDay = today;
-        await ctx.cgi.callNC('NCFishGetBookGift', {});
+        await ctx.cgi.callNC('NCFishGetBookGift', { series: 1, type: 1, id: 1 });
         await ctx.cgi.callNC('NCFishHistory', {});
-        await ctx.cgi.callNC('NCFishPDHome', {});
-        await ctx.cgi.callNC('NCFishGet', {});
-        await ctx.cgi.callNC('NCFishPutIn', {});
-        await ctx.cgi.callNC('NCFishMaker', {});
+        const pdRes = await ctx.cgi.callNC('NCFishPDHome', {});
+        if (pdRes.ok && pdRes.data && typeof pdRes.data === 'object') {
+          const pd = pdRes.data as Record<string, unknown>;
+          const boxes = Array.isArray(pd.box ?? pd.list) ? ((pd.box ?? pd.list) as Array<Record<string, unknown>>) : [];
+          for (const bx of boxes.slice(0, 3)) {
+            const boxId = num(bx.box ?? bx.id);
+            const st = num(bx.status);
+            if (boxId > 0 && st === 2) {
+              await ctx.cgi.callNC('NCFishGet', { id: num(bx.fid) || 1, type: num(bx.type) || 1, box: boxId });
+            } else if (boxId > 0 && st === 0 && num(bx.fid) > 0) {
+              await ctx.cgi.callNC('NCFishPutIn', { type: num(bx.type) || 1, index: num(bx.index), box: boxId });
+            }
+          }
+          if (num(pd.canMake) > 0) {
+            await ctx.cgi.callNC('NCFishMaker', { id: num(pd.makeId) || 1 });
+          }
+        }
         await ctx.cgi.callNC('NCFishPiece', {});
-        await ctx.cgi.callNC('NCFishUsePearl', {});
+        await ctx.cgi.callNC('NCFishUsePearl', { free: 1 });
         await ctx.cgi.callNC('GetFishList', {});
       }
     }
@@ -1161,17 +1189,26 @@ export class FarmEngine {
           await ctx.cgi.callNC('NCXTNPCGift', { uId: ctx.uId });
         }
         if (f.xtSaleMoney) {
-          const freeShelf = shelves.find((s) => num(s.status) === 0);
-          if (freeShelf && (!f.xtNoFull || shelves.filter((s) => num(s.status) === 1).length < shelves.length)) {
-            const priceMode = f.xtPriceMode.includes('最小') ? 0 : f.xtPriceMode.includes('默认') ? 1 : 2;
-            const curType = f.xtSaleCurrency.includes('点券') ? 1 : 0;
-            const up = await ctx.cgi.callNC('NCXTShowGoods', {
-              shelf: num(freeShelf.idx ?? freeShelf.shelf),
-              type: curType,
-              price: priceMode,
-            });
-            if (!check(up)) return false;
-            if (isReplyOk(up)) ctx.log('farm', `路边小摊自动上架(${f.xtSaleCurrency}/${f.xtPriceMode})：${replyMsg(up)}`);
+          const freeIdx = shelves.findIndex((s) => num(s.status) === 0);
+          if (freeIdx >= 0 && (!f.xtNoFull || shelves.filter((s) => num(s.status) === 1).length < shelves.length)) {
+            const cropRes = await ctx.cgi.getUserCrop();
+            const crops = cropRes.ok && cropRes.data && typeof cropRes.data === 'object' && Array.isArray((cropRes.data as Record<string, unknown>).crop)
+              ? ((cropRes.data as Record<string, unknown>).crop as Array<Record<string, unknown>>)
+              : [];
+            const pickCrop = crops.find((c) => num(c.isLock) === 0 && num(c.amount) > 10);
+            if (pickCrop) {
+              const priceMode = f.xtPriceMode.includes('最小') ? 0 : f.xtPriceMode.includes('默认') ? 1 : 2;
+              const curType = f.xtSaleCurrency.includes('点券') ? 1 : 0;
+              const up = await ctx.cgi.callNC('NCXTShowGoods', {
+                shelf: num(shelves[freeIdx].idx ?? shelves[freeIdx].shelf) || (freeIdx + 1),
+                itemid: num(pickCrop.cId),
+                num: Math.min(10, num(pickCrop.amount)),
+                type: curType,
+                price: priceMode,
+              });
+              if (!check(up)) return false;
+              if (isReplyOk(up)) ctx.log('farm', `路边小摊自动上架(${f.xtSaleCurrency}/${f.xtPriceMode})：${replyMsg(up)}`);
+            }
           }
         }
         if (f.xtLevelUpShelf) {
@@ -1187,17 +1224,29 @@ export class FarmEngine {
         if (f.buyFromAd) {
           const ads = await ctx.cgi.callNC('NCXTGetADs', {});
           if (!check(ads)) return false;
-          const adList = ads.data && typeof ads.data === 'object' && Array.isArray((ads.data as Record<string, unknown>).list)
-            ? ((ads.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          const adList = ads.data && typeof ads.data === 'object' && Array.isArray((ads.data as Record<string, unknown>).advslist ?? (ads.data as Record<string, unknown>).list)
+            ? (((ads.data as Record<string, unknown>).advslist ?? (ads.data as Record<string, unknown>).list) as Array<Record<string, unknown>>)
             : [];
           for (const ad of adList.slice(0, 3)) {
-            const isDq = num(ad.type) === 1;
+            const isDq = num(ad.saleMoneyType ?? ad.type) === 1;
             if (f.buyAdMoneyType === '金币' && isDq) continue;
             if (f.buyAdMoneyType === '点券' && !isDq) continue;
             if (f.xtBuyOrder || f.xtBuyWork || f.xtBuyLeast) {
-              const br = await ctx.cgi.callNC('NCXTBuyGoods', { shelf: num(ad.shelf), uinX: num(ad.uin), uin: num(ad.uin) });
-              if (!check(br)) return false;
-              if (isReplyOk(br)) ctx.log('farm', `从广告购买小摊商品(条件=${f.buyAdMoneyType})：${replyMsg(br)}`);
+              const sellerUin = num(ad.uin);
+              let targetShelf = num(ad.shelf);
+              if (!targetShelf && sellerUin > 0) {
+                const sh = await ctx.cgi.callNC('NCXTHome', { uin: sellerUin, from: 1 });
+                const sArr = sh.ok && sh.data && typeof sh.data === 'object' && Array.isArray((sh.data as Record<string, unknown>).shelf)
+                  ? ((sh.data as Record<string, unknown>).shelf as Array<Record<string, unknown>>)
+                  : [];
+                const idx = sArr.findIndex((s) => num(s.status) === 1 && num((s.saleInfo as Record<string, unknown> | undefined)?.saleItemid) === num(ad.saleItemid));
+                if (idx >= 0) targetShelf = idx + 1;
+              }
+              if (targetShelf > 0 && sellerUin > 0) {
+                const br = await ctx.cgi.callNC('NCXTBuyGoods', { shelf: targetShelf, uinX: sellerUin, uin: sellerUin });
+                if (!check(br)) return false;
+                if (isReplyOk(br)) ctx.log('farm', `从广告购买小摊商品(条件=${f.buyAdMoneyType})：${replyMsg(br)}`);
+              }
             }
           }
         }
@@ -1283,13 +1332,13 @@ export class FarmEngine {
             const ords = Array.isArray((qo.data as Record<string, unknown>).order)
               ? ((qo.data as Record<string, unknown>).order as Array<Record<string, unknown>>)
               : [];
-            const indexed = ords.map((o, i) => ({ o, i, coin: num(o.coin ?? o.reward) }));
+            const indexed = ords.map((o, i) => ({ o, i, coin: num(o.addCoin ?? o.coin ?? o.reward) }));
             if (f.qtAutoOrderMuch) indexed.sort((a, b) => b.coin - a.coin);
             for (const { o, i, coin } of indexed) {
               if (num(o.status) === 1 && coin >= f.qtAutoOrderLow) {
-                const cr = await ctx.cgi.callNC('NCQTOrderCommit', { id: num(o.id) || i, index: i });
+                const cr = await ctx.cgi.callNC('NCQTOrderCommit', { id: num(o.id) || (i + 1) });
                 if (!check(cr)) return false;
-                if (isReplyOk(cr)) ctx.log('farm', `深海订单 #${i + 1} 提交：${replyMsg(cr)}`);
+                if (isReplyOk(cr)) ctx.log('farm', `深海订单 #${i + 1} 提交(+${coin}深海币)：${replyMsg(cr)}`);
               }
             }
           }
@@ -1297,13 +1346,18 @@ export class FarmEngine {
         if (f.qtExchangeItems.length > 0) {
           const sh = await ctx.cgi.callNC('NCQTShopHome', {});
           if (!check(sh)) return false;
-          const items = sh.data && typeof sh.data === 'object' && Array.isArray((sh.data as Record<string, unknown>).list)
-            ? ((sh.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
-            : [];
+          const shObj = (sh.data && typeof sh.data === 'object' ? sh.data : {}) as Record<string, unknown>;
+          const exShop = num(shObj.exShop);
+          const exShop2 = num(shObj.exShop2);
+          const items = Array.isArray(shObj.list) ? (shObj.list as Array<Record<string, unknown>>) : [];
           for (const wantName of f.qtExchangeItems) {
+            const numId = parseInt(wantName, 10);
             const hit = items.find((it) => String(it.name ?? '').includes(wantName));
-            if (hit) {
-              const br = await ctx.cgi.callNC('NCQTShopBuy', { id: num(hit.id) });
+            const shopId = hit ? num(hit.id) : (numId > 0 ? numId : 0);
+            if (shopId > 0) {
+              const bitBought = shopId <= 31 ? ((exShop >> (shopId - 1)) & 1) : ((exShop2 >> (shopId - 32)) & 1);
+              if (bitBought) continue;
+              const br = await ctx.cgi.callNC('NCQTShopBuy', { id: shopId });
               if (!check(br)) return false;
               if (isReplyOk(br)) ctx.log('farm', `深海商店兑换 [${wantName}]：${replyMsg(br)}`);
             }
@@ -1316,16 +1370,23 @@ export class FarmEngine {
         const mh = await ctx.cgi.callNC('NCMPHarvest', {});
         if (!check(mh)) return false;
         if (isReplyOk(mh)) { ctx.noteAction('魔法池收获'); ctx.log('farm', `魔法池收获：${replyMsg(mh)}`); }
-        await ctx.cgi.callNC('NCMPPickUp', {});
+        await ctx.cgi.callNC('NCMPPickUp', { key: 1, ty: 1 });
         await ctx.cgi.callNC('NCMPVIPHome', {});
         await ctx.cgi.callNC('NCMPVIPDayGift', {});
-        await ctx.cgi.callNC('NCMPMissionHome', {});
-        await ctx.cgi.callNC('NCMPMissionGift', {});
+        const missRes = await ctx.cgi.callNC('NCMPMissionHome', {});
+        if (missRes.ok && missRes.data && typeof missRes.data === 'object') {
+          const mList = Array.isArray((missRes.data as Record<string, unknown>).list ?? (missRes.data as Record<string, unknown>).mission)
+            ? (((missRes.data as Record<string, unknown>).list ?? (missRes.data as Record<string, unknown>).mission) as Array<Record<string, unknown>>)
+            : [];
+          for (const mItem of mList) {
+            if (num(mItem.status) === 1 || num(mItem.canGet) > 0) {
+              await ctx.cgi.callNC('NCMPMissionGift', { id: num(mItem.id) || 1 });
+            }
+          }
+        }
         await ctx.cgi.callNC('NCMPMissionBox', { id: 1 });
         await ctx.cgi.callNC('NCMPHistory', {});
         await ctx.cgi.callNC('NCMPHero', {});
-        if (f.mpOpenLand) await ctx.cgi.callNC('NCMPOpenLand', { type: 1 });
-        if (f.mpUpgradeLand) await ctx.cgi.callNC('NCPMUpgradeLand', { type: 1 });
 
         const mpHome = await ctx.cgi.callNC('NCMPHome', {});
         if (!check(mpHome)) return false;
@@ -1333,6 +1394,8 @@ export class FarmEngine {
         const mpLands = Array.isArray(mpData.land ?? mpData.lands)
           ? ((mpData.land ?? mpData.lands) as Array<Record<string, unknown>>)
           : [];
+        if (f.mpOpenLand) await ctx.cgi.callNC('NCMPOpenLand', { id: mpLands.length + 1, type: 1 });
+        if (f.mpUpgradeLand) await ctx.cgi.callNC('NCPMUpgradeLand', { type: 1 });
 
         if (f.mpAutoPlant) {
           const spGreenPrefs = [
@@ -1401,13 +1464,15 @@ export class FarmEngine {
         if (f.mpExchangeItems.length > 0) {
           const eh = await ctx.cgi.callNC('NCMPPKExchangeHome', {});
           if (!check(eh)) return false;
-          const list = eh.data && typeof eh.data === 'object' && Array.isArray((eh.data as Record<string, unknown>).list)
-            ? ((eh.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          const ehObj = (eh.data && typeof eh.data === 'object' ? eh.data : {}) as Record<string, unknown>;
+          const list = Array.isArray(ehObj.newShop ?? ehObj.list)
+            ? ((ehObj.newShop ?? ehObj.list) as Array<Record<string, unknown>>)
             : [];
           for (const want of f.mpExchangeItems) {
-            const hit = list.find((it) => String(it.name ?? '').includes(want));
-            if (hit) {
-              const ex = await ctx.cgi.callNC('NCMPPKExchange', { id: num(hit.id) });
+            const wantNum = parseInt(want, 10);
+            const hit = list.find((it) => (wantNum > 0 && num(it.gift ?? it.id) === wantNum) || String(it.name ?? '').includes(want));
+            if (hit && num(hit.buyTime) === 0) {
+              const ex = await ctx.cgi.callNC('NCMPPKExchange', { id: num(hit.gift ?? hit.id) });
               if (!check(ex)) return false;
               if (isReplyOk(ex)) ctx.log('farm', `魔法池商店兑换 [${want}]：${replyMsg(ex)}`);
             }
@@ -1497,18 +1562,28 @@ export class FarmEngine {
               }
             }
           }
-          await ctx.cgi.callNC('NCSendBound', { op: 1 });
-          await ctx.cgi.callNC('NCOpenBound', { op: 3 });
+          const bnd = await ctx.cgi.callNC('NCGetBound', {});
+          if (bnd.ok && bnd.data && typeof bnd.data === 'object') {
+            const bList = Array.isArray((bnd.data as Record<string, unknown>).list)
+              ? ((bnd.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+              : [];
+            const ids = bList.map((b) => num(b.id)).filter((id) => id > 0).join(',');
+            if (ids) {
+              await ctx.cgi.callNC('NCSendBound', { place: 1, ids, op: 1 });
+              await ctx.cgi.callNC('NCOpenBound', { place: 1, ids, op: 3 });
+            }
+          }
         }
         if (f.hbAutoShopBuy) {
           const sh = await ctx.cgi.callNC('NCHBShopHome', { type: 1 });
           if (!check(sh)) return false;
-          const items = sh.data && typeof sh.data === 'object' && Array.isArray((sh.data as Record<string, unknown>).list)
-            ? ((sh.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          const items = sh.data && typeof sh.data === 'object' && Array.isArray((sh.data as Record<string, unknown>).itemList ?? (sh.data as Record<string, unknown>).list)
+            ? (((sh.data as Record<string, unknown>).itemList ?? (sh.data as Record<string, unknown>).list) as Array<Record<string, unknown>>)
             : [];
-          const hit = items.find((it) => String(it.name ?? '').includes(f.hbAutoShopBuyItem)) ?? items[0];
+          const wantId = parseInt(f.hbAutoShopBuyItem, 10);
+          const hit = items.find((it) => num(it.buyTimes) < Math.max(1, num(it.buyTimesLimit)) && ((wantId > 0 && (num(it.id) === wantId || num(it.itemId) === wantId)) || String(it.name ?? '').includes(f.hbAutoShopBuyItem))) ?? items.find((it) => num(it.buyTimes) < Math.max(1, num(it.buyTimesLimit)));
           if (hit) {
-            const br = await ctx.cgi.callNC('NCHBShopBuy', { type: 1, id: num(hit.id) || 1 });
+            const br = await ctx.cgi.callNC('NCHBShopBuy', { type: num(hit.type) || 1, id: num(hit.id) || 1 });
             if (!check(br)) return false;
             if (isReplyOk(br)) ctx.log('farm', `节气商店兑换 [${f.hbAutoShopBuyItem}]：${replyMsg(br)}`);
           }
@@ -1516,10 +1591,11 @@ export class FarmEngine {
         if (f.hbWishSkill) {
           const sk = await ctx.cgi.callNC('NCHBSkillHome', {});
           if (!check(sk)) return false;
-          const list = sk.data && typeof sk.data === 'object' && Array.isArray((sk.data as Record<string, unknown>).list)
-            ? ((sk.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          const list = sk.data && typeof sk.data === 'object' && Array.isArray((sk.data as Record<string, unknown>).skillList ?? (sk.data as Record<string, unknown>).list)
+            ? (((sk.data as Record<string, unknown>).skillList ?? (sk.data as Record<string, unknown>).list) as Array<Record<string, unknown>>)
             : [];
-          const hit = list.find((s) => String(s.name ?? '').includes(f.hbWishSkillItem)) ?? list[0];
+          const wantId = parseInt(f.hbWishSkillItem, 10);
+          const hit = list.find((s) => (wantId > 0 && num(s.id) === wantId) || String(s.name ?? '').includes(f.hbWishSkillItem)) ?? list[0];
           if (hit) {
             const up = await ctx.cgi.callNC('NCHBSkillLevelUp', { skillid: num(hit.skillid ?? hit.id) || 1 });
             if (!check(up)) return false;
@@ -1528,20 +1604,19 @@ export class FarmEngine {
         }
       }
 
-      // 5j. 时光庭院（房间收益 / 免费银子 / 每日一抽 / NPC 对话、任务与送礼）
+      // 5j. 时光庭院（实网 room + npclist：房间收益 / 免费银子 / 每日一抽 / NPC 对话与送礼）
       if (f.timeOnlyInRoom || f.autoTimeFriend) {
         const ty = await ctx.cgi.farmTimeYardHome();
         if (!check(ty)) return false;
         const tyObj = (ty.data && typeof ty.data === 'object' ? ty.data : {}) as Record<string, unknown>;
-        const rooms = Array.isArray(tyObj.rooms ?? tyObj.list)
-          ? ((tyObj.rooms ?? tyObj.list) as Array<Record<string, unknown>>)
-          : [{ roomid: 1 }];
-        for (const rmItem of rooms.slice(0, 4)) {
+        const rawRooms = Array.isArray(tyObj.room) ? tyObj.room : Array.isArray(tyObj.rooms) ? tyObj.rooms : [];
+        const rooms = rawRooms.length > 0 ? (rawRooms as Array<Record<string, unknown>>) : [{ roomid: 1 }];
+        for (const rmItem of rooms.slice(0, 6)) {
           const rid = num(rmItem.roomid ?? rmItem.id) || 1;
           const rm = await ctx.cgi.farmTimeRoomMoney(rid);
           if (!check(rm)) return false;
           if (isReplyOk(rm)) ctx.log('farm', `时光庭院房间 #${rid} 收取收益：${replyMsg(rm)}`);
-          const npcid = num(rmItem.npcid);
+          const npcid = num(rmItem.npcid ?? rmItem.npc_id);
           if (npcid > 0) {
             await ctx.cgi.farmTimeTalk(npcid, rid);
             if (!f.timeStopGift) {
@@ -1560,11 +1635,15 @@ export class FarmEngine {
           : {}) as Record<string, unknown>;
         const curCoupon = num(userObj.coupon);
         if (f.autoExchangeDqLow <= 0 || curCoupon <= f.autoExchangeDqLow) {
-          const dq = await ctx.cgi.moneyCouponChange();
+          const dq = await ctx.cgi.moneyCouponChange(1);
           if (!check(dq)) return false;
           if (isReplyOk(dq)) ctx.log('farm', `自动点券兑换(${f.autoExchangeDqTarget})：${replyMsg(dq)}`);
-          await ctx.cgi.callNC('NCBuyDQ', {});
-          await ctx.cgi.callNC('GetDQSeed', {});
+          const dqSeeds = await ctx.cgi.callNC('GetDQSeed', {});
+          const seedArr = dqSeeds.ok && Array.isArray(dqSeeds.data) ? (dqSeeds.data as Array<Record<string, unknown>>) : [];
+          const pickDq = seedArr.find((s) => f.autoExchangeDqTarget && String(s.cName ?? s.name ?? '').includes(f.autoExchangeDqTarget)) ?? seedArr[0];
+          if (pickDq) {
+            await ctx.cgi.callNC('NCBuyDQ', { number: 1, tId: num(pickDq.cId ?? pickDq.tId ?? pickDq.id) || 1, type: 1 });
+          }
           await ctx.cgi.callNC('NCItems', {});
         }
       }

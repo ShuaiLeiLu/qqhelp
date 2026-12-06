@@ -19,6 +19,12 @@
  */
 import type { FarmOptions, RanchOptions } from '../config.js';
 import type { CgiClient, CgiReply } from '../qq/cgi.js';
+import {
+  BEAST_SPRITE,
+  fmtBeastCounts,
+  queryAllBeastMaterials,
+  runFamilyBeastDonate,
+} from './modules/familyBeast.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -356,20 +362,18 @@ export async function fetchNativeModuleSnapshot(
       callCgi(ctx, 'nc', 'cgi_farm_family?act=index', { uIdx }, '查询家族主页', 'farm', true),
       callCgi(ctx, 'nc', 'cgi_farm_family?act=tech', { uIdx }, '查询家族科技', 'farm', true),
       callCgi(ctx, 'nc', 'cgi_farm_family?act=task&task_type=query', { uIdx }, '查询家族任务', 'farm', true),
-      callCgi(ctx, 'nc', 'query?act=2010047', { uIdx }, '查询神兽材料', 'farm', true),
+      queryAllBeastMaterials(ctx),
     ]);
-    if ([rFam, rTech, rTask, rBeast].some((x) => x.authExpired)) {
+    if ([rFam, rTech, rTask].some((x) => x.authExpired) || rBeast.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['家族科技 / 项目', '当前等级', '升级消耗 / 说明', '状态'] };
     }
     const df = rec(rFam.data);
     const dt = rec(rTech.data);
     const dtk = rec(rTask.data);
-    const dbs = rec(rBeast.data);
     const familyName = String(df.name ?? df.familyName ?? rec(df.family).name ?? '我的家族');
     const techPoint = num(dt.techPoint ?? dt.techpoint ?? df.techPoint ?? df.techpoint);
     const techList = asArray(dt.tech ?? dt.list ?? dt.levels);
     const tasks = asArray(dtk.task ?? dtk.tasks ?? dtk.list);
-    const beastTotal = Object.values(dbs).reduce<number>((sum, v) => sum + (typeof v === 'number' ? v : 0), 0);
 
     const rows: NativeRow[] = techList.slice(0, 40).map((t, i) => {
       const tid = String(t.id ?? t.idx ?? t._key ?? i + 1);
@@ -384,10 +388,23 @@ export async function fetchNativeModuleSnapshot(
         action: { label: '升级', actionId: 'tech_up', payload: { id: num(t.id ?? t.idx ?? i + 1) } },
       };
     });
+    if (rBeast.materials) {
+      for (let s = 1; s <= 4; s++) {
+        const mc = rBeast.materials[s];
+        const sumTens = [1, 2, 3, 4].reduce((acc, b) => acc + Math.floor(mc[b] / 10) * 10, 0);
+        rows.push({
+          id: `beast-${s}`,
+          name: `神兽材料 · ${BEAST_SPRITE[s]}`,
+          col1: `可用(十位) ${sumTens}`,
+          col2: fmtBeastCounts(mc),
+          status: sumTens >= 10 ? '可供奉' : '材料不足',
+          action: { label: '供奉', actionId: 'beast_donate' },
+        });
+      }
+    }
     if (rows.length === 0) {
       rows.push(
         { id: 'fam-sign', name: `${familyName} · 签到与任务`, col1: `任务 ${tasks.length} 项`, col2: '家族签到、领取活跃与仙币任务', status: rFam.ok ? '可操作' : pickMsg(rFam), action: { label: '签到领奖', actionId: 'sign_task' } },
-        { id: 'fam-beast', name: '神兽材料供奉', col1: `材料统计 ${beastTotal}`, col2: `保留下限 ${ctx.farm.familyBeastKeepCount}`, status: rBeast.ok ? '可操作' : pickMsg(rBeast), action: { label: '执行供奉', actionId: 'beast_donate' } },
       );
     }
     return {
@@ -401,7 +418,7 @@ export async function fetchNativeModuleSnapshot(
         { label: '家族任务', value: `${tasks.length} 项`, tone: 'orange' },
       ],
       rows,
-      columns: ['科技 / 家族项目', '当前等级 / 数量', '消耗 / 规则', '状态'],
+      columns: ['科技 / 神兽材料', '当前等级 / 可用数', '魂·牙·羽·血 / 消耗', '状态'],
     };
   }
 
@@ -689,8 +706,10 @@ export async function executeNativeModuleAction(
       }
     }
     if (action === 'beast_donate' || (action === 'run' && ctx.farm.familyBeastAutoDonate)) {
-      await step('nc', 'query?act=2010047', { uIdx }, '查询神兽材料总量');
-      await step('nc', 'cgi_farm_family?act=beast_donate', { uIdx }, '供奉神兽材料');
+      const br = await runFamilyBeastDonate(ctx, action === 'beast_donate');
+      actions += Math.max(1, br.totalCount);
+      if (br.authExpired) authExpired = true;
+      notes.push(`神兽供奉:${br.summary}`);
     }
   } else if (module === 'activities') {
     if (action === 'claim_nc' || action === 'run') {

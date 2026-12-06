@@ -379,7 +379,19 @@ export interface FarmOptions {
   familyTechKeepPoints: number;
   familyTechPriority: string;
   familyBeastAutoDonate: boolean;
+  familyBeastDonateLimit: number;
   familyBeastKeepCount: number;
+  familyBeastStartThreshold: number;
+  familyBeastZhenlingStop: boolean;
+  familyBeastZhuqueCounts: string;
+  familyBeastQinglongCounts: string;
+  familyBeastBaihuCounts: string;
+  familyBeastXuanwuCounts: string;
+  familyBeastZhuqueKeep: string;
+  familyBeastQinglongKeep: string;
+  familyBeastBaihuKeep: string;
+  familyBeastXuanwuKeep: string;
+  familyBeastRoundGap: number;
 
   // ===== 16. 农场 2.0 原生板块：限时活动中心 =====
   activityAutoEnable: boolean;
@@ -666,7 +678,11 @@ export const FARM_DEFAULTS: FarmOptions = {
   lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
   // 家族科技 & 神兽供奉
   familyTechAutoUpgrade: false, familyTechKeepPoints: 0, familyTechPriority: '',
-  familyBeastAutoDonate: false, familyBeastKeepCount: 100,
+  familyBeastAutoDonate: false, familyBeastDonateLimit: -1, familyBeastKeepCount: 0,
+  familyBeastStartThreshold: 100, familyBeastZhenlingStop: false,
+  familyBeastZhuqueCounts: '', familyBeastQinglongCounts: '', familyBeastBaihuCounts: '', familyBeastXuanwuCounts: '',
+  familyBeastZhuqueKeep: '', familyBeastQinglongKeep: '', familyBeastBaihuKeep: '', familyBeastXuanwuKeep: '',
+  familyBeastRoundGap: 12,
   // 限时活动中心
   activityAutoEnable: false, activityAutoLottery: false, activityAutoExchange: false, activityLastDayOnly: true,
 };
