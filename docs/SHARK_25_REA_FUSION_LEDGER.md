@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（21 / 25）
+## 总体进度（22 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -30,8 +30,8 @@
 | 18 | `[x]` | 农•时光[番茄]@0.0.1 | 农场 1.0（时光/庭院/节气控分/偷种） | `modules/timeFarmSuite.ts` | `d07bd17` |
 | 19 | `[x]` | 农场助手[毛巴马]@0.7.5 | 农场 1.0（日常/VIP花园/小仙/好友/收获前施肥） | `modules/farmHelperSuite.ts` | `881719a` |
 | 20 | `[x]` | 农•功能[番茄]@0.0.1 | 农场 1.0 & 2.0（运输机/精华/蜂巢/小摊/加工坊/许愿树/鱼塘/兑换） | `modules/farmFuncSuite.ts` | `7b5fe96` |
-| 21 | `[x]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | `rea-21/25` |
-| 22 | `[ ]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | — |
+| 21 | `[x]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | `9e62700` |
+| 22 | `[x]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | `rea-22/25` |
 | 23 | `[ ]` | 魔法池[婷婷]@2.2.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolFull.ts` | — |
 | 24 | `[ ]` | 农•活动[番茄]@0.0.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesSuite.ts` | — |
 | 25 | `[ ]` | 活动[戒]@2.7.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesExt.ts` | — |
@@ -208,4 +208,14 @@
   - 装备熔炉：`{!nc}cgi_equip_mine`（`qing_tong/miyin/jin_ding id=1 appid=353`）
   - 矿山任务与月卡：`{!nc}cgi_common_activity`（`monthcard_draw/minedaytask_index/minedaytask_draw/minedaytask_score`）、`{!nc}act_ios_mine`（`progress/get/ex`）、`{!nc}cgi_mine_activity`（`index/daily/ex/miner`）
 - **完整规则落地**：经典矿山/外矿探索、梦幻矿山收矿免费搜与赤晶领奖、矿工低于 50% 血量自动加血、矿山合作社收收益发车与售矿、青铜/秘银/金鼎熔炉、月卡/每日任务/勤劳与免费矿工活动全原生落地。
+
+### 22/25 `[x]` 魔法池L[王叔]@1.7.6（SHA256 `f30df255...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 魔法池（[magicPoolL.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/magicPoolL.ts)）
+- **精确协议**：
+  - 通天塔：`{!nc}magicquery/magicexchange`（`2010030/2010034扫荡/2010035重置/2010032领奖`）
+  - 竞技场：`{!nc}magicquery/magicexchange`（`2010026/2010025 id=1|2/2010020 PK`）
+  - 试炼塔：`{!nc}query/exchange`（`2249001/2249006/2249005/2249007`）
+  - 寻宝阁/精进/星海对决/仙府魔阵/云游灵脉/至臻之路/杂项：`{!nc}query/exchange`（`2259001..3`、`2242001..3`、`2313001..3`、`2302001..2`、`2101001/8`、`2054001/2`、`2255001/2`、`2231001/2`、`__gact 1014001/2`、`magicexchange 2010023`）
+  - 碧落仙境/大富翁/家族战事：`{!nc}cgi_common_activity`（`ncslqy_*`/`dfwnc_*`）、`cgi_farm_family`（`sign/shaketree/task`）、`cgi_farm_family_battle (getgift)`、`cgi_farm_family_xianzhen (getgift)`
+- **安全剥离**：彻底移除第三方加密授权模块 `CryptoUtil.js` 与 `yp86wz14487.vicp.fun` 外连，全部请求严格走官方 `*.qq.com`。
 

@@ -473,6 +473,12 @@ export interface FarmOptions {
   mpPastureBattleYanling2: number;
   mpPastureBattleYanling3: number;
   mpPastureBattleTeamJoin: boolean;
+  // 22/25 魔法池L[王叔] 原生扩展
+  mpAutoTower: boolean;
+  mpAutoArena: boolean;
+  mpAutoTrialTower: boolean;
+  mpAutoDailyModules: boolean;
+  mpAutoFamilyBattles: boolean;
   mpPastureBattleShareGift: boolean;
   mpPastureBattleJifenGift: boolean;
   mpPastureBattleAchieveGift: boolean;
@@ -909,6 +915,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpPastureBattleTeam1: '0', mpPastureBattleTeam2: '0', mpPastureBattleTeam3: '0',
   mpPastureBattleYanling1: 0, mpPastureBattleYanling2: 0, mpPastureBattleYanling3: 0,
   mpPastureBattleTeamJoin: false, mpPastureBattleShareGift: false,
+  mpAutoTower: false, mpAutoArena: false, mpAutoTrialTower: false, mpAutoDailyModules: false, mpAutoFamilyBattles: false,
   mpPastureBattleJifenGift: false, mpPastureBattleAchieveGift: false,
   mpPastureBattleShop: false, mpPastureBattleZxtcExc: '', mpPastureBattleXgmgExc: '', mpPastureBattleQmbzExc: '',
   mpPlantEnable: false, mpPlantHarvestDelay: 0, mpPlantDisabledSeeds: [],

@@ -132,6 +132,11 @@ import {
   runMineCooperationRound,
   runMineFurnaceAndTasksRound,
 } from './modules/mineSuite.js';
+import {
+  runMagicPoolDailyModules,
+  runMagicPoolFamilyBattles,
+  runMagicPoolTowersAndArena,
+} from './modules/magicPoolL.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -726,6 +731,27 @@ export async function executeNativeModuleAction(
       if (pb.authExpired) authExpired = true;
       notes.push(`牧野争霸:${pb.summary}`);
     }
+    if (
+      action === 'towers_arena' ||
+      (action === 'run' && (ctx.farm.mpAutoTower || ctx.farm.mpAutoArena || ctx.farm.mpAutoTrialTower))
+    ) {
+      const ta = await runMagicPoolTowersAndArena(ctx);
+      actions += Math.max(1, ta.actions);
+      if (ta.authExpired) authExpired = true;
+      notes.push(`塔/竞技:${ta.summary}`);
+    }
+    if (action === 'magic_daily' || (action === 'run' && ctx.farm.mpAutoDailyModules)) {
+      const dm = await runMagicPoolDailyModules(ctx);
+      actions += Math.max(1, dm.actions);
+      if (dm.authExpired) authExpired = true;
+      notes.push(`魔法日常:${dm.summary}`);
+    }
+    if (action === 'family_battles' || (action === 'run' && ctx.farm.mpAutoFamilyBattles)) {
+      const fb = await runMagicPoolFamilyBattles(ctx);
+      actions += Math.max(1, fb.actions);
+      if (fb.authExpired) authExpired = true;
+      notes.push(`家族战事:${fb.summary}`);
+    }
     if (action === 'pasture_battle_clear') {
       const pb = await runPastureBattleRound(ctx, { forceClearAll: true });
       actions += Math.max(1, pb.actions);
@@ -1078,7 +1104,12 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWo
         ctx.farm.mpAutoGuardEquip ||
         ctx.farm.mpAutoYanling ||
         ctx.farm.mpDreamArenaEnable ||
-        ctx.farm.mpPastureBattleEnable,
+        ctx.farm.mpPastureBattleEnable ||
+        ctx.farm.mpAutoTower ||
+        ctx.farm.mpAutoArena ||
+        ctx.farm.mpAutoTrialTower ||
+        ctx.farm.mpAutoDailyModules ||
+        ctx.farm.mpAutoFamilyBattles,
       module: 'magic_ext',
     },
     { enabled: ctx.farm.lingbaoAutoEnable, module: 'lingbao' },

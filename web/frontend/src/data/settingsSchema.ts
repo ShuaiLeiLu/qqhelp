@@ -1633,6 +1633,11 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
           { kind: 'text', key: 'mpDreamArenaGroup2', label: '竞技场防守队伍 2 配置', prefix: '例 1,2,2,32' },
           { kind: 'text', key: 'mpDreamArenaGroup3', label: '竞技场防守队伍 3 配置', prefix: '例 1,2,2,32' },
           { kind: 'switch', key: 'mpPastureBattleEnable', label: '启用牧野争霸自动巡检（3队×13人）', accentGreen: true },
+          { kind: 'switch', key: 'mpAutoTower', label: '通天塔自动扫荡/免费重置/领奖', accentGreen: true },
+          { kind: 'switch', key: 'mpAutoArena', label: '魔法池竞技场自动领日周奖与低战 PK' },
+          { kind: 'switch', key: 'mpAutoTrialTower', label: '试炼塔自动选 Buff/挑战/领奖' },
+          { kind: 'switch', key: 'mpAutoDailyModules', label: '魔法池子模块日常（寻宝阁/精进/星海/仙府/灵脉/至臻/碧落/大富翁）', accentGreen: true },
+          { kind: 'switch', key: 'mpAutoFamilyBattles', label: '家族日常（签到/摇钱树/任务）与家族战/诛仙阵领奖', accentGreen: true },
           {
             kind: 'select',
             key: 'mpPastureBattleTeamMode',
