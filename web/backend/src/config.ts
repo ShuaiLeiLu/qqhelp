@@ -376,6 +376,29 @@ export interface FarmOptions {
   jqStealEnable: boolean;
   jqStealFriends: string;
   jqStealOtherHour: number;
+  // 19/25 农场助手[毛巴马] 原生扩展
+  farmJudgeScore: boolean;
+  moneyCouponChange: string;
+  vipBuyFertilizer: boolean;
+  couponBuyFertilizerMin: number;
+  farmExpMode: string;
+  farmUpgradeLands: string[];
+  vipLandPlantRules: string;
+  vipGardenAutoShow: boolean;
+  vipGardenMaxLevel: number;
+  vipGardenSaveVcoin: number;
+  vipGardenSaleMaxMl: number;
+  vipGardenSaveAmount: number;
+  vipGardenLeafToolId: number;
+  vipGardenMaxToolCount: number;
+  friendFarmScanEnable: boolean;
+  friendFarmScanModes: string[];
+  friendFarmPriorityUins: string;
+  xiaoxianAddFriends: string[];
+  xiaoxianDeleteFriend: boolean;
+  jieqiScoreReward: boolean;
+  jieqiSkillUpgrade: boolean;
+  jieqiToolExchange: boolean;
 
   // ===== 12. 农场 2.0 原生扩展：魔法池(宝石/守卫装备/言灵/梦幻竞技场/牧野争霸) =====
   mpAutoGemSynth: boolean;
@@ -818,6 +841,13 @@ export const FARM_DEFAULTS: FarmOptions = {
   yardTreasureSingle: false, yardTreasureTen: false, yardAutoSellTreasure: true, yardAutoExchangeTreasure: true,
   vipGardenEnable: false, vipGardenSmartMode: true, vipGardenAutoUpgrade: false, vipGardenAutoSale: true,
   jqPlan: 'a', jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
+  farmJudgeScore: true, moneyCouponChange: '', vipBuyFertilizer: false, couponBuyFertilizerMin: 0,
+  farmExpMode: 'off', farmUpgradeLands: [], vipLandPlantRules: '',
+  vipGardenAutoShow: false, vipGardenMaxLevel: 100, vipGardenSaveVcoin: 140000,
+  vipGardenSaleMaxMl: 500, vipGardenSaveAmount: 0, vipGardenLeafToolId: 24, vipGardenMaxToolCount: 50,
+  friendFarmScanEnable: false, friendFarmScanModes: ['operable'], friendFarmPriorityUins: '',
+  xiaoxianAddFriends: [], xiaoxianDeleteFriend: false,
+  jieqiScoreReward: true, jieqiSkillUpgrade: false, jieqiToolExchange: false,
   // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
   mpAutoGemSynth: false, mpGemTypes: ['红玛瑙', '绿翡翠', '蓝水晶', '虎眼石'], mpGemTargetLevel: 8,
   mpGemRoundGap: 12, mpGemEmbedOn: true, mpGemEmbedLv: 7, mpGemUngemThreshold: 7,

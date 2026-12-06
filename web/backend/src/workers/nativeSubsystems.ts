@@ -104,6 +104,12 @@ import {
   runTimeYardRound,
 } from './modules/timeFarmSuite.js';
 import {
+  runFarmHelperDaily,
+  runFriendFarmScanRound,
+  runVipGardenRound,
+  runXiaoxianAndJieqiExtras,
+} from './modules/farmHelperSuite.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -816,6 +822,49 @@ export async function executeNativeModuleAction(
       if (jr.authExpired) authExpired = true;
       notes.push(`节气控分:${jr.summary}`);
     }
+    if (
+      action === 'farm_helper' ||
+      (action === 'run' &&
+        (ctx.farm.farmJudgeScore ||
+          ctx.farm.yingyangyeTask ||
+          ctx.farm.yingyangyeFreeBuy ||
+          Boolean(ctx.farm.moneyCouponChange) ||
+          ctx.farm.vipBuyFertilizer ||
+          ctx.farm.couponBuyFertilizerMin > 0 ||
+          ctx.farm.farmExpMode !== 'off' ||
+          ctx.farm.farmUpgradeLands.length > 0 ||
+          Boolean(ctx.farm.vipLandPlantRules.trim())))
+    ) {
+      const fh = await runFarmHelperDaily(ctx);
+      actions += Math.max(1, fh.actions);
+      if (fh.authExpired) authExpired = true;
+      notes.push(`农场助手:${fh.summary}`);
+    }
+    if (action === 'vip_garden' || (action === 'run' && ctx.farm.vipGardenEnable)) {
+      const vg = await runVipGardenRound(ctx);
+      actions += Math.max(1, vg.actions);
+      if (vg.authExpired) authExpired = true;
+      notes.push(`VIP花园:${vg.summary}`);
+    }
+    if (action === 'friend_farm' || (action === 'run' && ctx.farm.friendFarmScanEnable)) {
+      const ff = await runFriendFarmScanRound(ctx);
+      actions += Math.max(1, ff.actions);
+      if (ff.authExpired) authExpired = true;
+      notes.push(`好友农场:${ff.summary}`);
+    }
+    if (
+      action === 'xiaoxian' ||
+      (action === 'run' &&
+        (ctx.farm.xiaoxianEnable ||
+          ctx.farm.jieqiScoreReward ||
+          ctx.farm.jieqiSkillUpgrade ||
+          ctx.farm.jieqiToolExchange))
+    ) {
+      const xx = await runXiaoxianAndJieqiExtras(ctx);
+      actions += Math.max(1, xx.actions);
+      if (xx.authExpired) authExpired = true;
+      notes.push(`小仙节气:${xx.summary}`);
+    }
   } else if (module === 'ranch_family') {
     if (action === 'sign' || action === 'run') {
       const r1 = await runRanchFamilySign(ctx);
@@ -967,7 +1016,12 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Prom
         ctx.farm.farmLandPurchaseJieqi ||
         ctx.farm.timeAutoSellRice ||
         ctx.farm.yardAutoGongfeng ||
-        ctx.farm.jqStealEnable,
+        ctx.farm.jqStealEnable ||
+        ctx.farm.yingyangyeTask ||
+        ctx.farm.yingyangyeFreeBuy ||
+        ctx.farm.vipGardenEnable ||
+        ctx.farm.friendFarmScanEnable ||
+        ctx.farm.xiaoxianEnable,
       module: 'farm_ext',
     },
     { enabled: ctx.ranch.mcFamilyEnable, module: 'ranch_family' },

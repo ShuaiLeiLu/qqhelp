@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（18 / 25）
+## 总体进度（19 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -27,8 +27,8 @@
 | 15 | `[x]` | 精灵功能合集[我不会玩的]@0.0.28 | 2.0系统 · 牧场 2.0 → 精灵花园 | `modules/spriteSuite.ts` | `7e0f4e6` |
 | 16 | `[x]` | 牧•功能[番茄]@0.0.1 | 牧场 1.0 & 2.0（养殖/大厅/大树/表演场/偷产物） | `modules/ranchEnhanced.ts` | `e3b77f5` |
 | 17 | `[x]` | 农场土地种植[戒]@1.6.3 | 农场 1.0（菜地/播种/施肥/收获/秒熟） | `modules/farmLandPlant.ts` | `fe847a3` |
-| 18 | `[x]` | 农•时光[番茄]@0.0.1 | 农场 1.0（时光/庭院/节气控分/偷种） | `modules/timeFarmSuite.ts` | `rea-18/25` |
-| 19 | `[ ]` | 农场助手[毛巴马]@0.7.5 | 农场 1.0（日常/VIP花园/小仙/好友/收获前施肥） | `modules/farmHelperSuite.ts` | — |
+| 18 | `[x]` | 农•时光[番茄]@0.0.1 | 农场 1.0（时光/庭院/节气控分/偷种） | `modules/timeFarmSuite.ts` | `d07bd17` |
+| 19 | `[x]` | 农场助手[毛巴马]@0.7.5 | 农场 1.0（日常/VIP花园/小仙/好友/收获前施肥） | `modules/farmHelperSuite.ts` | `rea-19/25` |
 | 20 | `[ ]` | 农•功能[番茄]@0.0.1 | 农场 1.0 & 2.0（运输机/精华/蜂巢/小摊/加工坊/许愿树/鱼塘/兑换） | `modules/farmFuncSuite.ts` | — |
 | 21 | `[ ]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | — |
 | 22 | `[ ]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | — |
@@ -174,4 +174,14 @@
   - 时光庭院：`{!nc}cgi_farm_time_yard`（`opt=0` 主页 / `opt=6` 访客订单任务 / `opt=1` 供奉 / `opt=4` 领取体力/礼盒）
   - 节气控分与偷种：`{!nc}cgi_farm_seedhb`（`act=9` 查本期节气与积分 / `act=1` 领日常任务 / `act=2` 控分 A/B/C 档提交订单）、`{!nc}cgi_farm_steal_v2`（偷取好友节气种子）
 - **完整规则落地**：时光农地自动收获/翻地/买种/播种/任务/卖糯米、时光庭院自动供奉与访客订单处理、节气活动 A/B/C 三档自动控分交单、好友节气种子偷取。
+
+### 19/25 `[x]` 农场助手[毛巴马]@0.7.5（SHA256 `22bf0251...`）
+- **归属板块**：农场 1.0（[farmHelperSuite.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/farmHelperSuite.ts)）
+- **精确协议**：
+  - 农场日常：`{!nc}cgi_farm_judge_score_index` / `cgi_farm_judge_score_draw`、`{!nc}query?act=1067001` & `exchange?act=1067002/1067003`（红/黄营养液 30-bit 位掩码任务与免费买）、`{!nc}cgi_farm_money_coupon_change`、`{!ncf}cgi_farm_tool_vip`（VIP 领普肥）、`{!ncf}cgi_farm_gettools` / `cgi_farm_buy_tools`
+  - 升级/刷经验/VIP地：`{!ncf}cgi_farm_reclaimpay/reclaim/upgrade/upgrade_black/upgrade_gold_land/upgrade_zi/upgrade_lan/upgrade_newblack`、牧草(`cId=40`)循环种铲刷经验、`{!nc}query?act=2033006` + `exchange?act=2033002/2033004/2033005/2033008`
+  - VIP 花园迷人藤：`{!nc}cgi_vip_land`（`index/lvup/show/harvest/sale/buy/plant/buytool/rs`）与精确 `getLvUpNeed` 公式
+  - 好友三模式扫描：`{!nc}cgi_farm_getFriendList` + `cgi_farm_getstatus_filter (cmd=3)` + `cgi_farm_index` + `cgi_farm_opt (spraying/clearWeed/water)`
+  - 小仙与节气补全：`{!nc}cgi_farm_sx_get_money` / `cgi_farm_sx_dedicate_list` / `cgi_farm_sx_dedicate` / `cgi_farm_friend (act=s/invit/del)`、`{!nc}cgi_farm_seedhb (act=18/5/7)`
+- **完整规则落地**：农场评级/营养液/金币换券/VIP领肥/点券买高速肥、六阶土地升级、牧草刷经验、VIP普通地与迷人藤花园全自动、好友三模式扫描除虫草浇水、四小仙供奉/功德簿/推荐加友、节气积分/技能/阳光兑换。
 
