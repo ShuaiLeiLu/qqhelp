@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（12 / 25）
+## 总体进度（13 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -21,8 +21,8 @@
 | 09 | `[x]` | 潜艇自动化[柠檬]@1.0.8 | 2.0系统 · 农场 2.0 → 深海探险 | `modules/submarineAuto.ts` | `bdc4be0` |
 | 10 | `[x]` | 农场仓库作物果实锁定、解锁[朝暮夕阳]@5.0 | 农场仓库 | `modules/storageLock.ts` | `59a505c` |
 | 11 | `[x]` | 灵宝自动处理[王叔]@1.6.1 | 2.0系统 · 农场 2.0 → 灵宝 | `modules/lingbao.ts` | `5c73052` |
-| 12 | `[x]` | 梦幻竞技场[戒]@1.3.2 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/dreamArena.ts` | `rea-12/25` |
-| 13 | `[ ]` | 老农梦境[婷婷]@9.8.0 | 2.0系统 · 牧场 2.0 → 老农梦境 | `modules/dreamland.ts` | — |
+| 12 | `[x]` | 梦幻竞技场[戒]@1.3.2 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/dreamArena.ts` | `62a6ef0` |
+| 13 | `[x]` | 老农梦境[婷婷]@9.8.0 | 2.0系统 · 牧场 2.0 → 老农梦境 | `modules/dreamland.ts` | `rea-13/25` |
 | 14 | `[ ]` | 牧场家族任务与商店[朝暮夕阳]@6.5 | 2.0系统 · 牧场 2.0 → 牧场家族 | `modules/ranchFamily.ts` | — |
 | 15 | `[ ]` | 精灵功能合集[我不会玩的]@0.0.28 | 2.0系统 · 牧场 2.0 → 精灵花园 | `modules/spriteSuite.ts` | — |
 | 16 | `[ ]` | 牧•功能[番茄]@0.0.1 | 牧场 1.0 & 2.0（养殖/大厅/大树/表演场/偷产物） | `modules/ranchEnhanced.ts` | — |
@@ -127,4 +127,12 @@
 - **精确协议**：
   - `{!nc}cgi_dreamy_arena` `{ act: 'index' }`（`rank/month_rank/challenge/rank_list`）、`{ act: 'rank' }`（前 200 榜）、`{ act: 'history' }`（历史对战）、`{ act: 'pk', team: 1, idx, destuin, uinY, uIdx, revenge: 0|1, fetterId? }`（三局两胜挑战与复仇刷新）、`{ act: 'set', group1, group2, group3, type: 1..4, teamInfo: 7 }`（防守/出战队伍上下阵）
 - **完整规则落地**：0~6 点休战校验、定点消耗剩余次数（战力上限与排除 QQ 过滤）、指定排名/指定 QQ 狙击 PK（含月榜第一已完成跳过与复仇记录刷新列表）、前 200 指定 QQ 查榜与自身排名变化监控、防守队伍上下阵与结晶/挖矿时长计算公式；已剥离第三方授权与异常脚本。
+
+### 13/25 `[x]` 老农梦境[婷婷]@9.8.0
+- **归属板块**：2.0系统 · 牧场 2.0 → 老农梦境（[dreamland.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/dreamland.ts)）
+- **精确协议**：
+  - `{!mc}cgi_pasture_kingdoms` 全子模块：`modfield/modfeed/modmultifunc (opt=6收/2升)`、`modvip (opt=1/3)`、`dreamland (opt=1/2)`、`gift`、`randevent (opt=1,id=2)`、`modtask (opt=1/2,taskid=0..8)`、`modshop (shopid=1/2,opt=2)`、`modhall/modschool (opt=1/2)`、`modcourse (opt=2,type=1/2/3)`、`modart (opt=1/2/3/4)`、`modcamp (opt=2/5/6/9)`、`weekboss (opt=1/2/3/4)`、`play/fight`
+  - `{!mc}cgi_pasture_kingdoms_arena`：`index/match/opt (1布阵·2补兵·3领奖·4刷新)/pk/reward`
+  - `{!mc}cgi_pasture_kingdoms_activity`：召唤台 `draw`、`a2`、`a4` 丰收好礼、`a5`、`a6` 奇遇、`a10` 装备锻造、`a13` 双倍首领/冲榜、`a14` 森林奇遇、`a15` 联军挑战，及 `{!mc}cgi_pasture_family?act=fbindex`
+- **完整规则落地**：六大子系统完整接入（日常收取领奖/6类建筑升级/学府三类课程与兵法/军营练兵锻造首领山寨/演武场低战匹配挑战领奖/9项梦境活动巡检）。
 

@@ -68,6 +68,15 @@ import {
   setDreamArenaTeam,
 } from './modules/dreamArena.js';
 import {
+  fetchDreamlandSnapshot,
+  runDreamlandActivities,
+  runDreamlandArena,
+  runDreamlandDailyGifts,
+  runDreamlandForgeAndCamp,
+  runDreamlandStudy,
+  runDreamlandUpgrade,
+} from './modules/dreamland.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -544,41 +553,14 @@ export async function fetchNativeModuleSnapshot(
   }
 
   if (module === 'dreamland') {
-    const [rIdx, rData, rHall, rArena] = await Promise.all([
-      callCgi(ctx, 'mc', 'cgi_pasture_kingdoms?act=index', { uIdx }, '查询老农梦境主页', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_kingdoms?act=moddata', { uIdx }, '同步梦境进度', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_kingdoms?act=modhall', { uIdx }, '查询梦境大殿', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_kingdoms_arena?act=index', { uIdx }, '查询梦境竞技场', 'ranch', true),
-    ]);
-    if ([rIdx, rData, rHall, rArena].some((x) => x.authExpired)) {
-      return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['梦境模块', '等级 / 数据', '自动化动作', '状态'] };
-    }
-    const di = rec(rIdx.data);
-    const dd = rec(rData.data);
-    const dh = rec(rHall.data);
-    const da = rec(rArena.data);
-    const hallLv = num(dh.lv ?? dh.level ?? di.hallLv ?? dd.hallLv);
-    const troops = num(dd.troops ?? di.troops ?? dd.soldier);
-    const arenaRank = num(da.rank ?? da.myRank);
-
-    const rows: NativeRow[] = [
-      { id: 'dl-gift', name: '每日礼包 / 森林礼包 / 丰收礼', col1: '每日领取', col2: 'cgi_pasture_kingdoms?act=gift & modtask', status: rIdx.ok ? '可领取' : pickMsg(rIdx), action: { label: '领取礼包', actionId: 'gift' } },
-      { id: 'dl-hall', name: '大殿 / 军营建筑升级', col1: `大殿 Lv.${hallLv}`, col2: '自动升级大殿、军营与学院建筑', status: rHall.ok ? '已同步' : pickMsg(rHall), action: { label: '检查升级', actionId: 'upgrade' } },
-      { id: 'dl-study', name: '兵法研习 / 课程学习', col1: '学院与兵法', col2: 'act=modart / act=modcourse / act=modschool', status: '可运行', action: { label: '执行研习', actionId: 'study' } },
-      { id: 'dl-forge', name: '装备锻造与自动补兵', col1: `兵力 ${troops.toLocaleString()}`, col2: 'act=modcamp / act=modhero / act=modfeed', status: '可运行', action: { label: '补兵锻造', actionId: 'forge' } },
-      { id: 'dl-arena', name: '梦境竞技场', col1: arenaRank > 0 ? `排名 #${arenaRank}` : '已连接', col2: 'cgi_pasture_kingdoms_arena?act=opt', status: rArena.ok ? '已同步' : pickMsg(rArena), action: { label: '挑战领奖', actionId: 'arena' } },
-    ];
+    const snap = await fetchDreamlandSnapshot(ctx);
     return {
-      ok: true,
+      ok: snap.ok,
       module,
       updatedAt: now,
-      metrics: [
-        { label: '梦境大殿', value: `Lv.${hallLv}`, tone: 'accent' },
-        { label: '当前兵力', value: troops.toLocaleString(), tone: 'green' },
-        { label: '梦境竞技场', value: arenaRank > 0 ? `排名 #${arenaRank}` : '已连接', tone: 'orange' },
-        { label: '自动托管', value: ctx.ranch.dreamlandEnable ? '已开启' : '未开启' },
-      ],
-      rows,
+      message: snap.message,
+      metrics: snap.metrics,
+      rows: snap.rows,
       columns: ['老农梦境模块', '等级 / 进度', '对应协议与功能', '状态'],
     };
   }
@@ -858,23 +840,40 @@ export async function executeNativeModuleAction(
     }
   } else if (module === 'dreamland') {
     if (action === 'gift' || (action === 'run' && ctx.ranch.dreamlandAutoGift)) {
-      await step('mc', 'cgi_pasture_kingdoms?act=gift', { uIdx }, '领取老农梦境礼包');
-      await step('mc', 'cgi_pasture_kingdoms?act=modtask', { uIdx }, '领取老农梦境任务');
+      const r1 = await runDreamlandDailyGifts(ctx);
+      actions += Math.max(1, r1.actions);
+      if (r1.authExpired) authExpired = true;
+      notes.push(`梦境日常:${r1.summary}`);
     }
     if (action === 'upgrade' || (action === 'run' && ctx.ranch.dreamlandAutoUpgrade)) {
-      await step('mc', 'cgi_pasture_kingdoms?act=modhall', { uIdx }, '检查梦境大殿升级');
-      await step('mc', 'cgi_pasture_kingdoms?act=modcamp', { uIdx }, '检查梦境军营升级');
+      const r2 = await runDreamlandUpgrade(ctx);
+      actions += Math.max(1, r2.actions);
+      if (r2.authExpired) authExpired = true;
+      notes.push(`建筑升级:${r2.summary}`);
     }
     if (action === 'study' || (action === 'run' && ctx.ranch.dreamlandAutoStudy)) {
-      await step('mc', 'cgi_pasture_kingdoms?act=modart', { uIdx }, '研习梦境兵法');
-      await step('mc', 'cgi_pasture_kingdoms?act=modcourse', { uIdx }, '学习梦境课程');
+      const r3 = await runDreamlandStudy(ctx);
+      actions += Math.max(1, r3.actions);
+      if (r3.authExpired) authExpired = true;
+      notes.push(`学府兵法:${r3.summary}`);
     }
     if (action === 'forge' || (action === 'run' && ctx.ranch.dreamlandAutoForge)) {
-      await step('mc', 'cgi_pasture_kingdoms?act=modhero', { uIdx }, '检查梦境英雄装备');
-      await step('mc', 'cgi_pasture_kingdoms?act=modfeed', { uIdx }, '梦境自动补兵');
+      const r4 = await runDreamlandForgeAndCamp(ctx);
+      actions += Math.max(1, r4.actions);
+      if (r4.authExpired) authExpired = true;
+      notes.push(`军营锻造:${r4.summary}`);
     }
     if (action === 'arena' || (action === 'run' && ctx.ranch.dreamlandAutoArena)) {
-      await step('mc', 'cgi_pasture_kingdoms_arena?act=opt', { uIdx }, '挑战老农梦境竞技场');
+      const r5 = await runDreamlandArena(ctx);
+      actions += Math.max(1, r5.actions);
+      if (r5.authExpired) authExpired = true;
+      notes.push(`演武竞技:${r5.summary}`);
+    }
+    if (action === 'activities' || (action === 'run' && ctx.ranch.dreamlandAutoActivities)) {
+      const r6 = await runDreamlandActivities(ctx);
+      actions += Math.max(1, r6.actions);
+      if (r6.authExpired) authExpired = true;
+      notes.push(`梦境活动:${r6.summary}`);
     }
   } else if (module === 'sprite_ext') {
     if (action === 'gold_tree' || (action === 'run' && ctx.ranch.spriteGoldTree)) {

@@ -638,6 +638,16 @@ export interface RanchOptions {
   dreamlandAutoForge: boolean;
   dreamlandAutoArena: boolean;
   dreamlandAutoGift: boolean;
+  dreamlandDreamPrayer: boolean;
+  dreamlandWeekBoss: boolean;
+  dreamlandShanzhaiLevel: number;
+  dreamlandTrainBatchNum: number;
+  dreamlandArenaTimes: number;
+  dreamlandShopBuyIds: string;
+  dreamlandExploreBuyIds: string;
+  dreamlandAdvCourseIds: string;
+  dreamlandWarartHeroIds: string;
+  dreamlandAutoActivities: boolean;
 }
 
 /** 全局/系统（主窗体 + 关闭提示 + 登录） */
@@ -878,6 +888,10 @@ export const RANCH_DEFAULTS: RanchOptions = {
   mcFamilyEnable: false, mcFamilySignMode: 'normal', mcFamilyAutoTask: true, mcFamilyShopItems: '', mcFamilySponsorBox: true,
   dreamlandEnable: false, dreamlandAutoUpgrade: false, dreamlandAutoStudy: false,
   dreamlandAutoForge: false, dreamlandAutoArena: false, dreamlandAutoGift: true,
+  dreamlandDreamPrayer: true, dreamlandWeekBoss: true, dreamlandShanzhaiLevel: 0,
+  dreamlandTrainBatchNum: 50, dreamlandArenaTimes: 5,
+  dreamlandShopBuyIds: '', dreamlandExploreBuyIds: '',
+  dreamlandAdvCourseIds: '', dreamlandWarartHeroIds: '', dreamlandAutoActivities: true,
 };
 
 export const GLOBAL_DEFAULTS: GlobalOptions = {
