@@ -99,6 +99,11 @@ import {
 } from './modules/ranchEnhanced.js';
 import { runFarmLandPlantRound } from './modules/farmLandPlant.js';
 import {
+  runJieqiControlAndSteal,
+  runTimeFarmRound,
+  runTimeYardRound,
+} from './modules/timeFarmSuite.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -793,6 +798,24 @@ export async function executeNativeModuleAction(
       if (fr.authExpired) authExpired = true;
       notes.push(`土地种植:${fr.summary}`);
     }
+    if (action === 'time_farm' || (action === 'run' && (ctx.farm.autoPlantTimeSeed || ctx.farm.timeAutoSellRice || ctx.farm.timeAutoClaimTask))) {
+      const tr = await runTimeFarmRound(ctx);
+      actions += Math.max(1, tr.actions);
+      if (tr.authExpired) authExpired = true;
+      notes.push(`时光农地:${tr.summary}`);
+    }
+    if (action === 'time_yard' || (action === 'run' && (ctx.farm.yardAutoGongfeng || ctx.farm.yardAutoVisitorTasks))) {
+      const yr = await runTimeYardRound(ctx);
+      actions += Math.max(1, yr.actions);
+      if (yr.authExpired) authExpired = true;
+      notes.push(`时光庭院:${yr.summary}`);
+    }
+    if (action === 'jieqi' || (action === 'run' && (ctx.farm.autoHbOrderCommit || ctx.farm.jqStealEnable))) {
+      const jr = await runJieqiControlAndSteal(ctx);
+      actions += Math.max(1, jr.actions);
+      if (jr.authExpired) authExpired = true;
+      notes.push(`节气控分:${jr.summary}`);
+    }
   } else if (module === 'ranch_family') {
     if (action === 'sign' || action === 'run') {
       const r1 = await runRanchFamilySign(ctx);
@@ -938,7 +961,13 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Prom
       module: 'storage_lock',
     },
     {
-      enabled: Boolean(ctx.farm.plantingRules.trim()) || ctx.farm.priorityMissingFruit || ctx.farm.farmLandPurchaseJieqi,
+      enabled:
+        Boolean(ctx.farm.plantingRules.trim()) ||
+        ctx.farm.priorityMissingFruit ||
+        ctx.farm.farmLandPurchaseJieqi ||
+        ctx.farm.timeAutoSellRice ||
+        ctx.farm.yardAutoGongfeng ||
+        ctx.farm.jqStealEnable,
       module: 'farm_ext',
     },
     { enabled: ctx.ranch.mcFamilyEnable, module: 'ranch_family' },
