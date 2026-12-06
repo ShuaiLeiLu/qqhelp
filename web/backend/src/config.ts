@@ -393,6 +393,17 @@ export interface FarmOptions {
   mpDreamArenaEnable: boolean;
   mpDreamArenaAutoUnset: boolean;
   mpDreamArenaMaxPower: number;
+  mpDreamArenaExcludeQQs: string;
+  mpDreamArenaSpecifyQQs: string;
+  mpDreamArenaPkIndex: number;
+  mpDreamArenaPkPower: number;
+  mpDreamArenaMonthRewardSkip: boolean;
+  mpDreamArenaPkQQNumbers: string;
+  mpDreamArenaPkQQPower: number;
+  mpDreamArenaMinSelfRank: number;
+  mpDreamArenaGroup1: string;
+  mpDreamArenaGroup2: string;
+  mpDreamArenaGroup3: string;
   mpPastureBattleEnable: boolean;
   mpPastureBattleAutoTeam: boolean;
   mpPastureBattleTeamMode: string;
@@ -778,6 +789,10 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
   mpAutoYanling: false, mpYanlingMode: 'both', mpYanlingRules: '', mpYanlingIgnore: '',
   mpDreamArenaEnable: false, mpDreamArenaAutoUnset: false, mpDreamArenaMaxPower: 0,
+  mpDreamArenaExcludeQQs: '', mpDreamArenaSpecifyQQs: '', mpDreamArenaPkIndex: 0,
+  mpDreamArenaPkPower: 0, mpDreamArenaMonthRewardSkip: true, mpDreamArenaPkQQNumbers: '',
+  mpDreamArenaPkQQPower: 0, mpDreamArenaMinSelfRank: 0,
+  mpDreamArenaGroup1: '', mpDreamArenaGroup2: '', mpDreamArenaGroup3: '',
   mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleTeamMode: '0',
   mpPastureBattleTeam1: '0', mpPastureBattleTeam2: '0', mpPastureBattleTeam3: '0',
   mpPastureBattleYanling1: 0, mpPastureBattleYanling2: 0, mpPastureBattleYanling3: 0,
@@ -882,6 +897,7 @@ const NATIVE_OPTION_RANGES = {
     ['autoHiveUpgradeLevel', 2, 25, '蜂巢升级目标等级'],
     ['autoWorkUpgradeLevel', 1, 20, '加工坊升级目标等级'],
     ['autoWorkRecipeCount', 1, 2, '每次自动加工数量'],
+    ['workStockTarget', 1, 99, '加工坊成品库存目标'],
     ['hbOrderSunRadioMin', 9, 14, '节气订单阳光系数下限'],
     ['hbTodayOrderLimitMax', 1, 999, '节气今日订单上限'],
   ],

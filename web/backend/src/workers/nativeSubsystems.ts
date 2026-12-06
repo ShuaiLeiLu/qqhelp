@@ -63,6 +63,11 @@ import {
   runLingbaoLottery,
 } from './modules/lingbao.js';
 import {
+  queryDreamArenaSummary,
+  runDreamArenaRound,
+  setDreamArenaTeam,
+} from './modules/dreamArena.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -281,22 +286,21 @@ export async function fetchNativeModuleSnapshot(
       fetchGemBag(ctx),
       callCgi(ctx, 'nc', 'magicquery?act=2010039', { uIdx }, '查询守卫装备', 'farm', true),
       queryYanlingState(ctx),
-      callCgi(ctx, 'nc', 'cgi_dreamy_arena?act=index', { uIdx }, '查询梦幻竞技场', 'farm', true),
+      queryDreamArenaSummary(ctx),
       queryPastureBattleSummary(ctx),
       queryMagicPlantOverview(ctx),
     ]);
-    if ([rGem, rEquip, rDream].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired || rBattle.authExpired || rXy.authExpired) {
+    if ([rGem, rEquip].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired || rDream.authExpired || rBattle.authExpired || rXy.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['子系统', '进度/数量', '详情', '状态'] };
     }
     const dg = rec(rGem.data);
     const de = rec(rEquip.data);
-    const dd = rec(rDream.data);
 
     const heros = asArray(dg.heros ?? dg.hero ?? dg.heroList);
     const equips = asArray(de.equips ?? de.equipList ?? de.equip);
     const yanlings = rYl.yanlings;
-    const dreamRank = num(dd.rank ?? dd.myRank ?? rec(dd.data).rank);
-    const dreamTimes = num(dd.leftTimes ?? dd.times ?? dd.pkTimes);
+    const dreamRank = rDream.rank;
+    const dreamTimes = rDream.challenge;
     const battleRank = rBattle.myRank;
 
     const rows: NativeRow[] = [
@@ -327,9 +331,9 @@ export async function fetchNativeModuleSnapshot(
       {
         id: 'ext-dream',
         name: '梦幻竞技场',
-        col1: dreamRank > 0 ? `第 ${dreamRank} 名` : '已同步',
-        col2: `剩余挑战 ${dreamTimes} 次`,
-        status: rDream.ok ? '可挑战' : pickMsg(rDream),
+        col1: dreamRank > 0 ? `第 ${dreamRank} 名${rDream.monthRank > 0 ? ` (月#${rDream.monthRank})` : ''}` : '已同步',
+        col2: `剩余挑战 ${dreamTimes} 次 · 对手 ${rDream.rankList.length} 名`,
+        status: rDream.ok ? '可挑战' : (rDream.message || '查询失败'),
         action: { label: '挑战竞技场', actionId: 'dream_pk' },
       },
       {
@@ -720,8 +724,16 @@ export async function executeNativeModuleAction(
       notes.push(`言灵:${yr.summary}`);
     }
     if (action === 'dream_pk' || (action === 'run' && ctx.farm.mpDreamArenaEnable)) {
-      await step('nc', 'cgi_dreamy_arena?act=index', { uIdx }, '检查梦幻竞技场');
-      await step('nc', 'cgi_dreamy_arena?act=rank', { uIdx }, '拉取梦幻竞技场排行');
+      const dr = await runDreamArenaRound(ctx, { manual: action === 'dream_pk' });
+      actions += Math.max(1, dr.actions);
+      if (dr.authExpired) authExpired = true;
+      notes.push(`梦幻竞技场:${dr.summary}`);
+    }
+    if (action === 'dream_team_up' || action === 'dream_team_down') {
+      const tr = await setDreamArenaTeam(ctx, action === 'dream_team_up', num(payload.teamIndex) || 4);
+      actions += tr.actions;
+      if (tr.authExpired) authExpired = true;
+      notes.push(`竞技场队伍:${tr.summary}`);
     }
     if (action === 'pasture_battle' || (action === 'run' && ctx.farm.mpPastureBattleEnable)) {
       const pb = await runPastureBattleRound(ctx, { manual: action === 'pasture_battle' });
