@@ -141,6 +141,7 @@ import {
   runExploreSecretRealmRound,
   runMagicPoolFullExtras,
 } from './modules/magicPoolFull.js';
+import { runActivitiesCatalog } from './modules/activitiesSuite.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -832,29 +833,19 @@ export async function executeNativeModuleAction(
       notes.push(`神兽供奉:${br.summary}`);
     }
   } else if (module === 'activities') {
-    if (action === 'claim_nc' || action === 'run') {
-      await step('nc', 'cgi_common_activity?act=index', { uIdx }, '扫描农场限时活动');
-    }
-    if (action === 'claim_mc' || action === 'run') {
-      await step('mc', 'cgi_common_activity?act=index', { uIdx }, '扫描牧场限时活动');
-      await step('mc', 'cgi_pasture_kingdoms_activity?act=a17index', { uIdx }, '扫描牧场常驻活动');
-    }
-    if (action === 'claim_vip' || action === 'run') {
-      await step('nc', 'cgi_farm_mobile_vip?act=index', { uIdx }, '检查手农星爵VIP');
-    }
-    if (action === 'claim_mc_vip' || action === 'run') {
-      await step('mc', 'cgi_pasture_vip_score?act=index', { uIdx }, '检查牧场VIP积分');
-    }
-    if (action === 'claim_weekly' || action === 'run') {
-      await step('nc', 'cgi_farm_buling?act=shopIndex', { uIdx }, '检查补领商店');
-      await step('nc', 'act_ios_monday?act=index', { uIdx }, '检查周一活动');
-      await step('nc', 'act_ios_weekshop?act=index', { uIdx }, '检查每周特惠商店');
-    }
-    if (action === 'claim_mine_act' || action === 'run') {
-      await step('nc', 'act_ios_xyb?act=index', { uIdx }, '激活幸运彩币');
-      await step('nc', 'act_ios_kgsd?act=index', { uIdx }, '激活考古时代');
-      await step('nc', 'act_ios_kgtg?act=index', { uIdx }, '激活矿工糖果');
-    }
+    const groupMap: Record<string, Array<'mine_app' | 'farm' | 'pasture' | 'vip_weekly'>> = {
+      claim_nc: ['farm'],
+      claim_mc: ['pasture'],
+      claim_vip: ['vip_weekly'],
+      claim_mc_vip: ['vip_weekly', 'pasture'],
+      claim_weekly: ['vip_weekly'],
+      claim_mine_act: ['mine_app'],
+    };
+    const groups = groupMap[action];
+    const ar = await runActivitiesCatalog(ctx, groups);
+    actions += Math.max(1, ar.actions);
+    if (ar.authExpired) authExpired = true;
+    notes.push(`活动中心:${ar.summary}`);
   } else if (module === 'storage_lock') {
     const lr = await runStorageFruitLock(ctx, {
       manual: action === 'run' || action === 'lock_jieqi',
