@@ -56,6 +56,7 @@ import {
   runSubmarineAutoRound,
   runSubmarineSkillOp,
 } from './modules/submarineAuto.js';
+import { runStorageFruitLock } from './modules/storageLock.js';
 import {
   buildMinerEquipSets,
   formatMinerPlanIds,
@@ -848,27 +849,13 @@ export async function executeNativeModuleAction(
       await step('nc', 'act_ios_kgtg?act=index', { uIdx }, '激活矿工糖果');
     }
   } else if (module === 'storage_lock') {
-    const lockCropIds = new Set<number>(parseIdList(ctx.farm.autoLockCropIds));
-    if (action === 'lock_jieqi' || ctx.farm.autoLockJieqiCrop) {
-      const rHb = await step('nc', 'cgi_farm_seedhb?act=index', { uIdx }, '查询本期节气作物');
-      const d = rec(rHb?.data);
-      for (const k of ['seed1', 'seed2', 'seed3', 'seed4', 'cIds', 'seeds']) {
-        const val = d[k];
-        if (typeof val === 'number' && val > 0) lockCropIds.add(val);
-        else if (Array.isArray(val)) {
-          for (const item of val) {
-            const id = typeof item === 'number' ? item : num(rec(item).cId ?? rec(item).id);
-            if (id > 0) lockCropIds.add(id);
-          }
-        }
-      }
-    }
-    for (const cid of lockCropIds) {
-      await step('ncf', 'cgi_farm_set_lock', { crop: cid, locktype: 1, place: 0 }, `锁定作物 #${cid}`);
-    }
-    for (const fid of parseIdList(ctx.farm.autoLockFishIds)) {
-      await step('ncf', 'cgi_fish_rep_lock', { fId: fid, flag: 1, place: 0 }, `锁定成鱼 #${fid}`);
-    }
+    const lr = await runStorageFruitLock(ctx, {
+      manual: action === 'run' || action === 'lock_jieqi',
+      forceLockJieqi: action === 'lock_jieqi',
+    });
+    actions += Math.max(1, lr.actions);
+    if (lr.authExpired) authExpired = true;
+    notes.push(`仓库锁解:${lr.summary}`);
   } else if (module === 'ranch_family') {
     if (action === 'sign' || action === 'run') {
       const signType = ctx.ranch.mcFamilySignMode === 'ticket' ? 2 : 1;

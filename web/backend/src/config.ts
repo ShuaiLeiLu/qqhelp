@@ -341,6 +341,15 @@ export interface FarmOptions {
   autoLockJieqiCrop: boolean;
   autoLockCropIds: string;
   autoLockFishIds: string;
+  storageLockFoodFest: string;
+  storageLockJieqiCurr: string;
+  storageLockJieqiPast: string;
+  storageLockPlaneOrder: string;
+  storageLockXiaotan: string;
+  storageLockWorkshop: string;
+  storageLockOrderHouse: string;
+  storageLockGrass: string;
+  storageLockOtherUnlock: string;
   timePlantingRules: string;
   timeAutoBuySeed: boolean;
   timeAutoRipen: boolean;
@@ -743,6 +752,9 @@ export const FARM_DEFAULTS: FarmOptions = {
   yingyangyeTask: true, yingyangyeFreeBuy: true,
   xiaoxianEnable: false, xiaoxianTargets: ['小仙女', '土地公', '财神爷', '仙皇'],
   autoLockJieqiCrop: true, autoLockCropIds: '', autoLockFishIds: '',
+  storageLockFoodFest: '0', storageLockJieqiCurr: '1', storageLockJieqiPast: '0',
+  storageLockPlaneOrder: '0', storageLockXiaotan: '0', storageLockWorkshop: '0',
+  storageLockOrderHouse: '0', storageLockGrass: '0', storageLockOtherUnlock: '0',
   timePlantingRules: '', timeAutoBuySeed: true, timeAutoRipen: false, timeAutoDigExpired: false,
   timeAutoSellRice: true, timeAutoAnswerNpc: true, timeAutoClaimTask: true,
   yardAutoGongfeng: true, yardAutoVisitorTasks: true, yardFixedRoomCheckIn: true,
@@ -849,6 +861,38 @@ export const GLOBAL_DEFAULTS: GlobalOptions = {
   bossKey: 'Ctrl+Alt+H',
   autoShutdownSeconds: 0,
 };
+
+const NATIVE_OPTION_RANGES = {
+  farm: [
+    ['refreshMyFarmMinutes', 15, 120, '农场刷新间隔'],
+    ['helpScanMinutes', 10, 999, '农场小手刷新间隔'],
+    ['autoHiveUpgradeLevel', 2, 25, '蜂巢升级目标等级'],
+    ['autoWorkUpgradeLevel', 1, 20, '加工坊升级目标等级'],
+    ['autoWorkRecipeCount', 1, 2, '每次自动加工数量'],
+    ['hbOrderSunRadioMin', 9, 14, '节气订单阳光系数下限'],
+    ['hbTodayOrderLimitMax', 1, 999, '节气今日订单上限'],
+  ],
+  ranch: [
+    ['refreshMyPastureMinutes', 30, 120, '牧场刷新间隔'],
+    ['helpScanMinutes', 10, 999, '牧场小手刷新间隔'],
+  ],
+} as const;
+
+export function nativeOptionRangeError(
+  domain: keyof typeof NATIVE_OPTION_RANGES,
+  patch: Record<string, unknown>,
+  previous: Partial<Record<keyof FarmOptions | keyof RanchOptions, unknown>>,
+): string | undefined {
+  for (const [key, min, max, label] of NATIVE_OPTION_RANGES[domain]) {
+    if (!Object.hasOwn(patch, key)) continue;
+    const value = patch[key];
+    // 旧版已保存的越界值仍可随整张表原样提交，编辑这个字段时再校验。
+    if (value === previous[key]) continue;
+    if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
+      return `${label}须为 ${min} 至 ${max} 之间的整数`;
+    }
+  }
+}
 
 /** 合并默认值与存储值（兼容数组、基础类型，损坏/缺键自动回退默认） */
 export function mergeOptions<T extends object>(defaults: T, stored?: Partial<T> | null): T {
