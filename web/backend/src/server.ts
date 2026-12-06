@@ -310,12 +310,14 @@ app.get('*', (_req, res) => { res.sendFile(join(FRONT, 'index.html')); });
 
 app.listen(PORT, () => {
   console.log(`qqhelper backend on :${PORT} (data=${DATA_DIR}, front=${FRONT})`);
-  // 恢复账号会话
+  // 恢复账号会话（"登录后自动工作"语义：有 cookie 才自动开工；无 cookie 等登录）
   for (const a of listAccounts()) {
     const ctx = ensureWorker(a.id, a.qq, a.cookie);
     void ctx.session.syncServerTime();
     const g = loadAllOptions(a.id);
-    if (g.global.autoWorkAfterLogin && a.remember) ctx.worker.start();
+    if (g.global.autoWorkAfterLogin && a.remember && Object.keys(ctx.session.jar).length > 0) {
+      ctx.worker.start();
+    }
   }
   void gamedata.refresh();
   // 空数据补试（启动瞬时失败时 60s 内自愈）

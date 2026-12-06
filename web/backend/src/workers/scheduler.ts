@@ -125,6 +125,17 @@ export class AccountWorker {
     }
   }
 
+  /** 需登录：停循环回空闲（原软件登录超时 → 弹登录框等待，而非继续工作） */
+  needLogin(): void {
+    for (const t of this.timers) clearInterval(t);
+    this.timers = [];
+    this.status.state = 'idle';
+    this.status.stateText = STATE_TEXT.idle;
+    this.status.onlineSince = null;
+    this._loginWarned = false;
+    this.log('system', '登录超时，请重新登录');
+  }
+
   private noteAction(what: string): void {
     this.opCount++;
     this.lastAction = what;
@@ -217,11 +228,11 @@ export class AccountWorker {
   private async smallLoop(): Promise<void> {
     if (this.status.state !== 'working') return;
     this.status.serverTime = this.session.now();
-    // 会话过期：登录超时，请重新登录（有 cookie 则视为可恢复）
+    // 会话过期：登录超时，请重新登录（有 cookie 则视为可恢复；无 cookie → 需登录回空闲）
     if (!this.session.loggedIn) {
       if (Object.keys(this.session.jar).length > 0) this.session.loggedIn = true;   // cookie 恢复
       else {
-        if (!this._loginWarned) { this.log('system', '登录超时，请重新登录'); this._loginWarned = true; }
+        this.needLogin();
         return;
       }
     } else this._loginWarned = false;
