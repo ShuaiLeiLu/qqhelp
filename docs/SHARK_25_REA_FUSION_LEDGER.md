@@ -6,13 +6,13 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（2 / 25）
+## 总体进度（3 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
 | 01 | `[x]` | 神兽材料供奉[佚名]@1.3.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyBeast.ts` | `bdae650` |
-| 02 | `[x]` | 矿工装备组套[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 矿山 | `modules/minerEquipSuit.ts` | `rea-02/25` |
-| 03 | `[ ]` | 家族科技升级[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyTech.ts` | — |
+| 02 | `[x]` | 矿工装备组套[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 矿山 | `modules/minerEquipSuit.ts` | `13c8d27` |
+| 03 | `[x]` | 家族科技升级[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyTech.ts` | `rea-03/25` |
 | 04 | `[ ]` | 守卫装备管理[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/guardEquip.ts` | — |
 | 05 | `[ ]` | 言灵升星升级[佚名]@1.0.1 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/yanling.ts` | — |
 | 06 | `[ ]` | 宝石合成[佚名]@1.1.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/gemSynth.ts` | — |
@@ -51,4 +51,12 @@
 - **归属板块**：2.0系统 · 农场 2.0 → 矿山（[minerEquipSuit.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/minerEquipSuit.ts)）
 - **精确协议**：`{!nc}cgi_ios_mine` `{ act: 'index', version: '1' }`，读取 `res.code === 1` 下的 `equipList` 与 `miner`。
 - **完整规则落地**：8 部位（矿工帽/服/包/靴/搞/披风/水壶/手套）按 `jiejinglv > star > lv > quality` 降序组套、`setCount`（0 不限 / 1-999 固定套数）、`excludeQualities`（品质 2..6 排除）、`ignoreIdx`（指定实例号忽略）、每套 8 位 idx 编号串输出（空位 -1）。
+
+### 03/25 `[x]` 家族科技升级[佚名]@1.0.0（SHA256 `d58ad99c...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 家族（[familyTech.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/familyTech.ts)）
+- **精确协议**：
+  - `{!nc}cgi_farm_family` `{ act: 'index' }` 读取 `techpoint` 与 22 项科技 `l_<code>` / `c_<code>` / `d_<code>`
+  - `{!nc}cgi_farm_xiaotan_index` 本地校验点券 `res.coupon >= needVp`
+  - `{!nc}cgi_farm_family` `{ act: 'techup', id }` 执行升级
+- **完整规则落地**：22 项完整 `TECH_MAP`（远征 7 项 + 家族 8 项 + 诛仙 7 项，含精确 `code` 52700..52714 / 53790..53796 与 `max`）、支持 `科技名=目标等级` 模糊匹配与顺序升级、`reservePoint` 默认 30000 科技点保留校验、`MAX_ROUND=60`、2 秒间隔。
 

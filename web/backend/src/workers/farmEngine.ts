@@ -1041,6 +1041,13 @@ export class FarmEngine {
       if (f.autoWorkRecipe) {
         // 实网 recipeList 为数字 ID 数组 [1, 2, 9, ...]，workdata.workRecipe === 0 表示空闲可加工
         const workData = (workObj.workdata && typeof workObj.workdata === 'object' ? workObj.workdata : {}) as Record<string, unknown>;
+        const prodStock = new Map<number, number>();
+        if (workListRes.ok && workListRes.data && typeof workListRes.data === 'object') {
+          const prods = Array.isArray((workListRes.data as Record<string, unknown>).product)
+            ? ((workListRes.data as Record<string, unknown>).product as Array<Record<string, unknown>>)
+            : [];
+          for (const p of prods) prodStock.set(num(p.id ?? p.cId), num(p.num ?? p.amount));
+        }
         const rawRecipes = Array.isArray(workObj.recipeList ?? workObj.recipes ?? workObj.list)
           ? ((workObj.recipeList ?? workObj.recipes ?? workObj.list) as unknown[])
           : [];
@@ -1048,8 +1055,10 @@ export class FarmEngine {
           .map((rec) => (typeof rec === 'number' ? rec : (rec && typeof rec === 'object' ? num((rec as Record<string, unknown>).id ?? (rec as Record<string, unknown>).rid) : 0)))
           .filter((id) => id > 0);
         const targetCount = Math.max(1, f.autoWorkRecipeCount || 1);
+        const stockCap = Math.max(1, f.workStockTarget || 3);
         if (num(workData.workRecipe) === 0 && recipeIds.length > 0) {
-          for (const rid of recipeIds.slice(0, 5)) {
+          for (const rid of recipeIds) {
+            if (f.workStrategy.includes('库存') && (prodStock.get(rid) ?? 0) >= stockCap && !f.forZjOrder) continue;
             const wr = await ctx.cgi.callNC('NCWorkPlant', { recipe: rid, num: targetCount, uId: ctx.uId });
             if (!check(wr)) return false;
             if (isReplyOk(wr)) {

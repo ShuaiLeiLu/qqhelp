@@ -680,7 +680,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   // 灵宝
   lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
   // 家族科技 & 神兽供奉
-  familyTechAutoUpgrade: false, familyTechKeepPoints: 0, familyTechPriority: '',
+  familyTechAutoUpgrade: false, familyTechKeepPoints: 30000, familyTechPriority: '',
   familyBeastAutoDonate: false, familyBeastDonateLimit: -1, familyBeastKeepCount: 0,
   familyBeastStartThreshold: 100, familyBeastZhenlingStop: false,
   familyBeastZhuqueCounts: '', familyBeastQinglongCounts: '', familyBeastBaihuCounts: '', familyBeastXuanwuCounts: '',

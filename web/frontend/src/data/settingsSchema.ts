@@ -1546,7 +1546,7 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
             max: 999999,
             accentGreen: true,
           },
-          { kind: 'text', key: 'familyTechPriority', label: '优先升级科技名称（逗号分隔，留空按序升级）', prefix: '留空=按顺序升级' },
+          { kind: 'text', key: 'familyTechPriority', label: '优先升级科技（支持 科技名=目标等级，如 远征攻击=30,家族生命=20；留空按序全升）', prefix: '例 远征攻击=30,家族生命' },
           {
             kind: 'switch_num',
             key: 'familyBeastAutoDonate',

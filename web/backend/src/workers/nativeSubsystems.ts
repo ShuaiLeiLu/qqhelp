@@ -26,6 +26,10 @@ import {
   runFamilyBeastDonate,
 } from './modules/familyBeast.js';
 import {
+  extractFamilyTechLevels,
+  runFamilyTechUpgrade,
+} from './modules/familyTech.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -381,36 +385,21 @@ export async function fetchNativeModuleSnapshot(
   }
 
   if (module === 'family') {
-    const [rFam, rTech, rTask, rBeast] = await Promise.all([
-      callCgi(ctx, 'nc', 'cgi_farm_family?act=index', { uIdx }, '查询家族主页', 'farm', true),
-      callCgi(ctx, 'nc', 'cgi_farm_family?act=tech', { uIdx }, '查询家族科技', 'farm', true),
+    const [rFam, rTask, rBeast] = await Promise.all([
+      callCgi(ctx, 'nc', 'cgi_farm_family?act=index', { uIdx, uinY: uIdx, farmTime: Math.floor(now / 1000), version: 1 }, '查询家族主页与科技', 'farm', true),
       callCgi(ctx, 'nc', 'cgi_farm_family?act=task&task_type=query', { uIdx }, '查询家族任务', 'farm', true),
       queryAllBeastMaterials(ctx),
     ]);
-    if ([rFam, rTech, rTask].some((x) => x.authExpired) || rBeast.authExpired) {
+    if ([rFam, rTask].some((x) => x.authExpired) || rBeast.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['家族科技 / 项目', '当前等级', '升级消耗 / 说明', '状态'] };
     }
     const df = rec(rFam.data);
-    const dt = rec(rTech.data);
     const dtk = rec(rTask.data);
     const familyName = String(df.name ?? df.familyName ?? rec(df.family).name ?? '我的家族');
-    const techPoint = num(dt.techPoint ?? dt.techpoint ?? df.techPoint ?? df.techpoint);
-    const techList = asArray(dt.tech ?? dt.list ?? dt.levels);
+    const { techpoint, levels } = extractFamilyTechLevels(df);
     const tasks = asArray(dtk.task ?? dtk.tasks ?? dtk.list);
 
-    const rows: NativeRow[] = techList.slice(0, 40).map((t, i) => {
-      const tid = String(t.id ?? t.idx ?? t._key ?? i + 1);
-      const lv = num(t.lv ?? t.level);
-      const cost = num(t.cost ?? t.need ?? t.techPoint);
-      return {
-        id: `tech-${tid}`,
-        name: String(t.name ?? t.techName ?? `家族科技 #${tid}`),
-        col1: `Lv.${lv}`,
-        col2: cost > 0 ? `需科技点 ${cost}` : '可检测升级',
-        status: '科技项',
-        action: { label: '升级', actionId: 'tech_up', payload: { id: num(t.id ?? t.idx ?? i + 1) } },
-      };
-    });
+    const rows: NativeRow[] = [];
     if (rBeast.materials) {
       for (let s = 1; s <= 4; s++) {
         const mc = rBeast.materials[s];
@@ -425,10 +414,15 @@ export async function fetchNativeModuleSnapshot(
         });
       }
     }
-    if (rows.length === 0) {
-      rows.push(
-        { id: 'fam-sign', name: `${familyName} · 签到与任务`, col1: `任务 ${tasks.length} 项`, col2: '家族签到、领取活跃与仙币任务', status: rFam.ok ? '可操作' : pickMsg(rFam), action: { label: '签到领奖', actionId: 'sign_task' } },
-      );
+    for (const t of levels) {
+      rows.push({
+        id: `tech-${t.id}`,
+        name: `${t.name} (#${t.id})`,
+        col1: `Lv.${t.lv}/${t.max}`,
+        col2: t.full ? '已满级' : `需科技点 ${t.needPt}${t.needVp > 0 ? ` · 点券 ${t.needVp}` : ''}`,
+        status: t.full ? '满级' : '可升级',
+        action: t.full ? undefined : { label: '升级', actionId: 'tech_up', payload: { id: t.id } },
+      });
     }
     return {
       ok: true,
@@ -436,8 +430,8 @@ export async function fetchNativeModuleSnapshot(
       updatedAt: now,
       metrics: [
         { label: '所属家族', value: familyName },
-        { label: '可用科技点', value: techPoint.toLocaleString(), tone: 'accent' },
-        { label: '家族科技项', value: `${techList.length} 项`, tone: 'green' },
+        { label: '可用科技点', value: techpoint.toLocaleString(), tone: 'accent' },
+        { label: '家族科技', value: `${levels.filter((x) => x.full).length}/${levels.length} 满级`, tone: 'green' },
         { label: '家族任务', value: `${tasks.length} 项`, tone: 'orange' },
       ],
       rows,
@@ -724,12 +718,11 @@ export async function executeNativeModuleAction(
       await step('nc', 'cgi_farm_family?act=task&task_type=query', { uIdx }, '查询家族任务');
     }
     if (action === 'tech_up' || (action === 'run' && ctx.farm.familyTechAutoUpgrade)) {
-      const rTech = await step('nc', 'cgi_farm_family?act=tech', { uIdx }, '查询家族科技');
-      const techId = num(payload.id) || num(asArray(rec(rTech?.data).tech ?? rec(rTech?.data).list)[0]?.id ?? 1);
-      const pts = num(rec(rTech?.data).techPoint ?? rec(rTech?.data).techpoint);
-      if (action === 'tech_up' || pts > ctx.farm.familyTechKeepPoints) {
-        await step('nc', 'cgi_farm_family?act=techup', { uIdx, id: techId }, `升级家族科技 #${techId}`);
-      }
+      const singleId = num(payload.id) || undefined;
+      const tr = await runFamilyTechUpgrade(ctx, { singleTechId: singleId });
+      actions += Math.max(1, tr.upgraded);
+      if (tr.authExpired) authExpired = true;
+      notes.push(`家族科技:${tr.summary}`);
     }
     if (action === 'beast_donate' || (action === 'run' && ctx.farm.familyBeastAutoDonate)) {
       const br = await runFamilyBeastDonate(ctx, action === 'beast_donate');
