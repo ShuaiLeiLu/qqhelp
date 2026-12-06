@@ -365,8 +365,21 @@ export interface FarmOptions {
   mpDreamArenaMaxPower: number;
   mpPastureBattleEnable: boolean;
   mpPastureBattleAutoTeam: boolean;
+  mpPastureBattleTeamMode: string;
+  mpPastureBattleTeam1: string;
+  mpPastureBattleTeam2: string;
+  mpPastureBattleTeam3: string;
+  mpPastureBattleYanling1: number;
+  mpPastureBattleYanling2: number;
+  mpPastureBattleYanling3: number;
+  mpPastureBattleTeamJoin: boolean;
   mpPastureBattleShareGift: boolean;
+  mpPastureBattleJifenGift: boolean;
+  mpPastureBattleAchieveGift: boolean;
   mpPastureBattleShop: boolean;
+  mpPastureBattleZxtcExc: string;
+  mpPastureBattleXgmgExc: string;
+  mpPastureBattleQmbzExc: string;
 
   // ===== 13. 农场 2.0 原生板块：矿山 & 矿工装备组套 =====
   mineAutoEnable: boolean;
@@ -686,7 +699,12 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
   mpAutoYanling: false, mpYanlingMode: 'both', mpYanlingRules: '', mpYanlingIgnore: '',
   mpDreamArenaEnable: false, mpDreamArenaAutoUnset: false, mpDreamArenaMaxPower: 0,
-  mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleShareGift: true, mpPastureBattleShop: false,
+  mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleTeamMode: '0',
+  mpPastureBattleTeam1: '0', mpPastureBattleTeam2: '0', mpPastureBattleTeam3: '0',
+  mpPastureBattleYanling1: 0, mpPastureBattleYanling2: 0, mpPastureBattleYanling3: 0,
+  mpPastureBattleTeamJoin: false, mpPastureBattleShareGift: false,
+  mpPastureBattleJifenGift: false, mpPastureBattleAchieveGift: false,
+  mpPastureBattleShop: false, mpPastureBattleZxtcExc: '', mpPastureBattleXgmgExc: '', mpPastureBattleQmbzExc: '',
   // 矿山 & 矿工装备组套
   mineAutoEnable: false, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
   mineAutoFurnace: true, mineAutoCooperation: true, mineAutoEquipSuit: false, mineEquipSuitCount: 0,

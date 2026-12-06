@@ -43,6 +43,10 @@ import {
   ungemHeroEquips,
 } from './modules/gemSynth.js';
 import {
+  queryPastureBattleSummary,
+  runPastureBattleRound,
+} from './modules/pastureBattle.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -261,16 +265,15 @@ export async function fetchNativeModuleSnapshot(
       callCgi(ctx, 'nc', 'magicquery?act=2010039', { uIdx }, '查询守卫装备', 'farm', true),
       queryYanlingState(ctx),
       callCgi(ctx, 'nc', 'cgi_dreamy_arena?act=index', { uIdx }, '查询梦幻竞技场', 'farm', true),
-      callCgi(ctx, 'nc', 'query?act=2300001', { uIdx }, '查询牧野争霸', 'farm', true),
+      queryPastureBattleSummary(ctx),
       callCgi(ctx, 'nc', 'magicquery?act=2309001', { uIdx }, '查询玄元奖励', 'farm', true),
     ]);
-    if ([rGem, rEquip, rDream, rBattle, rXy].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired) {
+    if ([rGem, rEquip, rDream, rXy].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired || rBattle.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['子系统', '进度/数量', '详情', '状态'] };
     }
     const dg = rec(rGem.data);
     const de = rec(rEquip.data);
     const dd = rec(rDream.data);
-    const db = rec(rBattle.data);
     const dxy = rec(rXy.data);
 
     const heros = asArray(dg.heros ?? dg.hero ?? dg.heroList);
@@ -278,7 +281,7 @@ export async function fetchNativeModuleSnapshot(
     const yanlings = rYl.yanlings;
     const dreamRank = num(dd.rank ?? dd.myRank ?? rec(dd.data).rank);
     const dreamTimes = num(dd.leftTimes ?? dd.times ?? dd.pkTimes);
-    const battleRank = num(db.rank ?? rec(db.rankinfo).rank);
+    const battleRank = rBattle.myRank;
 
     const rows: NativeRow[] = [
       {
@@ -315,11 +318,11 @@ export async function fetchNativeModuleSnapshot(
       },
       {
         id: 'ext-battle',
-        name: '牧野争霸',
-        col1: battleRank > 0 ? `排名 #${battleRank}` : '已同步',
-        col2: '自动报名 / 守卫组队 / 领奖与助威礼',
-        status: rBattle.ok ? '已同步' : pickMsg(rBattle),
-        action: { label: '报名/领奖', actionId: 'pasture_battle' },
+        name: '牧野争霸（3队×13人）',
+        col1: `day=${rBattle.day} · 宝玉 ${rBattle.vt14001}`,
+        col2: `${rBattle.signup ? '已报名' : '未报名'}${rBattle.zhenying ? ` · ${rBattle.zhenying}` : ''} · 积分 ${rBattle.userscore}`,
+        status: rBattle.ok ? '已同步' : (rBattle.message || '查询失败'),
+        action: { label: '执行牧野争霸', actionId: 'pasture_battle' },
       },
       {
         id: 'ext-xuanyuan',
@@ -730,11 +733,16 @@ export async function executeNativeModuleAction(
       await step('nc', 'cgi_dreamy_arena?act=rank', { uIdx }, '拉取梦幻竞技场排行');
     }
     if (action === 'pasture_battle' || (action === 'run' && ctx.farm.mpPastureBattleEnable)) {
-      await step('nc', 'query?act=2300001', { uIdx }, '查询牧野争霸');
-      if (ctx.farm.mpPastureBattleShareGift || action === 'pasture_battle') {
-        await step('nc', 'exchange?act=2300009', { uIdx }, '领取牧野争霸助威礼');
-      }
-      await step('nc', 'exchange?act=2300005', { uIdx }, '领取牧野争霸奖励');
+      const pb = await runPastureBattleRound(ctx, { manual: action === 'pasture_battle' });
+      actions += Math.max(1, pb.actions);
+      if (pb.authExpired) authExpired = true;
+      notes.push(`牧野争霸:${pb.summary}`);
+    }
+    if (action === 'pasture_battle_clear') {
+      const pb = await runPastureBattleRound(ctx, { forceClearAll: true });
+      actions += Math.max(1, pb.actions);
+      if (pb.authExpired) authExpired = true;
+      notes.push(`牧野全下阵:${pb.summary}`);
     }
     if (action === 'xuanyuan_claim' || action === 'run') {
       await step('nc', 'magicquery?act=2309001', { uIdx }, '查询玄元奖励');
