@@ -627,7 +627,15 @@ export interface RanchOptions {
   spriteWarehouseUpLv: number;
   spriteAutoSellWarehouse: boolean;
   spriteGoldTree: boolean;
+  spriteGoldTreeUpgrade: boolean;
+  spriteAutoSchool: boolean;
+  spriteAutoDailyMatch: boolean;
   spriteLordDailyGift: boolean;
+  spritePerformHomeNum: number;
+  spritePerformAwayNum: number;
+  spriteUpgradePerforme: boolean;
+  spriteKeepLuckyNum: number;
+  spriteFamilyBattle: boolean;
   mcFamilyEnable: boolean;
   mcFamilySignMode: string;
   mcFamilyAutoTask: boolean;
@@ -894,7 +902,10 @@ export const RANCH_DEFAULTS: RanchOptions = {
   spritePerformHome: false, spritePerformAway: false, spritePerformKeepLast: false,
   spritePerformAutoPk: false, spritePerformPkMax: 2,
   spriteSecretBox: false, spriteSecretBoxSixOnly: false, spriteWarehouseUpLv: 0, spriteAutoSellWarehouse: false,
-  spriteGoldTree: true, spriteLordDailyGift: true,
+  spriteGoldTree: true, spriteGoldTreeUpgrade: false, spriteAutoSchool: false,
+  spriteAutoDailyMatch: false, spriteLordDailyGift: true,
+  spritePerformHomeNum: 1, spritePerformAwayNum: 9, spriteUpgradePerforme: false,
+  spriteKeepLuckyNum: 0, spriteFamilyBattle: false,
   mcFamilyEnable: false, mcFamilySignMode: 'normal', mcFamilyAutoTask: true, mcFamilyShopItems: '', mcFamilySponsorBox: true,
   mcFamilyDailyMission: true, mcFamilyBaokuFree: true, mcFamilyQihuanFree: true, mcFamilySpriteShopIds: '',
   mcFamilyMonthTaskDraw: true, mcFamilyMonthTaskExcIds: '', mcFamilyShiguangEnable: false, mcFamilyShiguangExcIds: '',

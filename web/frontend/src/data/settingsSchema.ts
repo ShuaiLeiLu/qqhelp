@@ -14,6 +14,7 @@ export type FieldKind =
   | 'select'
   | 'number'
   | 'text'
+  | 'recipe'
   | 'chips';
 
 export interface SettingField {
@@ -1252,6 +1253,7 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
             accentGreen: true,
           },
           { kind: 'select', key: 'workStrategy', label: '加工策略', options: opt(['每个都加工达到库存N个', '加工够材料中最赚点券的', '加工下面打钩的']) },
+          { kind: 'recipe', key: 'workSelectedRecipeId', label: '选定秘方' },
           { kind: 'number', key: 'workStockTarget', label: '加工目标库存数量', unit: '个', min: 1, max: 99 },
           { kind: 'switch', key: 'autoSaleRecipe', label: '出售加工成品' },
           { kind: 'switch', key: 'workUseCdTool', label: '材料足够时使用冷却剂' },
@@ -1942,11 +1944,17 @@ export const RANCH_20_SETTINGS_TABS: SettingTab[] = [
           { kind: 'switch', key: 'spritePlayGame', label: '自动玩耍和比赛（无法玩耍时才比赛）', accentGreen: true },
           { kind: 'switch', key: 'autoBuyToyJz', label: '自动购买玩具：金钻', accentGreen: true },
           { kind: 'switch', key: 'autoBuyToyJb', label: '自动购买玩具：金币', accentGreen: true },
-          { kind: 'switch', key: 'spriteGoldTree', label: '自动收取与升级精灵花园金钻树', accentGreen: true },
-          { kind: 'switch', key: 'spriteLordDailyGift', label: '自动领取精灵花园领主每日礼包', accentGreen: true },
+          { kind: 'switch', key: 'spriteGoldTree', label: '自动收取精灵花园金钻树产出 (goldfield opt=5)', accentGreen: true },
+          { kind: 'switch', key: 'spriteGoldTreeUpgrade', label: '自动升级精灵花园金钻树 (goldfield opt=2)' },
+          { kind: 'switch', key: 'spriteAutoSchool', label: '自动进修精灵学堂课程 (schoolupgrade)' },
+          { kind: 'switch', key: 'spriteLordDailyGift', label: '自动领取御灵领主每日礼与等级礼 (mod_vip)', accentGreen: true },
+          { kind: 'switch', key: 'spriteAutoDailyMatch', label: '自动参与精灵每日三赛场并领取比赛奖励 (newpk/pkgift)' },
           { kind: 'switch', key: 'spritePerformHome', label: '表演场精灵留家自动派遣', accentGreen: true },
+          { kind: 'number', key: 'spritePerformHomeNum', label: '留家派遣精灵数量', unit: '只', min: 1, max: 10 },
           { kind: 'switch', key: 'spritePerformAway', label: '表演场精灵外派派遣' },
+          { kind: 'number', key: 'spritePerformAwayNum', label: '外派派遣精灵数量', unit: '只', min: 1, max: 20 },
           { kind: 'switch', key: 'spritePerformKeepLast', label: '留家精灵演满 3 次保留最后一次收获' },
+          { kind: 'switch', key: 'spriteUpgradePerforme', label: '自动升级精灵表演场 (upLevel)' },
           {
             kind: 'switch_num',
             key: 'spritePerformAutoPk',
@@ -1957,10 +1965,12 @@ export const RANCH_20_SETTINGS_TABS: SettingTab[] = [
             min: 1,
             max: 20,
           },
-          { kind: 'switch', key: 'spriteSecretBox', label: '自动开启表演场仓库神秘礼盒' },
-          { kind: 'switch', key: 'spriteSecretBoxSixOnly', label: '神秘礼盒仅 6 连开' },
+          { kind: 'switch', key: 'spriteSecretBox', label: '自动开启表演场幸运/神秘礼盒 (exchange 2181002)' },
+          { kind: 'switch', key: 'spriteSecretBoxSixOnly', label: '神秘礼盒仅 6 连开 (id=2)' },
+          { kind: 'number', key: 'spriteKeepLuckyNum', label: '幸运礼盒保留数量（留存不开启）', unit: '个', min: 0, max: 9999 },
           { kind: 'number', key: 'spriteWarehouseUpLv', label: '表演场仓库自动扩容目标等级（0=不扩）', unit: '级', min: 0, max: 50 },
           { kind: 'switch', key: 'spriteAutoSellWarehouse', label: '表演场仓库富余道具自动出售' },
+          { kind: 'switch', key: 'spriteFamilyBattle', label: '精灵家族战自动报名与战利品领奖 (fbsign/fbrank)' },
         ],
       },
     ],

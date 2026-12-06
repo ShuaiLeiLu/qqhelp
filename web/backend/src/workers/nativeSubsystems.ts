@@ -84,6 +84,15 @@ import {
   runRanchFamilyTasks,
 } from './modules/ranchFamily.js';
 import {
+  fetchSpriteSuiteSnapshot,
+  runSpriteFamilyBattle,
+  runSpriteGardenGoldTree,
+  runSpriteLordAndMatch,
+  runSpritePerformManage,
+  runSpritePerformPk,
+  runSpriteSecretBox,
+} from './modules/spriteSuite.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -526,36 +535,14 @@ export async function fetchNativeModuleSnapshot(
   }
 
   if (module === 'sprite_ext') {
-    const [rGar, rPerf, rBat] = await Promise.all([
-      callCgi(ctx, 'mc', 'cgi_pasture_sprite_garden?act=index', { uIdx }, '查询精灵花园', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_performe?act=index', { uIdx }, '查询精灵表演场', 'ranch', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_sprite_battle?act=index', { uIdx }, '查询精灵对战', 'ranch', true),
-    ]);
-    if ([rGar, rPerf, rBat].some((x) => x.authExpired)) {
-      return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['精灵扩展项', '当前数据', '说明', '状态'] };
-    }
-    const dg = rec(rGar.data);
-    const dp = rec(rPerf.data);
-    const tili = num(dp.tili ?? dp.freeTili ?? dp.energy);
-    const treeLv = num(dg.goldTreeLv ?? rec(dg.goldtree).lv);
-    const rows: NativeRow[] = [
-      { id: 'sp-tree', name: '精灵花园金钻树', col1: treeLv > 0 ? `Lv.${treeLv}` : '已连接', col2: '收取金钻树产出与自动升级', status: rGar.ok ? '可操作' : pickMsg(rGar), action: { label: '收取升级', actionId: 'gold_tree' } },
-      { id: 'sp-lord', name: '领主每日礼包', col1: '每日一次', col2: '领取精灵花园领主每日礼包', status: '可领取', action: { label: '领取礼包', actionId: 'lord_gift' } },
-      { id: 'sp-home', name: '表演场精灵留家/外派派遣', col1: `体力 ${tili}`, col2: '自动补位上阵、收取表演产出与赞助箱', status: rPerf.ok ? '可操作' : pickMsg(rPerf), action: { label: '派遣收取', actionId: 'perform_home' } },
-      { id: 'sp-pk', name: '表演场自动 PK & 每日活跃礼', col1: `上限 ${ctx.ranch.spritePerformPkMax} 次/日`, col2: '优先挑战低舞台等级目标并领活跃奖励', status: rPerf.ok ? '可操作' : pickMsg(rPerf), action: { label: 'PK与领奖', actionId: 'perform_pk' } },
-      { id: 'sp-box', name: '仓库神秘礼盒 & 扩容出售', col1: ctx.ranch.spriteSecretBoxSixOnly ? '仅6连开' : '自动开启', col2: `扩容目标 Lv.${ctx.ranch.spriteWarehouseUpLv}`, status: '可操作', action: { label: '开礼盒', actionId: 'secret_box' } },
-    ];
+    const snap = await fetchSpriteSuiteSnapshot(ctx);
     return {
-      ok: true,
+      ok: snap.ok,
       module,
       updatedAt: now,
-      metrics: [
-        { label: '金钻树', value: treeLv > 0 ? `Lv.${treeLv}` : '在线', tone: 'orange' },
-        { label: '表演场体力', value: `${tili}`, tone: 'green' },
-        { label: '自动PK上限', value: `${ctx.ranch.spritePerformPkMax} 次/日`, tone: 'accent' },
-        { label: '神秘礼盒', value: ctx.ranch.spriteSecretBox ? '自动开启' : '手动' },
-      ],
-      rows,
+      message: snap.message,
+      metrics: snap.metrics,
+      rows: snap.rows,
       columns: ['精灵扩展模块', '实时状态', '功能说明', '状态'],
     };
   }
@@ -842,19 +829,40 @@ export async function executeNativeModuleAction(
     }
   } else if (module === 'sprite_ext') {
     if (action === 'gold_tree' || (action === 'run' && ctx.ranch.spriteGoldTree)) {
-      await step('mc', 'cgi_pasture_sprite_garden?act=index', { uIdx }, '检查精灵花园金钻树');
+      const r1 = await runSpriteGardenGoldTree(ctx);
+      actions += r1.actions;
+      if (r1.authExpired) authExpired = true;
+      notes.push(`花园:${r1.summary}`);
     }
-    if (action === 'lord_gift' || (action === 'run' && ctx.ranch.spriteLordDailyGift)) {
-      await step('mc', 'cgi_pasture_sprite_garden?act=lordgift', { uIdx }, '领取领主每日礼包');
+    if (action === 'lord_gift' || (action === 'run' && (ctx.ranch.spriteLordDailyGift || ctx.ranch.spriteAutoDailyMatch))) {
+      const r2 = await runSpriteLordAndMatch(ctx);
+      actions += r2.actions;
+      if (r2.authExpired) authExpired = true;
+      notes.push(`领主/比赛:${r2.summary}`);
     }
     if (action === 'perform_home' || (action === 'run' && (ctx.ranch.spritePerformHome || ctx.ranch.spritePerformAway))) {
-      await step('mc', 'cgi_pasture_performe?act=index', { uIdx }, '同步表演场并执行派遣');
+      const r3 = await runSpritePerformManage(ctx);
+      actions += r3.actions;
+      if (r3.authExpired) authExpired = true;
+      notes.push(`表演场:${r3.summary}`);
     }
     if (action === 'perform_pk' || (action === 'run' && ctx.ranch.spritePerformAutoPk)) {
-      await step('mc', 'cgi_pasture_performe?act=pk', { uIdx }, '执行精灵表演场PK');
+      const r4 = await runSpritePerformPk(ctx);
+      actions += r4.actions;
+      if (r4.authExpired) authExpired = true;
+      notes.push(`表演PK:${r4.summary}`);
     }
     if (action === 'secret_box' || (action === 'run' && ctx.ranch.spriteSecretBox)) {
-      await step('mc', 'cgi_pasture_performe?act=openbox', { uIdx, six: ctx.ranch.spriteSecretBoxSixOnly ? 1 : 0 }, '开启表演场神秘礼盒');
+      const r5 = await runSpriteSecretBox(ctx);
+      actions += r5.actions;
+      if (r5.authExpired) authExpired = true;
+      notes.push(`神秘礼盒:${r5.summary}`);
+    }
+    if (action === 'family_battle' || (action === 'run' && ctx.ranch.spriteFamilyBattle)) {
+      const r6 = await runSpriteFamilyBattle(ctx);
+      actions += r6.actions;
+      if (r6.authExpired) authExpired = true;
+      notes.push(`精灵家族战:${r6.summary}`);
     }
   }
 

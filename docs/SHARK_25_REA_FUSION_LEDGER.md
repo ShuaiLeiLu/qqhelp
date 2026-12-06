@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（14 / 25）
+## 总体进度（15 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -23,8 +23,8 @@
 | 11 | `[x]` | 灵宝自动处理[王叔]@1.6.1 | 2.0系统 · 农场 2.0 → 灵宝 | `modules/lingbao.ts` | `5c73052` |
 | 12 | `[x]` | 梦幻竞技场[戒]@1.3.2 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/dreamArena.ts` | `62a6ef0` |
 | 13 | `[x]` | 老农梦境[婷婷]@9.8.0 | 2.0系统 · 牧场 2.0 → 老农梦境 | `modules/dreamland.ts` | `4dae7f9` |
-| 14 | `[x]` | 牧场家族任务与商店[朝暮夕阳]@6.5 | 2.0系统 · 牧场 2.0 → 牧场家族 | `modules/ranchFamily.ts` | `rea-14/25` |
-| 15 | `[ ]` | 精灵功能合集[我不会玩的]@0.0.28 | 2.0系统 · 牧场 2.0 → 精灵花园 | `modules/spriteSuite.ts` | — |
+| 14 | `[x]` | 牧场家族任务与商店[朝暮夕阳]@6.5 | 2.0系统 · 牧场 2.0 → 牧场家族 | `modules/ranchFamily.ts` | `f919628` |
+| 15 | `[x]` | 精灵功能合集[我不会玩的]@0.0.28 | 2.0系统 · 牧场 2.0 → 精灵花园 | `modules/spriteSuite.ts` | `rea-15/25` |
 | 16 | `[ ]` | 牧•功能[番茄]@0.0.1 | 牧场 1.0 & 2.0（养殖/大厅/大树/表演场/偷产物） | `modules/ranchEnhanced.ts` | — |
 | 17 | `[ ]` | 农场土地种植[戒]@1.6.3 | 农场 1.0（菜地/播种/施肥/收获/秒熟） | `modules/farmLandPlant.ts` | — |
 | 18 | `[ ]` | 农•时光[番茄]@0.0.1 | 农场 1.0（时光/庭院/节气控分/偷种） | `modules/timeFarmSuite.ts` | — |
@@ -144,4 +144,12 @@
   - `{!mc}cgi_pasture_multiperforme` `{ act: 'sponorShip', Id: 1|3 }`（赞助箱）& `{ act: 'dailyMission', missionId? }` + `{!nc}exchange` `{ act: 2179002, id }`（表演场每日活跃礼）
   - `{!mc}cgi_pasture_kingdoms_activity` `a17draw`（精灵宝库）、`a22draw`（奇幻商店）、`a16*`（收获时光）；`cgi_pasture_kingdoms` `modshop shopid=5`（精灵商店 523..536）；`cgi_pasture_sprite_garden` `taskindex/taskdraw/taskex`（月度福利）；`cgi_pasture_sprite_battle`（竞技排位赛）
 - **完整规则落地**：完整接入牧场家族签到/任务领奖/商店按名兑换 + 牧场福袋/赞助箱/表演场每日活跃/宝库奇幻免费抽/精灵商店/月度福利/收获时光/排位赛联动。
+
+### 15/25 `[x]` 精灵功能合集[我不会玩的]@0.0.28
+- **归属板块**：2.0系统 · 牧场 2.0 → 精灵花园（[spriteSuite.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/spriteSuite.ts)）
+- **精确协议**：
+  - 精灵花园：`{!mc}cgi_pasture_sprite_garden` (`index`/`mod_vip opt=1·2·3`/`schoolindex`/`schoolupgrade`) + `cgi_pasture_sprite` (`goldfield opt=5收/2升`/`newpk`/`pkgift`)
+  - 表演场：`{!mc}cgi_pasture_performe` (`index`/`upLevel`/`wareHouse Id=1·2·3`/`performingFinishForTools`/`spriteHook Id=1留家/2外派`/`pk`) + `cgi_pasture_multiperforme` (`performanceSchedule`/`sponorShip Id=1·2·3`/`visitOther`/`dailyMission`) + `{!nc}exchange` (`2181002 id=1单开/2六连开`、`2179002` 活跃礼)
+  - 精灵家族战：`{!mc}cgi_pasture_sprite` (`fbindex`/`fbsign type=2`/`fbteam`/`fbrank id=5`)
+- **完整规则落地**：金钻树收取与升级、精灵学堂进修、御灵领主每日与等级礼、每日三赛场与领奖、表演队列收取与留家/外派派遣、留家最后一次保留、表演场/赞助箱/仓库升级扩容、表演场自动低阶 PK 与每日活跃、幸运礼盒单开/6连开与保留数、精灵家族战报名领奖。
 
