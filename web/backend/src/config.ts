@@ -350,6 +350,8 @@ export interface FarmOptions {
   mpGuardEquipExcludeQualities: string[];
   mpAutoYanling: boolean;
   mpYanlingMode: string;
+  mpYanlingRules: string;
+  mpYanlingIgnore: string;
   mpDreamArenaEnable: boolean;
   mpDreamArenaAutoUnset: boolean;
   mpDreamArenaMaxPower: number;
@@ -671,7 +673,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   jqPlan: 'a', jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
   // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
   mpAutoGemSynth: false, mpGemTargetLevel: 8, mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
-  mpAutoYanling: false, mpYanlingMode: 'both',
+  mpAutoYanling: false, mpYanlingMode: 'both', mpYanlingRules: '', mpYanlingIgnore: '',
   mpDreamArenaEnable: false, mpDreamArenaAutoUnset: false, mpDreamArenaMaxPower: 0,
   mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleShareGift: true, mpPastureBattleShop: false,
   // 矿山 & 矿工装备组套

@@ -6,15 +6,15 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（4 / 25）
+## 总体进度（5 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
 | 01 | `[x]` | 神兽材料供奉[佚名]@1.3.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyBeast.ts` | `bdae650` |
 | 02 | `[x]` | 矿工装备组套[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 矿山 | `modules/minerEquipSuit.ts` | `13c8d27` |
 | 03 | `[x]` | 家族科技升级[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyTech.ts` | `ed6f44e` |
-| 04 | `[x]` | 守卫装备管理[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/guardEquip.ts` | `rea-04/25` |
-| 05 | `[ ]` | 言灵升星升级[佚名]@1.0.1 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/yanling.ts` | — |
+| 04 | `[x]` | 守卫装备管理[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/guardEquip.ts` | `e915426` |
+| 05 | `[x]` | 言灵升星升级[佚名]@1.0.1 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/yanling.ts` | `rea-05/25` |
 | 06 | `[ ]` | 宝石合成[佚名]@1.1.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/gemSynth.ts` | — |
 | 07 | `[ ]` | 牧野争霸[柠檬]@1.0.1 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/pastureBattle.ts` | — |
 | 08 | `[ ]` | 魔法池种植[柠檬]@1.0.3 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolPlant.ts` | — |
@@ -66,4 +66,12 @@
   - `{!nc}magicquery` `{ act: '2010058', from: 1, appid: 353, version: '1' }`（守卫）与 `{ act: '2010039', version: '1' }`（装备），`-9982` 限频自动 `attempt*5s` 退避重试
   - `{!nc}magicexchange` `{ act: '2010040', heroindex, op: 1(卸下)|2(穿戴), equipindex, type, version: '1' }`
 - **完整规则落地**：按 `heroIndex` 分组统计已穿戴与空闲装备、单件卸下与二次同步校验、单件穿戴与品质排除（普通/精良/史诗）、批量一键卸下（含 `sameCount>=2` 防死循环保护与 2 秒间隔）。
+
+### 05/25 `[x]` 言灵升星升级[佚名]@1.0.1（SHA256 `cc6db775...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 魔法池（[yanling.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/yanling.ts)）
+- **精确协议**：
+  - `{!nc}magicquery?act=2010118` 读取 `yanlingList`、`rep`、`yanlingPieceList` 与 `vt*`（资质丹 `PILL_ID=11001`，碎片 `11100+id`）
+  - `{!nc}magicexchange?act=2010121` `{ index, num:'1', appid:'353' }`（资质培养）
+  - `{!nc}magicexchange?act=2010122` `{ index, appid:'353' }`（言灵升星）
+- **完整规则落地**：精确 `LEVEL_COST[1..49]`（50→525）与 `STAR_COST[0..15]`（20→200，7→8 与 11→12 突破节点）、`MAX_STAR=16` / `MAX_LEVEL=50`、指定规则双线分离（升星线各言灵独立，资质线严格串行并阻塞后续与全局资质）、忽略言灵 ID 列表与重试机制。
 

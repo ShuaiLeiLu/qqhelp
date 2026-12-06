@@ -1403,9 +1403,12 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
               { value: 'both', label: '升星与资质培养全部执行' },
               { value: 'star', label: '仅言灵升星' },
               { value: 'level', label: '仅资质培养升级' },
+              { value: 'none', label: '仅执行下方指定规则' },
             ],
             accentGreen: true,
           },
+          { kind: 'text', key: 'mpYanlingRules', label: '指定言灵规则（id=等级 / ids=星级，按序推进，如 1=30,1s=8）', prefix: '例 1=30,1s=8,2=20' },
+          { kind: 'text', key: 'mpYanlingIgnore', label: '忽略言灵 ID（逗号或 | 分隔）', prefix: '留空=不忽略' },
           {
             kind: 'switch_num',
             key: 'mpDreamArenaEnable',

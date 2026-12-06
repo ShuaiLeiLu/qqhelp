@@ -35,6 +35,7 @@ import {
   unequipGuardBatch,
   unequipGuardOne,
 } from './modules/guardEquip.js';
+import { queryYanlingState, runYanlingTrain } from './modules/yanling.js';
 import {
   buildMinerEquipSets,
   formatMinerPlanIds,
@@ -251,17 +252,16 @@ export async function fetchNativeModuleSnapshot(
     const [rGem, rEquip, rYl, rDream, rBattle, rXy] = await Promise.all([
       callCgi(ctx, 'nc', 'magicquery?act=2010058', { uIdx }, '查询宝石与守卫', 'farm', true),
       callCgi(ctx, 'nc', 'magicquery?act=2010039', { uIdx }, '查询守卫装备', 'farm', true),
-      callCgi(ctx, 'nc', 'magicquery?act=2010118', { uIdx }, '查询言灵状态', 'farm', true),
+      queryYanlingState(ctx),
       callCgi(ctx, 'nc', 'cgi_dreamy_arena?act=index', { uIdx }, '查询梦幻竞技场', 'farm', true),
       callCgi(ctx, 'nc', 'query?act=2300001', { uIdx }, '查询牧野争霸', 'farm', true),
       callCgi(ctx, 'nc', 'magicquery?act=2309001', { uIdx }, '查询玄元奖励', 'farm', true),
     ]);
-    if ([rGem, rEquip, rYl, rDream, rBattle, rXy].some((x) => x.authExpired)) {
+    if ([rGem, rEquip, rDream, rBattle, rXy].some((x) => x.authExpired) || rYl.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['子系统', '进度/数量', '详情', '状态'] };
     }
     const dg = rec(rGem.data);
     const de = rec(rEquip.data);
-    const dy = rec(rYl.data);
     const dd = rec(rDream.data);
     const db = rec(rBattle.data);
     const dxy = rec(rXy.data);
@@ -269,7 +269,7 @@ export async function fetchNativeModuleSnapshot(
     const gems = asArray(dg.bag ?? dg.gems ?? dg.gemList);
     const heros = asArray(dg.heros ?? dg.hero ?? dg.heroList);
     const equips = asArray(de.equips ?? de.equipList ?? de.equip);
-    const yanlings = asArray(dy.list ?? dy.yanling ?? dy.data);
+    const yanlings = rYl.yanlings;
     const dreamRank = num(dd.rank ?? dd.myRank ?? rec(dd.data).rank);
     const dreamTimes = num(dd.leftTimes ?? dd.times ?? dd.pkTimes);
     const battleRank = num(db.rank ?? rec(db.rankinfo).rank);
@@ -287,16 +287,16 @@ export async function fetchNativeModuleSnapshot(
         id: 'ext-guard',
         name: '守卫装备管理',
         col1: `守卫 ${heros.length} 名 · 装备 ${equips.length} 件`,
-        col2: '自动整备高星装备到守卫',
+        col2: '支持单件/批量卸下与品质排除穿戴',
         status: rEquip.ok ? '已同步' : pickMsg(rEquip),
-        action: { label: '整备装备', actionId: 'guard_equip' },
+        action: { label: '同步装备', actionId: 'guard_equip' },
       },
       {
         id: 'ext-yanling',
         name: '言灵升星与资质培养',
-        col1: `言灵 ${yanlings.length} 项`,
-        col2: `模式：${ctx.farm.mpYanlingMode === 'star' ? '仅升星' : ctx.farm.mpYanlingMode === 'level' ? '仅培养' : '升星+培养'}`,
-        status: rYl.ok ? '已同步' : pickMsg(rYl),
+        col1: `言灵 ${yanlings.length} 项 · 资质丹 ${rYl.pillNum}`,
+        col2: `模式：${ctx.farm.mpYanlingMode === 'star' ? '仅升星' : ctx.farm.mpYanlingMode === 'level' ? '仅培养' : ctx.farm.mpYanlingMode === 'none' ? '仅指定规则' : '升星+培养'}`,
+        status: rYl.ok ? '已同步' : (rYl.message || '查询失败'),
         action: { label: '执行升星培养', actionId: 'yanling_up' },
       },
       {
@@ -700,15 +700,10 @@ export async function executeNativeModuleAction(
       notes.push(`单件穿戴:${er.message}`);
     }
     if (action === 'yanling_up' || (action === 'run' && ctx.farm.mpAutoYanling)) {
-      const rYl = await step('nc', 'magicquery?act=2010118', { uIdx }, '查询言灵状态');
-      const ylList = asArray(rec(rYl?.data).list ?? rec(rYl?.data).yanling);
-      const firstId = num(ylList[0]?.id ?? ylList[0]?.type ?? 1);
-      if (ctx.farm.mpYanlingMode !== 'star') {
-        await step('nc', 'magicexchange?act=2010121', { uIdx, id: firstId }, '言灵资质培养');
-      }
-      if (ctx.farm.mpYanlingMode !== 'level') {
-        await step('nc', 'magicexchange?act=2010122', { uIdx, id: firstId }, '言灵升星');
-      }
+      const yr = await runYanlingTrain(ctx);
+      actions += Math.max(1, yr.totalUp);
+      if (yr.authExpired) authExpired = true;
+      notes.push(`言灵:${yr.summary}`);
     }
     if (action === 'dream_pk' || (action === 'run' && ctx.farm.mpDreamArenaEnable)) {
       await step('nc', 'cgi_dreamy_arena?act=index', { uIdx }, '检查梦幻竞技场');
