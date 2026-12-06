@@ -345,7 +345,15 @@ export interface FarmOptions {
 
   // ===== 12. 农场 2.0 原生扩展：魔法池(宝石/守卫装备/言灵/梦幻竞技场/牧野争霸) =====
   mpAutoGemSynth: boolean;
+  mpGemTypes: string[];
   mpGemTargetLevel: number;
+  mpGemRoundGap: number;
+  mpGemEmbedOn: boolean;
+  mpGemEmbedLv: number;
+  mpGemUngemThreshold: number;
+  mpGemFallbackLowLv: boolean;
+  mpGemPriorityHeroes: string;
+  mpGemIgnoreEquipNames: string;
   mpAutoGuardEquip: boolean;
   mpGuardEquipExcludeQualities: string[];
   mpAutoYanling: boolean;
@@ -672,7 +680,10 @@ export const FARM_DEFAULTS: FarmOptions = {
   vipGardenEnable: false, vipGardenSmartMode: true, vipGardenAutoUpgrade: false, vipGardenAutoSale: true,
   jqPlan: 'a', jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
   // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
-  mpAutoGemSynth: false, mpGemTargetLevel: 8, mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
+  mpAutoGemSynth: false, mpGemTypes: ['红玛瑙', '绿翡翠', '蓝水晶', '虎眼石'], mpGemTargetLevel: 8,
+  mpGemRoundGap: 12, mpGemEmbedOn: true, mpGemEmbedLv: 7, mpGemUngemThreshold: 7,
+  mpGemFallbackLowLv: false, mpGemPriorityHeroes: '', mpGemIgnoreEquipNames: '',
+  mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
   mpAutoYanling: false, mpYanlingMode: 'both', mpYanlingRules: '', mpYanlingIgnore: '',
   mpDreamArenaEnable: false, mpDreamArenaAutoUnset: false, mpDreamArenaMaxPower: 0,
   mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleShareGift: true, mpPastureBattleShop: false,

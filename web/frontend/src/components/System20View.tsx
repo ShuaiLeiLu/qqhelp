@@ -707,6 +707,8 @@ export function System20View({
                 compactHeader
                 quickActions={[
                   { label: '宝石合成', actionId: 'gem_synth' },
+                  { label: '逐孔镶嵌宝石', actionId: 'gem_embed_all' },
+                  { label: '卸载全部宝石', actionId: 'gem_ungem_all' },
                   { label: '同步守卫装备', actionId: 'guard_equip' },
                   { label: '一键卸下守卫装备', actionId: 'guard_unequip_all' },
                   { label: '言灵升星培养', actionId: 'yanling_up' },

@@ -37,6 +37,12 @@ import {
 } from './modules/guardEquip.js';
 import { queryYanlingState, runYanlingTrain } from './modules/yanling.js';
 import {
+  embedHeroGems,
+  fetchGemBag,
+  runGemSynthRound,
+  ungemHeroEquips,
+} from './modules/gemSynth.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -249,15 +255,16 @@ export async function fetchNativeModuleSnapshot(
   }
 
   if (module === 'magic_ext') {
-    const [rGem, rEquip, rYl, rDream, rBattle, rXy] = await Promise.all([
+    const [rGem, rGemBag, rEquip, rYl, rDream, rBattle, rXy] = await Promise.all([
       callCgi(ctx, 'nc', 'magicquery?act=2010058', { uIdx }, '查询宝石与守卫', 'farm', true),
+      fetchGemBag(ctx),
       callCgi(ctx, 'nc', 'magicquery?act=2010039', { uIdx }, '查询守卫装备', 'farm', true),
       queryYanlingState(ctx),
       callCgi(ctx, 'nc', 'cgi_dreamy_arena?act=index', { uIdx }, '查询梦幻竞技场', 'farm', true),
       callCgi(ctx, 'nc', 'query?act=2300001', { uIdx }, '查询牧野争霸', 'farm', true),
       callCgi(ctx, 'nc', 'magicquery?act=2309001', { uIdx }, '查询玄元奖励', 'farm', true),
     ]);
-    if ([rGem, rEquip, rDream, rBattle, rXy].some((x) => x.authExpired) || rYl.authExpired) {
+    if ([rGem, rEquip, rDream, rBattle, rXy].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['子系统', '进度/数量', '详情', '状态'] };
     }
     const dg = rec(rGem.data);
@@ -266,7 +273,6 @@ export async function fetchNativeModuleSnapshot(
     const db = rec(rBattle.data);
     const dxy = rec(rXy.data);
 
-    const gems = asArray(dg.bag ?? dg.gems ?? dg.gemList);
     const heros = asArray(dg.heros ?? dg.hero ?? dg.heroList);
     const equips = asArray(de.equips ?? de.equipList ?? de.equip);
     const yanlings = rYl.yanlings;
@@ -277,10 +283,10 @@ export async function fetchNativeModuleSnapshot(
     const rows: NativeRow[] = [
       {
         id: 'ext-gem',
-        name: '宝石合成',
-        col1: `背包宝石 ${gems.length} 类`,
-        col2: `目标上限 ${ctx.farm.mpGemTargetLevel} 级`,
-        status: rGem.ok ? '可合成' : pickMsg(rGem),
+        name: '宝石合成与逐孔镶嵌',
+        col1: `背包宝石共 ${rGemBag.totalGems} 颗`,
+        col2: `目标 ${ctx.farm.mpGemTargetLevel} 级 · 镶嵌下限 ${ctx.farm.mpGemEmbedLv} 级`,
+        status: rGemBag.ok ? '已同步' : pickMsg(rGem),
         action: { label: '一键合成', actionId: 'gem_synth' },
       },
       {
@@ -672,8 +678,22 @@ export async function executeNativeModuleAction(
     }
   } else if (module === 'magic_ext') {
     if (action === 'gem_synth' || (action === 'run' && ctx.farm.mpAutoGemSynth)) {
-      await step('nc', 'magicquery?act=2010058', { uIdx }, '查询宝石背包');
-      await step('nc', 'magicexchange?act=2010072', { uIdx, op: 1 }, '宝石一键合成');
+      const gr = await runGemSynthRound(ctx, action === 'gem_synth');
+      actions += Math.max(1, gr.totalSynth + gr.embedded);
+      if (gr.authExpired) authExpired = true;
+      notes.push(`宝石合成:${gr.summary}`);
+    }
+    if (action === 'gem_embed_all') {
+      const er = await embedHeroGems(ctx, num(payload.heroIndex) || null, true);
+      actions += Math.max(1, er.done);
+      if (er.authExpired) authExpired = true;
+      notes.push(`宝石镶嵌:${er.summary}`);
+    }
+    if (action === 'gem_ungem_all') {
+      const ur = await ungemHeroEquips(ctx, num(payload.heroIndex) || null, false, true);
+      actions += Math.max(1, ur.done);
+      if (ur.authExpired) authExpired = true;
+      notes.push(`宝石卸载:${ur.summary}`);
     }
     if (action === 'guard_equip' || (action === 'run' && ctx.farm.mpAutoGuardEquip)) {
       const gs = await syncGuardEquips(ctx);
