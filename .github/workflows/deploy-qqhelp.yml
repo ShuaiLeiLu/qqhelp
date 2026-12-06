@@ -1,0 +1,69 @@
+name: 发布 QQ Helper
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qqhelp-production
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: 构建发布镜像
+        run: |
+          docker build --target release --build-context gamedata=./xml \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "qqhelper:$GITHUB_SHA" ./web
+
+      - name: 在隔离容器中运行冒烟测试
+        run: |
+          data=$(mktemp -d)
+          trap 'docker rm -f qqhelp-smoke >/dev/null 2>&1 || true; rm -rf "$data"' EXIT
+          mkdir -p "$data/accounts/10000"
+          printf '%s\n' '{"account":"10000","nickname":"Smoke Test"}' > "$data/accounts/10000/account.json"
+          docker run -d --name qqhelp-smoke --mount "type=bind,src=$data,dst=/data" \
+            --publish 127.0.0.1::8080 "qqhelper:$GITHUB_SHA"
+          base="http://$(docker port qqhelp-smoke 8080/tcp)"
+          curl --fail --silent --show-error --retry 15 --retry-all-errors \
+            --retry-delay 1 --max-time 3 "$base/api/health"
+          curl --fail --silent --show-error "$base/" > /dev/null
+          node web/smoke.mjs "$base"
+
+      - name: 检查服务器部署密钥
+        id: deploy-config
+        env:
+          DEPLOY_KEY: ${{ secrets.QQHELP_DEPLOY_SSH_KEY }}
+        run: |
+          if [[ -n "$DEPLOY_KEY" ]]; then
+            echo 'configured=true' >> "$GITHUB_OUTPUT"
+          else
+            echo '::notice::服务器尚未配置部署密钥，本次只构建和测试镜像。'
+          fi
+
+      - name: 部署到生产服务器
+        if: steps.deploy-config.outputs.configured == 'true'
+        env:
+          DEPLOY_KEY: ${{ secrets.QQHELP_DEPLOY_SSH_KEY }}
+        run: |
+          umask 077
+          ssh_dir=$(mktemp -d)
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
+          printf '%s\n' '43.155.204.215 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJua5BwkuAaQSfTxcRT+TMksNy06HB0hYeSVspfyE97o' > "$ssh_dir/known_hosts"
+          docker save "qqhelper:$GITHUB_SHA" | gzip -1 | ssh -T -F /dev/null -i "$ssh_dir/key" \
+            -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=15 \
+            root@43.155.204.215 "deploy $GITHUB_SHA"
