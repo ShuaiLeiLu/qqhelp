@@ -1,0 +1,26 @@
+{
+  "name": "神兽材料供奉",
+  "author": "佚名",
+  "version": "1.3.0",
+  "restart": "random",
+  "order": 1,
+  "description": "自动供奉神兽材料（朱雀/青龙/白虎/玄武）\n常驻运行, 每轮间隔默认12小时\n支持按神兽/材料设置供奉次数(每次消耗10个材料)\n支持保留材料数量(单材料/总材料取十位)\n总材料-总保留达到门槛(默认100)才开始供奉",
+  "element-plus": true,
+  "default-rule": {
+    "enable": false,
+    "pluginVersion": "1.3.0",
+    "donateLimit": "-1",
+    "keepTotal": "",
+    "startThreshold": "100",
+    "zhuqueCounts": "",
+    "qinglongCounts": "",
+    "baihuCounts": "",
+    "xuanwuCounts": "",
+    "zhuqueKeep": "",
+    "qinglongKeep": "",
+    "baihuKeep": "",
+    "xuanwuKeep": "",
+    "zhenlingStop": "0",
+    "roundGap": "12"
+  }
+}

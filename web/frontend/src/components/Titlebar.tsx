@@ -1,12 +1,12 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
 import type { Status } from '../api';
 import {
-  IconHeart,
   IconMenu,
   IconMoon,
   IconPaw,
   IconPlay,
   IconRefresh,
+  IconSparkles,
   IconSprout,
   IconStop,
   IconSun,
@@ -14,13 +14,15 @@ import {
 import { SegmentedControl, StatusPill } from './MacControls';
 import type { NavView } from './Sidebar';
 
+export type MainTab = 'NC' | 'MC' | 'SYS20';
+
 interface TitlebarProps {
   currentView: NavView;
   hasAccount: boolean;
   status: Status | null;
-  mainTab: 'NC' | 'MC';
+  mainTab: MainTab;
   isDark: boolean;
-  onChangeMainTab: (tab: 'NC' | 'MC') => void;
+  onChangeMainTab: (tab: MainTab) => void;
   onOpenMobileMenu: () => void;
   onToggleWork: () => void;
   onResume: () => void;
@@ -28,12 +30,10 @@ interface TitlebarProps {
 }
 
 const VIEW_META: Record<NavView, { title: string; subtitle: string }> = {
-  main: { title: '主面板', subtitle: '农场与牧场实时托管' },
-  bag: { title: '我的背包', subtitle: '种子、工具与鱼食管理' },
-  storage: { title: '我的仓库', subtitle: '收获作物、成鱼与加工成品' },
-  shop: { title: '农场商店', subtitle: '全量种子目录与批量购买' },
-  friends: { title: '好友名单', subtitle: '白名单、祝福、送礼与互加好友' },
+  main: { title: '主面板', subtitle: '农场、牧场与 2.0 系统实时托管' },
+  friends: { title: '好友名单', subtitle: '双击查看好友农牧场 · 白名单、祝福与送礼' },
   opts: { title: '偏好设置', subtitle: '农场、牧场与全局策略配置' },
+  shark: { title: '插件功能', subtitle: 'shark 插件功能库 · 农场/牧场目录' },
 };
 
 export function Titlebar({
@@ -48,23 +48,9 @@ export function Titlebar({
   onResume,
   onToggleTheme,
 }: TitlebarProps) {
-  const [donateOpen, setDonateOpen] = useState(false);
-  const popRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!donateOpen) return;
-    const h = (e: MouseEvent) => {
-      if (popRef.current && !popRef.current.contains(e.target as Node)) {
-        setDonateOpen(false);
-      }
-    };
-    window.addEventListener('mousedown', h);
-    return () => window.removeEventListener('mousedown', h);
-  }, [donateOpen]);
-
   const meta = hasAccount
     ? VIEW_META[currentView]
-    : { title: '账号登录', subtitle: '普通密码、扫码或快速恢复会话' };
+    : { title: '账号登录', subtitle: '普通密码、扫码或恢复会话' };
 
   const isWorking = status?.state === 'working';
 
@@ -101,17 +87,18 @@ export function Titlebar({
           <SegmentedControl
             ariaLabel="主视图切换"
             value={mainTab}
-            onChange={onChangeMainTab}
+            onChange={(val) => onChangeMainTab(val as MainTab)}
             options={[
               { value: 'NC', label: '农场', icon: <IconSprout size={14} /> },
               { value: 'MC', label: '牧场', icon: <IconPaw size={14} /> },
+              { value: 'SYS20', label: '2.0系统', icon: <IconSparkles size={14} /> },
             ]}
           />
         </div>
       )}
 
       <div className="mac-titlebar-right">
-        {hasAccount && status && (
+        {hasAccount && status && status.loggedIn && (
           <>
             <button
               type="button"
@@ -125,10 +112,10 @@ export function Titlebar({
               type="button"
               className="mac-btn"
               onClick={onResume}
-              title="恢复账号登录会话并刷新状态"
+              title="刷新登录会话并同步状态"
             >
               <IconRefresh size={13} />
-              <span className="mac-hide-xs">重新登录</span>
+              <span className="mac-hide-xs">刷新会话</span>
             </button>
           </>
         )}

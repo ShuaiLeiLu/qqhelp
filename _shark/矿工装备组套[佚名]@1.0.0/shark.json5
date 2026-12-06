@@ -1,0 +1,15 @@
+{
+  "name": "矿工装备组套",
+  "author": "佚名",
+  "version": "1.0.0",
+  "restart": "random",
+  "order": 2,
+  "description": "自动获取全部装备数据（cgi_ios_mine?act=index），按 阶段>星级>等级 优先级自动组套\n套数留空=不限制，有多少装备组多少套；填数字=固定套数\n支持忽略指定装备不参与组套（填实例号idx，逗号分隔）\n面板输出套装编号串（每套固定8位idx，空位-1，套内逗号分隔，多套分号分隔）\n支持一键复制编号串",
+  "element-plus": true,
+  "default-rule": {
+    "enable": false,
+    "pluginVersion": "1.0.0",
+    "setCount": "",
+    "ignoreIdx": ""
+  }
+}

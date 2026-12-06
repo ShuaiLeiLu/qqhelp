@@ -1,0 +1,14 @@
+{
+  "name": "守卫装备管理",
+  "author": "佚名",
+  "version": "1.0.0",
+  "restart": "random",
+  "order": 3,
+  "description": "自动获取守卫与装备数据（magicquery?act=2010058），按装备heroIndex归属分组显示每个守卫穿戴的装备\n面板支持品质/部位筛选、品质星级等级排序、按守卫名称搜索\n支持单件卸下与一键卸下全部装备\n规则页支持按品质排除装备参与穿戴",
+  "element-plus": true,
+  "default-rule": {
+    "enable": false,
+    "pluginVersion": "1.0.0",
+    "excludeQualities": []
+  }
+}

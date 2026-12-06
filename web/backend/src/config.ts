@@ -1,157 +1,748 @@
 /**
- * 选项模型 —— 逐项对照原软件 TNCOptionForm / TMCOptionForm / 全局设置。
- * 默认值照抄原 DFM（Text/Value 属性），不增不改。
- * 证据: docs/QQ农牧助手_逆向分析与网页开发文档.md §7.2 §7.3 §10
+ * 选项模型 —— 1:1 完整对照原软件 QQHelper_1547.exe (TNCOptionForm 11 页签 + TMCOptionForm 7 页签)。
+ * 默认值严格取自原版二进制 DFM（_unpacked/rsrc.bin），并完整保留已有键名兼容。
  */
 
-/** 农场设置（TNCOptionForm） */
-export interface FarmOptions {
-  // 普通农地 GroupBox_Farm
-  refreshMyFarm: boolean;          // 每[N]分钟刷新我的农场（防掉线）
-  refreshMyFarmMinutes: number;    // 默认 30，Max 120，Min 1
-  myHelp: boolean;                 // 帮助（农场侧）
-  openLand: boolean;               // 开地（普通）
-  openRedLand: boolean;            // 红土地
-  openBlackLand: boolean;          // 黑土地
-  openGlodLand: boolean;           // 金土地
-  openPurpleLand: boolean;         // 紫晶地
-  openBlueLand: boolean;           // 蓝晶地
-  openBlackGoldLand: boolean;      // 黑晶地
-  openViPLand: boolean;            // VIP土地
-  fertilizeRule: FertilizeRule;    // 施肥规则 AutoToolCmb（不施肥/普通化肥/高级化肥…）
-  fertilizeFirst: boolean;         // 优先施肥（NCToolFirst/FirstToolBox）
-  fishFoodRule: FishFoodRule;      // 鱼食规则 AutoFishToolCmb（不喂食…）
-  autoUpgradeLevel: number;        // 自动升级（AutoUpgradeText + ScroungeDelayClick）
-  autoFreshExpOnly: boolean;       // 挖地后刷经验(刷完按设置播种)
-  autoFreshExp: boolean;           // 每天自动刷经验（最后一块地只种牧草）
-  noHarvest: boolean;              // 延迟[N]分钟收获(适合小号)
-  noHarvestMinutes: number;        // 默认 30，Max 2880，Min 1
-  useDqTool: boolean;              // 使用点券工具
-  useDqFish: boolean;              // 使用点券鱼食
-  // 许愿树 GroupBox_WishTree
-  wishGift: WishGift;              // WishGiftBox（优先化肥/高级化肥/…）
-  noMakeWish: boolean;             // 不许愿
-  noToSelfWish: boolean;           // 不给自己许愿
-  noAllStars: boolean;             // 不摘星
-  wishPool: WishPool;              // WishPoolEdt（优先许愿余下进阶/…）
-  // 蜂巢 GroupBox_Hive
-  autoHiveUpgrade: boolean;        // 升级蜂巢到[N]级
-  autoHiveUpgradeLevel: number;    // 默认 2，Max 25
-  autoFeedHive: boolean;           // 自动喂（花粉）
-  noPayFeed: boolean;              // 付费喂
-  noPayFeedButFree: boolean;       // 只喂免费的
-  autoSellHoney: SellHoney;        // AutoSellHoneyBox（保留/卖出）
-}
-
-export type FertilizeRule = 'none' | 'normal' | 'high' | 'speed' | 'super';   // 不施肥/普通/高级/…
-export type FishFoodRule = 'none' | 'normal' | 'high';                        // 不喂食/…
-export type WishGift = 'fertilizerFirst' | 'highFertilizer' | 'money' | 'exp' | 'other';
-export type WishPool = 'restFirst' | 'allWish' | 'selfFirst' | 'none';
-export type SellHoney = 'keep' | 'sell';
-
-/** 牧场设置（TMCOptionForm） */
-export interface RanchOptions {
-  // 我的牧场 MyPasture
-  refreshMyPasture: boolean;       // 每[N]分钟刷新我的牧场（防掉线）
-  refreshMyPastureMinutes: number; // 默认 30，30..120
-  myHelp: boolean;                 // 自动打蚊子和收集便便（我的）
-  upWo: boolean;                   // 自动升级窝
-  upPe: boolean;                   // 自动升级棚
-  myPost: boolean;                 // 赶动物生产
-  autoBuyFood: boolean;            // 当牧草小于[N]棵时加满
-  autoBuyFoodLow: number;          // 默认 100，10..6600，步长 10
-  autoBuy: boolean;                // 牧草不足花钱购买
-  useTool: boolean;                // 可赶产前智能喂罐头立即赶产收获
-  autoFreshExp: boolean;           // 每天自动刷经验（窝动物刷肉鸡）
-  autoFreshExpOnly: boolean;       // 收获动物后刷经验(刷完按设置放养)
-  closeLoginSign: boolean;         // 关闭自动签到
-  noHarvest: boolean;              // 延迟[N]分钟收获副产品(适合小号)
-  noHarvestMinutes: number;        // 默认 30，1..120
-  noMcFullBag: boolean;            // 不开福袋
-  autoXunBao: boolean;             // 自动寻宝
-  // 好友牧场 FriendPasture
-  helpScanMinutes: number;         // [N]分钟刷新可偷、可打蚊子列表（小手）
-  friendHelp: boolean;             // 自动打蚊子和收集便便（好友）
-  lowLevel: boolean;               // 不扫描等级低于[N]级的好友
-  lowLevelValue: number;           // 默认 0
-  scroungeDelay: boolean;          // 偷取延时
-  scroungeDelayLow: number;        // 默认 100 毫秒
-  scroungeDelayHigh: number;       // 毫秒上限
-  friendPost: boolean;             // 好友赶产
-  fullPost: boolean;               // 满产赶
-  autoFeed: boolean;               // 自动喂
-  noScrounge: boolean;             // 不偷
-  isHunter: boolean;               //  Hunter 模式
-  // 动物选择（Animals / HouseWo / HousePe）
-  woSelect: WoSelect;              // WoBag/WoBagFirst/TopLevel/TopMoney/TopExp
-  peSelect: PeSelect;              // 棚动物策略
-  woBagFirst: boolean;             // 背包优先
-}
-
+export type FertilizeRule = 'none' | 'beforeHarvest' | 'everyStage' | 'normal' | 'high' | 'speed' | 'super';
+export type FishFoodRule = 'none' | 'beforeHarvest' | 'everyStage' | 'normal' | 'high';
+export type WishGift = 'random' | 'fertilizerFirst' | 'fishFoodFirst' | 'seedFirst' | 'expFirst' | 'crystalFirst' | 'highFertilizer' | 'money' | 'exp' | 'other';
+export type WishPool = 'restFirst' | 'allWish' | 'advanceOnly' | 'keepOnly' | 'selfFirst' | 'none';
+export type SellHoney = 'keep' | 'sell' | 'upgrade';
 export type WoSelect = 'bagFirst' | 'topLevel' | 'topMoney' | 'topExp' | 'bag';
-export type PeSelect = 'topLevel' | 'topMoney' | 'topExp' | 'bag';
+export type PeSelect = 'bagFirst' | 'topLevel' | 'topMoney' | 'topExp' | 'bag';
+
+/** 农场设置（TNCOptionForm 全 11 页签） */
+export interface FarmOptions {
+  // ===== 1. 基本设置 · 我的农场 · 普通农地 =====
+  refreshMyFarm: boolean;
+  refreshMyFarmMinutes: number;
+  myHelp: boolean;
+  openLand: boolean;
+  openRedLand: boolean;
+  openBlackLand: boolean;
+  openGlodLand: boolean;
+  openPurpleLand: boolean;
+  openBlueLand: boolean;
+  openBlackGoldLand: boolean;
+  openViPLand: boolean;
+  fertilizeRule: FertilizeRule;
+  fertilizeFirst: boolean;
+  firstToolPriority: string;
+  fishFoodRule: FishFoodRule;
+  autoUpgradeLevel: number;
+  autoFreshExpOnly: boolean;
+  autoFreshExp: boolean;
+  noHarvest: boolean;
+  noHarvestMinutes: number;
+  useDqTool: boolean;
+  useDqFish: boolean;
+
+  // ===== 我的农场 · 许愿树 =====
+  wishGift: WishGift;
+  noMakeWish: boolean;
+  noToSelfWish: boolean;
+  noAllStars: boolean;
+  wishPool: WishPool;
+
+  // ===== 我的农场 · 蜂巢 =====
+  autoHiveUpgrade: boolean;
+  autoHiveUpgradeLevel: number;
+  autoFeedHive: boolean;
+  noPayFeed: boolean;
+  noPayFeedButFree: boolean;
+  autoSellHoney: SellHoney;
+
+  // ===== 我的农场 · 运输机 =====
+  autoUseFlyTool: boolean;
+  autoCommitFlyId: string;
+  autoCommit24: boolean;
+  noWorkOrder: boolean;
+  autoUseFlyToolEdt: string;
+  autoFreshFlyEdt: string;
+  autoCommit1: boolean;
+  autoCommit3: boolean;
+  autoCommit5: boolean;
+  autoCommit6: boolean;
+  autoCommit7: boolean;
+  autoCommit8: boolean;
+
+  // ===== 我的农场 · 杂项 =====
+  autoBuy25Tool: boolean;
+  autoBuy25ToolLow: number;
+  autoYearTool: boolean;
+  closeLoginSign: boolean;
+  autoExchangeDq: boolean;
+  autoExchangeDqLow: number;
+  autoExchangeDqTarget: string;
+  noFullBag: boolean;
+  autoBuy25FishTool: boolean;
+  autoBuy25FishToolLow: number;
+  beikeExchangeYouji: boolean;
+
+  // ===== 我的农场 · 时光农地 =====
+  openTimeLand: boolean;
+  autoFreshTimeExpOnly: boolean;
+  open1Land: boolean;
+  open2Land: boolean;
+  open3Land: boolean;
+  open4Land: boolean;
+  timeAutoTool: boolean;
+
+  // ===== 基本设置 · 好友农场 =====
+  friendHelp: boolean;
+  lowLevel: boolean;
+  lowLevelValue: number;
+  scroungeDelay: boolean;
+  scroungeDelayLow: number;
+  scroungeDelayHigh: number;
+  isDog: boolean;
+  helpScan: boolean;
+  helpScanMinutes: number;
+  noScrounge: boolean;
+  noFish: boolean;
+  shangGong: boolean;
+  noRedLand: boolean;
+  autoBad: boolean;
+  onlyXianHuang: boolean;
+  noWish: boolean;
+  noStealByValue: boolean;
+  noStealByValueMin: number;
+  alwaysGrass: boolean;
+  onlyTuDiGong: boolean;
+  always20: boolean;
+  onlyDqFish: boolean;
+  alwaysDq: boolean;
+
+  // ===== 基本设置 · 家族 =====
+  jzExchange: boolean;
+  jzExchangeItem: string;
+  autoJoinFamily: boolean;
+  autoAcceptFamily: boolean;
+  autoOutFamily: boolean;
+  autoFamilySignJs: boolean;
+  familyXianBiExchange: string[];
+
+  // ===== 基本设置 · 深海探险 =====
+  qtAuto: boolean;
+  qtAutoOil: boolean;
+  qtAutoGo: boolean;
+  qtAutoOrder: boolean;
+  qtAutoOrderLow: number;
+  qtAutoUnlockQt: boolean;
+  qtAutoUnlockOrder: boolean;
+  qtAutoLevelUpDeep: boolean;
+  qtAutoLevelUpNumb: number;
+  qtAutoLevelUpToDeep: number;
+  qtBanNumb: boolean;
+  qtBanNumbList: string;
+  qtAutoOrderMuch: boolean;
+  qtExchangeItems: string[];
+
+  // ===== 基本设置 · 好友增删 =====
+  autoDelFriendsActive: string;
+  autoAcceptFriends: boolean;
+
+  // ===== 基本设置 · 节气系统 =====
+  hbOrderKeep: string;
+  autoHbOrderCommit: boolean;
+  autoHbCommitLastDay: boolean;
+  hbOnlyWeekSeed: boolean;
+  hbOrderLastOne: boolean;
+  hbOrderLastOneMax: number;
+  hbOrderSunRadio: boolean;
+  hbOrderSunRadioMin: number;
+  hbWeekScoreLimit: boolean;
+  hbWeekScoreLimitMax: number;
+  hbTodayOrderLimit: boolean;
+  hbTodayOrderLimitMax: number;
+  hbOrderExcept: boolean;
+  hbNoScroungeSeed: boolean;
+  hbAutoShopBuy: boolean;
+  hbAutoShopBuyItem: string;
+  hbWishSkill: boolean;
+  hbWishSkillItem: string;
+  hbOnlyWedGift: boolean;
+  hbSpOrderMust: boolean;
+  hbFirstSeed: boolean;
+  hbFirstSeedIdx: string;
+  hbFirstWeekScoreLimit: boolean;
+
+  // ===== 基本设置 · 时光农场 =====
+  autoTimeLimitedSeed: boolean;
+  autoTimeFriend: boolean;
+  timeOnlyInRoom: boolean;
+  timeStopGift: boolean;
+  timeOnlyTopLand: boolean;
+
+  // ===== 2. 播种设置 =====
+  autoPlantSeed: boolean;
+  landPlantStrategy: string;
+  landPlantFallback: string;
+  landSameToPre: boolean;
+  autoPlantTimeSeed: boolean;
+  timeLandPlantStrategy: string;
+  timeLandPlantFallback: string;
+  timeLandSameToPre: boolean;
+
+  // ===== 3. 鱼塘设置 =====
+  autoBuyFish: boolean;
+  fishBagFirst: boolean;
+  fishStockMode: string;
+  mustDouble: boolean;
+  levelUpPool: boolean;
+  noHarvestFish: boolean;
+  autoMussels: boolean;
+  autoExchangeMussel: boolean;
+  autoExchangeMusselItem: string;
+
+  // ===== 4. 加工坊 =====
+  autoWorkUpgrade: boolean;
+  autoWorkUpgradeLevel: number;
+  autoWorkRecipe: boolean;
+  autoWorkRecipeCount: number;
+  autoSaleRecipe: boolean;
+  workUseCdTool: boolean;
+  workStrategy: string;
+  workStockTarget: number;
+  noPayWorkTool: boolean;
+  forZjOrder: boolean;
+
+  // ===== 5. 种子精华 =====
+  autoFuse: boolean;
+  fuseMode: string;
+  autoSaleFuse: boolean;
+  autoSaleFuseKeep: number;
+
+  // ===== 6. 路边小摊 =====
+  autoSaleNpc: boolean;
+  autoSaleNpcCurrency: string;
+  xtNoFull: boolean;
+  xtSaleMoney: boolean;
+  xtSaleCurrency: string;
+  xtPriceMode: string;
+  xtLevelUpShelf: boolean;
+  xtLevelUpQuality: boolean;
+  xtAutoAd: boolean;
+  buyFromFri: boolean;
+  xtFriendType: string;
+  xtQqNum: string;
+  buyFriMoneyType: string;
+  buyFriCropType: string;
+  buyFromAd: boolean;
+  buyAdMoneyType: string;
+  xtBuyOrder: boolean;
+  xtBuyWork: boolean;
+  xtBuyLeast: boolean;
+
+  // ===== 7. 魔法池 =====
+  autoMagicPool: boolean;
+  mpOpenLand: boolean;
+  mpUpgradeLand: boolean;
+  mpAutoPlant: boolean;
+  mpLowHpLands: number;
+  mpLowXlLands: number;
+  mpUseTool: boolean;
+  mpToolTarget: string;
+  mpAddFood: boolean;
+  mpOnlyBag: boolean;
+  mpAutoPk: boolean;
+  autoMpTower: boolean;
+  autoMpTowerSquad: string;
+  autoDown5: boolean;
+  autoDown5Floor: number;
+  onlyBoss: boolean;
+  autoDown5Blood: boolean;
+  autoDown5BloodPct: number;
+  mpNoUp: boolean;
+  mpTowerNoFeed: boolean;
+  mpSpeedFirst: boolean;
+  mpDestinyFirst: boolean;
+  mpSpGreenExp: boolean;
+  mpSpGreenHp: boolean;
+  mpSpGreenXl: boolean;
+  mpSpGreenXuanYuan: boolean;
+  mpXuanYuanFirstCount: number;
+  noZhuZao: boolean;
+  mpExchangeItems: string[];
+
+  // ===== 8. 出售设置 =====
+  saleOnlyIHave: boolean;
+  autoSaleCrops: boolean;
+  autoSaleCropsKeep: number;
+  saleExceptMill: boolean;
+  saleExceptShop: boolean;
+  saleOnlyIHaveSeeds: boolean;
+  autoSaleSeeds: boolean;
+  autoSaleSeedsKeep: number;
+  saleExceptMillSeeds: boolean;
+  autoSaleFishes: boolean;
+
+  // ===== 9. 白名单 =====
+  ncWhiteNoScrounge: boolean;
+  ncWhiteNoHelp: boolean;
+  ncWhiteNoBad: boolean;
+
+  // ===== 10. 系统设置 =====
+  scanFriendRest: boolean;
+  scanFriendEvery: number;
+  scanFriendRestLow: number;
+  scanFriendRestHigh: number;
+  scanFriendDelayLow: number;
+  scanFriendDelayHigh: number;
+  checkServerTime: boolean;
+  checkServerTimeMinutes: number;
+  restDelay: boolean;
+  workMinutes: number;
+  restDelayMinutes: number;
+  workUntil: boolean;
+  workUntilMinutes: number;
+  workUntilAction: string;
+  onlyOneTime: boolean;
+  closeIsMin: boolean;
+  oneKeyPreset: string;
+
+  // ===== 11. 逆向融合原生扩展：菜地/仓库/时光/节气增强 =====
+  plantingRules: string;
+  autoBuySeeds: boolean;
+  priorityMissingFruit: boolean;
+  fertilizeMode: string;
+  fertilizeInterval: number;
+  fertilizePreHarvestRules: string;
+  fertilizeVipRules: string;
+  gloveHarvestType: string;
+  gloveHarvestJieqiOnly: boolean;
+  instantCookedJieqi: boolean;
+  instantCookedSecondSeason: boolean;
+  yingyangyeTask: boolean;
+  yingyangyeFreeBuy: boolean;
+  xiaoxianEnable: boolean;
+  xiaoxianTargets: string[];
+  autoLockJieqiCrop: boolean;
+  autoLockCropIds: string;
+  autoLockFishIds: string;
+  timePlantingRules: string;
+  timeAutoBuySeed: boolean;
+  timeAutoRipen: boolean;
+  timeAutoDigExpired: boolean;
+  timeAutoSellRice: boolean;
+  timeAutoAnswerNpc: boolean;
+  timeAutoClaimTask: boolean;
+  yardAutoGongfeng: boolean;
+  yardAutoVisitorTasks: boolean;
+  yardFixedRoomCheckIn: boolean;
+  yardTreasureSingle: boolean;
+  yardTreasureTen: boolean;
+  yardAutoSellTreasure: boolean;
+  yardAutoExchangeTreasure: boolean;
+  vipGardenEnable: boolean;
+  vipGardenSmartMode: boolean;
+  vipGardenAutoUpgrade: boolean;
+  vipGardenAutoSale: boolean;
+  jqPlan: string;
+  jqStealEnable: boolean;
+  jqStealFriends: string;
+  jqStealOtherHour: number;
+
+  // ===== 12. 农场 2.0 原生扩展：魔法池(宝石/守卫装备/言灵/梦幻竞技场/牧野争霸) =====
+  mpAutoGemSynth: boolean;
+  mpGemTargetLevel: number;
+  mpAutoGuardEquip: boolean;
+  mpAutoYanling: boolean;
+  mpYanlingMode: string;
+  mpDreamArenaEnable: boolean;
+  mpDreamArenaAutoUnset: boolean;
+  mpDreamArenaMaxPower: number;
+  mpPastureBattleEnable: boolean;
+  mpPastureBattleAutoTeam: boolean;
+  mpPastureBattleShareGift: boolean;
+  mpPastureBattleShop: boolean;
+
+  // ===== 13. 农场 2.0 原生板块：矿山 & 矿工装备组套 =====
+  mineAutoEnable: boolean;
+  mineAutoDispatch: boolean;
+  mineAutoUpgrade: boolean;
+  mineAutoEgg: boolean;
+  mineAutoFurnace: boolean;
+  mineAutoCooperation: boolean;
+  mineAutoEquipSuit: boolean;
+  mineEquipSuitCount: number;
+
+  // ===== 14. 农场 2.0 原生板块：灵宝 =====
+  lingbaoAutoEnable: boolean;
+  lingbaoAutoLottery: boolean;
+  lingbaoAutoDecompose: boolean;
+  lingbaoKeepLocked: boolean;
+  lingbaoAutoEquip: boolean;
+
+  // ===== 15. 农场 2.0 原生扩展：家族科技升级 & 神兽供奉 =====
+  familyTechAutoUpgrade: boolean;
+  familyTechKeepPoints: number;
+  familyTechPriority: string;
+  familyBeastAutoDonate: boolean;
+  familyBeastKeepCount: number;
+
+  // ===== 16. 农场 2.0 原生板块：限时活动中心 =====
+  activityAutoEnable: boolean;
+  activityAutoLottery: boolean;
+  activityAutoExchange: boolean;
+  activityLastDayOnly: boolean;
+}
+
+/** 牧场设置（TMCOptionForm 全 7 页签） */
+export interface RanchOptions {
+  // ===== 1. 基本设置 · 我的牧场 =====
+  refreshMyPasture: boolean;
+  refreshMyPastureMinutes: number;
+  myHelp: boolean;
+  upWo: boolean;
+  upPe: boolean;
+  myPost: boolean;
+  autoBuyFood: boolean;
+  autoBuyFoodLow: number;
+  autoBuy: boolean;
+  useTool: boolean;
+  autoFreshExp: boolean;
+  autoFreshExpOnly: boolean;
+  closeLoginSign: boolean;
+  noHarvest: boolean;
+  noHarvestMinutes: number;
+  noMcFullBag: boolean;
+  autoXunBao: boolean;
+
+  // ===== 基本设置 · 好友牧场 =====
+  helpScan: boolean;
+  helpScanMinutes: number;
+  friendHelp: boolean;
+  lowLevel: boolean;
+  lowLevelValue: number;
+  scroungeDelay: boolean;
+  scroungeDelayLow: number;
+  scroungeDelayHigh: number;
+  friendPost: boolean;
+  fullPost: boolean;
+  autoFeed: boolean;
+  noScrounge: boolean;
+  isHunter: boolean;
+
+  // ===== 2. 动物设置 =====
+  woAutoStock: boolean;
+  peAutoStock: boolean;
+  woSelect: WoSelect;
+  peSelect: PeSelect;
+  woBagFirst: boolean;
+  peBagFirst: boolean;
+  mcBookAnimal: boolean;
+  lightAllAnimals: boolean;
+  autoGoldAnimal: boolean;
+  mchBookAnimal: boolean;
+
+  // ===== 3. 大厅 | 大树 | 花园 =====
+  autoFeedHigh: boolean;
+  autoSaleHigh: boolean;
+  highFeedBuyMode: string;
+  autoHighTool: boolean;
+  jzBuyTools: boolean;
+  autoCallFlyHelp: boolean;
+  autoSaleFly: boolean;
+  birdDispatchRewards: string[];
+  birdLevelUpRewards: string[];
+  spritePlayGame: boolean;
+  autoBuyToyJz: boolean;
+  autoBuyToyJb: boolean;
+
+  // ===== 4. 科研设置 =====
+  woResearch: boolean;
+  woResearchTarget: string;
+  upWoKy: boolean;
+  peResearch: boolean;
+  peResearchTarget: string;
+  upPeKy: boolean;
+
+  // ===== 5. 出售设置 =====
+  mcSaleOnlyIHave: boolean;
+  mcAutoSale: boolean;
+  mcAutoSaleKeep: number;
+  mcCubOnlyIHave: boolean;
+  mcAutoCubSale: boolean;
+  mcAutoCubSaleKeep: number;
+
+  // ===== 6. 白名单 =====
+  mcWhiteNoHelp: boolean;
+  mcWhiteNoScrounge: boolean;
+  mcWhiteGift: boolean;
+
+  // ===== 7. 系统设置 =====
+  scanFriendRest: boolean;
+  scanFriendEvery: number;
+  scanFriendRestLow: number;
+  scanFriendRestHigh: number;
+  scanFriendDelayLow: number;
+  scanFriendDelayHigh: number;
+  checkServerTime: boolean;
+  checkServerTimeMinutes: number;
+  restDelay: boolean;
+  workMinutes: number;
+  restDelayMinutes: number;
+  workUntil: boolean;
+  workUntilMinutes: number;
+  workUntilAction: string;
+  onlyOneTime: boolean;
+  closeIsMin: boolean;
+  oneKeyPreset: string;
+
+  // ===== 8. 逆向融合原生扩展：牧场养殖/偷产物/精灵表演场/牧场家族/老农梦境 =====
+  mcAutoBookExchange: boolean;
+  mcAutoGoldCard: boolean;
+  mcGoldCardMin: number;
+  mcGoldCardMature: boolean;
+  mcAutoLuckyBag: boolean;
+  mcStealHelpProduce: boolean;
+  spritePerformHome: boolean;
+  spritePerformAway: boolean;
+  spritePerformKeepLast: boolean;
+  spritePerformAutoPk: boolean;
+  spritePerformPkMax: number;
+  spriteSecretBox: boolean;
+  spriteSecretBoxSixOnly: boolean;
+  spriteWarehouseUpLv: number;
+  spriteAutoSellWarehouse: boolean;
+  spriteGoldTree: boolean;
+  spriteLordDailyGift: boolean;
+  mcFamilyEnable: boolean;
+  mcFamilySignMode: string;
+  mcFamilyAutoTask: boolean;
+  mcFamilyShopItems: string;
+  mcFamilySponsorBox: boolean;
+  dreamlandEnable: boolean;
+  dreamlandAutoUpgrade: boolean;
+  dreamlandAutoStudy: boolean;
+  dreamlandAutoForge: boolean;
+  dreamlandAutoArena: boolean;
+  dreamlandAutoGift: boolean;
+}
 
 /** 全局/系统（主窗体 + 关闭提示 + 登录） */
 export interface GlobalOptions {
-  autoWorkAfterLogin: boolean;     // 登录后自动工作（AutoWork）
-  loginFarm: boolean;              // NC 农场
-  loginRanch: boolean;             // MC 牧场
-  safeMode: boolean;               // 安全模式不监控成熟倒计时，防止被检测
-  serverTimeSync: boolean;         // 自动校验服务器时间
-  bossKey: string | null;          // 老板键（THotKeyForm，如 Ctrl+Alt+Q）
-  autoShutdownSeconds: number;     // 自动关机倒计时秒（CloseTipsFrm）
-  antiFreqGuard: boolean;          // 操作频率过快保护（防降级自动退出）
+  autoWorkAfterLogin: boolean;
+  loginFarm: boolean;
+  loginRanch: boolean;
+  safeMode: boolean;
+  serverTimeSync: boolean;
+  antiFreqGuard: boolean;
+  enablePacing: boolean;
+  bossKey: string;
+  autoShutdownSeconds: number;
 }
 
 export const FARM_DEFAULTS: FarmOptions = {
+  // 普通农地
   refreshMyFarm: true, refreshMyFarmMinutes: 30,
-  myHelp: false,
-  openLand: true, openRedLand: false, openBlackLand: false, openGlodLand: false,
+  myHelp: true,
+  openLand: false, openRedLand: false, openBlackLand: false, openGlodLand: false,
   openPurpleLand: false, openBlueLand: false, openBlackGoldLand: false, openViPLand: false,
-  fertilizeRule: 'none', fertilizeFirst: false,
+  fertilizeRule: 'none', fertilizeFirst: false, firstToolPriority: '普通化肥',
   fishFoodRule: 'none',
   autoUpgradeLevel: 0,
   autoFreshExpOnly: false, autoFreshExp: false,
   noHarvest: false, noHarvestMinutes: 30,
   useDqTool: false, useDqFish: false,
+  // 许愿树
   wishGift: 'fertilizerFirst', noMakeWish: false, noToSelfWish: false, noAllStars: false,
   wishPool: 'restFirst',
+  // 蜂巢
   autoHiveUpgrade: false, autoHiveUpgradeLevel: 2,
-  autoFeedHive: false, noPayFeed: false, noPayFeedButFree: true,
+  autoFeedHive: false, noPayFeed: false, noPayFeedButFree: false,
   autoSellHoney: 'keep',
+  // 运输机
+  autoUseFlyTool: false, autoCommitFlyId: '点券订单', autoCommit24: false, noWorkOrder: false,
+  autoUseFlyToolEdt: '免费刷新卡', autoFreshFlyEdt: '用免费刷新卡加速',
+  autoCommit1: false, autoCommit3: false, autoCommit5: false, autoCommit6: false, autoCommit7: false, autoCommit8: false,
+  // 杂项
+  autoBuy25Tool: false, autoBuy25ToolLow: 0, autoYearTool: true, closeLoginSign: false,
+  autoExchangeDq: false, autoExchangeDqLow: 0, autoExchangeDqTarget: '点券',
+  noFullBag: false, autoBuy25FishTool: false, autoBuy25FishToolLow: 0, beikeExchangeYouji: true,
+  // 时光农地
+  openTimeLand: false, autoFreshTimeExpOnly: false,
+  open1Land: false, open2Land: false, open3Land: false, open4Land: false, timeAutoTool: false,
+  // 好友农场
+  friendHelp: true, lowLevel: false, lowLevelValue: 0,
+  scroungeDelay: true, scroungeDelayLow: 100, scroungeDelayHigh: 1000,
+  isDog: false, helpScan: true, helpScanMinutes: 60,
+  noScrounge: false, noFish: false, shangGong: false, noRedLand: false,
+  autoBad: true, onlyXianHuang: false, noWish: false,
+  noStealByValue: false, noStealByValueMin: 0,
+  alwaysGrass: false, onlyTuDiGong: false, always20: false, onlyDqFish: false, alwaysDq: false,
+  // 家族
+  jzExchange: false, jzExchangeItem: '红色&白色营养液', autoJoinFamily: false,
+  autoAcceptFamily: false, autoOutFamily: false, autoFamilySignJs: false,
+  familyXianBiExchange: [],
+  // 深海探险
+  qtAuto: true, qtAutoOil: false, qtAutoGo: false, qtAutoOrder: false, qtAutoOrderLow: 2,
+  qtAutoUnlockQt: false, qtAutoUnlockOrder: false,
+  qtAutoLevelUpDeep: false, qtAutoLevelUpNumb: 2, qtAutoLevelUpToDeep: 2,
+  qtBanNumb: false, qtBanNumbList: '', qtAutoOrderMuch: false,
+  qtExchangeItems: [],
+  // 好友增删
+  autoDelFriendsActive: '不删除任何好友', autoAcceptFriends: true,
+  // 节气系统
+  hbOrderKeep: '点券和节气订单', autoHbOrderCommit: true, autoHbCommitLastDay: true,
+  hbOnlyWeekSeed: true, hbOrderLastOne: false, hbOrderLastOneMax: 2,
+  hbOrderSunRadio: false, hbOrderSunRadioMin: 10,
+  hbWeekScoreLimit: false, hbWeekScoreLimitMax: 1000,
+  hbTodayOrderLimit: false, hbTodayOrderLimitMax: 15,
+  hbOrderExcept: false, hbNoScroungeSeed: true,
+  hbAutoShopBuy: true, hbAutoShopBuyItem: '节气点',
+  hbWishSkill: true, hbWishSkillItem: '收获果实数量增加',
+  hbOnlyWedGift: true, hbSpOrderMust: false,
+  hbFirstSeed: true, hbFirstSeedIdx: '1', hbFirstWeekScoreLimit: false,
+  // 时光农场
+  autoTimeLimitedSeed: false, autoTimeFriend: false, timeOnlyInRoom: true,
+  timeStopGift: false, timeOnlyTopLand: false,
+  // 播种设置
+  autoPlantSeed: false, landPlantStrategy: '背包内最赚钱种子', landPlantFallback: '订单缺少果实种子', landSameToPre: false,
+  autoPlantTimeSeed: false, timeLandPlantStrategy: '背包内最赚钱种子', timeLandPlantFallback: '订单缺少果实种子', timeLandSameToPre: false,
+  // 鱼塘设置
+  autoBuyFish: true, fishBagFirst: true, fishStockMode: '放养最赚点券',
+  mustDouble: false, levelUpPool: false, noHarvestFish: true, autoMussels: true,
+  autoExchangeMussel: false, autoExchangeMusselItem: '白色&黄色营养液和升级所需稀有鱼碎片',
+  // 加工坊
+  autoWorkUpgrade: true, autoWorkUpgradeLevel: 2, autoWorkRecipe: true, autoWorkRecipeCount: 2,
+  autoSaleRecipe: false, workUseCdTool: false, workStrategy: '每个都加工达到库存N个', workStockTarget: 3,
+  noPayWorkTool: false, forZjOrder: false,
+  // 种子精华
+  autoFuse: false, fuseMode: '只用已3星种子', autoSaleFuse: false, autoSaleFuseKeep: 200,
+  // 路边小摊
+  autoSaleNpc: false, autoSaleNpcCurrency: '点券', xtNoFull: false,
+  xtSaleMoney: false, xtSaleCurrency: '点券', xtPriceMode: '最大',
+  xtLevelUpShelf: false, xtLevelUpQuality: false, xtAutoAd: false,
+  buyFromFri: false, xtFriendType: '任意好友', xtQqNum: '', buyFriMoneyType: '任意', buyFriCropType: '任意',
+  buyFromAd: false, buyAdMoneyType: '任意', xtBuyOrder: false, xtBuyWork: false, xtBuyLeast: false,
+  // 魔法池
+  autoMagicPool: false, mpOpenLand: false, mpUpgradeLand: false, mpAutoPlant: false,
+  mpLowHpLands: 1, mpLowXlLands: 1, mpUseTool: false, mpToolTarget: '最低级',
+  mpAddFood: false, mpOnlyBag: false, mpAutoPk: true,
+  autoMpTower: false, autoMpTowerSquad: '全上', autoDown5: false, autoDown5Floor: 1,
+  onlyBoss: false, autoDown5Blood: false, autoDown5BloodPct: 1, mpNoUp: false, mpTowerNoFeed: false,
+  mpSpeedFirst: false, mpDestinyFirst: false,
+  mpSpGreenExp: false, mpSpGreenHp: false, mpSpGreenXl: false, mpSpGreenXuanYuan: false,
+  mpXuanYuanFirstCount: 20, noZhuZao: false, mpExchangeItems: [],
+  // 出售设置
+  saleOnlyIHave: true, autoSaleCrops: false, autoSaleCropsKeep: 200,
+  saleExceptMill: true, saleExceptShop: true,
+  saleOnlyIHaveSeeds: true, autoSaleSeeds: false, autoSaleSeedsKeep: 200, saleExceptMillSeeds: true,
+  autoSaleFishes: false,
+  // 白名单
+  ncWhiteNoScrounge: true, ncWhiteNoHelp: true, ncWhiteNoBad: true,
+  // 系统设置
+  scanFriendRest: true, scanFriendEvery: 30, scanFriendRestLow: 15, scanFriendRestHigh: 20,
+  scanFriendDelayLow: 500, scanFriendDelayHigh: 1000,
+  checkServerTime: true, checkServerTimeMinutes: 120,
+  restDelay: true, workMinutes: 120, restDelayMinutes: 30,
+  workUntil: true, workUntilMinutes: 360, workUntilAction: '退出程序',
+  onlyOneTime: true, closeIsMin: false, oneKeyPreset: '默认',
+  // 菜地/仓库/时光/节气原生扩展
+  plantingRules: '', autoBuySeeds: true, priorityMissingFruit: false,
+  fertilizeMode: 'stage', fertilizeInterval: 30, fertilizePreHarvestRules: '', fertilizeVipRules: '',
+  gloveHarvestType: 'none', gloveHarvestJieqiOnly: false,
+  instantCookedJieqi: false, instantCookedSecondSeason: false,
+  yingyangyeTask: true, yingyangyeFreeBuy: true,
+  xiaoxianEnable: false, xiaoxianTargets: ['小仙女', '土地公', '财神爷', '仙皇'],
+  autoLockJieqiCrop: true, autoLockCropIds: '', autoLockFishIds: '',
+  timePlantingRules: '', timeAutoBuySeed: true, timeAutoRipen: false, timeAutoDigExpired: false,
+  timeAutoSellRice: true, timeAutoAnswerNpc: true, timeAutoClaimTask: true,
+  yardAutoGongfeng: true, yardAutoVisitorTasks: true, yardFixedRoomCheckIn: true,
+  yardTreasureSingle: false, yardTreasureTen: false, yardAutoSellTreasure: true, yardAutoExchangeTreasure: true,
+  vipGardenEnable: false, vipGardenSmartMode: true, vipGardenAutoUpgrade: false, vipGardenAutoSale: true,
+  jqPlan: 'a', jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
+  // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
+  mpAutoGemSynth: false, mpGemTargetLevel: 8, mpAutoGuardEquip: false,
+  mpAutoYanling: false, mpYanlingMode: 'both',
+  mpDreamArenaEnable: false, mpDreamArenaAutoUnset: false, mpDreamArenaMaxPower: 0,
+  mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleShareGift: true, mpPastureBattleShop: false,
+  // 矿山 & 矿工装备组套
+  mineAutoEnable: false, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
+  mineAutoFurnace: true, mineAutoCooperation: true, mineAutoEquipSuit: false, mineEquipSuitCount: 0,
+  // 灵宝
+  lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
+  // 家族科技 & 神兽供奉
+  familyTechAutoUpgrade: false, familyTechKeepPoints: 0, familyTechPriority: '',
+  familyBeastAutoDonate: false, familyBeastKeepCount: 100,
+  // 限时活动中心
+  activityAutoEnable: false, activityAutoLottery: false, activityAutoExchange: false, activityLastDayOnly: true,
 };
 
 export const RANCH_DEFAULTS: RanchOptions = {
+  // 我的牧场
   refreshMyPasture: true, refreshMyPastureMinutes: 30,
-  myHelp: false, upWo: false, upPe: false, myPost: false,
-  autoBuyFood: false, autoBuyFoodLow: 100, autoBuy: false,
-  useTool: false,
-  autoFreshExp: false, autoFreshExpOnly: false,
-  closeLoginSign: false,
-  noHarvest: false, noHarvestMinutes: 30,
-  noMcFullBag: false, autoXunBao: false,
-  helpScanMinutes: 30, friendHelp: false,
+  myHelp: true, upWo: false, upPe: false, myPost: true,
+  autoBuyFood: true, autoBuyFoodLow: 100, autoBuy: false,
+  useTool: false, autoFreshExp: false, autoFreshExpOnly: false,
+  closeLoginSign: false, noHarvest: false, noHarvestMinutes: 30,
+  noMcFullBag: false, autoXunBao: true,
+  // 好友牧场
+  helpScan: true, helpScanMinutes: 60, friendHelp: true,
   lowLevel: false, lowLevelValue: 0,
-  scroungeDelay: false, scroungeDelayLow: 100, scroungeDelayHigh: 300,
-  friendPost: false, fullPost: false, autoFeed: false, noScrounge: false, isHunter: false,
-  woSelect: 'bagFirst', peSelect: 'topLevel', woBagFirst: true,
+  scroungeDelay: true, scroungeDelayLow: 100, scroungeDelayHigh: 1000,
+  friendPost: true, fullPost: true, autoFeed: false, noScrounge: false, isHunter: false,
+  // 动物设置
+  woAutoStock: true, peAutoStock: true,
+  woSelect: 'bagFirst', peSelect: 'topLevel', woBagFirst: true, peBagFirst: false,
+  mcBookAnimal: false, lightAllAnimals: false, autoGoldAnimal: false, mchBookAnimal: false,
+  // 大厅|大树|花园
+  autoFeedHigh: true, autoSaleHigh: true, highFeedBuyMode: '金币购买饲料',
+  autoHighTool: true, jzBuyTools: true,
+  autoCallFlyHelp: true, autoSaleFly: true,
+  birdDispatchRewards: ['金钻', '金币', '经验', '精力', '点券', '奇遇币'],
+  birdLevelUpRewards: ['金钻', '金币', '经验', '精力', '点券', '奇遇币'],
+  spritePlayGame: true, autoBuyToyJz: true, autoBuyToyJb: true,
+  // 科研设置
+  woResearch: true, woResearchTarget: '自动选择', upWoKy: false,
+  peResearch: true, peResearchTarget: '自动选择', upPeKy: false,
+  // 出售设置
+  mcSaleOnlyIHave: true, mcAutoSale: false, mcAutoSaleKeep: 200,
+  mcCubOnlyIHave: true, mcAutoCubSale: false, mcAutoCubSaleKeep: 200,
+  // 白名单
+  mcWhiteNoHelp: true, mcWhiteNoScrounge: true, mcWhiteGift: true,
+  // 系统设置
+  scanFriendRest: true, scanFriendEvery: 30, scanFriendRestLow: 15, scanFriendRestHigh: 20,
+  scanFriendDelayLow: 500, scanFriendDelayHigh: 1000,
+  checkServerTime: true, checkServerTimeMinutes: 120,
+  restDelay: true, workMinutes: 120, restDelayMinutes: 30,
+  workUntil: true, workUntilMinutes: 360, workUntilAction: '退出程序',
+  onlyOneTime: true, closeIsMin: false, oneKeyPreset: '默认',
+  // 牧场养殖/精灵表演场/牧场家族/老农梦境原生扩展
+  mcAutoBookExchange: false, mcAutoGoldCard: false, mcGoldCardMin: 5, mcGoldCardMature: false,
+  mcAutoLuckyBag: true, mcStealHelpProduce: true,
+  spritePerformHome: false, spritePerformAway: false, spritePerformKeepLast: false,
+  spritePerformAutoPk: false, spritePerformPkMax: 2,
+  spriteSecretBox: false, spriteSecretBoxSixOnly: false, spriteWarehouseUpLv: 0, spriteAutoSellWarehouse: false,
+  spriteGoldTree: true, spriteLordDailyGift: true,
+  mcFamilyEnable: false, mcFamilySignMode: 'normal', mcFamilyAutoTask: true, mcFamilyShopItems: '', mcFamilySponsorBox: true,
+  dreamlandEnable: false, dreamlandAutoUpgrade: false, dreamlandAutoStudy: false,
+  dreamlandAutoForge: false, dreamlandAutoArena: false, dreamlandAutoGift: true,
 };
 
 export const GLOBAL_DEFAULTS: GlobalOptions = {
   autoWorkAfterLogin: true,
   loginFarm: true, loginRanch: true,
   safeMode: false, serverTimeSync: true,
-  bossKey: null, autoShutdownSeconds: 0,
   antiFreqGuard: true,
+  enablePacing: true,
+  bossKey: 'Ctrl+Alt+H',
+  autoShutdownSeconds: 0,
 };
 
-/** 合并默认值与存储值（损坏/缺键回退默认 —— 对应"配置文件损坏，重新初始化配置"） */
+/** 合并默认值与存储值（兼容数组、基础类型，损坏/缺键自动回退默认） */
 export function mergeOptions<T extends object>(defaults: T, stored?: Partial<T> | null): T {
   if (!stored || typeof stored !== 'object') return { ...defaults };
   const out = { ...defaults } as T;
   for (const k of Object.keys(defaults) as (keyof T)[]) {
+    const defVal = defaults[k];
     const v = (stored as Record<string, unknown>)[k as string];
-    if (v !== undefined && v !== null && typeof v === typeof defaults[k]) {
+    if (v === undefined || v === null) continue;
+    if (Array.isArray(defVal)) {
+      if (Array.isArray(v)) (out as Record<string, unknown>)[k as string] = [...v];
+    } else if (typeof v === typeof defVal) {
       (out as Record<string, unknown>)[k as string] = v;
     }
   }

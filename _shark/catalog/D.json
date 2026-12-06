@@ -1,0 +1,293 @@
+{"plugins":[
+{"plugin":"牧•功能","author":"番茄","version":"0.0.1","domain":"ranch","description":"牧•功能（单版块插件）：养殖/饲养大厅/栖息大树/表演场/偷好友产物，各模块独立开关（含图鉴兑换、窝棚科研与建筑升级、黄金卡秒熟、表演场外派等）","modules":[
+{"id":"general","name":"总开关与面板","features":[
+{"id":"gf-enable","name":"插件总开关","desc":"框架功能开关控制此字段；关闭时全部模块不执行","canonical":true,"merged":[],"keys":[{"key":"enable","default":false,"desc":"插件总开关"}]},
+{"id":"gf-status","name":"功能状态页","desc":"panel.vue 独有：养殖/饲养大厅/栖息大树/表演场/偷产物 5模块最近一轮执行结果、运行日志、单模块立即执行","canonical":true,"merged":[],"keys":[]},
+{"id":"gf-overview","name":"牧场概览页","desc":"panel.vue 独有：金币/点券/金钻/牧草/窝棚等级/金位、大厅动物、飞鸟、表演场体力与上阵状态总览","canonical":true,"merged":[],"keys":[]}]},
+{"id":"aqua","name":"养殖","features":[
+{"id":"aq-enable","name":"养殖总开关","desc":"养殖子项总开关","canonical":true,"merged":[],"keys":[{"key":"enable_aqua","default":false,"desc":"养殖子项总开关"}]},
+{"id":"aq-scan","name":"扫描间隔","desc":"养殖扫描节奏；成熟/科研到期自动提前执行","canonical":true,"merged":[],"keys":[{"key":"aq_interval","default":10,"desc":"扫描间隔（分钟；成熟/科研到期会自动提前执行）"}]},
+{"id":"aq-build","name":"建筑与科研升级","desc":"自动升级窝/棚建筑；窝/棚科研按位置循环开，完成后自动收获并开下一轮","canonical":true,"merged":[],"keys":[
+{"key":"aq_upgrade_house","default":false,"desc":"自动升级窝建筑（每轮最多1级，需牧场等级+金币）"},
+{"key":"aq_upgrade_shed","default":false,"desc":"自动升级棚建筑（每轮最多1级，需牧场等级+金币）"},
+{"key":"aq_house_research","default":[],"desc":"窝科研动物cId列表（按位置循环开科研，消耗金币）"},
+{"key":"aq_shed_research","default":[],"desc":"棚科研动物cId列表（按位置循环开科研，消耗金币）"}]},
+{"id":"aq-food","name":"牧草补给与清理","desc":"牧草低于阈值自动补；自动拍蚊子/扫便便","canonical":true,"merged":[],"keys":[
+{"key":"aq_food_min","default":500,"desc":"牧草低于该值自动补（0=不补牧草）"},
+{"key":"aq_food_buy","default":false,"desc":"牧草不足时自动购买（消耗金币）"},
+{"key":"aq_clean","default":true,"desc":"自动拍蚊子/扫便便（无消耗）"}]},
+{"id":"aq-canned","name":"罐头自动加速","desc":"每阶段一次，对成长中的动物使用背包罐头","canonical":true,"merged":[],"keys":[
+{"key":"aq_canned","default":false,"desc":"罐头自动加速（每阶段一次，对成长中的动物使用背包罐头）"},
+{"key":"aq_canned_id","default":0,"desc":"指定罐头tId（0=自动挑浪费最小的罐头）"},
+{"key":"aq_canned_threshold","default":0,"desc":"只对剩余≤该秒数的动物喂（0=不限制）"},
+{"key":"aq_canned_book_only","default":false,"desc":"只对金钻图鉴动物使用罐头"},
+{"key":"aq_canned_ids","default":"","desc":"只对指定动物使用罐头（动物cId逗号分隔，空=不限）"}]},
+{"id":"aq-release","name":"自动放养补空位","desc":"从背包投放动物到空窝/棚；模式/优先级/指定购买/欢心企鹅","canonical":true,"merged":[],"keys":[
+{"key":"aq_release","default":false,"desc":"自动放养补空位（从背包投放动物）"},
+{"key":"aq_animals","default":0,"desc":"放养模式 0=背包顺序 1=库存多优先 2=指定购买 3=库存少优先 4=等级高优先 5=等级低优先"},
+{"key":"aq_house_id","default":"","desc":"模式2：指定窝动物tId（不足自动购买，消耗金币）"},
+{"key":"aq_shed_id","default":"","desc":"模式2：指定棚动物tId（不足自动购买，消耗金币）"},
+{"key":"aq_release_ids","default":"","desc":"背包顺序模式下的优先放养tId（逗号分隔，空=按背包顺序）"},
+{"key":"aq_happy_penguin","default":false,"desc":"优先放养欢心企鹅（tId 2439）"},
+{"key":"aq_animal_priority","default":[],"desc":"放养优先级（1=欢心企鹅 2=图鉴兑换 3=普通动物；空=默认1,2,3）"}]},
+{"id":"aq-book","name":"图鉴兑换与奖励","desc":"窝/棚图鉴放养七模式；绿玛瑙自动兑；自动领图鉴奖励","canonical":true,"merged":[],"keys":[
+{"key":"aq_book_house","default":"","desc":"窝图鉴放养：1点亮 2全三星 3-6指定章节三星 7背包图鉴动物直接放（空=关）"},
+{"key":"aq_book_shed","default":"","desc":"棚图鉴放养：同上七种模式（空=关）"},
+{"key":"aq_green_mn","default":false,"desc":"图鉴兑换时绿色玛瑙不足自动兑换（消耗金钻）"},
+{"key":"aq_claim_book","default":false,"desc":"自动领取图鉴点亮/星级奖励（点亮3/5/10只、星级10/20/30星）"}]},
+{"id":"aq-gold","name":"金钻动物与兑换","desc":"金钻窝/棚自动补金动物；金钻商店按序兑换","canonical":true,"merged":[],"keys":[
+{"key":"aq_gold_animal","default":false,"desc":"金钻窝/棚自动补金动物（2001=棚 2002=窝，消耗金钻购买）"},
+{"key":"aq_jingzuan","default":[],"desc":"金钻兑换列表（type：1招财猫/2蝴蝶/3金蟾/4富贵竹/5蘑菇/6招财树/7金钱龟/8貔貅；按勾选顺序兑换，失败即停）"}]},
+{"id":"aq-props","name":"福袋/道具/黄金卡","desc":"自动开福袋、用道具、黄金动物卡与生效期秒熟","canonical":true,"merged":[],"keys":[
+{"key":"aq_lucky_bag","default":"","desc":"自动开启的福袋道具id（350简单/351一般/352挑战/353随机，逗号分隔）"},
+{"key":"aq_props","default":[],"desc":"自动使用的道具id（248双倍经验/250中级幼崽/251高级幼崽卡等）"},
+{"key":"aq_gold_card","default":false,"desc":"自动使用黄金动物卡（249，数量超过阈值才用）"},
+{"key":"aq_gold_card_min","default":0,"desc":"黄金卡数量超过该值才使用"},
+{"key":"aq_gold_card_mature","default":false,"desc":"黄金卡生效期间罐头贪心秒熟全部动物"},
+{"key":"aq_gold_card_book_only","default":false,"desc":"秒熟只处理金钻图鉴动物"}]},
+{"id":"aq-tool","name":"查找动物ID","desc":"rule.vue 独有小工具：按名称查动物ID，无规则键","canonical":true,"merged":[],"keys":[]},
+{"id":"aq-book-panel","name":"图鉴养殖页","desc":"panel.vue 独有：勾选图鉴后「兑换N只/兑1只」（材料不足自动失败）、「秒熟全部」罐头贪心催熟","canonical":true,"merged":[],"keys":[]}]},
+{"id":"hall","name":"饲养大厅","features":[
+{"id":"hf-enable","name":"饲养大厅总开关","desc":"投喂/收获/魔力棒/售产品/抚摸好友总开关","canonical":true,"merged":[],"keys":[{"key":"enable_hall","default":false,"desc":"饲养大厅子项总开关"}]},
+{"id":"hf-scan","name":"扫描间隔","desc":"饲养大厅扫描节奏","canonical":true,"merged":[],"keys":[{"key":"hf_interval","default":15,"desc":"扫描间隔（分钟）"}]},
+{"id":"hf-feed","name":"自动投喂","desc":"空位喂养；食物不足按 hf_food_buy 购买；可指定动物","canonical":true,"merged":[],"keys":[
+{"key":"hf_feed","default":true,"desc":"自动投喂（空位喂养，食物不足时按 hf_food_buy 购买）"},
+{"key":"hf_feed_ids","default":"","desc":"只投喂指定动物（aid逗号分隔，空=全部；1金鸡/2奶牛/3绵羊）"},
+{"key":"hf_food_buy","default":0,"desc":"食物不足时购买 0=不买 1=金币 2=点券"}]},
+{"id":"hf-harvest","name":"自动收获","desc":"自动收获产品","canonical":true,"merged":[],"keys":[{"key":"hf_harvest","default":true,"desc":"自动收获产品"}]},
+{"id":"hf-magic","name":"魔力棒自动加速","desc":"按生产剩余时间与cd_times计算用量","canonical":true,"merged":[],"keys":[
+{"key":"hf_magic","default":false,"desc":"魔力棒自动加速（消耗魔力棒，缩短生产剩余时间）"},
+{"key":"hf_magic_ids","default":"","desc":"只对指定动物用魔力棒（aid逗号分隔，空=全部）"}]},
+{"id":"hf-sale","name":"自动售出产品","desc":"收获的产品全部售出换金钻","canonical":true,"merged":[],"keys":[{"key":"hf_sale","default":false,"desc":"自动售出产品（换金钻）"}]},
+{"id":"hf-help","name":"自动抚摸好友动物","desc":"上限按牧场VIP表自动读取，无VIP每日5次（+牧草x100/次）","canonical":true,"merged":[],"keys":[{"key":"hf_help","default":false,"desc":"自动抚摸好友动物（上限按牧场VIP表，无VIP每日5次）"}]}]},
+{"id":"bird","name":"栖息大树","features":[
+{"id":"bd-enable","name":"栖息大树总开关","desc":"飞鸟派遣/收获/升级/大树升级/售果实总开关","canonical":true,"merged":[],"keys":[{"key":"enable_bird","default":false,"desc":"栖息大树子项总开关"}]},
+{"id":"bd-scan","name":"扫描间隔","desc":"栖息大树扫描节奏","canonical":true,"merged":[],"keys":[{"key":"bd_interval","default":20,"desc":"扫描间隔（分钟）"}]},
+{"id":"bd-worktime","name":"工作时长校准","desc":"飞鸟单次工作时长，状态不准时在此校准","canonical":true,"merged":[],"keys":[{"key":"bd_work_time","default":14400,"desc":"飞鸟单次工作时长（秒，如与游戏不符在此校准）"}]},
+{"id":"bd-dispatch","name":"飞鸟派遣","desc":"按产出类型派遣或指定飞鸟id（指定优先）","canonical":true,"merged":[],"keys":[
+{"key":"bd_dispatch","default":[],"desc":"派遣的飞鸟类型（sale_type 数组；空=不派遣；1金币/2经验/3金钻/4精力/5点券/6奇遇币）"},
+{"key":"bd_dispatch_ids","default":[],"desc":"指定派遣的飞鸟id（优先于按类型派遣；来自「已拥有飞鸟」下拉）"}]},
+{"id":"bd-uplv","name":"自动升级飞鸟","desc":"按品种表校准神羽+羽毛碎片，足够才升","canonical":true,"merged":[],"keys":[
+{"key":"bd_uplv","default":false,"desc":"自动升级飞鸟（按品种表校准神羽+羽毛碎片，足够才升）"},
+{"key":"bd_uplv_max","default":410,"desc":"rank+lv 复合上限（410=4阶10级封顶）"}]},
+{"id":"bd-tree","name":"自动升级大树","desc":"精力点足够时按 flybirdtree 表校准升级","canonical":true,"merged":[],"keys":[{"key":"bd_tree_uplv","default":false,"desc":"自动升级大树（精力点足够时，按 flybirdtree 表校准）"}]},
+{"id":"bd-sale","name":"自动售果实","desc":"仓库内的果实全部售出","canonical":true,"merged":[],"keys":[{"key":"bd_sale_fruit","default":false,"desc":"自动出售仓库果实"}]},
+{"id":"bd-help","name":"好友飞鸟帮助","desc":"请求好友最高级飞鸟来帮忙；可按产出类型过滤","canonical":true,"merged":[],"keys":[
+{"key":"bd_help","default":false,"desc":"自动请求好友飞鸟帮助（消耗金钻10/次；上限按VIP表）"},
+{"key":"bd_help_types","default":[],"desc":"帮助飞鸟的品种过滤（sale_type 数组；空=选最高级的）"}]}]},
+{"id":"show","name":"表演场","features":[
+{"id":"pf-enable","name":"表演场总开关","desc":"上阵表演/收取/PK/仓库/神秘礼盒总开关","canonical":true,"merged":[],"keys":[{"key":"enable_show","default":false,"desc":"表演场子项总开关"}]},
+{"id":"pf-scan","name":"扫描间隔","desc":"表演场扫描节奏","canonical":true,"merged":[],"keys":[{"key":"pf_interval","default":15,"desc":"扫描间隔（分钟）"}]},
+{"id":"pf-tili","name":"体力模式","desc":"仅免费体力或允许道具体力","canonical":true,"merged":[],"keys":[{"key":"pf_tili_free_only","default":true,"desc":"true=只消耗免费体力 false=免费用完后可消耗道具体力"}]},
+{"id":"pf-home","name":"留家精灵派遣","desc":"留家精灵按序上舞台0，空=按战力自动补位；演满3次保留最后一次收获保证连续派遣。与 精灵功能合集 留家派遣去重，本方更详细（显式opt_id列表+保留收获策略）为 canonical","canonical":true,"merged":["精灵功能合集#spf-home"],"keys":[
+{"key":"pf_sprite_home","default":"","desc":"留家精灵opt_id列表（逗号分隔，按顺序上舞台0；空=按战力自动补位）"},
+{"key":"pf_keep_last","default":false,"desc":"留家精灵演满3次保留最后一次收获（保证连续派遣）"},
+{"key":"performAtHome","default":false,"desc":"精灵留家派遣开关［并自 精灵功能合集］"},
+{"key":"performAtHomeNum","default":1,"desc":"留家次数［并自 精灵功能合集］"}]},
+{"id":"pf-away","name":"外派精灵派遣","desc":"已并入 精灵功能合集#spf-away（派遣条件10档枚举+外派次数更详细）","canonical":false,"merged":["精灵功能合集#spf-away"],"keys":[]},
+{"id":"pf-kick","name":"踢台精灵","desc":"上阵后立即下阵的精灵","canonical":true,"merged":[],"keys":[{"key":"pf_kick_id","default":"","desc":"踢台精灵opt_id（上阵后立即下阵，空=不踢）"}]},
+{"id":"pf-pk","name":"自动PK","desc":"选表演值差>100且舞台等级最低的目标","canonical":true,"merged":[],"keys":[
+{"key":"pf_pk","default":false,"desc":"自动PK（选表演值差>100且舞台等级最低的目标）"},
+{"key":"pf_pk_max","default":2,"desc":"每日PK次数上限"}]},
+{"id":"pf-warehouse","name":"仓库扩容","desc":"仓库等级低于目标时按配置表自动扩容。与 精灵功能合集 仓库扩建去重，本方（目标等级可配）更详细为 canonical","canonical":true,"merged":["精灵功能合集#spw-uplv"],"keys":[
+{"key":"pf_warehouse_uplv","default":0,"desc":"仓库扩容目标等级（0=不扩容，按配置表校准资源）"},
+{"key":"expandRepository","default":false,"desc":"仓库扩建开关［并自 精灵功能合集］"}]},
+{"id":"pf-secret","name":"神秘礼盒","desc":"自动开仓库神秘礼盒（幸运礼盒+礼券），可仅6连开。与 精灵功能合集 幸运盒去重，本方（6连开策略更具体）为 canonical","canonical":true,"merged":["精灵功能合集#spf-lucky"],"keys":[
+{"key":"pf_secret_box","default":false,"desc":"自动开仓库神秘礼盒（消耗仓库幸运礼盒+礼券）"},
+{"key":"pf_secret_six","default":false,"desc":"仅6连开（不足6盒+5券不开）"},
+{"key":"openLuckyBox","default":false,"desc":"开启神秘礼盒开关［并自 精灵功能合集］"},
+{"key":"keepLuckyNum","default":1000,"desc":"开启次数保留（0-80）［并自 精灵功能合集］"}]},
+{"id":"pf-sell","name":"仓库出售","desc":"已并入 精灵功能合集#spw-sell（固定出售+自定义出售规则+保留空间更详细）","canonical":false,"merged":["精灵功能合集#spw-sell"],"keys":[]}]},
+{"id":"steal","name":"偷好友产物","features":[
+{"id":"st-enable","name":"偷产物总开关","desc":"预筛直偷+待落地精准回偷（含防风控节奏）","canonical":true,"merged":[],"keys":[{"key":"enable_steal","default":false,"desc":"偷好友产物子项总开关"}]},
+{"id":"st-scan","name":"扫描间隔","desc":"有「待落地」预约时会提前到点执行","canonical":true,"merged":[],"keys":[{"key":"st_interval","default":30,"desc":"扫描间隔（分钟）"}]},
+{"id":"st-help","name":"帮好友抓生产","desc":"帮抓后产物落地时间可预知（约16秒），到点精准回偷；日限自动熔断，保底/失败好友分别冷却30/10分钟，随机顺序+抖动防风控","canonical":true,"merged":[],"keys":[{"key":"st_help_produce","default":true,"desc":"帮好友抓动物去生产（帮抓后产物落地时间可预知，到点精准回偷）"}]}]}],
+"dedupNotes":"表演场域与 精灵功能合集 去重：留家派遣(pf-home)取本插件为 canonical（显式opt_id列表+保留最后一次收获更详细），并入 performAtHome/performAtHomeNum；仓库扩容(pf-warehouse)取本插件（目标等级可配更详细），并入 expandRepository；神秘礼盒(pf-secret)取本插件（6连开策略更具体），并入 openLuckyBox/keepLuckyNum。外派派遣(pf-away)、仓库出售(pf-sell)让位给 精灵功能合集（条件枚举/自定义出售规则更详细），标 merged 且独有键并入对方 canonical。踢台：pf_kick_id（指定踢台精灵）与 精灵功能合集 autoCompleteDailyTask 的「自动踢台3次」相关但不同，未合并。其余模块（养殖/饲养大厅/栖息大树/偷产物）与 牧场家族/牧野争霸/精灵功能合集 其余功能无重叠，各自独立。"},
+{"plugin":"牧场家族任务与商店","author":"朝暮夕阳","version":"6.5","domain":"ranch","description":"需加入牧场家族才能使用该插件。仅当牧场家族出现对应任务时才会自动做任务。需关闭其他辅助或插件的相关功能设置，以免影响任务完成。","modules":[
+{"id":"family-daily","name":"调度与家族日常","features":[
+{"id":"fd-work-hour","name":"执行时间","desc":"几点以后开始执行（默认12点）","canonical":true,"merged":[],"keys":[{"key":"work_hour","default":null,"desc":"几点以后开始执行(默认12点)；填1~22之间的一个数"}]},
+{"id":"fd-linshi","name":"[临时]农场杂项","desc":"自动处理农场摇钱树/手农周礼包/老农罐头工坊","canonical":true,"merged":[],"keys":[{"key":"linshi","default":null,"desc":"[临时]自动处理农场摇钱树/手农周礼包/老农罐头工坊 0=否 1=是"}]},
+{"id":"fd-openfudai","name":"牧场福袋","desc":"自动打开牧场福袋","canonical":true,"merged":[],"keys":[{"key":"openfudai","default":null,"desc":"自动打开牧场福袋 0=否 1=是"}]},
+{"id":"fd-sign","name":"家族签到","desc":"牧场家族自动签到","canonical":true,"merged":[],"keys":[{"key":"family_sign","default":null,"desc":"牧场家族自动签到 0=否 1=普通签到 2=粮票签到"}]},
+{"id":"fd-task-get","name":"家族任务奖励","desc":"自动领取牧场家族任务奖励","canonical":true,"merged":[],"keys":[{"key":"task_get","default":null,"desc":"自动领取牧场家族任务奖励 0=否 1=是"}]},
+{"id":"fd-shop-exc","name":"家族商店兑换","desc":"按物品名称兑换","canonical":true,"merged":[],"keys":[{"key":"shop_exc","default":null,"desc":"牧场家族商店兑换 物品名称(多个用,分隔; 比如结义帖,玄铁石)"}]}]},
+{"id":"garden","name":"精灵花园金钻树","features":[
+{"id":"gt-handle","name":"金钻树处理","desc":"自动处理精灵花园金钻树（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"goldtree","default":[],"desc":"自动处理精灵花园金钻树 多选：1收取/2普通升级/3加速升级"}]},
+{"id":"gt-lord-daily","name":"领主每日礼包","desc":"自动领取精灵花园0级领主每日礼包","canonical":true,"merged":[],"keys":[{"key":"lingzhugift_get","default":null,"desc":"自动领取精灵花园0级领主每日礼包 0=否 1=是"}]}]},
+{"id":"perform-task","name":"精灵表演场任务","features":[
+{"id":"pt-sponsorbox","name":"赞助箱收取","desc":"自动收取精灵表演场赞助箱","canonical":true,"merged":[],"keys":[{"key":"sponsorbox_get","default":null,"desc":"自动收取精灵表演场赞助箱 0=否 1=仅收取 2=收取并售出"}]},
+{"id":"pt-dailygift","name":"表演场每日/活跃奖励","desc":"自动领取精灵表演场每日任务和累计活跃点奖励","canonical":true,"merged":[],"keys":[{"key":"dailygift_get","default":null,"desc":"自动领取精灵表演场每日任务和累计活跃点奖励 0=否 1=是"}]},
+{"id":"pt-bycsprite","name":"指定表演场精灵","desc":"用于做任务；未填自动选能力最低","canonical":true,"merged":[],"keys":[{"key":"bycsprite_list","default":null,"desc":"指定表演场里的精灵 精灵id(多个用,分隔; 未填自动选能力最低)"}]}]},
+{"id":"baoku","name":"精灵宝库抽奖","features":[
+{"id":"bk-chou","name":"宝库自动抽奖","desc":"精灵宝库自动抽奖（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"baokuchou","default":[],"desc":"精灵宝库自动抽奖 多选：1每日免费单抽/2星辉币单抽/3星辉币十连抽"}]}]},
+{"id":"qihuan","name":"奇幻商店抽奖","features":[
+{"id":"qh-chou","name":"奇幻商店自动抽奖","desc":"奇幻商店自动抽奖（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"qihuanchou","default":[],"desc":"奇幻商店自动抽奖 多选：1每日免费单抽/2服饰币单抽/3服饰币十连抽"}]}]},
+{"id":"release","name":"精灵放生","features":[
+{"id":"rel-release","name":"放生低品质精灵","desc":"放生精灵仓库低品质精灵；精灵少的不要开启","canonical":true,"merged":[],"keys":[{"key":"jingling_release","default":[],"desc":"放生精灵仓库低品质精灵 多选：9010=C/9009=B/9008=A/9007=A+/9006=S/9005=S+/0=售出放生奖励中的灵果"}]}]},
+{"id":"sprite-shop","name":"精灵商店","features":[
+{"id":"ss-buy","name":"精灵商店购买","desc":"按道具value多选购买（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"jingling_shop","default":[],"desc":"精灵商店购买 多选：523普通精灵玩具x3[金钻]/524初级进修辅导书x1[金钻VIP]/535初级进修辅导书x3[人气]/525精灵升级药水(小)x5[金钻]/536花园精华x3[金币]/528花园精华x3[金钻]/526小鱼苗x5[金钻]/527宠物时代x5[金钻]/529星辉硬币x1[奇遇币]/530小鱼苗x5[奇遇币]/531宠物时代x5[奇遇币]/532精灵升级药水(小)x10[奇遇币]/533普通精灵玩具x5[奇遇币]/534花园精华x5[奇遇币]"}]}]},
+{"id":"sprite-task","name":"精灵任务链","features":[
+{"id":"st-all-play","name":"全部精灵玩耍","desc":"自动全部精灵玩耍","canonical":true,"merged":[],"keys":[{"key":"all_play_do","default":null,"desc":"自动全部精灵玩耍 0=否 1=是"}]},
+{"id":"st-feed","name":"投喂罐头任务","desc":"自动完成投喂罐头任务；仅使用工坊有机罐头","canonical":true,"merged":[],"keys":[{"key":"feed_do","default":null,"desc":"自动完成投喂罐头任务 0=否 1=是（仅使用工坊有机罐头）"}]},
+{"id":"st-uplv","name":"升级任务","desc":"自动完成精灵升级任务","canonical":true,"merged":[],"keys":[{"key":"uplv_do","default":null,"desc":"自动完成精灵升级任务 0=否 1=是"}]},
+{"id":"st-train","name":"训练任务","desc":"自动完成精灵训练任务","canonical":true,"merged":[],"keys":[{"key":"train_do","default":null,"desc":"自动完成精灵训练任务 0=否 1=是"}]},
+{"id":"st-play","name":"玩耍任务","desc":"自动完成精灵玩耍任务","canonical":true,"merged":[],"keys":[{"key":"play_do","default":null,"desc":"自动完成精灵玩耍任务 0=否 1=是"}]},
+{"id":"st-culture","name":"培训任务","desc":"自动完成精灵培训任务","canonical":true,"merged":[],"keys":[{"key":"culture_do","default":null,"desc":"自动完成精灵培训任务 0=否 1=是"}]},
+{"id":"st-hysprite","name":"指定花园精灵","desc":"用于做任务；未填自动选等级最低","canonical":true,"merged":[],"keys":[{"key":"hysprite_list","default":null,"desc":"指定花园场上的精灵 精灵id(多个用,分隔; 未填自动选等级最低)"}]},
+{"id":"st-upbility","name":"能力提升任务","desc":"自动完成精灵能力提升任务","canonical":true,"merged":[],"keys":[{"key":"upbility_do","default":null,"desc":"自动完成精灵能力提升任务 0=否 1=是"}]},
+{"id":"st-qytask","name":"兼做奇遇以上任务","desc":"兼做精灵奇遇以上任务","canonical":true,"merged":[],"keys":[{"key":"qytask_do","default":null,"desc":"兼做精灵奇遇以上任务 0=否 1=是"}]},
+{"id":"st-shiguang","name":"收获时光任务与商店","desc":"兼做收获时光以上任务及领取奖励；商店按序号兑换","canonical":true,"merged":[],"keys":[
+{"key":"shiguang_do","default":null,"desc":"兼做收获时光以上任务及领取奖励 0=否 1=是"},
+{"key":"shiguang_exc","default":null,"desc":"收获时光商店兑换 序号(多个用,分隔; 比如4,5,8,10)"}]},
+{"id":"st-lianhuan","name":"兼做联欢以上任务","desc":"兼做精灵联欢以上任务及领取奖励","canonical":true,"merged":[],"keys":[{"key":"lianhuan_do","default":null,"desc":"兼做精灵联欢以上任务及领取奖励 0=否 1=是"}]}]},
+{"id":"match","name":"精灵每日比赛","features":[
+{"id":"mt-do","name":"每日比赛","desc":"自动完成精灵每日比赛","canonical":true,"merged":[],"keys":[{"key":"pk_do","default":null,"desc":"自动完成精灵每日比赛 0=否 1=是"}]},
+{"id":"mt-jl","name":"比赛精灵指定","desc":"指定表演/运动/外形赛场比赛精灵；未填自动选","canonical":true,"merged":[],"keys":[
+{"key":"pk_jl1","default":null,"desc":"指定表演赛场比赛精灵 精灵id(多个用,分隔; 未填自动选)"},
+{"key":"pk_jl2","default":null,"desc":"指定运动赛场比赛精灵 精灵id(多个用,分隔; 未填自动选)"},
+{"key":"pk_jl3","default":null,"desc":"指定外形赛场比赛精灵 精灵id(多个用,分隔; 未填自动选)"}]}]},
+{"id":"battle","name":"精灵竞技排位赛","features":[
+{"id":"bt-do","name":"排位赛","desc":"自动完成精灵竞技排位赛；未指定编队则自动选择","canonical":true,"merged":[],"keys":[{"key":"battle_do","default":null,"desc":"自动完成精灵竞技排位赛 0=否 1=是（未指定上阵编队则自动选择）"}]},
+{"id":"bt-team","name":"排位赛编队","desc":"指定排位赛编队1/2/3精灵","canonical":true,"merged":[],"keys":[
+{"key":"bt_jl1","default":null,"desc":"指定排位赛编队1精灵 精灵id(多个用,分隔)"},
+{"key":"bt_jl2","default":null,"desc":"指定排位赛编队2精灵 精灵id(多个用,分隔)"},
+{"key":"bt_jl3","default":null,"desc":"指定排位赛编队3精灵 精灵id(多个用,分隔)"}]},
+{"id":"bt-reward","name":"排位赛奖励","desc":"自动领取排位赛奖励","canonical":true,"merged":[],"keys":[{"key":"battle_reward","default":null,"desc":"自动领取排位赛奖励 0=否 1=是"}]},
+{"id":"bt-like","name":"荣耀殿堂点赞","desc":"精灵竞技排位赛荣耀殿堂自动点赞；需开启battle_do","canonical":true,"merged":[],"keys":[{"key":"battle_like","default":null,"desc":"精灵竞技排位赛荣耀殿堂自动点赞 0=否 1=是（需开启自动完成精灵竞技排位赛）"}]}]},
+{"id":"month","name":"月度福利任务","features":[
+{"id":"mo-draw","name":"月度任务奖励","desc":"自动领取月度福利任务奖励","canonical":true,"merged":[],"keys":[{"key":"month_taskdraw","default":null,"desc":"自动领取月度福利任务奖励 0=否 1=是"}]},
+{"id":"mo-exc","name":"月度积分兑换","desc":"自动兑换月度福利积分奖励；每月最后一天20点后兑换（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"month_taskexc","default":[],"desc":"自动兑换月度福利积分奖励 多选：1=SS随机精灵x1[1000]/2=高级技能书x1[150]/3=小鱼苗x100[600]/4=萌宠时代x100[600]/5=高级训练糖果x50[300]（每月最后一天20点后兑换）"}]}]},
+{"id":"jlqy","name":"精灵奇遇","features":[
+{"id":"jy-do","name":"精灵奇遇开关","desc":"精灵奇遇总开关","canonical":true,"merged":[],"keys":[{"key":"jlqy_do","default":null,"desc":"精灵奇遇 0=关 1=开"}]},
+{"id":"jy-chou","name":"奇遇抽奖与累计奖励","desc":"精灵奇遇抽奖和领取累计奖励（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"jlqy_chou","default":[],"desc":"精灵奇遇抽奖和领取累计奖励 多选：1抽奖一次/2抽奖十次/3领取累计奖励"}]},
+{"id":"jy-qyexc","name":"奇遇商店兑换","desc":"精灵奇遇奇遇商店兑换；活动最后一天20点后兑换（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"jlqy_qyexc","default":[],"desc":"精灵奇遇奇遇商店兑换（活动最后一天20点后兑换；选项来自 MC_SpriteVenturesModule 活动配置 goods type=1）"}]},
+{"id":"jy-hyexc","name":"活跃商店兑换","desc":"精灵奇遇活跃商店兑换；活动最后一天20点后兑换（default-rule 数组键）","canonical":true,"merged":[],"keys":[{"key":"jlqy_hyexc","default":[],"desc":"精灵奇遇活跃商店兑换（活动最后一天20点后兑换；选项来自 MC_SpriteVenturesModule 活动配置 goods type=2）"}]},
+{"id":"jy-gift","name":"奇遇活跃任务奖励","desc":"精灵奇遇领取活跃任务奖励","canonical":true,"merged":[],"keys":[{"key":"jlqy_gift","default":null,"desc":"精灵奇遇领取活跃任务奖励 0=否 1=是"}]}]}],
+"dedupNotes":"44 键 = default-rule 9 个数组键（goldtree/baokuchou/qihuanchou/jingling_release/jingling_shop/month_taskexc/jlqy_chou/jlqy_qyexc/jlqy_hyexc）+ rule.vue 独有键（default:null）。模块按 default-rule 键组与 rule.vue 表单分区推断（rule.vue 无版块注释）。与 精灵功能合集 的宝库抽取/服饰抽取/金钻树 主题重叠但机制不同（本插件由牧场家族任务驱动，精灵功能合集为自身自动化），未合并，各自独立。jlqy 模块名取自 rule.vue 注释「精灵奇遇」（活动模块 MC_SpriteVenturesModule）。panel.vue 为空。"},
+{"plugin":"牧野争霸","author":"柠檬","version":"1.0.1","domain":"ranch","description":"牧野争霸：自动报名、领取战斗/积分/成就奖励、商店兑换（3队×13人）","modules":[
+{"id":"switch","name":"活动开关","features":[
+{"id":"sg-share","name":"分享助威礼","desc":"领取分享助威礼","canonical":true,"merged":[],"keys":[{"key":"share_gift","default":0,"desc":"领取分享助威礼 0=否 1=是"}]},
+{"id":"sg-join","name":"自动报名","desc":"12点后自动报名","canonical":true,"merged":[],"keys":[{"key":"team_join","default":0,"desc":"12点后自动报名 0=否 1=是"}]},
+{"id":"sg-jifen","name":"自动领奖励","desc":"8点后自动领战斗/积分/结算奖励","canonical":true,"merged":[],"keys":[{"key":"jifen_gift","default":0,"desc":"8点后自动领战斗/积分/结算奖励 0=否 1=是"}]},
+{"id":"sg-chengjiu","name":"成就奖励","desc":"自动领取成就奖励","canonical":true,"merged":[],"keys":[{"key":"chengjiu_gift","default":0,"desc":"自动领取成就奖励 0=否 1=是"}]}]},
+{"id":"team","name":"参赛组队","features":[
+{"id":"tm-up","name":"参赛组队方式","desc":"参赛组队方式选择","canonical":true,"merged":[],"keys":[{"key":"team_up","default":0,"desc":"参赛组队方式 0=无（默认） 1=按守卫战力自动组队 2=队伍全下阵（清空所有队伍，rule.vue 独有） 5=手动配置守卫组队"}]},
+{"id":"tm-teams","name":"手动配置队伍","desc":"手动配置队伍（守卫 index 序号，逗号分隔；'0' 表示空）；每队最多13人，每排5人；带[坐镇]标记的守卫自动禁用","canonical":true,"merged":[],"keys":[
+{"key":"team1","default":"0","desc":"手动配置队伍1（守卫 index 序号，逗号分隔；'0' 表示空）"},
+{"key":"team2","default":"0","desc":"手动配置队伍2（守卫 index 序号，逗号分隔；'0' 表示空）"},
+{"key":"team3","default":"0","desc":"手动配置队伍3（守卫 index 序号，逗号分隔；'0' 表示空）"}]},
+{"id":"tm-yanling","name":"每队言灵配置","desc":"每队一个言灵；已选言灵跨队去重（其他队已选的从下拉隐藏）","canonical":true,"merged":[],"keys":[
+{"key":"yanling1","default":0,"desc":"★ 每队言灵配置（0=无；101应龙 102凤凰 103鲲鹏 104诸怀 105涂山）。自动组队（team_up=1）：按战力/星级自动分配，此字段忽略；手动组队（team_up=5）：由规则页每队下拉框写入。队伍1"},
+{"key":"yanling2","default":0,"desc":"★ 每队言灵配置（0=无；101应龙 102凤凰 103鲲鹏 104诸怀 105涂山）。自动组队（team_up=1）：按战力/星级自动分配，此字段忽略；手动组队（team_up=5）：由规则页每队下拉框写入。队伍2"},
+{"key":"yanling3","default":0,"desc":"★ 每队言灵配置（0=无；101应龙 102凤凰 103鲲鹏 104诸怀 105涂山）。自动组队（team_up=1）：按战力/星级自动分配，此字段忽略；手动组队（team_up=5）：由规则页每队下拉框写入。队伍3"}]}]},
+{"id":"shop","name":"商店兑换","features":[
+{"id":"sh-zxtc","name":"紫霄天藏兑换","desc":"紫霄天藏商店兑换勾选项（value 数组，13种道具：牧野背景/房子/矿山/魔法池/小摊/狗窝/码头/加工坊/天命种子/特级强力碎片/家族科技点/高级忘尘丹/特级忘尘丹）","canonical":true,"merged":[],"keys":[{"key":"zxtc_exc","default":[],"desc":"紫霄天藏商店兑换勾选项（value 数组）"}]},
+{"id":"sh-xgmg","name":"玄光秘阁兑换","desc":"玄光秘阁商店兑换勾选项（value 数组，11种道具：天命种子/特级强力碎片/家族科技点/神奇绿液/特级体力碎片/仙铸灵粹/特级技能选择包/星星石/高级忘尘丹/特级忘尘丹/淬灵石）","canonical":true,"merged":[],"keys":[{"key":"xgmg_exc","default":[],"desc":"玄光秘阁商店兑换勾选项（value 数组）"}]},
+{"id":"sh-qmbz","name":"青冥宝斋兑换","desc":"青冥宝斋商店兑换勾选项（value 数组，22种道具：云庐背景/竹隐系列建筑/神奇绿液/家族科技点/神兽材料随机包/特级技能选择包/各类种子/星星石/仙铸灵粹/忘尘丹/淬灵石）","canonical":true,"merged":[],"keys":[{"key":"qmbz_exc","default":[],"desc":"青冥宝斋商店兑换勾选项（value 数组）"}]}]},
+{"id":"panel","name":"状态面板","features":[
+{"id":"pn-status","name":"牧野争霸状态","desc":"panel.vue 独有：报名状态/活动进度(day/step)/阵营(西岐|朝歌)/玉虚宝玉/个人积分/家族积分/家族排名；刷新与「立即报名」按钮","canonical":true,"merged":[],"keys":[]}]}],
+"dedupNotes":"独立插件，无跨插件去重；14 键全部来自 default-rule（扁平，无嵌套对象键）。嵌套注释「★ 每队言灵配置」保留进 keys[].desc。team_up=2（队伍全下阵）仅见于 rule.vue（default-rule 注释只列 0/1/5）。logic.jsc/heroNames.jsc 为字节码，无额外规则键。"},
+{"plugin":"精灵功能合集","author":"我不会玩的","version":"0.0.28","domain":"ranch","description":"精灵合集","modules":[
+{"id":"garden","name":"精灵花园","features":[
+{"id":"grd-upgrade","name":"花园升级与玩具","desc":"自动升级花园；自动使用玩具","canonical":true,"merged":[],"keys":[
+{"key":"autoUpgradeGarden","default":false,"desc":"自动升级花园"},
+{"key":"autoUseToy","default":false,"desc":"自动使用玩具"}]},
+{"id":"grd-monthcard","name":"粮票月卡","desc":"粮票月卡领取","canonical":true,"merged":[],"keys":[{"key":"autoReceiveMonthCard","default":false,"desc":"粮票月卡领取"}]},
+{"id":"grd-month-task","name":"月度任务奖励","desc":"月度福利任务奖励领取","canonical":true,"merged":[],"keys":[{"key":"autoReceiveMonthTaskReward","default":false,"desc":"月度福利任务领取"}]},
+{"id":"grd-lord","name":"领主礼包","desc":"御灵领主等级礼包/每日礼包","canonical":true,"merged":[],"keys":[
+{"key":"autoReceiveLorLevelGift","default":false,"desc":"领取御灵领主等级礼包"},
+{"key":"autoReceiveLordDailyGift","default":false,"desc":"领取御灵领主每日礼包"}]},
+{"id":"grd-month-exc","name":"月度积分兑换","desc":"rule.vue 独有键：每个物品只能兑换一次，按选择顺序依次兑换（1=SS随机精灵X1[1000]/2=高级技能书X1[150]/3=小鱼苗X100[600]/4=萌宠时代X100[600]/5=高级训练糖果X50[300]）","canonical":true,"merged":[],"keys":[{"key":"exchangeMonthTaskReward","default":null,"desc":"月度福利任务积分兑换（多选，按顺序依次兑换；rule.vue 独有，不在 default-rule）"}]},
+{"id":"grd-train","name":"每日培训/训练","desc":"每天中12点以后执行：对双叠以上培训等级最低的精灵进行一次培训；对该精灵培训值最低的属性使用普通训练糖果","canonical":true,"merged":[],"keys":[{"key":"autoTrainOnce","default":false,"desc":"每日培训/训练一次"}]},
+{"id":"grd-goldtree","name":"金钻树","desc":"自动升级金钻树；收取金钻树","canonical":true,"merged":[],"keys":[
+{"key":"autoUpgradeGoldTree","default":false,"desc":"自动升级金钻树"},
+{"key":"autoCollectGoldTree","default":false,"desc":"收取金钻树"}]},
+{"id":"grd-book","name":"辅导书","desc":"使用规则：优先高级辅导书，剩余时间>6h用高级，>3h用初级；能用则用=剩余时间小于缩减时间也用；智能使用=剩余时间大于缩减时间才用","canonical":true,"merged":[],"keys":[{"key":"useAdvancedBook","default":"0","desc":"使用辅导书 0=不使用 1=能用则用 2=智能使用"}]},
+{"id":"grd-rotate","name":"花园自动轮换","desc":"按叠数顺序将未达指定等级的精灵自动更换到精灵花园，已达标者替换下来","canonical":true,"merged":[],"keys":[
+{"key":"replaceGardenSprite","default":false,"desc":"花园自动轮换开关"},
+{"key":"replaceGardenSpriteLevel","default":110,"desc":"轮换等级（1-110）"}]},
+{"id":"grd-select-all","name":"花园全选","desc":"rule.vue 独有：一键勾选花园12项（含学府/每日比赛/竞技排位/点赞）","canonical":true,"merged":[],"keys":[]}]},
+{"id":"school","name":"学府","features":[
+{"id":"sch-study","name":"进修学堂学习","desc":"进修学堂自动学习","canonical":true,"merged":[],"keys":[{"key":"autoUpgradeSpriteSchool","default":false,"desc":"进修学堂学习"}]}]},
+{"id":"bakery","name":"精灵宝库抽取","features":[
+{"id":"bk-extract","name":"宝库抽取","desc":"精灵宝库自动抽取：只抽免费/使用星辉硬币；星辉硬币保留数量","canonical":true,"merged":[],"keys":[
+{"key":"autoExtractSpriteBakery","default":"1","desc":"精灵宝库抽取 1=只抽免费 2=使用星辉硬币"},
+{"key":"spriteBakeryRemain","default":0,"desc":"星辉硬币保留数量（0-1000000）"}]}]},
+{"id":"clothes","name":"服饰抽取","features":[
+{"id":"cl-extract","name":"服饰抽取","desc":"服饰抽取：只抽免费/使用服饰币；服饰币保留数量","canonical":true,"merged":[],"keys":[
+{"key":"autoExtractSpriteClothes","default":"1","desc":"服饰抽取 1=只抽免费 2=使用服饰币"},
+{"key":"spriteClothesCoinRemain","default":0,"desc":"服饰币保留数量（0-1000000）"}]}]},
+{"id":"daily-match","name":"每日比赛","features":[
+{"id":"dm-match","name":"每日比赛","desc":"自动参与每日比赛并领奖：按每日比赛主题从全部精灵中选对应特长属性最高的6只参赛","canonical":true,"merged":[],"keys":[{"key":"autoDailyMatch","default":false,"desc":"每日比赛"}]}]},
+{"id":"battle","name":"战斗（竞技排位）","features":[
+{"id":"bt-rank","name":"竞技排位","desc":"自动参与竞技排位并领奖：挑三种比赛主题特长最高的18只精灵组3队；从对手中选基础属性最弱的，至少两队属性高于对方才挑战，否则刷新对手；无刷新次数也直接挑战最弱队","canonical":true,"merged":[],"keys":[{"key":"battle","default":false,"desc":"竞技排位"}]},
+{"id":"bt-like","name":"荣耀殿堂点赞","desc":"荣耀殿堂自动点赞","canonical":true,"merged":[],"keys":[{"key":"autoLike","default":false,"desc":"荣耀殿堂点赞"}]}]},
+{"id":"perform","name":"表演场","features":[
+{"id":"spf-upgrade","name":"表演场自动升级","desc":"自动升级表演场","canonical":true,"merged":[],"keys":[{"key":"upgradePerforme","default":false,"desc":"表演场自动升级"}]},
+{"id":"spf-sponsor","name":"赞助箱","desc":"自动升级赞助箱；自动收取赞助箱","canonical":true,"merged":[],"keys":[
+{"key":"upgradeSponorShip","default":false,"desc":"升级赞助箱"},
+{"key":"collectSponorShip","default":false,"desc":"收取赞助箱"}]},
+{"id":"spf-collect","name":"表演自动收取","desc":"表演收获自动收取","canonical":true,"merged":[],"keys":[{"key":"collectPerforme","default":false,"desc":"表演自动收取"}]},
+{"id":"spf-home","name":"精灵留家派遣","desc":"已并入 牧•功能#pf-home（显式opt_id列表+保留最后一次收获更详细）","canonical":false,"merged":["牧•功能#pf-home"],"keys":[]},
+{"id":"spf-away","name":"精灵外出派遣","desc":"精灵外出派遣到好友家空闲舞台；派遣条件10档场馆枚举；外派次数。与 牧•功能 外派派遣去重，本方（条件枚举+次数更详细）为 canonical","canonical":true,"merged":["牧•功能#pf-away"],"keys":[
+{"key":"performAway","default":false,"desc":"精灵外出派遣开关"},
+{"key":"performAwayCondition","default":0,"desc":"派遣条件 0=无条件 1=至少小表演场 2=至少中表演场 3=至少大表演场 4=至少初级场馆 5=至少中级场馆 6=至少高级场馆 7=至少初级歌剧院 8=至少中级歌剧院 9=至少高级歌剧院"},
+{"key":"performAwayNum","default":9,"desc":"外派次数"},
+{"key":"pf_sprite_away","default":"","desc":"外派精灵opt_id列表（逗号分隔，自动找好友家空闲舞台）［并自 牧•功能］"}]},
+{"id":"spf-daily","name":"表演场每日任务","desc":"领取每日任务奖励；自动完成=用1次普通能力药水+开1个神秘礼盒+踢台3次","canonical":true,"merged":[],"keys":[
+{"key":"collectDailyTask","default":false,"desc":"领取每日任务奖励"},
+{"key":"autoCompleteDailyTask","default":false,"desc":"自动完成每日任务（1次普通能力药水/开1个神秘礼盒/踢台3次）"}]},
+{"id":"spf-select-all","name":"表演场全选","desc":"rule.vue 独有：一键勾选表演场10项（含仓库扩建/幸运盒/每日任务/外出派遣）","canonical":true,"merged":[],"keys":[]}]},
+{"id":"warehouse","name":"仓库","features":[
+{"id":"spw-uplv","name":"仓库扩建","desc":"已并入 牧•功能#pf-warehouse（目标等级可配更详细）","canonical":false,"merged":["牧•功能#pf-warehouse"],"keys":[]},
+{"id":"spw-sell","name":"仓库出售","desc":"固定道具出售+自定义出售规则（仓库剩余空间不足时按规则从上到下出售至保留空间）+保留空间。与 牧•功能 仓库出售去重，本方（自定义规则更详细）为 canonical","canonical":true,"merged":["牧•功能#pf-sell"],"keys":[
+{"key":"performWarehouseSell","default":[],"desc":"仓库出售（多选：2259掌声/2260鲜花/2261小红心/2262喝彩/2263拥抱）"},
+{"key":"enableCustomWarehouseSell","default":false,"desc":"自定义出售开关（仓库剩余空间小于指定数量时按下面规则从上到下出售）"},
+{"key":"warehouseSpaceReserve","default":200,"desc":"仓库保留空间（0-10000）"},
+{"key":"customWarehouseSellItems","default":[],"desc":"自定义出售物品（{id,count}列表；候选：2254装饰品/2255建材/2258飞吻/2273霓虹灯/2274普通天赋书/2275遗忘天赋书/2286高级天赋书/2276应援棒/2277灯牌/2280幸运礼盒/2281幸运礼券/2424烟花）"},
+{"key":"pf_sell","default":"","desc":"自动出售的仓库道具tcId（逗号分隔，空=不出售）［并自 牧•功能］"},
+{"key":"pf_sell_keep","default":0,"desc":"每种道具保留数量（超出部分售出换荣誉）［并自 牧•功能］"}]},
+{"id":"spw-panel","name":"表演场仓库面板","desc":"panel.vue 独有：仓库容量/总数/剩余展示，逐件出售（sellWarehouseItem）","canonical":true,"merged":[],"keys":[]}]},
+{"id":"lucky","name":"幸运盒","features":[
+{"id":"spf-lucky","name":"开启神秘礼盒","desc":"已并入 牧•功能#pf-secret（6连开策略更具体）","canonical":false,"merged":["牧•功能#pf-secret"],"keys":[]}]},
+{"id":"family","name":"精灵家族","features":[
+{"id":"fam-apply","name":"自动申请家族","desc":"自动申请家族；可指定家族编号、家族等级下限、成员数量下限","canonical":true,"merged":[],"keys":[
+{"key":"autoApplyFamily","default":false,"desc":"自动申请家族"},
+{"key":"applyFamilyId","default":null,"desc":"指定家族编号（rule.vue 独有，不在 default-rule）"},
+{"key":"minFamilyLevel","default":5,"desc":"家族等级高于（1-10）"},
+{"key":"minFamilyMember","default":30,"desc":"成员数量高于（1-90）"}]},
+{"id":"fam-battle","name":"家族战","desc":"家族战自动报名；家族战领奖","canonical":true,"merged":[],"keys":[
+{"key":"applySpriteFamilyBattle","default":false,"desc":"家族战自动报名"},
+{"key":"collectSpriteFamilyBattle","default":false,"desc":"家族战领奖"}]}]},
+{"id":"naming","name":"命名","features":[
+{"id":"nam-auto","name":"自动命名","desc":"命名规则：壳子命名（主属性与性格对应→**壳子）；叠命名（双叠以上→n叠）；完美精灵命名（2叠以上且主属性/性格/叠属性对应→@name）；废材命名（既没叠又不是壳子→废材ID）","canonical":true,"merged":[],"keys":[{"key":"autoNameSprite","default":false,"desc":"精灵自动命名"}]},
+{"id":"nam-repeat","name":"重复命名","desc":"是否对已经命名过的精灵再次命名","canonical":true,"merged":[],"keys":[{"key":"repeatNameSprite","default":false,"desc":"对没有修改过名字的精灵命名（重复命名）"}]}]},
+{"id":"release","name":"放养（放生与培养）","features":[
+{"id":"rel-quality","name":"精灵放生","desc":"只放生没有培养过的精灵；品质多选","canonical":true,"merged":[],"keys":[{"key":"autoReleaseSprite","default":null,"desc":"精灵放生 品质多选：C=9010/B=9009/A=9008/S=9006/S+=9005（rule.vue 独有，不在 default-rule）"}]},
+{"id":"rel-fruit","name":"出售灵果","desc":"选定品质的灵果会全部出售，请谨慎使用","canonical":true,"merged":[],"keys":[{"key":"autoSellFruit","default":[],"desc":"出售灵果 品质多选：C=9010/B=9009/A=9008/S=9006/S+=9005"}]},
+{"id":"rel-ss","name":"放生废物SS","desc":"只放生没有培养过的既没叠又不是壳子的SS精灵","canonical":true,"merged":[],"keys":[{"key":"releaseSSprite","default":false,"desc":"放生废物SS精灵"}]},
+{"id":"rel-nature","name":"精灵培养","desc":"只培养双叠以上且叠属性跟精灵主属性一致的精灵；培养项目=项目(1等级≤110/2星级≤5/3气质≤10/4培训≤31)至N级","canonical":true,"merged":[],"keys":[
+{"key":"sprite_enableNature","default":false,"desc":"精灵培养开关"},
+{"key":"sprite_natureProjects","default":[],"desc":"培养项目列表（{id,level}；id 1=等级 2=星级 3=气质 4=培训）"}]},
+{"id":"rel-panel","name":"精灵列表面板","desc":"panel.vue 独有：精灵列表（实例ID/名称/等级/星级/气质/属性），逐只放生（releaseSprite）","canonical":true,"merged":[],"keys":[]}]},
+{"id":"shop","name":"精灵商店","features":[
+{"id":"shp-jz","name":"金钻商店","desc":"金钻商店购买（多选：523普通精灵玩具/524初级进修辅导书/525精灵升级药水(小)/528花园精华/526小鱼苗/527萌宠时代）","canonical":true,"merged":[],"keys":[{"key":"jinzuanBuy","default":[],"desc":"金钻商店购买（value 数组，可多选）"}]},
+{"id":"shp-qy","name":"奇遇币商店","desc":"奇遇币商店购买（多选：529星辉硬币/530小鱼苗/531萌宠时代/532精灵升级药水(小)/533普通精灵玩具/534花园精华/562服饰硬币/563彩虹燃料瓶）","canonical":true,"merged":[],"keys":[{"key":"qyBuy","default":[],"desc":"奇遇币商店购买（value 数组，可多选）"}]},
+{"id":"shp-uni","name":"万能币商店","desc":"rule.vue 独有键：万能币商店单选（0=不兑换/550绿林盟主X1[700万能币]/551星辉硬币X1[14万能币]）","canonical":true,"merged":[],"keys":[{"key":"uniBuy","default":null,"desc":"万能币商店（单选；rule.vue 独有，不在 default-rule）"}]},
+{"id":"shp-battle","name":"竞技币商店","desc":"rule.vue 独有键：竞技币自动购买单选，会花光全部竞技币（552萌宠时代X40/553小鱼苗X20/554萌宠时代X20/555小鱼苗X10/556幸运礼盒X10/557精灵升级药水(中)X100/558普通训练糖果X100/559中级精灵玩具X20）","canonical":true,"merged":[],"keys":[{"key":"battleCoinBuy","default":null,"desc":"竞技币商店（单选，花光全部竞技币；rule.vue 独有，不在 default-rule）"}]},
+{"id":"shp-other","name":"其它商店","desc":"其它商店购买（多选：535初级进修辅导书X1[900人气值]/536花园精华X1[300000金币]）","canonical":true,"merged":[],"keys":[{"key":"otherBuy","default":[],"desc":"其它商店购买（value 数组，可多选）"}]}]},
+{"id":"settings","name":"插件设置","features":[
+{"id":"set-ui","name":"UI个性化","desc":"字号/字体颜色/字体/表单标签宽度（VIP权益；未激活VIP时不生效）","canonical":true,"merged":[],"keys":[
+{"key":"sprite_custom_fontSize","default":12,"desc":"字号设置（12-36）"},
+{"key":"sprite_custom_color","default":"#fff","desc":"字体颜色"},
+{"key":"sprite_custom_font","default":"Microsoft YaHei","desc":"字体设置"},
+{"key":"sprite_custom_labelWidth","default":110,"desc":"表单标签宽度（10-300）"}]},
+{"id":"set-bg","name":"背景设置","desc":"背景颜色/背景图片URL/背景滤镜（blur/brightness/contrast/grayscale/hue-rotate/invert/opacity/saturate/sepia）","canonical":true,"merged":[],"keys":[
+{"key":"sprite_custom_backgroundColor","default":"#fff","desc":"背景颜色"},
+{"key":"sprite_custom_backgroundImage","default":"https://bizhi.likew.net/picture/66ba48f212bd4b06f4c63f6437239cbd.jpg","desc":"背景图片URL（设置后覆盖背景色）"},
+{"key":"sprite_custom_backgroundFilter","default":[],"desc":"背景滤镜（{filter,param}列表）"}]},
+{"id":"set-disable","name":"周四停运时间","desc":"插件停运时间范围（time-picker 区间）","canonical":true,"merged":[],"keys":[{"key":"sprite_custom_disableTime","default":["2026-03-20T16:00:00.000Z","2026-03-21T04:00:00.000Z"],"desc":"周四停运时间（起/止；兼容UTC格式自动适配）"}]}]},
+{"id":"sponsor","name":"赞助催更","features":[
+{"id":"spo-vip","name":"VIP与激活码","desc":"rule.vue 独有：支付宝/微信打赏码、VIP权益（新用户3天试用VIP）、LICENSE/激活时间/剩余时间展示、使用激活码激活、刷新激活码；license 存远程服务+localStorage，无规则键","canonical":true,"merged":[],"keys":[]}]}],
+"dedupNotes":"65 键 = default-rule 60 键 + rule.vue 独有 5 键（exchangeMonthTaskReward/autoReleaseSprite/applyFamilyId/uniBuy/battleCoinBuy，default:null）。表演场域与 牧•功能 去重：外派派遣(spf-away)取本插件为 canonical（派遣条件10档枚举+外派次数更详细），并入 pf_sprite_away；仓库出售(spw-sell)取本插件（固定+自定义出售规则+保留空间更详细），并入 pf_sell/pf_sell_keep。留家派遣(spf-home)、仓库扩建(spw-uplv)、幸运盒(spf-lucky)让位给 牧•功能#pf-home/#pf-warehouse/#pf-secret，标 merged，keys 并入对方 canonical。autoCompleteDailyTask 的「自动踢台3次」与 牧•功能 pf_kick_id（指定踢台精灵）相关但不同，未合并。学府/宝库(面包房)/服装/每日比赛/战斗/家族/命名/放养等其余功能各自独立；与 牧场家族 的宝库抽奖/服饰抽奖/金钻树 主题重叠但机制不同（家族任务驱动 vs 自身自动化），未合并。"}
+]}

@@ -1,0 +1,51 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  "name": "老农梦境",
+  // 插件作者
+  "author": "婷婷",
+  // 当前插件版本
+  "version": "9.8.0",
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  "restart": "newday",
+  // 插件在列表中的顺序, 从小到大排序
+  "order": 0,
+  // 插件简单描述
+  "description": "20260323.1 原作者叁以及q佬、朝暮夕阳等第三方作者，插件免费使用。 自动完成日常任务，自动领取 丰收好礼、双倍首领、联军挑战、森林奇遇 等奖励 新增学府进阶学习",
+  // 是否需要使用element-plus组件库
+  // 文档地址: https://element-plus.org/zh-CN/component/button.html
+  "element-plus": true,
+  "default-rule": {
+    shang_dian1: [],
+    update_switch: [],
+    open_beibao: [],
+    za_huo_pu: [],
+    tan_xian: [],
+    tan_xian2: [],
+    zht_chou: [],
+    zht_chou_hero: [],
+    sheng_ji: [],
+    ji_neng_sheng_ji: [],
+    checkHero: [],
+    noUseHero: [],
+    warartModartOrder: [],
+    modpetTreasureSpiritInscription: [],
+    getEquip: [],
+    equip_wear: [],
+    equip_decompose: [],
+    main_team: [],
+    petlist: [],
+    shouling_1: [],
+    shouling_2: [],
+    shouling_3: [],
+    shouling_4: [],
+    yan_wu1: [],
+    m_fenshou_selects: [],
+    m_senlin_selects: [],
+    m_senlinchou: [],
+    jhhs_sell: [],
+    jhhs_buy: [],
+    team1: [],
+    team2: [],
+    team3: [],
+  }
+}

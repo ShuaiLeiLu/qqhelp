@@ -165,16 +165,6 @@ export function IconMoon({ size = 15, className }: IconProps) {
   );
 }
 
-export function IconEyeOff({ size = 15, className }: IconProps) {
-  return (
-    <svg {...base(size)} className={className}>
-      <path d="M3 10s2.6-4.5 7-4.5c1.3 0 2.4.4 3.4 1" />
-      <path d="M17 10s-2.6 4.5-7 4.5c-1.3 0-2.5-.4-3.5-1.1" />
-      <path d="m3.5 3.5 13 13" />
-    </svg>
-  );
-}
-
 export function IconTerminal({ size = 14, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>
@@ -248,14 +238,6 @@ export function IconMore({ size = 15, className }: IconProps) {
   );
 }
 
-export function IconHeart({ size = 14, className }: IconProps) {
-  return (
-    <svg {...base(size)} className={className}>
-      <path d="M10 16.2s-5.8-3.6-5.8-7.6A3.4 3.4 0 0 1 10 6.2a3.4 3.4 0 0 1 5.8 2.4c0 4-5.8 7.6-5.8 7.6Z" />
-    </svg>
-  );
-}
-
 export function IconQr({ size = 15, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>
@@ -280,6 +262,18 @@ export function IconTrash({ size = 14, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>
       <path d="M4.2 5.8h11.6M8 3.6h4M6 5.8l.7 10.2a1.2 1.2 0 0 0 1.2 1.1h4.2a1.2 1.2 0 0 0 1.2-1.1l.7-10.2" />
+    </svg>
+  );
+}
+
+export function IconPlugin({ size = 15, className }: IconProps) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
+      <path
+        d="M6.5 1.5h3v2.2a1.3 1.3 0 0 0 1.3 1.3h2.2v3h-2.2A1.3 1.3 0 0 0 9.5 9.3v2.2h-3V9.3A1.3 1.3 0 0 0 5.2 8H3V5h2.2A1.3 1.3 0 0 0 6.5 3.7V1.5Z"
+        stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"
+      />
+      <rect x="2.5" y="12.5" width="11" height="2" rx="1" stroke="currentColor" strokeWidth="1.2" />
     </svg>
   );
 }

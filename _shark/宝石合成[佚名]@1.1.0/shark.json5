@@ -1,0 +1,14 @@
+{
+  "name": "宝石合成",
+  "author": "佚名",
+  "version": "1.1.0",
+  "restart": "manual",
+  "order": 3,
+  "description": "自动合成宝石, 规则页选择类型和目标等级, 面板页手动合成/一键合成/自动合成",
+  "element-plus": true,
+  "default-rule": {
+    "gemTypes": [],
+    "gemTargetLv": "",
+    "roundGap": "6"
+  }
+}

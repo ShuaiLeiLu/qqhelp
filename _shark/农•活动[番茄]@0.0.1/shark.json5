@@ -1,0 +1,325 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  name: '农•活动',
+  author: '番茄',
+  // 当前插件版本
+  version: '0.0.1',
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  restart: 'newday',
+  // 插件在列表中的顺序, 从小到大排序
+  order: 61,
+  // 插件简单描述
+  description: '农•活动（单版块插件）：农场/牧场/应用（矿山）限时活动共111个模块，每天一轮、失败每小时重试，各活动独立开关',
+  // 是否需要使用element-plus组件库
+  'element-plus': true,
+  // 默认规则（所有消耗资源的动作默认全部关闭；只声明本版块实际读取的键）
+  'default-rule': {
+    enable: false,              // 插件总开关，关闭则主循环退出
+
+    // ========== 活动大版块总开关 ==========
+    enable_activity: false,      // 活动大版块总开关（111个活动模块，与插件总开关同时打开才工作）
+
+    // ========== 活动 - 111个活动模块（默认全部关闭，按需开启） ==========
+    // 执行模型：每天6点/16点各自动跑一轮，失败活动每1小时重试一次，单场失败2次不再重试；状态见面板-活动子页
+    // 农场·矿山十四日签到 (AppFarm14QianDao)
+    app_farm_fourteenqiandao: true,
+    // 农场·矿山返利购 (AppFarm30FanLiGou)
+    app_farm_fanligou: true,
+    // 农场·矿山竞技场礼包 (AppFarm30JingJiChangGift)
+    app_farm_jingjichang_gift: true,
+    // 农场·矿山矿工合成 (AppFarm30KuangGongHeCheng)
+    app_farm_kuanggonghecheng: true,
+    // 农场·矿山礼包特卖 (AppFarm30LiBaoTeMai)
+    app_farm_libaotemai: true,
+    // 农场·矿山通行证 (AppFarm30Passport)
+    app_farm_passport_master: true,
+    app_farm_passport_master_final: true,
+    app_farm_passport_normal: true,
+    app_farm_passport_normal_final: true,
+    // 农场·矿山七日祈愿礼 (AppFarm30QiRiQiYuanLi)
+    app_farm_qiriqiyuanli: true,
+    // 农场·矿山更新礼包 (AppFarm30UpdateGift)
+    app_farm_update_gift: true,
+    // 农场·矿山新年矿工 (AppFarm30XinNianKuangGong)
+    app_farm_xinniankuanggong: true,
+    app_farm_xinniankuanggong_get: true,
+    app_farm_xinniankuanggong_time_get: true,
+    // 农场·矿山星爵 (AppFarm30XingJue)
+    app_farm_xingjue: true,
+    // 农场·矿山星空祈愿 (AppFarm30XingKongQiYuan)
+    app_farm_xingkongqiyuan: true,
+    app_farm_xingkongqiyuan_exchange: true,
+    // 农场·矿山周礼包 (AppFarm30ZhouLiBao)
+    app_farm_zhoulibao: true,
+    // 农场·矿山隐秘的铂金矿洞 (AppFarmBoJinMine)
+    app_farm_bojinmine: true,
+    farm_jingzuanmijing_exchange: true,
+    // 农场·矿山大富翁 (AppFarmDaFuWeng)
+    app_farm_dafuweng: true,
+    app_farm_dafuweng_exchange: true,
+    // 农场·矿山黄金矿脉-全服积分礼 (AppFarmGoldVeinRank)
+    app_farm_goldvein: true,
+    // 农场·矿山金鼎精气大爆发 (AppFarmJingDing)
+    app_farm_jingding: true,
+    // 农场·矿山新年的一封信 (AppFarmNewYear)
+    app_farm_newyear: true,
+    // 农场·矿山消费星钻礼 (AppFarmXiaoFeiXIngZuanLi)
+    app_farm_xfshl: true,
+    // 农场·矿山星钻月度充值返利 (AppFarmYueDuChongZhiFanLi)
+    app_farm_ydczfl: true,
+    app_farm_ydczfl_7000: true,
+    // 农场·农场全民礼包一 (Farm30BuChangGift)
+    farm_buchanggift: true,
+    // 农场·农场全民礼包二 (Farm30BuChangGift2)
+    farm_buchanggift2: true,
+    // 农场·农场捕鱼补领 (Farm30BuyuBuLing)
+    farm_buyubuling: true,
+    // 农场·农场等级礼包 (Farm30DengJiLiBao)
+    farm_dengjilibao: true,
+    // 农场·农场放天灯 (Farm30FangTianDeng)
+    farm_fangtiandeng: true,
+    farm_fangtiandeng_exchange: true,
+    // 农场·农场放烟花 (Farm30FangYanHua)
+    farm_fangyanhua: true,
+    farm_fangyanhua_exchange: true,
+    // 农场·农场放烟花 (Farm30FengShouHaoLi)
+    farm_fengshouhaoli: true,
+    farm_fengshouhaoli_exchange: true,
+    // 农场·农场欢乐福袋 (Farm30HuanLeFuDai)
+    farm_huanlefudai: true,
+    farm_huanlefudai_exchange: true,
+    // 农场·农场活跃大礼包 (Farm30HuoYueLiBao)
+    farm_huoyuelibao: true,
+    // 农场·农场奖励补领 (Farm30JiangLiBuLing)
+    farm_jianglibuling: true,
+    // 农场·农场晶钻月卡 (Farm30JingZuanYueKa)
+    farm_jingzuanyueka: true,
+    // 农场·农场元旦腊梅香 (Farm30LaMeiXiang)
+    farm_lameixiang: true,
+    farm_lameixiang_exchange: true,
+    // 农场·农场摩天轮 (Farm30MoTianLun)
+    farm_motianlun: true,
+    // 农场·农场月度签到 (Farm30MonthSignin)
+    farm_month_signin: true,
+    // 农场·农场通行证 (Farm30Passport)
+    farm_passport_master: true,
+    farm_passport_master_final: true,
+    farm_passport_normal: true,
+    farm_passport_normal_final: true,
+    // 农场·农场神兵现世 (Farm30ShenBingXianShi)
+    farm_shenbingxianshi: true,
+    // 农场·农场深海转转乐 (Farm30ShenHaiZhuanZhuanLe)
+    farm_zhuanzhuanle: true,
+    farm_zhuanzhuanle_exchange: true,
+    farm_zhuanzhuanle_exchangeon20: true,
+    // 农场·农场守卫进阶一 (Farm30ShouWeiJinJie)
+    farm_showweijinjie: true,
+    // 农场·农场守卫进阶二 (Farm30ShouWeiJinJie2)
+    farm_showweijinjie2: true,
+    farm_showweijinjie2_exchange: true,
+    // 农场·农场山海洪荒 (Farm30ShouWeiJinJie3)
+    farm_showweijinjie3: true,
+    farm_showweijinjie3_exchange: true,
+    // 农场·农场守卫培养 (Farm30ShouWeiPeiYang)
+    farm_shouweipeiyang: true,
+    // 农场·农场探索桃花源 (Farm30TanSuoTaoHuaYuan)
+    farm_tansuotaohuayuan: true,
+    farm_tansuotaohuayuan_exchange: true,
+    // 农场·农场童年记忆 (Farm30TongNianJiYi)
+    farm_tongnianjiyi: true,
+    farm_tongnianjiyi_exchange: true,
+    // 农场·农场VIP每日礼包 (Farm30VipDayGift)
+    farm_vipdaygift: true,
+    // 农场·农场VIP礼包 (Farm30VipGift)
+    farm_vipgift: true,
+    // 农场·农场新微端礼包 (Farm30WeiDuanGift)
+    farm_weiduan_week_gift: true,
+    // 农场·农场仙皇点将 (Farm30XianHuangDianJiang)
+    farm_xianhuangdianjiang: true,
+    farm_xianhuangdianjiang_bet: true,
+    farm_xianhuangdianjiang_exchange: true,
+    // 农场·农场新春红包 (Farm30XinCunHongBao)
+    farm_xincunhongbao: true,
+    farm_xincunhongbao_exchange: true,
+    // 农场·农场新想饰成 (Farm30XinXiangShiCheng)
+    farm_xinxiangshicheng: true,
+    farm_xinxiangshicheng_exchange: true,
+    // 农场·农场黄钻礼包 (Farm30YellowGift)
+    farm_yellow_gift: true,
+    // 农场·农场月度礼包 (Farm30YueDuLiBao)
+    farm_yuedulibao: true,
+    // 农场·农场招财猫 (Farm30ZhaoCaiMao)
+    farm_zhaocaimao: true,
+    // 农场·周口令 (Farm30ZhouKouLing)
+    farm_zhoukouling: true,
+    // 农场·农场周一翻牌 (Farm30ZhouYiFanPai)
+    farm_zhouyifanpai: true,
+    // 农场·农场七日签到 (Farm7QianDao)
+    farm_sevenqiandao: true,
+    // 农场·农场唤友重聚 (FarmFriend)
+    farm_friend: true,
+    farm_friend_no: true,
+    // 农场·农场晶池聚韵 (FarmJingZuanMiJing)
+    farm_jingzuanmijing: true,
+    // 农场·农场喜迎周年 (FarmLingShi)
+    farm_lingshi: true,
+    // 农场·农场暮光传记 (FarmMuGuang)
+    farm_muguang: true,
+    farm_muguang_exchange: true,
+    // 农场·矿山工具转换器 (FarmPartConversion)
+    app_farm_partConversion: false,
+    app_farm_partConversion_exTime: "21:30",
+    app_farm_partConversion_order_xsmpy: "3,2,6,1,4,5",
+    app_farm_partConversion_order_gjsp: "1,4,2,3,5,6",
+    app_farm_partConversion_order_cjjj: "1,4,2,3,5,6",
+    app_farm_partConversion_tools_xsmpy: ["红色招聘券","绿色招聘券","小勇气瓶","小生命瓶"],
+    app_farm_partConversion_tools_gjsp: ["工具碎片","钉子","木板","钉锤"],
+    app_farm_partConversion_tools_cjjj: ["炼金石","钛矿山碎片1级","财宝山碎片","赤晶结晶"],
+    // 农场·农场春节礼包 (FarmSpring)
+    farm_spring: true,
+    // 农场·农场物华弥新 (FarmWuHuaMiXin)
+    farm_wuhuamixin: true,
+    farm_wuhuamixin_exchange: true,
+    // 农场·农场言灵抽卡 (FarmYanLingChouKa)
+    farm_yanlingchouka: true,
+    farm_yanlingchouka_exchange: true,
+    farm_yanlingchouka_free: true,
+    // 农场·农场言灵签到 (FarmYanLingSign)
+    farm_yanling: true,
+    // 农场·矿山限时分享礼 (MineActivitymineunearth)
+    app_farm_activitymineunearth: true,
+    app_farm_activitymineunearthChange: true,
+    // 农场·矿山幸运彩币 (MineCaiBi)
+    app_farm_caibi: true,
+    // 农场·矿山考古时代 (MineKaoGuShiDai)
+    app_farm_kaogushidai: true,
+    // 农场·矿山矿工糖果 (MineTangGuo)
+    app_farm_tangguo: true,
+    // 农场·矿山宝石抽奖 (MineBaoShiChouJiang)
+    kaikaile_enable: false,             // 开启抽奖（活动 activitygemgamble）
+    kaikaile_method: "1,1",             // 抽奖方式 "奖池id,单次抽数"：1,1=200宝石单抽 1,10=2000宝石十连
+    kaikaile_open_count: "",            // 目标总抽数（空=不抽）
+    kaikaile_exchange_list: "",         // 兑换奖品序号1-6，逗号分隔（1~5=15券/次限5次，6=10券/次不限）
+    kaikaile_ticket_target: "",         // 奖券达到该数量停止抽奖（0/空=不启用）
+    kaikaile_reserve_baoshi: "",        // 保留宝石下限（低于即停，0/空=不保留）
+    kaikaile_the_last_day: false,       // 仅活动最后一天兑换奖券
+    // 牧场·牧场保护环境 (PastureBaoHuHuanJing)
+    pasture_baohuhuanjing: true,
+    pasture_baohuhuanjing_exchange: true,
+    // 牧场·牧场冰雪钓鱼 (PastureBingXueDiaoYu)
+    pasture_bingxuediaoyu: true,
+    pasture_bingxuediaoyu_exchange: true,
+    // 牧场·牧场全民礼包 (PastureBuChangGift)
+    pasture_buchanggift: true,
+    // 牧场·冰雪好运礼 (PastureChristmasLuckGift)
+    pasture_christmas_luck_gift: true,
+    pasture_christmas_luck_gift_exchange: true,
+    // 农场·牧场花灵秘境 (PastureHuaLingMiJing)
+    farm_hualingmijing: true,
+    // 牧场·牧场欢乐表演季 (PastureHuanLeBiaoYanJi)
+    pasture_biaoyanentrance: true,
+    // 牧场·牧场活跃大礼包 (PastureHuoYueLiBao)
+    pasture_huoyuelibao: true,
+    // 牧场·牧场精灵宝库 (PastureJingLingBaoKu)
+    pasture_jinglingbaoku: true,
+    // 牧场·牧场精灵秘宝 (PastureJingLingMiBao)
+    pasture_jinglingmibao: true,
+    pasture_jinglingmibao_exchange: true,
+    // 牧场·牧场精灵奇遇 (PastureJingLingQiYu)
+    jing_ling_qi_yu_raffle: true,
+    pasture_jing_ling_qi_yu: true,
+    pasture_jing_ling_qi_yu_exchange: true,
+    // 牧场·牧场幸运九宫格 (PastureJiuGongGe)
+    pasture_jiugongge_signin: true,
+    // 牧场·牧场聚宝盆 (PastureJuBaoPeng)
+    pasture_jubaopeng: true,
+    // 牧场·牧场口琴的魔力 (PastureKouQinDeMoLi)
+    pasture_kuoqindemoli: true,
+    pasture_kuoqindemoli_exchange: true,
+    // 牧场·牧场狂欢礼 (PastureKuangHuanLi)
+    pasture_kuanghuanli: true,
+    // 牧场·牧场精灵联欢 (PastureLianHuan)
+    pasture_lian_huan: true,
+    // 牧场·牧场粮票月卡 (PastureLiangPiaoYueKa)
+    pasture_liangpiaoyueka: true,
+    // 牧场·牧场签到 (PastureMonthSignin)
+    pasture_month_signin: true,
+    // 牧场·牧场敲罐子 (PastureQiaoGuanZi)
+    pasture_qiaoguanzi: true,
+    // 牧场·牧场风云录 (PastureQinLaoMuChangZhu)
+    pasture_qinlaomuchangzhu: true,
+    // 牧场·牧场全额返利购 (PastureQuanEFanLi)
+    pasture_quanefanli: true,
+    // 牧场·牧场SS精灵 (PastureSSJingLing)
+    pasture_yuedu: true,
+    // 牧场·牧场神秘的陶罐 (PastureShenMiDeTaoGuan)
+    pasture_shenmitaoguan: true,
+    pasture_shenmitaoguan_exchange: true,
+    // 牧场·牧场收获时光 (PastureShouHuoShiGuang)
+    pasture_shouhuo_shiguang: true,
+    pasture_shouhuo_shiguang_exchange: false,
+    pasture_shouhuo_shiguang_list: "",
+    pasture_shouhuo_shiguang_lp: false,
+    // 牧场·牧场新春活动 (PastureSpringFestival)
+    pasture_springfestival: true,
+    pasture_springfestival_exchange: true,
+    // 牧场·牧场超级比赛周 (PastureSuperRaceWeek)
+    pasture_superraceweek: true,
+    // 牧场·牧场天子围猎 (PastureTianZiWeiLie)
+    pasture_tianziweilie: true,
+    // 牧场·牧场VIP幸运礼 (PastureVIPXingYunLi)
+    pasture_vipxingyunli: true,
+    // 牧场·牧场每日VIP礼包 (PastureVipDayGift)
+    pasture_vipdaygift: true,
+    // 牧场·牧场VIP礼包 (PastureVipGift)
+    pasture_vipgift: true,
+    // 牧场·牧场微端礼包 (PastureWeiDuanGift)
+    pasture_weiduan_gift: true,
+    // 牧场·牧场集福送好礼 (PastureXinCunHongBao)
+    pasture_xincunhongbao: true,
+    pasture_xincunhongbao_exchange: true,
+    // 牧场·牧场幸运小海星 (PastureXingYunXiaoHaiXing)
+    pasture_xingyunxiaohaixing: true,
+    pasture_xingyunxiaohaixing_exchange: true,
+    // 牧场·牧场星座幸运珠 (PastureXingZuoXingYunZhu)
+    pasture_xingzuoxingyunzhu: true,
+    pasture_xingzuoxingyunzhu_exchange: true,
+    // 牧场·牧场黄钻礼包 (PastureYellowGift)
+    pasture_yellow_gift: true,
+    // 牧场·牧场游园寻宝 (PastureYouYuanXunBao)
+    pasture_youyuanxunbao: true,
+    pasture_youyuanxunbao_exchange: true,
+    // 牧场·牧场御灵领主 (PastureYuLinLingZhu)
+    pasture_yulinglingzhu: true,
+    // 牧场·牧场表演体力月卡 (PastureYueKa)
+    pasture_biaoyanyueka: true,
+    // 牧场·牧场周年庆典 (PastureZhouNianQingDian)
+    pasture_zhounianqingdian: true,
+    fsrm: {                      // 浮生若梦（每天早上10点后开始自动处理）
+      enable: false,             // 开关
+      auto_search: false,        // 自动搜寻
+      agree_model: 0,            // 接受模式 0=同意所有 1=只限邀请 2=拒绝非邀
+      invite_qq_list: '',        // 邀请列表（QQ号，任意符号分隔）
+    },
+    yylm: {                      // 鱼跃龙门（每天早上10点后开始自动处理）
+      enable: false,             // 开关
+      auto_jump: false,          // 自动跳跃
+      auto_get: false,           // 领取高度奖励
+      auto_get_rank_gift: false, // 领取助力排行榜奖励
+      agree_model: 0,            // 接受模式 0=同意所有 1=只限邀请 2=拒绝非邀
+      invite_qq_list: '',        // 邀请列表（QQ号，任意符号分隔）
+    },
+    sjms: {                      // 舌尖美食（活动最后一天20点后随缘提交刷新，有更高要求请提前手动）
+      enable: false,             // 开关
+      free: false,               // 领取体力智慧点
+      cook: false,               // 制作美食（体力够剩余食谱时用体力提交可重复食谱）
+      cook_area: [],             // 可重复提交区域（1~7，每个菜谱所需体力为区域+1）
+      map: false,                // 领取点亮礼包
+      meishi: false,             // 领取美食礼包
+      xunzhang: false,           // 兑换勋章礼盒
+    },
+    farm_backgift: true,       // 感恩回馈 (FarmBackGift)
+    farm_muguang_gongde: true, // 农场暮光传记-功德商店最后一天20点后兑换（消耗草还丹）
+    farm_muguang_dianji: true, // 农场暮光传记-神仙典籍图鉴解锁
+  },
+}

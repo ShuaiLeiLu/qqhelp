@@ -1,0 +1,53 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  name: '魔法池',
+  // 插件作者
+  author: '婷婷',
+  // 当前插件版本
+  version: '2.2.0',
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  restart: 'random&newday',
+  // 插件在列表中的顺序, 从小到大排序
+  order: 1,
+  // vip插件
+  red:true,
+  // 插件简单描述
+  description: "",
+  // 是否需要使用element-plus组件库
+  // 文档地址: https://element-plus.org/zh-CN/component/button.html
+  'element-plus': true,
+  // 默认规则
+  'default-rule': {
+    slt_skip_time:true,
+    auto_switch:false,
+    reserve_days:6,
+    jingjin_sleep:60,
+    yz_auto_team:true,
+    yz_level_config:0,
+    yz_level:36,
+    zxz_onlyEquip:false,
+    zxz_noAttackTeam1:false,
+    zzzl_sleep:60,
+    jzz_yanling:"101",
+    zxz_yanling:"101",
+    myzb_yanling:"101",
+    tt_yanling:"101",
+    slt_yanling:"101",
+    jjc_yanling:"101",
+    jzz_use_yj:"0",
+    jzz_yjstr:"",
+    jjc_diamond_refresh:false,
+    jjc_diamond_max:100,
+    other_auto_get_week1_gift:false,
+    other_auto_get_week2_gift:false,
+    tsmj_enable:false,
+    tsmj_choice:"1",
+    tsmj_heroList:"",
+    tsmj_yanling:"",
+    tsmj_auto_daily_reward1:false,
+    tsmj_auto_daily_reward2:false,
+    tsmj_auto_daily_gift1:false,
+    tsmj_auto_daily_gift2:false,
+    tsmj_sleep:60
+  },
+}

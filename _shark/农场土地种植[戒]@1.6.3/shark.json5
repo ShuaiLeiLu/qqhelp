@@ -1,0 +1,25 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  name: '农场土地种植',
+  // 插件作者
+  author: '戒',
+  // 当前插件版本
+  version: '1.6.3',
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  restart: 'newday',
+  // 插件在列表中的顺序, 从小到大排序
+  order: 1,
+  // 插件简单描述
+  description: '全新版本',
+  // 是否需要使用element-plus组件库
+  // 文档地址: https://element-plus.org/zh-CN/component/button.html
+  'element-plus': true,
+  // 默认规则
+  'default-rule': {
+    enable: false,
+    delayHarvest: 0,
+    purchaseJieQiLimit: 1,
+    visible: true,
+    autoBuySeeds: true
+  },
+}

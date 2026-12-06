@@ -1,0 +1,40 @@
+{
+  // 插件名称
+  name: '潜艇自动化',
+  // 作者
+  author: '柠檬',
+  // 当前插件版本
+  version: '1.0.8',
+  // 是否需要使用element-plus组件库(规则页/面板的el-*组件依赖此项)
+  'element-plus': true,
+  // 描述
+  description: '推荐自动派遣模式!',
+  // 插件重启策略: random(7-8小时随机重载, 常驻循环插件最健康)
+  restart: 'random',
+  // 默认规则
+  'default-rule': {
+    mainSwitch: 1, // 主开关(默认开启)
+    runMode: 2, // 运行模式(默认手动设置)
+    oilSwitch: [], // 扳手开关
+    keepPaidWrench: "", // 保留收费扳手数量
+    oresLength: 0, // 订单提交
+    orderMinCoin: "", // 订单金币至少
+    orderMinExp: "", // 订单经验至少
+    orderMinOre: "", // 订单矿石至少
+    autoUnlockShip: 0, // 自动解锁潜艇
+    autoUnlockOrder: 0, // 自动解锁订单
+    keepCoin: "", // 保留金币数量
+    autoResetShip: 0, // 自动重置潜艇
+    autoSkill: 0, // 自动合成升级技能
+    autoInstallSkill: 0, // 自动装卸技能
+    autoUnlockArea: 0, // 自动解锁海域
+    goodsIdArr: [], // 购买商品
+    minShipDepth: "", // 最低深度要求
+    autoSelectShip: 0, // 自动选择潜艇(勾选后指定派出潜艇无效)
+    shipIdArr: [], // 指定派出潜艇
+    autoSelectArea: 0, // 自动选择海域(1能派遣的最高海域 2能挖全矿石的最高海域 3所需矿石的海域; 非0时指定探险海域无效)
+    areaIdArr: [], // 指定探险海域
+    upgradeShipId: 0, // 选择升级潜艇
+    depth: "", // 潜艇探险深度
+  },
+}

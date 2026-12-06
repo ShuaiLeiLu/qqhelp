@@ -1,0 +1,20 @@
+{
+    name: "魔法池L",
+    author: "王叔",
+    version: "1.7.6",
+    restart: "random",
+    order: 1,
+    description: "",
+    "element-plus": true,
+    "default-rule": {
+        auto_switch: false,
+        reserve_days: 6,
+        jingjin_sleep: 60,
+        yz_auto_team: true,
+        yz_level_config: 0,
+        yz_level: 36,
+        zxz_onlyEquip: false,
+        zxz_noAttackTeam1: false,
+        zzzl_sleep: 60,
+    },
+}

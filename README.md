@@ -13,6 +13,9 @@
 | `web/backend/` | Node 24 + TS + express + node:sqlite 后端（会话/CGI/worker/日志/REST/SSE） |
 | `web/frontend/` | React 18 + Vite 前端（登录/主面板/商店/背包/仓库/好友/设置） |
 | `web/Dockerfile` · `web/docker-compose.yml` | 多阶段镜像 + 部署（8080 + ./data 卷） |
+| `shark-plugins/` | 服务器 `/opt/shark/shark-data/plugins` 的 25 个鲨鱼助手插件 `.spz`（zip：shark.json5 + rule.vue + panel.vue + src/*.jsc） |
+| `_shark/` | 插件解包树 + `catalog/` 子代理提取的功能清单 + `rea-inventory.json`（REA 扫描） |
+| `web/backend/scripts/gen-shark-catalog.mjs` | 功能清单生成器 → `web/backend/src/shark/catalog.ts`（农场/牧场目录 + 去重标记） |
 | `_unpacked/ _unpacked2/ _decomp/` | 解包段镜像 / 干净段镜像 / 9,909 函数伪代码语料 |
 | `_dfmtree.txt _restree.txt _cjk_clean.txt …` | 24 窗体组件树 / 资源树 / 中文串表（证据） |
 | `xml/` | 原软件运行时下载的官方 XML（crop/animal/NCdata/encrypt.js/UCConfig…） |
@@ -47,6 +50,19 @@ docker compose -f docker-compose.prod.yml up -d --build
 ## 视图巡览
 
 `_tour_main/_friends/_shop/_bag/_storage/_opts/_dark.png`（headless 截图）；原软件原生运行截屏 `_shot1.png`。
+
+## shark 插件功能库（网页端「插件功能」）
+
+服务器 `43.155.204.215:/opt/shark/shark-data/plugins` 下 25 个 QQ农场鲨鱼助手（shark 6.2.6）插件 `.spz`
+（zip：`shark.json5` 清单 + `rule.vue`/`panel.vue` 界面 + `src/*.jsc` 字节码逻辑）。
+
+- `shark-plugins/` = 下载原件；`_shark/` = 解包树 + `catalog/` 功能清单 + `rea-inventory.json`（REA 逐插件扫描）。
+- **归类**：农场域功能 → 「农场」目录；牧场域功能 → 「牧场」目录（`农•活动`/`活动` 的 `pasture_*` 活动模块拆入牧场目录）。
+- **去重**：同一功能重复时保留更详细一方（`canonical`＝界面「详细版」徽标），被吸收来源记入 `merged[]`
+  （例：`农•活动[番茄]` 吸收 `活动[戒]`；`魔法池[婷婷]@2.2.0` 吸收 `魔法池L[王叔]`；种植/节气/潜艇/表演场各取详细者）。
+- 后端 `GET /api/shark` 与 `/api/shark/domain/:domain` 服务 `web/backend/src/shark/catalog.ts`；
+  前端侧栏「功能库 → 插件功能」＝农场/牧场目录页签 + 搜索 + 插件/版块/功能/配置键四级展开。
+- 重新生成：`node web/backend/scripts/gen-shark-catalog.mjs`（读 `_shark/catalog/*.json` + 各 `shark.json5` + REA 清单）。
 
 ## 稳定性
 

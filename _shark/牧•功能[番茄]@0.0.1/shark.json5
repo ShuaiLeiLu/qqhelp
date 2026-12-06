@@ -1,0 +1,101 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  name: '牧•功能',
+  author: '番茄',
+  // 当前插件版本
+  version: '0.0.1',
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  restart: 'newday',
+  // 插件在列表中的顺序, 从小到大排序
+  order: 61,
+  // 插件简单描述
+  description: '牧•功能（单版块插件）：养殖/饲养大厅/栖息大树/表演场/偷好友产物，各模块独立开关（含图鉴兑换、窝棚科研与建筑升级、黄金卡秒熟、表演场外派等）',
+  // 是否需要使用element-plus组件库
+  'element-plus': true,
+  // 默认规则（所有消耗资源的动作默认全部关闭）
+  'default-rule': {
+    // ========== 总开关（框架功能开关控制此字段） ==========
+    enable: false,             // 插件总开关
+
+    // ========== 养殖（aq_ 前缀） ==========
+    enable_aqua: false,        // 养殖子项总开关
+    aq_interval: 10,           // 扫描间隔（分钟；成熟/科研到期会自动提前执行）
+    aq_food_min: 500,          // 牧草低于该值自动补（0=不补牧草）
+    aq_food_buy: false,        // 牧草不足时自动购买（消耗金币）
+    aq_clean: true,            // 自动拍蚊子/扫便便（无消耗）
+    aq_upgrade_house: false,   // 自动升级窝建筑（每轮最多1级，需牧场等级+金币）
+    aq_upgrade_shed: false,    // 自动升级棚建筑（每轮最多1级，需牧场等级+金币）
+    aq_house_research: [],     // 窝科研动物cId列表（按位置循环开科研，消耗金币）
+    aq_shed_research: [],      // 棚科研动物cId列表（按位置循环开科研，消耗金币）
+    aq_canned: false,          // 罐头自动加速（每阶段一次，对成长中的动物使用背包罐头）
+    aq_canned_id: 0,           // 指定罐头tId（0=自动挑浪费最小的罐头）
+    aq_canned_threshold: 0,    // 只对剩余≤该秒数的动物喂（0=不限制）
+    aq_canned_book_only: false,// 只对金钻图鉴动物使用罐头
+    aq_canned_ids: '',         // 只对指定动物使用罐头（动物cId逗号分隔，空=不限）
+    aq_release: false,         // 自动放养补空位（从背包投放动物）
+    aq_animals: 0,             // 放养模式 0=背包顺序 1=库存多优先 2=指定购买 3=库存少优先 4=等级高优先 5=等级低优先
+    aq_house_id: '',           // 模式2：指定窝动物tId（不足自动购买，消耗金币）
+    aq_shed_id: '',            // 模式2：指定棚动物tId（不足自动购买，消耗金币）
+    aq_release_ids: '',        // 背包顺序模式下的优先放养tId（逗号分隔，空=按背包顺序）
+    aq_happy_penguin: false,   // 优先放养欢心企鹅（tId 2439）
+    aq_animal_priority: [],    // 放养优先级（1=欢心企鹅 2=图鉴兑换 3=普通动物；空=默认1,2,3）
+    aq_book_house: '',         // 窝图鉴放养：1点亮 2全三星 3-6指定章节三星 7背包图鉴动物直接放（空=关）
+    aq_book_shed: '',          // 棚图鉴放养：同上七种模式（空=关）
+    aq_green_mn: false,        // 图鉴兑换时绿色玛瑙不足自动兑换（消耗金钻）
+    aq_claim_book: false,      // 自动领取图鉴点亮/星级奖励
+    aq_gold_animal: false,     // 金钻窝/棚自动补金动物（2001=棚 2002=窝，消耗金钻购买）
+    aq_jingzuan: [],           // 金钻兑换列表（type：1招财猫/2蝴蝶/3金蟾/4富贵竹/5蘑菇/6招财树/7金钱龟/8貔貅）
+    aq_lucky_bag: '',          // 自动开启的福袋道具id（350简单/351一般/352挑战/353随机，逗号分隔）
+    aq_props: [],              // 自动使用的道具id（248双倍经验/250中级幼崽/251高级幼崽卡等）
+    aq_gold_card: false,       // 自动使用黄金动物卡（249，数量超过阈值才用）
+    aq_gold_card_min: 0,       // 黄金卡数量超过该值才使用
+    aq_gold_card_mature: false,// 黄金卡生效期间罐头贪心秒熟全部动物
+    aq_gold_card_book_only: false, // 秒熟只处理金钻图鉴动物
+
+    // ========== 饲养大厅（hf_ 前缀） ==========
+    enable_hall: false,        // 饲养大厅子项总开关
+    hf_interval: 15,           // 扫描间隔（分钟）
+    hf_feed: true,             // 自动投喂（空位喂养，食物不足时按 hf_food_buy 购买）
+    hf_feed_ids: '',           // 只投喂指定动物（aid逗号分隔，空=全部）
+    hf_food_buy: 0,            // 食物不足时购买 0=不买 1=金币 2=点券
+    hf_harvest: true,          // 自动收获产品
+    hf_magic: false,           // 魔力棒自动加速（消耗魔力棒，缩短生产剩余时间）
+    hf_magic_ids: '',          // 只对指定动物用魔力棒（aid逗号分隔，空=全部）
+    hf_sale: false,            // 自动售出产品（换金钻）
+    hf_help: false,            // 自动抚摸好友动物（上限按牧场VIP表，无VIP每日5次）
+
+    // ========== 栖息大树（bd_ 前缀） ==========
+    enable_bird: false,        // 栖息大树子项总开关
+    bd_interval: 20,           // 扫描间隔（分钟）
+    bd_work_time: 14400,       // 飞鸟单次工作时长（秒，如与游戏不符在此校准）
+    bd_dispatch: [],           // 派遣的飞鸟类型（sale_type 数组；空=不派遣）
+    bd_dispatch_ids: [],       // 指定派遣的飞鸟id（优先于按类型派遣；来自「已拥有飞鸟」下拉）
+    bd_uplv: false,            // 自动升级飞鸟（按品种表校准神羽+羽毛碎片，足够才升）
+    bd_uplv_max: 410,          // rank+lv 复合上限（410=4阶10级封顶）
+    bd_tree_uplv: false,       // 自动升级大树（精力点足够时，按 flybirdtree 表校准）
+    bd_sale_fruit: false,      // 自动出售仓库果实
+    bd_help: false,            // 自动请求好友飞鸟帮助（消耗金钻10/次；上限按VIP表）
+    bd_help_types: [],         // 帮助飞鸟的品种过滤（sale_type 数组；空=选最高级的）
+
+    // ========== 表演场（pf_ 前缀） ==========
+    enable_show: false,        // 表演场子项总开关
+    pf_interval: 15,           // 扫描间隔（分钟）
+    pf_tili_free_only: true,   // true=只消耗免费体力 false=免费用完后可消耗道具体力
+    pf_sprite_home: '',        // 留家精灵opt_id列表（逗号分隔，按顺序上舞台0；空=按战力自动补位）
+    pf_sprite_away: '',        // 外派精灵opt_id列表（逗号分隔，自动找好友家空闲舞台）
+    pf_kick_id: '',            // 踢台精灵opt_id（上阵后立即下阵，空=不踢）
+    pf_keep_last: false,       // 留家精灵演满3次保留最后一次收获（保证连续派遣）
+    pf_pk: false,              // 自动PK（选表演值差>100且舞台等级最低的目标）
+    pf_pk_max: 2,              // 每日PK次数上限
+    pf_warehouse_uplv: 0,      // 仓库扩容目标等级（0=不扩容，按配置表校准资源）
+    pf_secret_box: false,      // 自动开仓库神秘礼盒
+    pf_secret_six: false,      // 仅6连开（不足6盒+5券不开）
+    pf_sell: '',                // 自动出售的仓库道具tcId（逗号分隔，空=不出售）
+    pf_sell_keep: 0,           // 每种道具保留数量（超出部分售出）
+
+    // ========== 偷好友产物（st_ 前缀） ==========
+    enable_steal: false,       // 偷好友产物子项总开关
+    st_interval: 30,           // 扫描间隔（分钟）
+    st_help_produce: true,     // 帮好友抓动物去生产（帮抓后产物落地时间可预知，到点精准回偷）
+  },
+}

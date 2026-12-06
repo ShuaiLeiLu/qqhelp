@@ -1,0 +1,169 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  name: '农•功能',
+  author: '番茄',
+  // 当前插件版本
+  version: '0.0.1',
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  restart: 'newday',
+  // 插件在列表中的顺序, 从小到大排序
+  order: 60,
+  // 插件简单描述
+  description: '农•功能（单版块插件）：其它功能模块——运输机/种子精华/蜂巢/路边小摊/加工坊/许愿树/订单小屋/兑换/鱼塘/小仙/潜艇/包裹管理/商店统计，各模块独立开关',
+  // 是否需要使用element-plus组件库
+  'element-plus': true,
+  // 默认规则（所有消耗资源的动作默认全部关闭；只声明本版块实际读取的键）
+  'default-rule': {
+    enable: false,              // 插件总开关，关闭则主循环退出
+
+        // ========== 其它 - 商店统计（只查询不消耗） ==========
+    enable_stat: false,          // 商店统计子项总开关（其它版块下，与插件总开关同时打开才工作）
+    stat_error_alert: false,    // 执行错误爆红预警: true=logger.error爆红 false=只warn安静记录
+    stat_charm: false,           // 魅力之星: 开关 + 时间点(0~23点)
+    stat_charm_hour: 1,
+    stat_surprise: false,        // 惊喜商城: 开关 + 时间点
+    stat_surprise_hour: 2,
+    stat_family: false,          // 家族贡献: 开关 + 两个时间点(免费刷新前后都有价值)
+    stat_family_hour_1: 3,
+    stat_family_hour_2: 13,
+    stat_fish: false,            // 捕鱼补偿: 开关 + 时间点
+    stat_fish_hour: 4,
+    stat_mbfamily: false,        // 手农家族: 开关 + 时间点(货架与电脑端独立)
+    stat_mbfamily_hour: 5,
+    stat_seed: false,            // 种子精华: 开关 + 时间点
+    stat_seed_hour: 6,
+    stat_pasture: false,         // 牧场九宫格: 开关 + 时间点(只查询不签到翻格)
+    stat_pasture_hour: 7,
+    stat_pfamtask: false,        // 牧场家族任务: 开关 + 时间点(只查询任务进度, 不领取奖励)
+    stat_pfamtask_hour: 8,
+    stat_wishstar: false,        // 许愿星: 开关 + 时间点(只查询礼物池, 不许愿/不摘星)
+    stat_wishstar_hour: 9,
+
+    // ========== 其它 - 包裹管理 ==========
+    pkg_auto_open: false,       // 自动开启勾选包裹（按间隔查询，数量>0全部打开）
+    pkg_interval_hour: 24,      // 自动开启间隔（小时，默认24小时；旧字段pkg_interval分钟自动换算）
+    pkg_ids: [171,31,105],                // 勾选要自动打开的包裹ID（105=神兽材料随机包 171=应龙包裹 31=铂金红包）
+
+    // ========== 其它 - 运输机（om_ 前缀） ==========
+    enable_transport: false,    // 运输机子项总开关
+    om_interval: 10,            // 扫描间隔（分钟）
+    om_type: [-1],              // 提交订单级别（-1全部 102固定-栗子 104固定-金桔 1村级..7世界级）
+    om_currency: [-1],          // 提交订单奖励类型（-1全部 30经验 6金币 39点券）
+    om_fixedlimit: false,       // 固定订单每日仅提交一次
+    om_refresh_enough: false,   // 不满足提交条件时免费刷新订单
+    om_refresh_material: false, // 材料不足时也免费刷新订单
+    om_freecd: false,           // 使用免费刷新卡（抵扣订单等待时间）
+    om_freecd_last: true,       // 免费刷新卡仅对最后一个订单使用
+
+    // ========== 其它 - 种子精华（sfm_ 前缀；不提取节气/加工坊/运输机/美食/未点亮种子） ==========
+    enable_sfm: false,          // 种子精华子项总开关
+    sfm_interval: 30,           // 扫描间隔（分钟）
+    sfm_essence_sale: 1000000,  // 保留多少精华，其余自动售出
+    sfm_seed_exceeded: 10,      // 未指定种子时：只提取数量超过该值的种子
+    sfm_seed_select: '',        // 指定要提取的种子（名称或ID，任意符号分隔）
+
+    // ========== 其它 - 蜂巢（hive_ 前缀；默认保留1w点券不自动升级蜂巢） ==========
+    enable_bee: false,          // 蜂巢子项总开关
+    hive_interval: 10,          // 扫描间隔（分钟）
+    hive_auto: true,            // 自动派出和收取蜜蜂
+    hive_pollen_use: false,     // 自动喂食花粉加速休息
+    hive_money_use: false,      // 花粉不足时用金币加速休息
+    hive_honey_sell: 0,         // 蜂蜜处理 0保留 1出售(40点券/蜂蜜) 2升级蜜蜂(优先最低级)
+    hive_upgrade: 0,            // 自动升级蜂巢目标等级（0=不升级）
+
+    // ========== 其它 - 路边小摊（tsm_ 前缀） ==========
+    enable_xiaotan: false,      // 路边小摊子项总开关
+    tsm_interval: 10,           // 扫描间隔（分钟）
+    tsm_upgrade: true,          // 自动升级小摊
+    tsm_shelf_unlock: true,     // 自动解锁货架
+    tsm_shelf_level: true,      // 自动升级货架
+    tsm_shelf_stage: true,      // 货架满级后自动提升品质
+    tsm_advertise: true,        // 自动打广告
+    tsm_up_crop: [],            // 自动上架的果实ID（999990=加工坊材料 999991=运输机材料）
+    tsm_up_price: 2,            // 出售单价 1最小 2最大
+    tsm_up_type: 2,             // 出售币种 1金币 2点券
+    tsm_npc: 2,                 // 提交NPC需求 0不提交 1换金币 2换点券
+    tsm_npc_way: 0,             // 果实不足时 0不提交 1提交一颗
+    tsm_buy: [],                // 自动购买 1好友摊 2陌生人摊
+    tsm_buy_friend: '',         // 仅从指定QQ号好友购买（逗号分隔，空=全部）
+    tsm_buy_crop: [],           // 购买的果实ID（空=默认运输机+加工坊材料）
+    tsm_buy_num: 60,            // 在售数量少于该值不购买（10-60）
+    tsm_buy_type: [],           // 购买支付币种 1金币 2点券（空=不限）
+
+    // ========== 其它 - 加工坊（sm_ 前缀） ==========
+    enable_sm: false,           // 加工坊子项总开关
+    sm_interval: 10,            // 扫描间隔（分钟）
+    sm_upgrade: true,           // 自动升级加工坊（消耗点券）
+    sm_unlock: true,            // 自动解锁配方（等级达到、点券充足时）
+    sm_present: false,          // 自动赠送好友工作次数（每日10次）
+    sm_friend: '',              // 指定赠送好友QQ号（逗号分隔，空=随机好友）
+    sm_sale: -1,                // 每种产品保留数量（超出自动售出换点券；-1=不出售）
+    sm_formula: [],             // 指定加工产品（999993库存<N 999990库存<3 999991运输机缺料 999992最赚点券 999994库存最少材料足 或配方ID）
+    sm_formula_quantity: 0,     // 999993 模式下的库存阈值N
+    sm_freecd: false,           // 使用免费加速卡
+
+    // ========== 其它 - 许愿树（wish_ 前缀） ==========
+    enable_wish: false,         // 许愿树子项总开关
+    wish_interval: 30,          // 扫描间隔（分钟）
+    wish_helpfriend: false,     // 帮好友祝福（每日12次）
+    wish_list: [],              // 许愿物品（"type,itemId"串数组，如"39,1"点券"37,2173"三色精华；空=不自动许愿）
+    wish_magicwand: false,      // 使用魔法棒一键摘星（星星未满10颗且有魔法棒时）
+    wish_vstar: 0,              // 使用许愿星（0=不使用 1=自动升阶(星阶<15) 2=许愿池抽奖(每日3次)）
+
+    // ========== 其它 - 订单小屋（xiaowu_ 前缀；种植走种植引擎方案#10~#14） ==========
+    enable_xiaowu: false,       // 订单小屋子项总开关
+    xiaowu_interval: 30,        // 扫描间隔（分钟）
+    xiaowu_orders: [],          // 勾选提交的订单奖励类型（空=全部，1=钻石订单）
+    xiaowu_refresh: false,      // 订单超过3天且无钻石订单时自动刷新
+
+    // ========== 其它 - 兑换 ==========
+    enable_exchange: false,     // 兑换子项总开关
+    exchange_interval: 60,      // 扫描间隔（分钟）
+    exchangeCoupon: 0,          // 金币换点券档位chgid（0=不兑换）
+    exchangeFertilizer: false,  // VIP兑换普通化肥（背包补到99999，需农场VIP）
+    coupon_exchange_fertilizer_20: false, // 每日点券商城化肥包x20
+    coupon_exchange_yushi_20: false,      // 每日点券商城鱼食包x20
+    copperLuckyBags: false,     // 自动开铜福袋
+    silverLuckyBag: false,      // 自动开银福袋
+    goldenLuckyBag: false,      // 自动开金福袋
+    landRating: false,          // 每日领取土地评级奖励
+    buyu_buy: [],               // 捕鱼商店自动兑换（"itemtype,itemId"串数组，用贝壳）
+
+    // ========== 其它 - 鱼塘 ==========
+    enable_fish: false,         // 鱼塘子项总开关
+    fish_interval: 60,          // 扫描间隔（分钟）
+    fish_feed: 0,               // 放养鱼苗（0=不放养 99999=订单小屋缺鱼优先 其它=指定鱼id 2/4/5...225）
+    bagfish_first: [],          // 1=优先放养背包鱼苗 2=不放养稀有鱼苗
+    fishFood: 0,                // 每阶段自动使用的鱼食fId（1普通/2高级/3超级/5-7点券鱼食，0=不使用）
+    xyfish_pair: [],            // 参与配对的阶段（3=成熟期 4=收获期）
+    fish_sell: false,           // 自动出售仓库成鱼
+    mussel_hungry: [],          // 1=珍珠蚌自动喂食/治疗 285=蚌食不足自动购买普通蚌食
+    shop_exchange: [],          // 珍珠商店兑换（1星座鱼全部 2升级鱼塘鱼苗 3白/4红/5黄营养液 或指定星座碎片id 192-203）
+    piece_compose: false,       // 鱼苗碎片自动合成
+
+    // ========== 其它 - 小仙 ==========
+    enable_xiaoxian: false,     // 小仙子项总开关
+    xiaoxian_interval: 30,      // 扫描间隔（分钟）
+    getMoney: false,            // 收取供奉金币
+    gongFdelect: [],            // 供奉小仙类型（1小仙女 2土地公 3财神爷 4仙皇，每日供奉一轮好友的对应小仙）
+    xiaoxian_addfris: [],       // 自动添加好友（按对方守护小仙类型：1小仙女 2土地公 3财神爷 4仙皇 5无条件）
+
+    // ========== 其它 - 潜艇（深海探险） ==========
+    enable_qt: false,           // 潜艇子项总开关
+    qt_interval: 30,            // 扫描间隔（分钟）
+    freeWrench: true,           // 使用免费扳手开油桶
+    wrench: false,              // 使用付费扳手开油桶
+    wrenchLimit: 9999,          // 付费扳手保留数量
+    orderEnable: false,         // 探险订单开关
+    orderMoneyLimit: 0,         // 金币至少N才交单
+    orderExpLimit: 0,           // 经验至少N才交单
+    orderItemLimit: 0,          // 矿物至少N种才交单
+    orderOreTopN: 0,            // 库存前N种矿物的单矿订单才交单（0=不限）
+    sendEnable: false,          // 潜艇派遣开关
+    submarines: [{ index: 0, areaid: 0 }], // 派遣配置位（index 0=自动选最深潜艇 areaid 0=自动选海域）
+    upgradeEnable: false,       // 潜艇升级开关
+    upgradeSubmarine: { index: 0, targetLevel: 0, type: 0 }, // index=潜艇序号 type=加点1坚固2武装3闪避4幸运5深度
+    shopEnable: false,          // 潜艇商店开关（每12小时一轮）
+    shopItemIds: [],            // 商店购买道具itemId清单（1571-1574零件/1551-1555碎片/274-276营养液/1575-1578晶石/2173-2174精华/2471改装晶块/4271-4278海藻）
+  },
+}

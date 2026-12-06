@@ -1,0 +1,1 @@
+{"name":"牧场家族任务与商店","author":"朝暮夕阳","version":"6.5","restart":"newday","order":0,"description":"需加入牧场家族才能使用该插件。仅当牧场家族出现对应任务时才会自动做任务。需关闭其他辅助或插件的相关功能设置，以免影响任务完成。","element-plus":true,"default-rule":{"goldtree":[],"baokuchou":[],"qihuanchou":[],"jingling_release":[],"jingling_shop":[],"month_taskexc":[],"jlqy_chou":[],"jlqy_qyexc":[],"jlqy_hyexc":[]}}

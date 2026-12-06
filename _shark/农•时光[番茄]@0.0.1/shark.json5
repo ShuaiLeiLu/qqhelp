@@ -1,0 +1,115 @@
+{
+  // 配置插件名称, 用于显示与日志打印
+  name: '农•时光',
+  author: '番茄',
+  // 当前插件版本
+  version: '0.0.1',
+  // 重载策略 none: 不自动重载 random: 7到8小时自动重载 newday: 每天凌晨重载一次
+  restart: 'newday',
+  // 插件在列表中的顺序, 从小到大排序
+  order: 51,
+  // 插件简单描述
+  description: '时光农场：时光土地自动化（种植/收获/秒熟/铲除）/阶段·间隔施肥/时光庭院/节气控分/偷节气种子，各动作独立开关',
+  // 是否需要使用element-plus组件库
+  'element-plus': true,
+  // 默认规则（所有消耗资源的动作默认全部关闭）
+  'default-rule': {
+    // ========== 总开关（框架功能开关控制此字段） ==========
+    enable: false,              // 插件总开关，关闭则主循环退出
+
+    // ========== 时光农场大版块总开关 ==========
+    enable_time: false,          // 时光农场大版块总开关（时光引擎及全部扩展功能）
+    time_interval: 5,          // 兜底扫描间隔（分钟）：无生长期作物（或开启秒熟）时按此间隔扫描；有作物时按成熟/阶段边界唤醒
+    enable_time_plant: true,    // 已固化：总开关开启后空地即自动播种时光种子
+    time_planting_rules: "",    // 指定种植：1-6=#1|7-10=6085（#1=背包内时光种子）
+    time_scheme: "3",            // 时光种植方案：#1时光种子 #2节气 #3时光种子&节气 #4起沿用经典农场方案
+    time_scheme_v2: true,       // 方案编号标记v2（旧规则缺此字段时自动迁移一次）
+    time_scheme_v3: true,       // 方案编号标记v3
+    time_scheme_v4: true,       // 方案编号标记v4（新增#3时光种子&节气，原#3起顺延一位）
+    time_default_seed: 0,       // 兜底种子ID（0=不使用）：指定种植/方案都没匹配到时自动购入并种植
+    auto_buy_time_seed: true,  // 播种前按空地缺口自动从时光商店银币购买（缺多少买多少）
+    time_auto_ripen: false,     // 秒熟时光作物（开启且下项选了有机肥才会执行）
+    time_ripen_tool: null,      // 秒熟化肥类型（须选择有机肥，未选则不秒熟）
+    time_auto_dig: false,       // 自动铲除已过期的节气时光作物（枯萎作物始终自动铲除以腾地补种）
+    autoBuySeeds: false,        // 经典方案（#4~#15）种子不足时自动购买（消耗金币/点券）
+
+    // ========== 时光 - 施肥 ==========
+    time_fertilizeMode: "stage", // 时光施肥模式 stage=按阶段 time=按时间间隔 seed=按种子ID（cgi_farm_time_space act=fertilize）
+    time_fertilize_seed_ids: "", // 时光按种子ID施肥：种子ID逗号分隔，时光土地上有这些种子就按阶段规则施肥
+    time_fertilizeInterval: 30, // 时光间隔模式：两次施肥最小间隔（分钟）
+    time_fertilizeToolId: null, // 时光间隔模式所用化肥ID
+    time_toolId: null,          // 时光阶段模式默认化肥（未配置对应阶段时使用）
+    // 时光阶段模式矩阵：time_toolId_季(0基)_阶段(0基)，10个
+    time_toolId_0_0: null, time_toolId_0_1: null, time_toolId_0_2: null, time_toolId_0_3: null, time_toolId_0_4: null,
+    time_toolId_1_0: null, time_toolId_1_1: null, time_toolId_1_2: null, time_toolId_1_3: null, time_toolId_1_4: null,
+
+    // ========== 时光 - 节气种子 ==========
+    getJieQiSeed: true,        // 自动领取当期节气种子（act=10）
+    purchaseJieQi: false,       // 星钻购买节气种子总开关（手动开启+设置数量才会买）
+    purchaseJieQiNums: [0,0,0,0], // 本轮4种节气种子各自购买数量（每种上限30，0=不买；保存规则后按已购数补差买齐）
+
+    // ========== 时光 - 扩展功能（消耗类默认关） ==========
+    auto_sell_rice: true,      // 自动出售水稻（ID6085，每天0点后卖一次仓库未锁定部分，银币结算）
+    auto_answer_npc: true,     // 自动应答NPC问答（每天12点后一答，答错次日换选项，周题历史跨天累计）
+    auto_claim_task: true,     // 自动领取时光农场任务奖励（每轮引擎动作结束后机会式查询，status==2 逐个领取，10分钟节流）
+    auto_reclaim_land: true,   // 时光土地自动开垦（等级/银币/能量满足条件时自动 newland）
+    auto_upgrade_land: true,   // 时光土地自动升级（银币/能量充足时按位图等级逐级 landup）
+
+    // ========== 时光 - 庭院（消耗类默认关） ==========
+    yard_auto_gongfeng: true,      // 自动供奉（背包神作物自动换珍品，excrop）
+    yard_auto_gongfeng_lj: false,   // 供奉包含蕙肴兰藉（额外耗6263作物12个）
+    yard_auto_visitor_tasks: true, // 自动做访客任务（住店/珍品/完成/稻米/闲聊/小摊/供奉等全类型）
+    yard_abandon_tasks: "",         // 放弃指定任务关键词（逗号分隔，含"住店3日"的任务不放弃）
+    yard_gift_giving_rule: 1,       // 自动送礼规则 0关/1仅住店NPC/2含闲逛NPC（9点后执行，13点前只送住店）
+    yard_forbidden_npcs: "",        // 禁止住店和送礼的NPC ID（逗号分隔）
+    yard_fixed_room_check_in: true, // 住店任务固定房间入住（NPC无固定房或被占则不安排）
+    yard_auto_claim_favor: true,   // 自动领取好感度达标奖励（drawfavor）
+    yard_auto_claim_badge: true,   // 自动领取繁荣度徽章奖励（drawsilver type=2）
+    yard_treasure_single: false,    // 秘宝寻珍单次探宝（消耗司南）
+    yard_treasure_ten: false,       // 秘宝寻珍十连探宝（消耗司南x10）
+    yard_treasure_max: 0,           // 探宝累计次数上限（0=不限，仅单次/十连开启时生效）
+    yard_auto_claim_treasure_reward: true, // 自动领取探宝累计奖励（100/300/600/1000档）
+    yard_submit_treasures: [],      // 物华天宝自动提交的奇珍质量（3蓝/4紫/5金/6暗金，凑满15个提交未启用部分）
+    yard_auto_sell_treasure: true, // 自动出售富余奇珍（同ID>=15个且有余量部分转银子）
+    yard_auto_exchange_treasure: true, // 自动奇珍兑换（5星奇珍富余凑配方换秘宝道具，每日每奇珍限10次）
+    yard_keep_treasures: "",        // 保留珍品（名称逗号分隔，送礼时命中名称的珍品不赠送、保留库存）
+
+    // ========== 时光 - 节气控分（消耗作物/资源默认关） ==========
+    jq_score_enable: true,     // 节气控分总开关
+    jq_plan: "a",               // 提交方案 a=方案A(自定义手动配置) b=方案B(每日20种子,分周配置) c=方案C(每日领14+偷10,分周配置)
+    jq_plan_b: {                // 方案B独立配置
+      jq_task_limit: 100, jq_special: 6, jq_exceed: 3, jq_threshold: 100,
+      jq_week_scores: [600,600,600,8000],
+      jq_special_set: ['1-7=2,3', '1-7=2,3', '1-7=2,3', '1-7=2,3'],
+      jq_normal_set: ['1-7=光:12,分:2', '1-7=光:12,分:2', '1-7=光:12,分:2', '1-2=光:12,分:2|3=分:6|4-7=光:12,分:2'],
+      jq_order_limit: ['1-2=12|3=50|4-7=12', '1-2=32|3=60|4-7=32', '1-2=32|3=60|4-7=32', '1-2=80|3=100|4-7=40'],
+      jq_giveup_time: ['4-7=17|1-3=14', '1-7=12', '1-7=12', '1-7=12'],
+    },
+    jq_plan_c: {                // 方案C独立配置（每日领取14+偷10，后两周冲量）
+      jq_task_limit: 100, jq_special: 6, jq_exceed: 3, jq_threshold: 100,
+      jq_week_scores: [600,600,600,8000],
+      jq_special_set: ['1-7=2,3', '1-7=2,3', '1-7=2,3', '1-7=2,3'],
+      jq_normal_set: ['1-7=光:12,分:2', '1-7=光:12,分:2', '1-2=光:12,分:4|3=分:6|4-7=光:12,分:4', '1-2=光:10,分:6|3=分:9|4-7=光:12,分:4'],
+      jq_order_limit: ['1-2=12|3=50|4-7=12', '1-2=12|3=60|4-7=12', '1-2=50|3=100|4-7=50', '1-2=70|3=100|4-7=50'],
+      jq_giveup_time: ['4-7=17|1-3=14', '4-7=17|1-3=14', '1-7=12', '1-7=12'],
+    },
+    jq_task_limit: 30,           // 每天提交总订单上限（0=不处理节气订单）
+    jq_special: 6,              // 特殊订单处理 0不处理/1金币/2点券/3节气点/4金币+点券/5金币+节气点/6点券+节气点/7全部
+    jq_exceed: 5,               // 普通订单溢值最大值(0-9)：需求数-积分*10 超过该值就放弃
+    jq_week_scores: [600,600,600,8000], // 第一~四周提交分数目标（0=该周不提交）
+    jq_threshold: 120,            // 分界值：订单需求数大于该值且库存不足时放弃，避免卡单
+    jq_reward_time: "10/10",      // 积分奖励领取 10/10可领即领 3/0周三任意 3/20周三20点起 8/0不领取
+    jq_exchange: [13],            // 阳光商店兑换优先级（1-16，前面的换到上限才换下一项，每项每日9次）
+    jq_exchange_time: "10/0",     // 兑换时间门控 10/0可兑即兑（任意时间） 3/0周三任意 3/20周三20点起 8/0不兑换
+
+    // ========== 时光 - 偷节气种子 ==========
+    jq_steal_enable: false,       // 偷节气种子总开关（自动偷取好友农场成熟的节气种子）
+    jq_steal_plans: ['4-2=4,2,2,2|3=0,5,3,2', '4-2=0,5,3,2|3=0,0,8,2', '4-2=0,0,8,2|3=0,0,0,10', '4-3=0,0,0,10'], // 第1~4周每日偷取计划：周几=数量1,数量2,数量3,数量4（|分段，按周四→周三循环；留空=默认逻辑计数最多的种子偷4其余2，未配置的天不偷）
+    jq_steal_friends: "",         // 指定好友uin（英文逗号分隔，随时偷；留空=不指定）
+    jq_steal_other_hour: 12,      // 非指定好友每天几点后开始偷（0=任意时间，清空=不偷其他好友）
+
+    // ========== 时光 - 节气技能升级 ==========
+    keji_ids: [],               // 节气技能升级的id组（多选，每项为该类型的技能id逗号串）
+    keji_lv: "30",              // 技能等级上限，类型间用;分隔（3;5;10=第一类升到3级第二类5级…），缺省30
+  },
+}

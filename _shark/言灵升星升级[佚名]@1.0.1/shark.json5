@@ -1,0 +1,9 @@
+{
+  "name": "言灵升星升级",
+  "author": "佚名",
+  "version": "1.0.1",
+  "restart": "random",
+  "order": 1,
+  "description": "言灵升星升级",
+  "element-plus": true
+}

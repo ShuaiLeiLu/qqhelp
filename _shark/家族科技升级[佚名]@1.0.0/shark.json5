@@ -1,0 +1,13 @@
+{
+  "name": "家族科技升级",
+  "author": "佚名",
+  "version": "1.0.0",
+  "restart": "random",
+  "order": 1,
+  "description": "输入科技中文名自动升级，满级跳过，保留科技点",
+  "element-plus": true,
+  "default-rule": {
+    "techName": "",
+    "reservePoint": 30000
+  }
+}
