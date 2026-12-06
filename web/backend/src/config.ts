@@ -380,6 +380,36 @@ export interface FarmOptions {
   mpPastureBattleZxtcExc: string;
   mpPastureBattleXgmgExc: string;
   mpPastureBattleQmbzExc: string;
+  mpPlantEnable: boolean;
+  mpPlantHarvestDelay: number;
+  mpPlantDisabledSeeds: string[];
+  mpPlantXuanyuanMode: string;
+  mpPlantXuanyuanRequireGreenTea: boolean;
+  mpPlantGreenTeaPerSeed: number;
+  mpPlantAutoGetRewards: boolean;
+  mpPlantScoreTarget: number;
+  mpPlantUseAdvSeed: boolean;
+  mpPlantTargetBuffer: number;
+  mpPlantPlanWeek1: string;
+  mpPlantPlanWeek2: string;
+  mpPlantPlanWeek3: string;
+  mpPlantPlanWeek4: string;
+  mpPlantPlanScoreTarget: string;
+  mpPlantAdvSeedThreshold: number;
+  mpPlantAdvSeedDays: string;
+  mpPlantSkipPeriods: number;
+  mpPlantPeriodSeedThreshold: number;
+  mpPlantWeekSeedThreshold: number;
+  mpPlantCountUnlimited: boolean;
+  mpPlantPriority: string[];
+  mpPlantExpNormalBuy: boolean;
+  mpPlantStaminaNormalBuy: boolean;
+  mpPlantRefineNormalBuy: boolean;
+  mpPlantAllocExpNormal: number;
+  mpPlantAllocStaminaNormal: number;
+  mpPlantAllocRefineNormal: number;
+  mpPlantMatureRemainRatio: number;
+  mpPlantMatureSpecifyCrop: string[];
 
   // ===== 13. 农场 2.0 原生板块：矿山 & 矿工装备组套 =====
   mineAutoEnable: boolean;
@@ -705,6 +735,16 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpPastureBattleTeamJoin: false, mpPastureBattleShareGift: false,
   mpPastureBattleJifenGift: false, mpPastureBattleAchieveGift: false,
   mpPastureBattleShop: false, mpPastureBattleZxtcExc: '', mpPastureBattleXgmgExc: '', mpPastureBattleQmbzExc: '',
+  mpPlantEnable: false, mpPlantHarvestDelay: 0, mpPlantDisabledSeeds: [],
+  mpPlantXuanyuanMode: '0', mpPlantXuanyuanRequireGreenTea: true, mpPlantGreenTeaPerSeed: 1,
+  mpPlantAutoGetRewards: false, mpPlantScoreTarget: 0, mpPlantUseAdvSeed: false, mpPlantTargetBuffer: 1.1,
+  mpPlantPlanWeek1: '', mpPlantPlanWeek2: '', mpPlantPlanWeek3: '', mpPlantPlanWeek4: '',
+  mpPlantPlanScoreTarget: '', mpPlantAdvSeedThreshold: 21, mpPlantAdvSeedDays: '',
+  mpPlantSkipPeriods: 0, mpPlantPeriodSeedThreshold: 0, mpPlantWeekSeedThreshold: 0,
+  mpPlantCountUnlimited: true, mpPlantPriority: [],
+  mpPlantExpNormalBuy: false, mpPlantStaminaNormalBuy: false, mpPlantRefineNormalBuy: false,
+  mpPlantAllocExpNormal: 0, mpPlantAllocStaminaNormal: 0, mpPlantAllocRefineNormal: 0,
+  mpPlantMatureRemainRatio: 0, mpPlantMatureSpecifyCrop: [],
   // 矿山 & 矿工装备组套
   mineAutoEnable: false, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
   mineAutoFurnace: true, mineAutoCooperation: true, mineAutoEquipSuit: false, mineEquipSuitCount: 0,

@@ -47,6 +47,11 @@ import {
   runPastureBattleRound,
 } from './modules/pastureBattle.js';
 import {
+  claimXuanyuanRewards,
+  queryMagicPlantOverview,
+  runMagicPoolPlantRound,
+} from './modules/magicPoolPlant.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -266,15 +271,14 @@ export async function fetchNativeModuleSnapshot(
       queryYanlingState(ctx),
       callCgi(ctx, 'nc', 'cgi_dreamy_arena?act=index', { uIdx }, '查询梦幻竞技场', 'farm', true),
       queryPastureBattleSummary(ctx),
-      callCgi(ctx, 'nc', 'magicquery?act=2309001', { uIdx }, '查询玄元奖励', 'farm', true),
+      queryMagicPlantOverview(ctx),
     ]);
-    if ([rGem, rEquip, rDream, rXy].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired || rBattle.authExpired) {
+    if ([rGem, rEquip, rDream].some((x) => x.authExpired) || rYl.authExpired || rGemBag.authExpired || rBattle.authExpired || rXy.authExpired) {
       return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['子系统', '进度/数量', '详情', '状态'] };
     }
     const dg = rec(rGem.data);
     const de = rec(rEquip.data);
     const dd = rec(rDream.data);
-    const dxy = rec(rXy.data);
 
     const heros = asArray(dg.heros ?? dg.hero ?? dg.heroList);
     const equips = asArray(de.equips ?? de.equipList ?? de.equip);
@@ -326,11 +330,11 @@ export async function fetchNativeModuleSnapshot(
       },
       {
         id: 'ext-xuanyuan',
-        name: '玄元任务与奖励',
-        col1: `积分 ${num(dxy.score ?? dxy.dayscore)}`,
-        col2: '自动领取玄元每日/每周/排行奖励',
-        status: rXy.ok ? '已同步' : pickMsg(rXy),
-        action: { label: '领取玄元奖', actionId: 'xuanyuan_claim' },
+        name: '魔法池玄元种植与奖励',
+        col1: `周分 ${rXy.weekscore} · 今日 ${rXy.daycount} 颗`,
+        col2: `绿液 ${rXy.greenTea} · 玄元种 ${rXy.xyStock}/${rXy.advXyStock} · 空地 ${rXy.emptyLands}/${rXy.totalLands}`,
+        status: rXy.ok ? '已同步' : '查询失败',
+        action: { label: '执行种植/领奖', actionId: 'mp_plant' },
       },
     ];
     return {
@@ -744,10 +748,17 @@ export async function executeNativeModuleAction(
       if (pb.authExpired) authExpired = true;
       notes.push(`牧野全下阵:${pb.summary}`);
     }
-    if (action === 'xuanyuan_claim' || action === 'run') {
-      await step('nc', 'magicquery?act=2309001', { uIdx }, '查询玄元奖励');
-      await step('nc', 'magicexchange?act=2309002', { uIdx }, '领取玄元每日奖励');
-      await step('nc', 'magicexchange?act=2309004', { uIdx }, '领取玄元积分奖励');
+    if (action === 'mp_plant' || (action === 'run' && ctx.farm.mpPlantEnable)) {
+      const pr = await runMagicPoolPlantRound(ctx);
+      actions += Math.max(1, pr.actions);
+      if (pr.authExpired) authExpired = true;
+      notes.push(`魔法池种植:${pr.summary}`);
+    }
+    if (action === 'xuanyuan_claim' || (action === 'run' && ctx.farm.mpPlantAutoGetRewards)) {
+      const xr = await claimXuanyuanRewards(ctx);
+      actions += Math.max(1, xr.actions);
+      if (xr.authExpired) authExpired = true;
+      notes.push(`玄元奖励:${xr.summary}`);
     }
   } else if (module === 'lingbao') {
     await step('nc', 'query?act=2291001', { uIdx }, '同步灵宝背包');
