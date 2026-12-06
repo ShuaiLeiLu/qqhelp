@@ -142,6 +142,7 @@ import {
   runMagicPoolFullExtras,
 } from './modules/magicPoolFull.js';
 import { runActivitiesCatalog } from './modules/activitiesSuite.js';
+import { runActivitiesExtRound } from './modules/activitiesExt.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -846,6 +847,12 @@ export async function executeNativeModuleAction(
     actions += Math.max(1, ar.actions);
     if (ar.authExpired) authExpired = true;
     notes.push(`活动中心:${ar.summary}`);
+    if (!groups || groups.includes('farm')) {
+      const ext = await runActivitiesExtRound(ctx);
+      actions += ext.actions;
+      if (ext.authExpired) authExpired = true;
+      notes.push(`活动增量:${ext.summary}`);
+    }
   } else if (module === 'storage_lock') {
     const lr = await runStorageFruitLock(ctx, {
       manual: action === 'run' || action === 'lock_jieqi',

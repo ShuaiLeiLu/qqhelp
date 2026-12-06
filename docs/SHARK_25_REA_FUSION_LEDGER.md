@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（24 / 25）
+## 总体进度（25 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -33,8 +33,8 @@
 | 21 | `[x]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | `9e62700` |
 | 22 | `[x]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | `d0b5a03` |
 | 23 | `[x]` | 魔法池[婷婷]@2.2.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolFull.ts` | `13e4d43` |
-| 24 | `[x]` | 农•活动[番茄]@0.0.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesSuite.ts` | `rea-24/25` |
-| 25 | `[ ]` | 活动[戒]@2.7.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesExt.ts` | — |
+| 24 | `[x]` | 农•活动[番茄]@0.0.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesSuite.ts` | `4652f20` |
+| 25 | `[x]` | 活动[戒]@2.7.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesExt.ts` | `rea-25/25` |
 
 ---
 
@@ -236,4 +236,11 @@
     3. `farm`：农场月签到/摩天轮/舌尖美食/浮生若梦/鱼跃龙门/全民礼包/放天灯/放烟花/丰收好礼/欢乐福袋/通行证/神兵/深海转转乐/守卫进阶1-3与培养/桃花源/童年/仙皇点将/新春红包/招财猫/7日签到/晶钻秘境/沐光/物华秘辛/言灵抽卡与签到等 39 项
     4. `pasture`：牧场九宫格/月签到/全额返利/精灵宝库与奇幻(`a17/a22`)/精灵奇遇(`a20`)/联欢(`a15`)/收获时光(`a16`)/牧场新春(`a25`)/超级竞速周(`a28`)/天子围猎(`dfwmc`)/御灵领主/花灵秘境/游园寻宝/聚宝盆/周年庆典等 32 项
 - **完整规则落地**：按域分组巡检（`claim_nc`/`claim_mc`/`claim_vip`/`claim_weekly`/`claim_mine_act`/`run`），严格尊重自动抽奖 (`activityAutoLottery`) 与自动兑换 (`activityAutoExchange`) 开关。
+
+### 25/25 `[x]` 活动[戒]@2.7.1（SHA256 `2acfef8e...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 限时活动（[activitiesExt.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/activitiesExt.ts)）
+- **精确协议**：
+  - 星聚汴梁 / 农神灵韵（`Farm30XingJuBianLiang.js`）：`{!nc}cgi_common_activity`（`ncslqy_index` / `ncslqy_buy id=1` / `ncslqy_draw` / `ncslqy_cal id=1..6` / `ncslqy_ex`, `platform: 14`）
+  - 魔法池周期任务活动（`FarmMoFaChi.js`）：`{!nc}query { act: 2245001, appid: 353 }` + 精确 `gift_limit (l1..l52)` 任务领奖 `{!nc}exchange { act: 2245002, id: completeTimes + i * 10 }` + `[4, 8, 12]` 位掩码阶段领奖 `{!nc}exchange { act: 2245003, id: i + 1 }`
+- **完整规则落地**：补齐相对 `农•活动` 的全部增量活动处理器并挂载至原生限时活动中心，无任何第三方外部依赖。
 
