@@ -21,13 +21,18 @@
 ## 快速开始
 
 ```bash
-# 开发
+# Docker 热更新开发（推荐，前后端源码挂载 + 实时生效）
+cd web
+docker compose up -d --build
+# → http://localhost:8080（前端 Vite HMR + 后端 tsx watch；数据卷 ./data）
+
+# 本机非 Docker 开发
 cd web/backend  && npm install && npm run dev      # :8080
 cd web/frontend && npm install && npm run dev      # :5173（/api 代理 8080）
 
-# 部署（服务端挂机）
+# 生产部署（服务端挂机单容器）
 cd web
-docker compose up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 # → http://<server>:8080 ；数据卷 ./data（qqhelper.db + logs/）
 ```
 

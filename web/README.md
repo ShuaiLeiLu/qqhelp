@@ -19,22 +19,34 @@ backend/   Node 24 + TypeScript + express + node:sqlite
 frontend/  React 18 + Vite + TS
   登录页 = TLogin（普通登录为主）；主面板 = TMain（NC/MC 页 + 工具栏 + 菜地/时光/鱼塘/蜂巢 + 状态栏 + 日志）；
   设置页 = TNCOptionForm/TMCOptionForm/全局。
-Dockerfile  多阶段（前端构建 → 后端 tsc → node:24-alpine 运行），VOLUME /data
-docker-compose.yml  8080 + ./data 卷 + restart
+Dockerfile  多阶段（dev-frontend / dev-backend 热更新开发阶段 + fe / be / prod 生产镜像）
+docker-compose.yml  本地开发热更新编排（前端 Vite HMR :8080 代理 /api → 后端 tsx watch，源码目录挂载）
+docker-compose.prod.yml  生产挂机编排（单容器 :8080 + ./data 卷 + restart）
 ```
 
-## 开发运行
+## Docker 开发（热更新，默认）
+
+```bash
+cd web
+docker compose up -d --build
+# 浏览器打开 http://localhost:8080
+# - 修改 frontend/src/**、index.html、vite.config.ts → Vite HMR 实时热更新（不重启后端会话）
+# - 修改 backend/src/** → tsx watch 秒级自动热重启
+# - 修改 package.json 依赖时可运行 docker compose watch 或重新 docker compose up -d --build
+```
+
+## 本机直接开发（非 Docker）
 
 ```bash
 cd backend  && npm install && npm run dev     # :8080
 cd frontend && npm install && npm run dev     # :5173（/api 代理到 8080）
 ```
 
-## Docker 部署（服务端挂机）
+## Docker 生产部署（服务端挂机）
 
 ```bash
 cd web
-docker compose up -d --build
+docker compose -f docker-compose.prod.yml up -d --build
 # 浏览器打开 http://<server>:8080
 ```
 

@@ -119,9 +119,12 @@ export class AccountWorker {
       this.status.stateText = STATE_TEXT.monitoring;
       this.log('system', '监控中……');
     } else if (this.status.state === 'monitoring') {
-      this.status.state = 'working';
-      this.status.stateText = STATE_TEXT.working;
-      this.log('system', '开始工作');
+      if (Object.keys(this.session.jar).length === 0) this.needLogin();   // 无会话：监控也无意义
+      else {
+        this.status.state = 'working';
+        this.status.stateText = STATE_TEXT.working;
+        this.log('system', '开始工作');
+      }
     }
   }
 

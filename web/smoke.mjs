@@ -37,6 +37,7 @@ if (id != null) {
   ok('system clearStats', sys.ok === true, '');
   const sys2 = await jpost(`/api/accounts/${id}/system`, { action: 'monitor', on: true });
   ok('system monitor', sys2.ok === true && sys2.status.state === 'monitoring', JSON.stringify(sys2).slice(0, 90));
+  await jpost(`/api/accounts/${id}/system`, { action: 'monitor', on: false });   // 复原（不留监控态）
   const st = await jput(`/api/accounts/${id}/options`, { farm: { refreshMyFarmMinutes: 45 } });
   ok('options save', st.options.farm.refreshMyFarmMinutes === 45, '');
   await jput(`/api/accounts/${id}/options`, { farm: { refreshMyFarmMinutes: 30 } });
