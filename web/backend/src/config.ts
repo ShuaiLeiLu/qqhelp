@@ -479,6 +479,11 @@ export interface FarmOptions {
   mpAutoTrialTower: boolean;
   mpAutoDailyModules: boolean;
   mpAutoFamilyBattles: boolean;
+  // 23/25 魔法池[婷婷] 增量原生扩展
+  mpTsmjEnable: boolean;
+  mpTsmjAutoReward: boolean;
+  mpAutoWeekGifts: boolean;
+  mpAutoJzzPotion: boolean;
   mpPastureBattleShareGift: boolean;
   mpPastureBattleJifenGift: boolean;
   mpPastureBattleAchieveGift: boolean;
@@ -916,6 +921,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpPastureBattleYanling1: 0, mpPastureBattleYanling2: 0, mpPastureBattleYanling3: 0,
   mpPastureBattleTeamJoin: false, mpPastureBattleShareGift: false,
   mpAutoTower: false, mpAutoArena: false, mpAutoTrialTower: false, mpAutoDailyModules: false, mpAutoFamilyBattles: false,
+  mpTsmjEnable: false, mpTsmjAutoReward: true, mpAutoWeekGifts: false, mpAutoJzzPotion: false,
   mpPastureBattleJifenGift: false, mpPastureBattleAchieveGift: false,
   mpPastureBattleShop: false, mpPastureBattleZxtcExc: '', mpPastureBattleXgmgExc: '', mpPastureBattleQmbzExc: '',
   mpPlantEnable: false, mpPlantHarvestDelay: 0, mpPlantDisabledSeeds: [],

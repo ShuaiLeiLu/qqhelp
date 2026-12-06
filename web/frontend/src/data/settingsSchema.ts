@@ -1638,6 +1638,10 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
           { kind: 'switch', key: 'mpAutoTrialTower', label: '试炼塔自动选 Buff/挑战/领奖' },
           { kind: 'switch', key: 'mpAutoDailyModules', label: '魔法池子模块日常（寻宝阁/精进/星海/仙府/灵脉/至臻/碧落/大富翁）', accentGreen: true },
           { kind: 'switch', key: 'mpAutoFamilyBattles', label: '家族日常（签到/摇钱树/任务）与家族战/诛仙阵领奖', accentGreen: true },
+          { kind: 'switch', key: 'mpTsmjEnable', label: '开启探索秘境自动编队/锁队/解锁挑战（2418001..9）', accentGreen: true },
+          { kind: 'switch', key: 'mpTsmjAutoReward', label: '探索秘境自动领地图一/二日奖与抽奖', accentGreen: true },
+          { kind: 'switch', key: 'mpAutoWeekGifts', label: '自动领取言灵七日礼/周礼包/星宫与玄元排行奖', accentGreen: true },
+          { kind: 'switch', key: 'mpAutoJzzPotion', label: '家族战自动使用药剂（applysbottle）' },
           {
             kind: 'select',
             key: 'mpPastureBattleTeamMode',

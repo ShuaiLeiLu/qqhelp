@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（22 / 25）
+## 总体进度（23 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -31,8 +31,8 @@
 | 19 | `[x]` | 农场助手[毛巴马]@0.7.5 | 农场 1.0（日常/VIP花园/小仙/好友/收获前施肥） | `modules/farmHelperSuite.ts` | `881719a` |
 | 20 | `[x]` | 农•功能[番茄]@0.0.1 | 农场 1.0 & 2.0（运输机/精华/蜂巢/小摊/加工坊/许愿树/鱼塘/兑换） | `modules/farmFuncSuite.ts` | `7b5fe96` |
 | 21 | `[x]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | `9e62700` |
-| 22 | `[x]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | `rea-22/25` |
-| 23 | `[ ]` | 魔法池[婷婷]@2.2.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolFull.ts` | — |
+| 22 | `[x]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | `d0b5a03` |
+| 23 | `[x]` | 魔法池[婷婷]@2.2.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolFull.ts` | `rea-23/25` |
 | 24 | `[ ]` | 农•活动[番茄]@0.0.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesSuite.ts` | — |
 | 25 | `[ ]` | 活动[戒]@2.7.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesExt.ts` | — |
 
@@ -218,4 +218,12 @@
   - 寻宝阁/精进/星海对决/仙府魔阵/云游灵脉/至臻之路/杂项：`{!nc}query/exchange`（`2259001..3`、`2242001..3`、`2313001..3`、`2302001..2`、`2101001/8`、`2054001/2`、`2255001/2`、`2231001/2`、`__gact 1014001/2`、`magicexchange 2010023`）
   - 碧落仙境/大富翁/家族战事：`{!nc}cgi_common_activity`（`ncslqy_*`/`dfwnc_*`）、`cgi_farm_family`（`sign/shaketree/task`）、`cgi_farm_family_battle (getgift)`、`cgi_farm_family_xianzhen (getgift)`
 - **安全剥离**：彻底移除第三方加密授权模块 `CryptoUtil.js` 与 `yp86wz14487.vicp.fun` 外连，全部请求严格走官方 `*.qq.com`。
+
+### 23/25 `[x]` 魔法池[婷婷]@2.2.0（SHA256 `8e43b83c...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 魔法池（[magicPoolFull.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/magicPoolFull.ts)）
+- **精确协议**：
+  - 探索秘境（`tsmjHandle.js` 反混淆还原）：`{!nc}query { act: 2418001 }`（`flist` `headSum/tail` 编码解码）、`{!nc}exchange { act: 2418005, cmd: 'up', teamid: 101..103, heroindex, pos }`、`{ act: 2418009 }` 锁队、`{ act: 2418003, id: 1|2 }` 地图日奖、`{ act: 2418002, id: 1|2 }` 地图抽奖、`{ act: 2418006/2418007 }` 解锁挑战
+  - 周礼包/言灵七日礼/星宫玄元排行：`{!nc}query/exchange`（`2141001/2141002`、`2299001/2299002`、`2309002/2309003/2309004`）
+  - 家族战药剂：`{!nc}cgi_farm_family_battle { act: 'applysbottle' }`
+- **安全剥离**：彻底移除第三方验证域名 `shark5.cn`，全部请求严格走官方 `*.qq.com`。
 

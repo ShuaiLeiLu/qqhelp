@@ -18,7 +18,7 @@
  *     - sprite_ext    精灵花园金钻树 / 领主礼包 / 表演场派遣与PK / 神秘礼盒（cgi_pasture_sprite_garden / cgi_pasture_performe）
  */
 import type { FarmOptions, RanchOptions } from '../config.js';
-import { AutomaticWorkSuspended, type CgiClient, type CgiReply, type CgiWorkDomain } from '../qq/cgi.js';
+import { AutomaticWorkSuspended, withAutomaticWork, type CgiClient, type CgiReply, type CgiWorkDomain } from '../qq/cgi.js';
 import {
   BEAST_SPRITE,
   fmtBeastCounts,
@@ -137,6 +137,10 @@ import {
   runMagicPoolFamilyBattles,
   runMagicPoolTowersAndArena,
 } from './modules/magicPoolL.js';
+import {
+  runExploreSecretRealmRound,
+  runMagicPoolFullExtras,
+} from './modules/magicPoolFull.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -752,6 +756,18 @@ export async function executeNativeModuleAction(
       if (fb.authExpired) authExpired = true;
       notes.push(`家族战事:${fb.summary}`);
     }
+    if (action === 'tsmj' || (action === 'run' && ctx.farm.mpTsmjEnable)) {
+      const tm = await runExploreSecretRealmRound(ctx);
+      actions += Math.max(1, tm.actions);
+      if (tm.authExpired) authExpired = true;
+      notes.push(`探索秘境:${tm.summary}`);
+    }
+    if (action === 'week_gifts' || (action === 'run' && (ctx.farm.mpAutoWeekGifts || ctx.farm.mpAutoJzzPotion))) {
+      const wg = await runMagicPoolFullExtras(ctx);
+      actions += Math.max(1, wg.actions);
+      if (wg.authExpired) authExpired = true;
+      notes.push(`完整版增量:${wg.summary}`);
+    }
     if (action === 'pasture_battle_clear') {
       const pb = await runPastureBattleRound(ctx, { forceClearAll: true });
       actions += Math.max(1, pb.actions);
@@ -1109,7 +1125,10 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWo
         ctx.farm.mpAutoArena ||
         ctx.farm.mpAutoTrialTower ||
         ctx.farm.mpAutoDailyModules ||
-        ctx.farm.mpAutoFamilyBattles,
+        ctx.farm.mpAutoFamilyBattles ||
+        ctx.farm.mpTsmjEnable ||
+        ctx.farm.mpAutoWeekGifts ||
+        ctx.farm.mpAutoJzzPotion,
       module: 'magic_ext',
     },
     { enabled: ctx.farm.lingbaoAutoEnable, module: 'lingbao' },
@@ -1170,7 +1189,7 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWo
     const domain = job.module === 'ranch_family' || job.module === 'ranch_ext' || job.module === 'dreamland' || job.module === 'sprite_ext' ? 'ranch' : 'farm';
     if (!job.enabled || !canWork(domain)) continue;
     try {
-      const res = await executeNativeModuleAction(job.module, 'run', ctx);
+      const res = await withAutomaticWork((requestDomain) => canWork(domain) && canWork(requestDomain), () => executeNativeModuleAction(job.module, 'run', ctx));
       if (res.authExpired) return false;
     } catch (error) {
       if (!(error instanceof AutomaticWorkSuspended)) throw error;
