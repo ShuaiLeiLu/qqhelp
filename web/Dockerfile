@@ -1,27 +1,48 @@
-# ---- 前端构建 ----
-FROM node:24-alpine AS fe
-WORKDIR /f
+# ---- 前端开发（Vite HMR 热重载）----
+FROM node:24-alpine AS dev-frontend
+WORKDIR /app
 COPY frontend/package.json ./
 RUN npm install --no-audit --no-fund
 COPY frontend/ ./
-RUN npm run build
+ENV PORT=8080 \
+    CHOKIDAR_USEPOLLING=true \
+    CHOKIDAR_INTERVAL=300
+EXPOSE 8080
+CMD ["npm", "run", "dev"]
 
-# ---- 后端构建 ----
-FROM node:24-alpine AS be
+# ---- 后端开发（tsx watch 热重启）----
+FROM node:24-alpine AS dev-backend
 WORKDIR /app
 COPY backend/package.json ./
 RUN npm install --no-audit --no-fund
 COPY backend/ ./
+ENV QQHELPER_DATA=/data \
+    QQHELPER_XML=/xml \
+    PORT=8080 \
+    NO_PROXY=* \
+    CHOKIDAR_USEPOLLING=true \
+    CHOKIDAR_INTERVAL=300
+VOLUME /data
+EXPOSE 8080
+CMD ["npx", "tsx", "watch", "--clear-screen=false", "src/server.ts"]
+
+# ---- 前端构建（生产）----
+FROM dev-frontend AS fe
+RUN npm run build
+
+# ---- 后端构建（生产）----
+FROM dev-backend AS be
 RUN npx tsc -p tsconfig.json
 
-# ---- 运行时 ----
-FROM node:24-alpine
+# ---- 运行时（生产）----
+FROM node:24-alpine AS prod
 WORKDIR /app
 COPY --from=be /app/dist ./dist
 COPY --from=be /app/node_modules ./node_modules
 COPY --from=be /app/package.json ./
-COPY --from=fe /f/dist /frontend/dist
+COPY --from=fe /app/dist /frontend/dist
 ENV QQHELPER_DATA=/data \
+    QQHELPER_XML=/xml \
     QQHELPER_FRONT=/frontend/dist \
     PORT=8080 \
     NO_PROXY=*

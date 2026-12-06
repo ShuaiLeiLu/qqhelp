@@ -463,7 +463,8 @@ SpeedLoginList×2（登录账号）、FarmList（菜地：地块/作物/状态/�
 | MC 搜索/标题徽标 | ✅ | MCSearchEdt 语义搜索框；document.title = 状态文案 · qq（托盘语义网页化） |
 | 日志持久化 | ✅ | LogHub→db.logs + /log/history + 前端回灌（重启不丢） |
 | Git 快照 | ✅ | 初始提交 145d889（18.2 MiB；.gitignore 排除 _pylibs/_wheels/_tmp/_decomp/node_modules/dist/日志） |
-| 待开发 | ⏳ | ① 真账号 CGI 回包校准 + encrypt.js 签名参数；② 商店/背包/仓库接真数据；③ 文案状态机逐条核对；④ 托盘/通知、皮肤切换等桌面特性取舍 |
+| 品牌标识 | 🗑 已删 | 用户指令：删除"打赏助手"横幅（原 Image1）与侧栏关于块（V1.547/官方网站/仅供学习交流）—— 网页端不留品牌标识 |
+| 待开发 | ⏳ | ① 真账号 CGI 回包校准 + encrypt.js 签名参数；② 商店/背包/仓库接真数据；③ 文案状态机逐条核对；④ 托盘/通知等桌面特性取舍 |
 
 **部署卫生备忘**：宿主 8080 曾被 docker compose 容器占用（旧镜像）导致"路由像是没生效"；重启后端用 cmdline 匹配 `dist/server.js` 杀进程（`Get-Process node` 会误杀 REA MCP server）。
 

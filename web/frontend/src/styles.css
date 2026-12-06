@@ -26,7 +26,6 @@ body { margin: 0; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; fon
 .toolbar { display: flex; gap: 6px; align-items: center; padding: 4px; background: #f4f4f4; border: 1px solid #ddd; }
 .toolbar button { padding: 8px 14px; cursor: pointer; }
 .toolbar .startstop { background: #a3be8c; }
-.banner { margin-left: auto; font-size: 20px; font-weight: bold; color: #444; padding: 0 12px; }
 .tabs, .subtabs { display: flex; gap: 4px; margin: 6px 0; }
 .tabs button, .subtabs button { padding: 4px 12px; cursor: pointer; }
 .tabs button.on, .subtabs button.on { background: #5e81ac; color: #fff; }
@@ -76,5 +75,3 @@ body.dark input, body.dark select { background: #2e3440; color: #d8dee9; border:
 body.dark .msg { color: #bf616a; }
 body.dark .dim { color: #616e88; }
 .bosscr { display: flex; align-items: center; justify-content: center; min-height: 60vh; color: #888; font-size: 15px; }
-.about { margin-top: 12px; font-size: 10px; color: #8895aa; line-height: 1.6; }
-.about a { color: #a3be8c; }
