@@ -19,6 +19,19 @@ const jput = async (p, body) => (await fetch(BASE + p, {
 console.log('smoke against', BASE);
 const health = await jget('/api/health');
 ok('health', health.ok === true, JSON.stringify(health));
+const shark = await jget('/api/shark');
+ok('shark catalog', shark.domains?.length === 2 && shark.plugins?.length === 25, JSON.stringify(shark.stats ?? {}));
+ok('shark domains 农场/牧场', shark.domains?.[0]?.label === '农场' && shark.domains?.[1]?.label === '牧场', '');
+ok('shark farm/ranch split', (shark.stats?.farm?.plugins ?? 0) > 0 && (shark.stats?.ranch?.plugins ?? 0) > 0, JSON.stringify(shark.stats ?? {}));
+const sharkRanch = await jget('/api/shark/domain/ranch');
+ok('shark domain ranch', sharkRanch.domain === 'ranch' && sharkRanch.plugins?.every((p) => p.domain === 'ranch'), '');
+const canonMerged = shark.plugins?.some((p) => p.modules?.some((m) => m.features?.some((f) => f.merged?.length > 0)));
+ok('shark dedup merged markers', canonMerged === true, '');
+const sharkJson = JSON.stringify(shark);
+ok('shark no third-party external domains', !/vicp\.fun|shark5\.cn/i.test(sharkJson), '');
+const cov = await jget('/api/rea/coverage');
+ok('rea coverage 362 actions', cov.qqhelper?.actions?.ncCount === 267 && cov.qqhelper?.actions?.mcCount === 95 && cov.qqhelper?.actions?.total === 362, JSON.stringify(cov.qqhelper?.actions ?? {}));
+ok('rea coverage 25 shark plugins', cov.shark?.plugins === 25 && (cov.shark?.farm?.keys ?? 0) + (cov.shark?.ranch?.keys ?? 0) > 2000, JSON.stringify(cov.shark ?? {}));
 const accounts = await jget('/api/accounts');
 ok('accounts list', Array.isArray(accounts), JSON.stringify(accounts).slice(0, 80));
 const id = accounts[0]?.id;
@@ -38,11 +51,23 @@ if (id != null) {
   const sys2 = await jpost(`/api/accounts/${id}/system`, { action: 'monitor', on: true });
   ok('system monitor', sys2.ok === true && sys2.status.state === 'monitoring', JSON.stringify(sys2).slice(0, 90));
   await jpost(`/api/accounts/${id}/system`, { action: 'monitor', on: false });   // 复原（不留监控态）
-  const st = await jput(`/api/accounts/${id}/options`, { farm: { refreshMyFarmMinutes: 45 } });
-  ok('options save', st.options.farm.refreshMyFarmMinutes === 45, '');
-  await jput(`/api/accounts/${id}/options`, { farm: { refreshMyFarmMinutes: 30 } });
-  const upd = await jget('/api/update-check');
-  ok('update-check shape', typeof upd.current === 'string' && 'remote' in upd, '');
+  const prevFarmMin = det.options.farm.refreshMyFarmMinutes;
+  const prevGlobal = { ...det.options.global };
+  const st = await jput(`/api/accounts/${id}/options`, { farm: { refreshMyFarmMinutes: 45 }, global: { enablePacing: true, bossKey: 'Ctrl+Alt+H', autoShutdownSeconds: 60 } });
+  ok('options save + global 1:1 fields', st.options.farm.refreshMyFarmMinutes === 45 && st.options.global.enablePacing === true && st.options.global.bossKey === 'Ctrl+Alt+H' && st.options.global.autoShutdownSeconds === 60, '');
+  await jput(`/api/accounts/${id}/options`, { farm: { refreshMyFarmMinutes: prevFarmMin }, global: prevGlobal });
+  const shCfg = await jget(`/api/accounts/${id}/shark`);
+  const firstPlugin = shark.plugins?.[0];
+  ok('account shark config 25 plugins', shCfg.config && Object.keys(shCfg.config).length === 25, '');
+  if (firstPlugin?.id) {
+    const shPut = await jput(`/api/accounts/${id}/shark/${encodeURIComponent(firstPlugin.id)}`, { enabled: true });
+    ok('account shark save enabled', shPut.ok === true && shPut.state?.enabled === true, '');
+    await jput(`/api/accounts/${id}/shark/${encodeURIComponent(firstPlugin.id)}`, { enabled: false });
+    const shRun = await jpost(`/api/accounts/${id}/shark/${encodeURIComponent(firstPlugin.id)}/run`, {});
+    ok('account shark run endpoint', Boolean(shRun.result && shRun.result.pluginId === firstPlugin.id), JSON.stringify(shRun.result ?? {}));
+  }
+  const actRes = await jpost(`/api/accounts/${id}/action`, { label: '翻地', channel: 'farm', targetId: 0 });
+  ok('popup action endpoint', actRes.ok === true, JSON.stringify(actRes).slice(0, 80));
   const log = await jget(`/api/accounts/${id}/log?after=0`);
   ok('log endpoint', Array.isArray(log.lines), '');
 } else {

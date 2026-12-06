@@ -1,20 +1,18 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api, type Account, type Options, type Status } from './api';
-import { BagView } from './components/BagView';
 import { ConsoleDrawer } from './components/ConsoleDrawer';
 import { FriendsView } from './components/FriendsView';
-import { IconEyeOff } from './components/Icons';
 import { LoginView } from './components/LoginView';
 import { MainWorkspace } from './components/MainWorkspace';
 import { SettingsView } from './components/SettingsView';
-import { ShopView } from './components/ShopView';
-import { Sidebar, type NavView, type UpdateInfo } from './components/Sidebar';
-import { StorageView } from './components/StorageView';
-import { Titlebar } from './components/Titlebar';
+import { SharkView } from './components/SharkView';
+import { Sidebar, type NavView } from './components/Sidebar';
+import { System20View } from './components/System20View';
+import { Titlebar, type MainTab } from './components/Titlebar';
 
 function parseHashView(): NavView | null {
   const h = window.location.hash.replace(/^#/, '');
-  if (h === 'friends' || h === 'shop' || h === 'bag' || h === 'storage' || h === 'opts' || h === 'main') {
+  if (h === 'friends' || h === 'opts' || h === 'main' || h === 'shark') {
     return h;
   }
   return null;
@@ -25,10 +23,11 @@ export default function App() {
   const [sel, setSel] = useState<number | null>(null);
   const [detail, setDetail] = useState<{ account: Account; options: Options; status: Status } | null>(null);
   const [view, setView] = useState<NavView>(() => parseHashView() ?? 'main');
-  const [mainTab, setMainTab] = useState<'NC' | 'MC'>('NC');
-  const [upd, setUpd] = useState<UpdateInfo | null>(null);
-  const [boss, setBoss] = useState(false);
+  const [mainTab, setMainTab] = useState<MainTab>('NC');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [prefillQq, setPrefillQq] = useState('');
+  const [loginNotice, setLoginNotice] = useState('');
+  const [bossHidden, setBossHidden] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem('qqhelper-skin') === 'dark' || window.location.hash.includes('dark');
@@ -47,7 +46,7 @@ export default function App() {
     }
   }, [isDark]);
 
-  // 监听 URL hash 变化（兼容 #friends/#shop/#bag/#storage/#opts/#dark）
+  // 监听 URL hash 变化
   useEffect(() => {
     const onHash = () => {
       const hv = parseHashView();
@@ -58,42 +57,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
-  // 老板键（THotKeyForm）：匹配修饰键+键值 → 隐藏主内容
-  useEffect(() => {
-    const h = (e: KeyboardEvent) => {
-      const spec = String(detail?.options.global.bossKey ?? '').trim();
-      if (!spec) return;
-      const parts = spec
-        .toLowerCase()
-        .split('+')
-        .map((s) => s.trim())
-        .filter(Boolean);
-      if (!parts.length) return;
-      const key = parts[parts.length - 1];
-      const needCtrl = parts.includes('ctrl');
-      const needAlt = parts.includes('alt');
-      const needShift = parts.includes('shift');
-      if (key.length === 1 && e.key.toLowerCase() !== key) return;
-      if (needCtrl !== e.ctrlKey || needAlt !== e.altKey || needShift !== e.shiftKey) return;
-      if (['control', 'alt', 'shift', 'meta'].includes(key)) return;
-      e.preventDefault();
-      setBoss((b) => !b);
-    };
-    window.addEventListener('keydown', h);
-    return () => window.removeEventListener('keydown', h);
-  }, [detail]);
-
-  useEffect(() => {
-    void api.updateCheck().then(setUpd).catch(() => {
-      /* 更新服务器不可达 */
-    });
-  }, []);
-
+  // 仅当存在「已登录」的账号时才自动选中进入工作区；未登录时默认停留在登录页
   const refreshAccounts = useCallback(async () => {
     try {
       const list = await api.accounts();
       setAccounts(list);
-      setSel((prev) => (prev == null && list.length > 0 ? list[0].id : prev));
+      setSel((prev) => {
+        if (prev != null) {
+          const cur = list.find((a) => a.id === prev);
+          if (cur && cur.loggedIn) return prev;
+          return null;
+        }
+        const active = list.find((a) => a.loggedIn);
+        return active ? active.id : null;
+      });
     } catch {
       /* ignore */
     }
@@ -106,6 +83,13 @@ export default function App() {
     }
     try {
       const d = await api.account(sel);
+      if (!d.status.loggedIn) {
+        setDetail(null);
+        setSel(null);
+        setPrefillQq(d.account.qq);
+        setLoginNotice(`账号 ${d.account.qq} 登录会话已过期或未登录，请重新登录`);
+        return;
+      }
       setDetail(d);
     } catch {
       /* ignore */
@@ -114,6 +98,26 @@ export default function App() {
 
   useEffect(() => {
     void refreshAccounts();
+  }, [refreshAccounts]);
+
+  // 订阅后端单账号隔离事件（auth_expires / auth_success / state_change）
+  useEffect(() => {
+    return api.accountEvents((ev) => {
+      if (ev.type === 'auth_expires') {
+        void refreshAccounts();
+        setSel((cur) => {
+          if (cur === ev.accountId) {
+            setDetail(null);
+            setPrefillQq(ev.qq);
+            setLoginNotice(ev.reason || `账号 ${ev.qq} 授权已过期，请重新扫码授权`);
+            return null;
+          }
+          return cur;
+        });
+      } else if (ev.type === 'auth_success' || ev.type === 'state_change') {
+        void refreshAccounts();
+      }
+    });
   }, [refreshAccounts]);
 
   useEffect(() => {
@@ -129,75 +133,164 @@ export default function App() {
     return () => window.clearInterval(t);
   }, [sel, refreshDetail, refreshAccounts]);
 
+  const hasAccount = sel != null && detail != null && detail.status.loggedIn;
+  const st = hasAccount ? detail.status : null;
+
   // 标题栏状态徽标
   useEffect(() => {
-    document.title = detail
-      ? `${detail.status.stateText} · ${detail.account.qq || 'QQ农牧助手'}`
-      : 'QQ农牧助手 · 网页版';
-  }, [detail]);
+    document.title = st
+      ? `${st.stateText} · ${detail?.account.qq || 'QQ农牧助手'}`
+      : 'QQ农牧助手 · 请登录账号';
+  }, [st, detail]);
+
+  // 老板键快捷键监听（默认 Ctrl+Alt+H，按偏好设置 global.bossKey 生效）
+  useEffect(() => {
+    const combo = String(detail?.options?.global?.bossKey ?? '').trim().toLowerCase();
+    if (!combo) return;
+    const parts = combo.split('+').map((p) => p.trim()).filter(Boolean);
+    const needCtrl = parts.includes('ctrl') || parts.includes('control');
+    const needAlt = parts.includes('alt');
+    const needShift = parts.includes('shift');
+    const mainKey = parts.find((p) => !['ctrl', 'control', 'alt', 'shift'].includes(p)) ?? '';
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.ctrlKey === needCtrl &&
+        e.altKey === needAlt &&
+        e.shiftKey === needShift &&
+        mainKey &&
+        e.key.toLowerCase() === mainKey
+      ) {
+        e.preventDefault();
+        setBossHidden((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [detail?.options?.global?.bossKey]);
+
+  const handleSelectAccount = async (a: Account) => {
+    if (!a.loggedIn) {
+      setSel(null);
+      setDetail(null);
+      setPrefillQq(a.qq);
+      setLoginNotice(`账号 ${a.qq} 当前未登录，请输入密码或扫码完成登录`);
+      return;
+    }
+    setLoginNotice('');
+    setSel(a.id);
+  };
+
+  const handleResumeAccount = async (a: Account) => {
+    const r = await api.resume(a.id);
+    if (r.ok === false || !r.status.loggedIn) {
+      setPrefillQq(a.qq);
+      setLoginNotice(r.message ?? `账号 ${a.qq} 尚未登录或会话已过期，请重新登录`);
+      setSel(null);
+      setDetail(null);
+      await refreshAccounts();
+      return;
+    }
+    setLoginNotice('');
+    await refreshAccounts();
+    setSel(a.id);
+    setView('main');
+  };
+
+  const handleDeleteAccount = async (a: Account) => {
+    if (!window.confirm(`确定要移除账号记录「${a.nickname || a.qq}」吗？`)) return;
+    await api.deleteAccount(a.id);
+    if (sel === a.id) {
+      setSel(null);
+      setDetail(null);
+    }
+    await refreshAccounts();
+  };
+
+  const handleLogout = async () => {
+    if (sel == null) return;
+    await api.logout(sel);
+    setSel(null);
+    setDetail(null);
+    setLoginNotice('已退出当前账号，后台任务已停止');
+    await refreshAccounts();
+  };
 
   const handleToggleWork = async () => {
-    if (sel == null || !detail) return;
-    if (detail.status.state === 'working') {
+    if (sel == null || !st) return;
+    if (st.state === 'working') {
       await api.stop(sel);
     } else {
-      await api.start(sel);
+      const r = await api.start(sel);
+      if (r.ok === false && r.message) {
+        setLoginNotice(r.message);
+      }
     }
     await Promise.all([refreshDetail(), refreshAccounts()]);
   };
 
-  const handleResume = async () => {
-    if (sel == null) return;
-    await api.resume(sel);
+  const handleResumeActive = async () => {
+    if (sel == null || !detail) return;
+    const r = await api.resume(sel);
+    if (r.ok === false || !r.status.loggedIn) {
+      setPrefillQq(detail.account.qq);
+      setLoginNotice(r.message ?? '登录态已失效，请重新登录');
+      setSel(null);
+      setDetail(null);
+      await refreshAccounts();
+      return;
+    }
     await Promise.all([refreshDetail(), refreshAccounts()]);
   };
 
   const handleSystemAction = async (action: 'clearStats' | 'rest' | 'monitor') => {
-    if (sel == null) return;
+    if (sel == null || !hasAccount) return;
     await api.system(sel, action, action === 'rest' ? 300 : undefined);
     await Promise.all([refreshDetail(), refreshAccounts()]);
   };
 
-  const handleToggleFullscreen = () => {
-    if (!document.fullscreenElement) {
-      void document.documentElement.requestFullscreen?.().catch(() => {});
-    } else {
-      void document.exitFullscreen?.().catch(() => {});
-    }
-  };
-
-  const hasAccount = sel != null && detail != null;
-  const st = detail?.status ?? null;
+  if (bossHidden) {
+    const combo = String(detail?.options?.global?.bossKey ?? 'Ctrl+Alt+H');
+    return (
+      <div
+        style={{
+          height: '100vh',
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: 12,
+          background: 'var(--bg-canvas)',
+          color: 'var(--text-tertiary)',
+        }}
+      >
+        <div style={{ fontSize: 14 }}>工作区已通过老板键隐藏（后台托管仍在运行）</div>
+        <button type="button" className="mac-btn mac-btn--sm" onClick={() => setBossHidden(false)}>
+          恢复窗口（{combo}）
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="mac-shell">
       <Sidebar
         accounts={accounts}
         selectedId={sel}
+        hasLoggedInActive={hasAccount}
         currentView={view}
-        isDark={isDark}
         isMonitoring={st?.state === 'monitoring'}
         mobileOpen={mobileOpen}
-        upd={upd}
         onCloseMobile={() => setMobileOpen(false)}
-        onSelectAccount={(id) => {
-          setSel(id);
-          setBoss(false);
-        }}
+        onSelectAccount={(a) => void handleSelectAccount(a)}
         onAddAccount={() => {
           setSel(null);
           setDetail(null);
-          setBoss(false);
+          setPrefillQq('');
+          setLoginNotice('');
         }}
-        onSelectView={(v) => {
-          setView(v);
-          setBoss(false);
-        }}
-        onToggleTheme={() => setIsDark((d) => !d)}
-        onToggleBoss={() => setBoss((b) => !b)}
+        onSelectView={setView}
         onSystemAction={(a) => void handleSystemAction(a)}
-        onRestart={() => window.location.reload()}
-        onToggleFullscreen={handleToggleFullscreen}
+        onLogout={() => void handleLogout()}
       />
 
       <div className="mac-main-pane">
@@ -210,52 +303,49 @@ export default function App() {
           onChangeMainTab={setMainTab}
           onOpenMobileMenu={() => setMobileOpen(true)}
           onToggleWork={() => void handleToggleWork()}
-          onResume={() => void handleResume()}
+          onResume={() => void handleResumeActive()}
           onToggleTheme={() => setIsDark((d) => !d)}
         />
 
         <main className="mac-stage">
-          {boss ? (
-            <div className="mac-boss-screen">
-              <div className="mac-boss-icon">
-                <IconEyeOff size={24} />
-              </div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)' }}>
-                老板键模式已开启
-              </div>
-              <div style={{ fontSize: 13, maxWidth: 340 }}>
-                主内容已临时隐藏，后台任务仍在正常运行。再次按下老板键或点击下方按钮即可恢复显示。
-              </div>
-              <button
-                type="button"
-                className="mac-btn mac-btn--primary"
-                onClick={() => setBoss(false)}
-              >
-                恢复主界面
-              </button>
-            </div>
+          {view === 'shark' ? (
+            <SharkView accountId={sel} />
           ) : !hasAccount ? (
             <LoginView
               accounts={accounts}
-              onResume={(a) => {
-                void api.resume(a.id).then(() => {
-                  void refreshAccounts();
-                  setSel(a.id);
+              prefillQq={prefillQq}
+              externalNotice={loginNotice}
+              onResume={(a) => void handleResumeAccount(a)}
+              onDeleteAccount={(a) => void handleDeleteAccount(a)}
+              onDone={(acc) => {
+                setLoginNotice('');
+                void refreshAccounts().then(() => {
+                  setSel(acc.id);
                   setView('main');
                 });
-              }}
-              onDone={(acc) => {
-                void refreshAccounts();
-                setSel(acc.id);
-                setView('main');
               }}
             />
           ) : (
             <>
-              {view === 'main' && <MainWorkspace id={sel} status={detail.status} tab={mainTab} />}
-              {view === 'shop' && <ShopView id={sel} />}
-              {view === 'bag' && <BagView id={sel} />}
-              {view === 'storage' && <StorageView id={sel} />}
+              {view === 'main' && mainTab !== 'SYS20' && (
+                <MainWorkspace
+                  id={sel}
+                  status={detail.status}
+                  tab={mainTab}
+                  options={detail.options}
+                  onSavedOptions={(o) => setDetail((d) => (d ? { ...d, options: o } : d))}
+                  onStatusUpdate={(s) => setDetail((d) => (d ? { ...d, status: s } : d))}
+                />
+              )}
+              {view === 'main' && mainTab === 'SYS20' && (
+                <System20View
+                  id={sel}
+                  status={detail.status}
+                  options={detail.options}
+                  onSavedOptions={(o) => setDetail((d) => (d ? { ...d, options: o } : d))}
+                  onStatusUpdate={(s) => setDetail((d) => (d ? { ...d, status: s } : d))}
+                />
+              )}
               {view === 'friends' && <FriendsView id={sel} />}
               {view === 'opts' && (
                 <SettingsView
@@ -269,7 +359,7 @@ export default function App() {
           )}
         </main>
 
-        {/* 底部原生 macOS 状态栏 */}
+        {/* 底部状态栏 */}
         <footer className="mac-statusbar">
           <div className="mac-statusbar-group">
             {st ? (
@@ -300,24 +390,18 @@ export default function App() {
                 <span className="mac-statusbar-item tabular mac-hide-xs">
                   操作次数：{st.opCount}
                 </span>
-                {st.shutdownIn != null && (
-                  <>
-                    <span className="mac-statusbar-sep" />
-                    <span className="mac-statusbar-item tabular" style={{ color: 'var(--red-text)' }}>
-                      距离自动关机还剩 {st.shutdownIn} 秒
-                    </span>
-                  </>
-                )}
               </>
             ) : (
-              <span className="mac-statusbar-item">就绪 · 请选择或登录 QQ 账号</span>
+              <span className="mac-statusbar-item">未登录 · 请先登录 QQ 账号后再开始托管</span>
             )}
           </div>
-          <div className="mac-statusbar-group">
-            <span className="mac-statusbar-item tabular">
-              {st ? `服务器 ${new Date(st.serverTime).toLocaleTimeString('zh-CN')}` : 'QQ农牧助手 V1.547'}
-            </span>
-          </div>
+          {st && (
+            <div className="mac-statusbar-group">
+              <span className="mac-statusbar-item tabular">
+                服务器 {new Date(st.serverTime).toLocaleTimeString('zh-CN')}
+              </span>
+            </div>
+          )}
         </footer>
       </div>
     </div>

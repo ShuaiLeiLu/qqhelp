@@ -1,0 +1,1388 @@
+/**
+ * 1:1 完整复刻 QQHelper_1547.exe 原版设置结构（来自 _unpacked/rsrc.bin 二进制 DFM 解析）：
+ *   - TNCOptionForm（农场设置）：11 个一级页签 + 基本设置下 7 个二级页签 + 250+ 项设置
+ *   - TMCOptionForm（牧场设置）：7 个一级页签 + 90+ 项设置
+ *   - 一键设置预设（默认 / 秒偷 / 安全）
+ */
+
+export type FieldKind =
+  | 'switch'
+  | 'switch_num'
+  | 'switch_range'
+  | 'switch_select'
+  | 'switch_text'
+  | 'select'
+  | 'number'
+  | 'chips';
+
+export interface SettingField {
+  kind: FieldKind;
+  key: string;
+  label: string;
+  desc?: string;
+  numKey?: string;
+  numKey2?: string;
+  selectKey?: string;
+  textKey?: string;
+  prefix?: string;
+  unit?: string;
+  unit2?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  options?: Array<{ value: string; label: string }>;
+  chipItems?: string[];
+  accentGreen?: boolean;
+}
+
+export interface SettingGroup {
+  id: string;
+  title: string;
+  fields: SettingField[];
+}
+
+export interface SettingSubTab {
+  id: string;
+  label: string;
+  groups: SettingGroup[];
+}
+
+export interface SettingTab {
+  id: string;
+  label: string;
+  subTabs?: SettingSubTab[];
+  groups?: SettingGroup[];
+}
+
+const opt = (arr: string[]) => arr.map((v) => ({ value: v, label: v }));
+
+export const FAMILY_XIANBI_ITEMS = [
+  '黑魔晶', '科技点', '星星石', '朱雀1阶', '速度种子', '深海蓝晶石', '深海绿晶石', '深海黄晶石',
+  '青龙1阶', '白虎1阶', '玄武1阶', '精良战士戒指', '精良战士饰品', '精良狂战斧', '精良狂战盔甲',
+  '精良狂战戒指', '精良战士盔甲', '精良战士长剑', '史诗战士戒指', '史诗狂战刃甲', '高级暴击碎片',
+  '高级格挡碎片', '史诗战士饰品', '史诗狂战斧', '史诗狂战戒指', '史诗狂战饰品', '高级闪避碎片',
+  '高级吸血碎片', '特级暴击碎片', '特级闪避碎片', '史诗战士护甲', '特级吸血碎片', '特级强力碎片',
+  '特级格挡碎片', '高级强力碎片', '精良狂战饰品', '史诗战士长剑', '炫彩魔瓶', '三色精华',
+  '特级体力种子', '特级经验种子', '天命种子', '普通忘尘丹', '高级忘尘丹', '特级忘尘丹',
+];
+
+export const QT_EXCHANGE_ITEMS = [
+  '初级零件', '中级零件', '高级零件', '超级零件', '抵御碎片', '加速碎片', '探索碎片', '节能碎片',
+  '白色营养液', '黄色营养液', '红色营养液', '红晶石', '蓝晶石', '绿晶石', '黄晶石', '掠夺碎片',
+  '三色精华', '七彩精华', '改装晶块',
+];
+
+export const MP_EXCHANGE_ITEMS = [
+  '暴击碎片', '闪避碎片', '吸血碎片', '防御碎片', '高级暴击碎片', '高级闪避碎片', '高级吸血碎片',
+  '高级防御碎片', '白色营养液', '黄色营养液', '红色营养液', '中级体力果', '高级体力果', '中级经验果',
+  '高级经验果', '中级洗练果', '七彩精华', '三色精华', '星星石', '普通忘尘丹', '高级忘尘丹',
+  '特级忘尘丹', '精良战士护甲', '精良战士长剑', '精良战士戒指', '精良战士饰品',
+];
+
+const PLANT_STRATEGIES = opt([
+  '背包内最赚钱种子', '列表打钩种子', '订单缺少果实种子', '加工坊秘方果实',
+  '最赚点券', '最赚金币', '最高经验', '点亮图鉴', '急速点亮(收获一季挖掉)', '点亮3星图鉴', '节气种子',
+]);
+
+const PLANT_FALLBACKS = opt([
+  '订单缺少果实种子', '加工坊秘方果实', '最赚点券', '最赚金币', '最高经验',
+]);
+
+const SYSTEM_GROUP: SettingGroup = {
+  id: 'sys',
+  title: '防封 / 休息 / 定时控制（System）',
+  fields: [
+    {
+      kind: 'switch_num',
+      key: 'scanFriendRest',
+      numKey: 'scanFriendEvery',
+      label: '翻阅好友定时休息',
+      desc: '每翻阅指定数量好友后自动停顿休息，防止请求过快',
+      prefix: '每翻阅',
+      unit: '人',
+      min: 5,
+      max: 500,
+      accentGreen: true,
+    },
+    {
+      kind: 'switch_range',
+      key: 'scanFriendRest',
+      numKey: 'scanFriendRestLow',
+      numKey2: 'scanFriendRestHigh',
+      label: '翻阅休息随机时长',
+      unit: '秒',
+      min: 1,
+      max: 600,
+    },
+    {
+      kind: 'switch_range',
+      key: 'scanFriendRest',
+      numKey: 'scanFriendDelayLow',
+      numKey2: 'scanFriendDelayHigh',
+      label: '扫描好友间隔延时',
+      unit: '毫秒',
+      min: 50,
+      max: 10000,
+    },
+    {
+      kind: 'switch_num',
+      key: 'checkServerTime',
+      numKey: 'checkServerTimeMinutes',
+      label: '自动校对服务器时间',
+      prefix: '间隔',
+      unit: '分钟',
+      min: 10,
+      max: 1440,
+      accentGreen: true,
+    },
+    {
+      kind: 'switch_range',
+      key: 'restDelay',
+      numKey: 'workMinutes',
+      numKey2: 'restDelayMinutes',
+      label: '循环工作与自动休息（工作 / 休息）',
+      desc: '每连续工作左值分钟后，自动休息右值分钟',
+      unit: '分钟',
+      min: 5,
+      max: 1440,
+      accentGreen: true,
+    },
+    {
+      kind: 'switch_num',
+      key: 'workUntil',
+      numKey: 'workUntilMinutes',
+      label: '累计工作定时停止',
+      prefix: '工作',
+      unit: '分钟后执行动作',
+      min: 10,
+      max: 10000,
+    },
+    {
+      kind: 'select',
+      key: 'workUntilAction',
+      label: '定时到达动作',
+      options: opt(['退出程序', '关闭电脑']),
+    },
+    { kind: 'switch', key: 'onlyOneTime', label: '定时停止仅本次有效' },
+    { kind: 'switch', key: 'closeIsMin', label: '关闭时最小化' },
+  ],
+};
+
+/** 1:1 农场设置（不含 2.0 系统；许愿树/蜂巢/订单/加工坊/精华/小摊/魔法池/深海探险统一归入 FARM_20_SETTINGS_TABS） */
+export const FARM_SETTINGS_TABS: SettingTab[] = [
+  {
+    id: 'Base',
+    label: '基本设置',
+    subTabs: [
+      {
+        id: 'MyFarmPage',
+        label: '我的农场',
+        groups: [
+          {
+            id: 'GroupBox_Farm',
+            title: '普通农地',
+            fields: [
+              {
+                kind: 'switch_num',
+                key: 'refreshMyFarm',
+                numKey: 'refreshMyFarmMinutes',
+                label: '定时刷新我的农场（防掉线）',
+                prefix: '每',
+                unit: '分钟',
+                min: 15,
+                max: 120,
+                accentGreen: true,
+              },
+              { kind: 'switch', key: 'myHelp', label: '自动除草、除虫、浇水', accentGreen: true },
+              {
+                kind: 'select',
+                key: 'fertilizeRule',
+                label: '施肥规则',
+                options: [
+                  { value: 'none', label: '不施肥' },
+                  { value: 'beforeHarvest', label: '收获前施肥' },
+                  { value: 'everyStage', label: '每阶段施肥' },
+                  { value: 'normal', label: '普通化肥' },
+                  { value: 'high', label: '高级化肥' },
+                  { value: 'speed', label: '高速化肥' },
+                  { value: 'super', label: '飞速化肥' },
+                ],
+              },
+              {
+                kind: 'switch_select',
+                key: 'fertilizeFirst',
+                selectKey: 'firstToolPriority',
+                label: '优先施肥（指定化肥种类）',
+                options: opt(['普通化肥', '高速化肥', '极速化肥', '有机化肥', '飞速化肥']),
+              },
+              {
+                kind: 'select',
+                key: 'fishFoodRule',
+                label: '鱼食规则',
+                options: [
+                  { value: 'none', label: '不喂食' },
+                  { value: 'beforeHarvest', label: '收获前喂食' },
+                  { value: 'everyStage', label: '每阶段喂食' },
+                  { value: 'normal', label: '普通鱼食' },
+                  { value: 'high', label: '高级鱼食' },
+                ],
+              },
+              { kind: 'switch', key: 'useDqTool', label: '使用点券肥' },
+              { kind: 'switch', key: 'useDqFish', label: '使用点券鱼食' },
+              { kind: 'switch', key: 'autoFreshExpOnly', label: '挖地后刷经验（刷完按设置播种）', accentGreen: true },
+              { kind: 'switch', key: 'autoFreshExp', label: '每天自动刷经验（最后一块地只种牧草）', accentGreen: true },
+              {
+                kind: 'switch_num',
+                key: 'noHarvest',
+                numKey: 'noHarvestMinutes',
+                label: '延迟收获（适合小号）',
+                prefix: '延迟',
+                unit: '分钟',
+                min: 1,
+                max: 2880,
+              },
+              { kind: 'switch', key: 'openLand', label: '自动扩地（普通土地）', accentGreen: true },
+              {
+                kind: 'number',
+                key: 'autoUpgradeLevel',
+                label: '土地自动升级目标等级上限（0 表示不限）',
+                unit: '级',
+                min: 0,
+                max: 99,
+              },
+              { kind: 'switch', key: 'openRedLand', label: '自动升红土地' },
+              { kind: 'switch', key: 'openBlackLand', label: '自动升黑土地' },
+              { kind: 'switch', key: 'openGlodLand', label: '自动升金土地' },
+              { kind: 'switch', key: 'openPurpleLand', label: '自动升紫晶地' },
+              { kind: 'switch', key: 'openBlueLand', label: '自动升蓝晶地' },
+              { kind: 'switch', key: 'openBlackGoldLand', label: '自动升黑晶地' },
+              { kind: 'switch', key: 'openViPLand', label: '自动升 VIP 土地' },
+            ],
+          },
+          {
+            id: 'GroupBox_Other',
+            title: '杂项',
+            fields: [
+              {
+                kind: 'switch_num',
+                key: 'autoBuy25Tool',
+                numKey: 'autoBuy25ToolLow',
+                label: '【高速肥】不足时用点券买【高速肥礼包】',
+                prefix: '少于',
+                unit: '个',
+                min: 0,
+                max: 99999,
+              },
+              {
+                kind: 'switch_num',
+                key: 'autoBuy25FishTool',
+                numKey: 'autoBuy25FishToolLow',
+                label: '【高级鱼食】不足时用点券买【高级鱼食礼包】',
+                prefix: '少于',
+                unit: '个',
+                min: 0,
+                max: 99999,
+              },
+              { kind: 'switch', key: 'autoYearTool', label: '【年黄钻|VIP】领满【普通肥】', accentGreen: true },
+              { kind: 'switch', key: 'closeLoginSign', label: '关闭自动签到' },
+              {
+                kind: 'switch_num',
+                key: 'autoExchangeDq',
+                numKey: 'autoExchangeDqLow',
+                label: '点券不足时自动兑换',
+                prefix: '点券＜',
+                unit: '千万',
+                min: 0,
+                max: 9999,
+              },
+              {
+                kind: 'select',
+                key: 'autoExchangeDqTarget',
+                label: '点券不足兑换目标',
+                options: opt(['点券', '金币转点券', '金钻转点券']),
+              },
+              { kind: 'switch', key: 'noFullBag', label: '不开福袋' },
+              { kind: 'switch', key: 'beikeExchangeYouji', label: '贝壳自动兑换有机肥', accentGreen: true },
+            ],
+          },
+          {
+            id: 'GroupBox_TimeFarm',
+            title: '时光农地',
+            fields: [
+              { kind: 'switch', key: 'openTimeLand', label: '自动扩地（时光农地）' },
+              { kind: 'switch', key: 'autoFreshTimeExpOnly', label: '挖地后刷经验（刷完按设置播种）' },
+              { kind: 'switch', key: 'open1Land', label: '自动升 1 级土地' },
+              { kind: 'switch', key: 'open2Land', label: '自动升 2 级土地' },
+              { kind: 'switch', key: 'open3Land', label: '自动升 3 级土地' },
+              { kind: 'switch', key: 'open4Land', label: '自动升 4 级土地' },
+              { kind: 'switch', key: 'timeAutoTool', label: '节气种子最后阶段施肥' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'FriendFarmPage',
+        label: '好友农场',
+        groups: [
+          {
+            id: 'friend_farm_main',
+            title: '好友互动与偷取策略',
+            fields: [
+              { kind: 'switch', key: 'friendHelp', label: '自动除草、除虫、浇水', accentGreen: true },
+              {
+                kind: 'switch_num',
+                key: 'helpScan',
+                numKey: 'helpScanMinutes',
+                label: '刷新可偷 / 可帮忙小手列表',
+                prefix: '每',
+                unit: '分钟',
+                min: 5,
+                max: 360,
+                accentGreen: true,
+              },
+              {
+                kind: 'switch_range',
+                key: 'scroungeDelay',
+                numKey: 'scroungeDelayLow',
+                numKey2: 'scroungeDelayHigh',
+                label: '偷取随机延时区间',
+                unit: '毫秒',
+                min: 0,
+                max: 10000,
+                accentGreen: true,
+              },
+              {
+                kind: 'switch_num',
+                key: 'lowLevel',
+                numKey: 'lowLevelValue',
+                label: '不偷取低等级好友',
+                prefix: '低于',
+                unit: '级',
+                min: 0,
+                max: 999,
+              },
+              {
+                kind: 'switch_num',
+                key: 'noStealByValue',
+                numKey: 'noStealByValueMin',
+                label: '按作物价值阈值偷取（有狗也偷）',
+                prefix: '高于',
+                unit: '金币',
+                min: 0,
+                max: 9999999,
+              },
+              { kind: 'switch', key: 'isDog', label: '有狗粮不偷' },
+              { kind: 'switch', key: 'noScrounge', label: '不偷取果实' },
+              { kind: 'switch', key: 'noFish', label: '不偷取鱼' },
+              { kind: 'switch', key: 'onlyDqFish', label: '只偷点券鱼' },
+              { kind: 'switch', key: 'noRedLand', label: '不偷红土地' },
+              { kind: 'switch', key: 'alwaysGrass', label: '必须偷牧草' },
+              { kind: 'switch', key: 'always20', label: '必须偷 2.0 运输机和加工坊果实' },
+              { kind: 'switch', key: 'alwaysDq', label: '必须偷点券作物' },
+              { kind: 'switch', key: 'autoBad', label: '自动放杂草', accentGreen: true },
+              { kind: 'switch', key: 'noWish', label: '不帮祝福' },
+              { kind: 'switch', key: 'shangGong', label: '给仙皇小仙等上供' },
+              { kind: 'switch', key: 'onlyXianHuang', label: '仅上供仙皇' },
+              { kind: 'switch', key: 'onlyTuDiGong', label: '仅上供土地公' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'GroupBox_Family',
+        label: '家族',
+        groups: [
+          {
+            id: 'family_base',
+            title: '家族日常与管理',
+            fields: [
+              {
+                kind: 'switch_select',
+                key: 'jzExchange',
+                selectKey: 'jzExchangeItem',
+                label: '自动用贡献兑换',
+                options: opt(['红色营养液', '黄色营养液', '白色营养液', '红色&白色营养液', '黄色&白色营养液']),
+              },
+              { kind: 'switch', key: 'autoFamilySignJs', label: '自动签到', accentGreen: true },
+              { kind: 'switch', key: 'autoJoinFamily', label: '自动申请加入家族' },
+              { kind: 'switch', key: 'autoAcceptFamily', label: '族长/长老：自动审核农场 50 级以上家族申请' },
+              { kind: 'switch', key: 'autoOutFamily', label: '族长/长老：自动踢出连续三天 0 贡献成员' },
+            ],
+          },
+          {
+            id: 'family_shop',
+            title: '自动用仙币兑换（45 项可选）',
+            fields: [
+              { kind: 'chips', key: 'familyXianBiExchange', label: '勾选需要自动兑换的仙币道具', chipItems: FAMILY_XIANBI_ITEMS },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'Friends_Pages',
+        label: '好友增删',
+        groups: [
+          {
+            id: 'friends_mgr',
+            title: '好友清理与通过申请',
+            fields: [
+              {
+                kind: 'select',
+                key: 'autoDelFriendsActive',
+                label: '自动删除不活跃好友',
+                options: opt([
+                  '不删除任何好友',
+                  '删除12个月没收种菜好友',
+                  '删除6个月没收种菜好友',
+                  '删除3个月没收种菜好友',
+                  '删除1个月没收种菜好友',
+                ]),
+              },
+              { kind: 'switch', key: 'autoAcceptFriends', label: '自动通过加好友请求', accentGreen: true },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'HandBook_Pages',
+        label: '节气系统',
+        groups: [
+          {
+            id: 'hb_main',
+            title: '节气订单、商店与祝福',
+            fields: [
+              {
+                kind: 'select',
+                key: 'hbOrderKeep',
+                label: '保留订单类型',
+                options: opt(['点券和节气订单', '点券和金币订单', '金币和节气订单', '金币订单', '点券订单', '节气订单', '所有订单']),
+              },
+              { kind: 'switch', key: 'autoHbOrderCommit', label: '自动提交特殊订单', accentGreen: true },
+              { kind: 'switch', key: 'hbSpOrderMust', label: '必交符合条件特殊订单' },
+              { kind: 'switch', key: 'autoHbCommitLastDay', label: '当期最后一天自动提交所有订单', accentGreen: true },
+              { kind: 'switch', key: 'hbOrderExcept', label: '特殊订单未完也提交普通单' },
+              { kind: 'switch', key: 'hbOnlyWeekSeed', label: '只偷【周种子】', accentGreen: true },
+              { kind: 'switch', key: 'hbNoScroungeSeed', label: '不偷取节气种子' },
+              {
+                kind: 'switch_num',
+                key: 'hbOrderLastOne',
+                numKey: 'hbOrderLastOneMax',
+                label: '提交普通订单果实数量个位数限制',
+                prefix: '个位数≤',
+                unit: '个',
+                min: 0,
+                max: 9,
+              },
+              {
+                kind: 'switch_num',
+                key: 'hbOrderSunRadio',
+                numKey: 'hbOrderSunRadioMin',
+                label: '提交普通订单阳光系数限制',
+                prefix: '系数≥',
+                unit: '',
+                min: 1,
+                max: 100,
+              },
+              {
+                kind: 'switch_num',
+                key: 'hbWeekScoreLimit',
+                numKey: 'hbWeekScoreLimitMax',
+                label: '本周积分上限禁止提交所有订单',
+                prefix: '积分≥',
+                unit: '分',
+                min: 100,
+                max: 99999,
+              },
+              { kind: 'switch', key: 'hbFirstWeekScoreLimit', label: '第一周积分≥2500 禁止提交所有订单' },
+              {
+                kind: 'switch_num',
+                key: 'hbTodayOrderLimit',
+                numKey: 'hbTodayOrderLimitMax',
+                label: '今日提交订单上限（含特殊）',
+                prefix: '达到',
+                unit: '单后停止',
+                min: 1,
+                max: 100,
+              },
+              {
+                kind: 'switch_select',
+                key: 'hbAutoShopBuy',
+                selectKey: 'hbAutoShopBuyItem',
+                label: '阳光商店自动兑换',
+                options: opt(['节气点', '有机化肥', '黄金手套', '三色精华', '七色精华', '深海红晶石', '深海蓝晶石', '深海绿晶石', '深海黄晶石', '白色营养液', '红色营养液', '黄色营养液']),
+                accentGreen: true,
+              },
+              {
+                kind: 'switch_select',
+                key: 'hbWishSkill',
+                selectKey: 'hbWishSkillItem',
+                label: '节气祝福自动升级',
+                options: opt(['收获果实数量增加', '铲地获得种子概率', '铲地可能获得节气点数量', '铲地获得节气点概率', '成长速度', '收获经验']),
+                accentGreen: true,
+              },
+              { kind: 'switch', key: 'hbOnlyWedGift', label: '只在周三领取向日葵奖励', accentGreen: true },
+              {
+                kind: 'switch_select',
+                key: 'hbFirstSeed',
+                selectKey: 'hbFirstSeedIdx',
+                label: '优先播种指定序号节气种子',
+                options: opt(['1', '2', '3', '4']),
+                accentGreen: true,
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'TimeFarm_Pages',
+        label: '时光农场',
+        groups: [
+          {
+            id: 'tf_main',
+            title: '时光农场与情谊录',
+            fields: [
+              { kind: 'switch', key: 'autoTimeLimitedSeed', label: '每日处理限购时光种子（买、种、仅卖稻子）' },
+              { kind: 'switch', key: 'autoTimeFriend', label: '情谊录给 NPC 送礼' },
+              { kind: 'switch', key: 'timeOnlyInRoom', label: '仅给住店 NPC 送心愿', accentGreen: true },
+              { kind: 'switch', key: 'timeStopGift', label: '不做访客的 5 次赠礼' },
+              { kind: 'switch', key: 'timeOnlyTopLand', label: '时光种子只种最高级土地' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'FarmsPage',
+    label: '播种设置',
+    groups: [
+      {
+        id: 'NormalLandsTab',
+        title: '普通土地播种策略',
+        fields: [
+          { kind: 'switch', key: 'autoPlantSeed', label: '自动播种（普通土地）', accentGreen: true },
+          { kind: 'select', key: 'landPlantStrategy', label: '优先播种策略', options: PLANT_STRATEGIES },
+          { kind: 'select', key: 'landPlantFallback', label: '无符合时备选策略', options: PLANT_FALLBACKS },
+          { kind: 'switch', key: 'landSameToPre', label: '套用上一块地设置' },
+        ],
+      },
+      {
+        id: 'TimeLandsTab',
+        title: '时光土地播种策略',
+        fields: [
+          { kind: 'switch', key: 'autoPlantTimeSeed', label: '自动播种（时光土地）', accentGreen: true },
+          { kind: 'select', key: 'timeLandPlantStrategy', label: '优先播种策略', options: PLANT_STRATEGIES },
+          { kind: 'select', key: 'timeLandPlantFallback', label: '无符合时备选策略', options: PLANT_FALLBACKS },
+          { kind: 'switch', key: 'timeLandSameToPre', label: '套用上一块地设置' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'FishTab',
+    label: '鱼塘设置',
+    groups: [
+      {
+        id: 'fish_main',
+        title: '鱼苗放养与珍珠蚌',
+        fields: [
+          { kind: 'switch', key: 'autoBuyFish', label: '自动放养鱼苗', accentGreen: true },
+          { kind: 'switch', key: 'fishBagFirst', label: '背包优先放养', accentGreen: true },
+          { kind: 'select', key: 'fishStockMode', label: '放养选鱼策略', options: opt(['放养最赚点券', '放养最赚金币', '只下面打钩的鱼苗']) },
+          { kind: 'switch', key: 'mustDouble', label: '自动配对' },
+          { kind: 'switch', key: 'levelUpPool', label: '自动升级鱼塘' },
+          { kind: 'switch', key: 'noHarvestFish', label: '不收获【稀有】成鱼用于配对', accentGreen: true },
+          { kind: 'switch', key: 'autoMussels', label: '自动处理珍珠蚌', accentGreen: true },
+          {
+            kind: 'switch_select',
+            key: 'autoExchangeMussel',
+            selectKey: 'autoExchangeMusselItem',
+            label: '自动用珍珠兑换',
+            options: opt(['白色营养液', '黄色营养液', '升级所需稀有鱼碎片', '白色&黄色营养液', '白色&黄色营养液和升级所需稀有鱼碎片', '未三星鱼碎片']),
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'Sale',
+    label: '出售设置',
+    groups: [
+      {
+        id: 'sale_crops',
+        title: '果实自动出售',
+        fields: [
+          { kind: 'switch', key: 'saleOnlyIHave', label: '仅显示仓库有的', accentGreen: true },
+          {
+            kind: 'switch_num',
+            key: 'autoSaleCrops',
+            numKey: 'autoSaleCropsKeep',
+            label: '自动卖出并保留果实个数',
+            prefix: '保留',
+            unit: '个',
+            min: 0,
+            max: 999999,
+          },
+          { kind: 'switch', key: 'saleExceptMill', label: '不卖牧场能用到的作物', accentGreen: true },
+          { kind: 'switch', key: 'saleExceptShop', label: '不卖出 2.0 加工坊和订单的果实', accentGreen: true },
+        ],
+      },
+      {
+        id: 'sale_seeds',
+        title: '种子与成鱼自动出售',
+        fields: [
+          { kind: 'switch', key: 'saleOnlyIHaveSeeds', label: '仅显示背包有的', accentGreen: true },
+          {
+            kind: 'switch_num',
+            key: 'autoSaleSeeds',
+            numKey: 'autoSaleSeedsKeep',
+            label: '自动卖出并保留种子个数',
+            prefix: '保留',
+            unit: '个',
+            min: 0,
+            max: 999999,
+          },
+          { kind: 'switch', key: 'saleExceptMillSeeds', label: '不卖农场 2.0 加工坊能用到的种子', accentGreen: true },
+          { kind: 'switch', key: 'autoSaleFishes', label: '自动出售所有成鱼（上锁的无法卖出）' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'WhiteList',
+    label: '白名单',
+    groups: [
+      {
+        id: 'nc_white',
+        title: '白名单好友保护规则（名单可在左侧「好友名单」维护）',
+        fields: [
+          { kind: 'switch', key: 'ncWhiteNoScrounge', label: '白名单好友不偷', accentGreen: true },
+          { kind: 'switch', key: 'ncWhiteNoHelp', label: '白名单好友不除草、除虫和浇水', accentGreen: true },
+          { kind: 'switch', key: 'ncWhiteNoBad', label: '白名单好友不放杂草', accentGreen: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'System',
+    label: '系统设置',
+    groups: [SYSTEM_GROUP],
+  },
+];
+
+const BIRD_REWARDS = ['金钻', '金币', '经验', '精力', '点券', '奇遇币'];
+
+/** 1:1 原版 TMCOptionForm（牧场设置 · 7 个页签） */
+export const RANCH_SETTINGS_TABS: SettingTab[] = [
+  {
+    id: 'Base',
+    label: '基本设置',
+    groups: [
+      {
+        id: 'MyPasture',
+        title: '我的牧场',
+        fields: [
+          {
+            kind: 'switch_num',
+            key: 'refreshMyPasture',
+            numKey: 'refreshMyPastureMinutes',
+            label: '定时刷新我的牧场（防掉线）',
+            prefix: '每',
+            unit: '分钟',
+            min: 15,
+            max: 120,
+            accentGreen: true,
+          },
+          { kind: 'switch', key: 'myHelp', label: '自动打蚊子和收集便便', accentGreen: true },
+          { kind: 'switch', key: 'myPost', label: '赶动物生产', accentGreen: true },
+          { kind: 'switch', key: 'upWo', label: '自动升级窝' },
+          { kind: 'switch', key: 'upPe', label: '自动升级棚' },
+          {
+            kind: 'switch_num',
+            key: 'autoBuyFood',
+            numKey: 'autoBuyFoodLow',
+            label: '牧草低于阈值时自动加满',
+            prefix: '小于',
+            unit: '棵',
+            min: 10,
+            max: 6600,
+            step: 10,
+            accentGreen: true,
+          },
+          { kind: 'switch', key: 'autoBuy', label: '牧草不足花钱购买' },
+          { kind: 'switch', key: 'useTool', label: '可赶产前智能喂罐头立即赶产收获' },
+          { kind: 'switch', key: 'autoFreshExp', label: '每天自动刷经验（窝动物刷肉鸡）' },
+          { kind: 'switch', key: 'autoFreshExpOnly', label: '收获动物后刷经验（刷完按设置放养）' },
+          { kind: 'switch', key: 'closeLoginSign', label: '关闭自动签到' },
+          {
+            kind: 'switch_num',
+            key: 'noHarvest',
+            numKey: 'noHarvestMinutes',
+            label: '延迟收获副产品（适合小号）',
+            prefix: '延迟',
+            unit: '分钟',
+            min: 1,
+            max: 120,
+          },
+          { kind: 'switch', key: 'noMcFullBag', label: '不开福袋' },
+          { kind: 'switch', key: 'autoXunBao', label: '自动寻宝', accentGreen: true },
+        ],
+      },
+      {
+        id: 'FriendPasture',
+        title: '好友牧场',
+        fields: [
+          { kind: 'switch', key: 'friendHelp', label: '自动打蚊子和收集便便', accentGreen: true },
+          {
+            kind: 'switch_num',
+            key: 'helpScan',
+            numKey: 'helpScanMinutes',
+            label: '刷新可偷 / 可打蚊子小手列表',
+            prefix: '每',
+            unit: '分钟',
+            min: 5,
+            max: 360,
+            accentGreen: true,
+          },
+          {
+            kind: 'switch_range',
+            key: 'scroungeDelay',
+            numKey: 'scroungeDelayLow',
+            numKey2: 'scroungeDelayHigh',
+            label: '偷取随机延时区间',
+            unit: '毫秒',
+            min: 0,
+            max: 10000,
+            accentGreen: true,
+          },
+          {
+            kind: 'switch_num',
+            key: 'lowLevel',
+            numKey: 'lowLevelValue',
+            label: '不扫描低等级好友',
+            prefix: '低于',
+            unit: '级',
+            min: 0,
+            max: 999,
+          },
+          { kind: 'switch', key: 'isHunter', label: '有工资不偷' },
+          { kind: 'switch', key: 'friendPost', label: '赶动物生产', accentGreen: true },
+          { kind: 'switch', key: 'fullPost', label: '满经验也赶产', accentGreen: true },
+          { kind: 'switch', key: 'autoFeed', label: '赶产时好友牧草不足帮其添加' },
+          { kind: 'switch', key: 'noScrounge', label: '不偷取副产品' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'Animals',
+    label: '动物设置',
+    groups: [
+      {
+        id: 'HouseWo',
+        title: '窝动物放养策略',
+        fields: [
+          { kind: 'switch', key: 'woAutoStock', label: '自动放养窝动物', accentGreen: true },
+          {
+            kind: 'select',
+            key: 'woSelect',
+            label: '窝动物选种方式',
+            options: [
+              { value: 'bag', label: '只放养打钩的幼崽' },
+              { value: 'topLevel', label: '放养最高级动物' },
+              { value: 'topMoney', label: '放养最多金钱动物' },
+              { value: 'topExp', label: '放养最多经验动物' },
+              { value: 'bagFirst', label: '背包内幼崽（按等级高到低）' },
+            ],
+          },
+          { kind: 'switch', key: 'woBagFirst', label: '窝内优先放养背包幼崽', accentGreen: true },
+        ],
+      },
+      {
+        id: 'HousePe',
+        title: '棚动物放养策略',
+        fields: [
+          { kind: 'switch', key: 'peAutoStock', label: '自动放养棚动物', accentGreen: true },
+          {
+            kind: 'select',
+            key: 'peSelect',
+            label: '棚动物选种方式',
+            options: [
+              { value: 'bag', label: '只放养打钩的幼崽' },
+              { value: 'topLevel', label: '放养最高级动物' },
+              { value: 'topMoney', label: '放养最多金钱动物' },
+              { value: 'topExp', label: '放养最多经验动物' },
+              { value: 'bagFirst', label: '背包内幼崽（按等级高到低）' },
+            ],
+          },
+          { kind: 'switch', key: 'peBagFirst', label: '棚内优先放养背包幼崽', accentGreen: true },
+        ],
+      },
+      {
+        id: 'AnimalBooks',
+        title: '图鉴与金钻窝棚',
+        fields: [
+          { kind: 'switch', key: 'mcBookAnimal', label: '点亮图鉴' },
+          { kind: 'switch', key: 'lightAllAnimals', label: '点亮 3 星' },
+          { kind: 'switch', key: 'autoGoldAnimal', label: '自动放养金钻窝棚动物' },
+          { kind: 'switch', key: 'mchBookAnimal', label: '点亮金钻窝棚图鉴' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'Sale',
+    label: '出售设置',
+    groups: [
+      {
+        id: 'Product_Page',
+        title: '动物与副产品出售',
+        fields: [
+          { kind: 'switch', key: 'mcSaleOnlyIHave', label: '仅显示仓库有的', accentGreen: true },
+          {
+            kind: 'switch_num',
+            key: 'mcAutoSale',
+            numKey: 'mcAutoSaleKeep',
+            label: '自动卖出并保留动物或副产品数量',
+            prefix: '保留',
+            unit: '个',
+            min: 0,
+            max: 999999,
+          },
+        ],
+      },
+      {
+        id: 'Cub_Page',
+        title: '幼崽出售',
+        fields: [
+          { kind: 'switch', key: 'mcCubOnlyIHave', label: '仅显示背包有的', accentGreen: true },
+          {
+            kind: 'switch_num',
+            key: 'mcAutoCubSale',
+            numKey: 'mcAutoCubSaleKeep',
+            label: '自动卖出并保留幼崽数量',
+            prefix: '保留',
+            unit: '个',
+            min: 0,
+            max: 999999,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'WhiteList',
+    label: '白名单',
+    groups: [
+      {
+        id: 'mc_white',
+        title: '白名单好友保护规则（名单可在左侧「好友名单」维护）',
+        fields: [
+          { kind: 'switch', key: 'mcWhiteNoHelp', label: '不赶产、不打蚊子、不收集粪便和不抚摸高级动物', accentGreen: true },
+          { kind: 'switch', key: 'mcWhiteNoScrounge', label: '不偷', accentGreen: true },
+          { kind: 'switch', key: 'mcWhiteGift', label: '不送礼', accentGreen: true },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'System',
+    label: '系统设置',
+    groups: [SYSTEM_GROUP],
+  },
+];
+
+/** 原版一键设置预设（OneKeySet: 默认 / 秒偷 / 安全） */
+export const ONE_KEY_PRESETS: Record<'默认' | '秒偷' | '安全', Record<string, unknown>> = {
+  默认: {
+    oneKeyPreset: '默认',
+    scroungeDelay: true,
+    scroungeDelayLow: 100,
+    scroungeDelayHigh: 1000,
+    helpScan: true,
+    helpScanMinutes: 60,
+    scanFriendRest: true,
+    scanFriendEvery: 30,
+    scanFriendRestLow: 15,
+    scanFriendRestHigh: 20,
+    scanFriendDelayLow: 500,
+    scanFriendDelayHigh: 1000,
+    restDelay: true,
+    workMinutes: 120,
+    restDelayMinutes: 30,
+  },
+  秒偷: {
+    oneKeyPreset: '秒偷',
+    scroungeDelay: false,
+    scroungeDelayLow: 0,
+    scroungeDelayHigh: 100,
+    helpScan: true,
+    helpScanMinutes: 15,
+    scanFriendRest: false,
+    scanFriendDelayLow: 100,
+    scanFriendDelayHigh: 300,
+    restDelay: false,
+  },
+  安全: {
+    oneKeyPreset: '安全',
+    scroungeDelay: true,
+    scroungeDelayLow: 500,
+    scroungeDelayHigh: 2000,
+    helpScan: true,
+    helpScanMinutes: 90,
+    scanFriendRest: true,
+    scanFriendEvery: 20,
+    scanFriendRestLow: 20,
+    scanFriendRestHigh: 40,
+    scanFriendDelayLow: 800,
+    scanFriendDelayHigh: 1800,
+    restDelay: true,
+    workMinutes: 90,
+    restDelayMinutes: 30,
+  },
+};
+
+/** 农场 2.0 系统专属设置（统一放在「2.0系统 → 农场 2.0 → 2.0设置」页面） */
+export const FARM_20_SETTINGS_TABS: SettingTab[] = [
+  {
+    id: 'WishTree',
+    label: '许愿树',
+    groups: [
+      {
+        id: 'GroupBox_WishTree',
+        title: '许愿树',
+        fields: [
+          { kind: 'switch', key: 'noMakeWish', label: '不许愿' },
+          {
+            kind: 'select',
+            key: 'wishGift',
+            label: '许愿礼物优先级',
+            options: [
+              { value: 'random', label: '随机许愿' },
+              { value: 'fertilizerFirst', label: '优先化肥' },
+              { value: 'fishFoodFirst', label: '优先鱼食' },
+              { value: 'seedFirst', label: '优先种子' },
+              { value: 'expFirst', label: '优先经验' },
+              { value: 'crystalFirst', label: '优先晶石、扳手' },
+            ],
+          },
+          { kind: 'switch', key: 'noToSelfWish', label: '不祝福自家许愿树' },
+          { kind: 'switch', key: 'noAllStars', label: '使用魔法棒' },
+          {
+            kind: 'select',
+            key: 'wishPool',
+            label: '幸运星策略',
+            options: [
+              { value: 'restFirst', label: '优先许愿余下进阶' },
+              { value: 'allWish', label: '幸运星用于许愿' },
+              { value: 'advanceOnly', label: '幸运星用于进阶' },
+              { value: 'keepOnly', label: '幸运星用于保留' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'Hive',
+    label: '蜂巢',
+    groups: [
+      {
+        id: 'GroupBox_Hive',
+        title: '蜂巢',
+        fields: [
+          {
+            kind: 'switch_num',
+            key: 'autoHiveUpgrade',
+            numKey: 'autoHiveUpgradeLevel',
+            label: '升级蜂巢到指定等级',
+            prefix: '升级到',
+            unit: '级',
+            min: 1,
+            max: 25,
+            accentGreen: true,
+          },
+          { kind: 'switch', key: 'autoFeedHive', label: '花粉不足用金币加速', accentGreen: true },
+          { kind: 'switch', key: 'noPayFeed', label: '用光付费花粉' },
+          { kind: 'switch', key: 'noPayFeedButFree', label: '免费花粉不足用付费补足' },
+          {
+            kind: 'select',
+            key: 'autoSellHoney',
+            label: '蜂蜜处理方式',
+            options: [
+              { value: 'keep', label: '保留' },
+              { value: 'sell', label: '出售' },
+              { value: 'upgrade', label: '升级蜂箱' },
+            ],
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'Order',
+    label: '运输机订单',
+    groups: [
+      {
+        id: 'GroupBox_Order',
+        title: '运输机（订单）',
+        fields: [
+          {
+            kind: 'select',
+            key: 'autoCommitFlyId',
+            label: '自动提交订单类型',
+            options: opt(['点券订单', '点券和金币订单', '点券和经验订单', '金币订单', '金币和经验订单', '经验订单', '所有订单(不换单)']),
+          },
+          {
+            kind: 'switch_select',
+            key: 'autoUseFlyTool',
+            selectKey: 'autoUseFlyToolEdt',
+            label: '能提交时使用刷新卡',
+            options: opt(['免费刷新卡', '免费和付费刷新卡']),
+          },
+          {
+            kind: 'select',
+            key: 'autoFreshFlyEdt',
+            label: '刷新加速方式',
+            options: opt(['用免费刷新卡加速', '不加速']),
+          },
+          { kind: 'switch', key: 'autoCommit24', label: '固定提交' },
+          { kind: 'switch', key: 'noWorkOrder', label: '换掉劣质订单（只对省级及以上订单有效）' },
+          { kind: 'switch', key: 'autoCommit1', label: '允许提交：村级订单' },
+          { kind: 'switch', key: 'autoCommit3', label: '允许提交：区级订单' },
+          { kind: 'switch', key: 'autoCommit5', label: '允许提交：市级订单' },
+          { kind: 'switch', key: 'autoCommit6', label: '允许提交：省级订单' },
+          { kind: 'switch', key: 'autoCommit7', label: '允许提交：国家级订单' },
+          { kind: 'switch', key: 'autoCommit8', label: '允许提交：洲际订单' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'Work',
+    label: '加工坊',
+    groups: [
+      {
+        id: 'work_main',
+        title: '加工坊升级与生产',
+        fields: [
+          {
+            kind: 'switch_num',
+            key: 'autoWorkUpgrade',
+            numKey: 'autoWorkUpgradeLevel',
+            label: '自动升级加工坊',
+            prefix: '升级到',
+            unit: '级',
+            min: 1,
+            max: 30,
+            accentGreen: true,
+          },
+          {
+            kind: 'switch_num',
+            key: 'autoWorkRecipe',
+            numKey: 'autoWorkRecipeCount',
+            label: '自动加工',
+            prefix: '每次',
+            unit: '个',
+            min: 1,
+            max: 99,
+            accentGreen: true,
+          },
+          { kind: 'select', key: 'workStrategy', label: '加工策略', options: opt(['每个都加工达到库存N个', '加工够材料中最赚点券的', '加工下面打钩的']) },
+          { kind: 'number', key: 'workStockTarget', label: '加工目标库存数量', unit: '个', min: 1, max: 999 },
+          { kind: 'switch', key: 'autoSaleRecipe', label: '出售加工成品' },
+          { kind: 'switch', key: 'workUseCdTool', label: '材料足够时使用冷却剂' },
+          { kind: 'switch', key: 'noPayWorkTool', label: '使用付费冷却剂' },
+          { kind: 'switch', key: 'forZjOrder', label: '为洲际订单备货（等级≥14）' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'SeedFuse',
+    label: '种子精华',
+    groups: [
+      {
+        id: 'fuse_main',
+        title: '提取与出售种子精华',
+        fields: [
+          { kind: 'switch', key: 'autoFuse', label: '自动提取种子精华', accentGreen: true },
+          {
+            kind: 'select',
+            key: 'fuseMode',
+            label: '提取选种规则',
+            options: opt(['只下面打钩的种子', '等级最低种子', '数量最多种子', '成熟时间最长种子', '只用已3星种子']),
+          },
+          {
+            kind: 'switch_num',
+            key: 'autoSaleFuse',
+            numKey: 'autoSaleFuseKeep',
+            label: '自动出售并保留精华个数',
+            prefix: '保留',
+            unit: '个',
+            min: 0,
+            max: 99999,
+          },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'XiaoTan',
+    label: '路边小摊',
+    groups: [
+      {
+        id: 'xt_npc',
+        title: 'NPC 收购与上架出售',
+        fields: [
+          {
+            kind: 'switch_select',
+            key: 'autoSaleNpc',
+            selectKey: 'autoSaleNpcCurrency',
+            label: '自动出售给老伯和小妞',
+            options: opt(['点券', '金币']),
+          },
+          { kind: 'switch', key: 'xtNoFull', label: '库存不足时不出售' },
+          {
+            kind: 'switch_select',
+            key: 'xtSaleMoney',
+            selectKey: 'xtSaleCurrency',
+            label: '自动上架出售币种',
+            options: opt(['点券', '金币']),
+          },
+          { kind: 'select', key: 'xtPriceMode', label: '上架定价方式', options: opt(['最大', '最小']) },
+          { kind: 'switch', key: 'xtLevelUpShelf', label: '升级货架' },
+          { kind: 'switch', key: 'xtLevelUpQuality', label: '满级时升级品质' },
+          { kind: 'switch', key: 'xtAutoAd', label: '打广告' },
+        ],
+      },
+      {
+        id: 'xt_buy',
+        title: '买入设置（好友小摊 / 广告小摊）',
+        fields: [
+          {
+            kind: 'switch_select',
+            key: 'buyFromFri',
+            selectKey: 'xtFriendType',
+            label: '购买好友小摊',
+            options: opt(['任意好友', '指定好友']),
+          },
+          { kind: 'switch_text', key: 'buyFromFri', textKey: 'xtQqNum', label: '指定好友 QQ 号' },
+          { kind: 'select', key: 'buyFriMoneyType', label: '好友小摊币种', options: opt(['任意', '点券', '金币']) },
+          { kind: 'select', key: 'buyFriCropType', label: '好友小摊作物范围', options: opt(['任意', '指定']) },
+          {
+            kind: 'switch_select',
+            key: 'buyFromAd',
+            selectKey: 'buyAdMoneyType',
+            label: '购买广告小摊',
+            options: opt(['任意', '点券', '金币']),
+          },
+          { kind: 'switch', key: 'xtBuyOrder', label: '购买订单缺少果实' },
+          { kind: 'switch', key: 'xtBuyWork', label: '购买加工缺少果实' },
+          { kind: 'switch', key: 'xtBuyLeast', label: '购买库存最少果实' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'MagicPool',
+    label: '魔法池',
+    groups: [
+      {
+        id: 'mp_base',
+        title: '魔法池种植、守卫与通天塔',
+        fields: [
+          { kind: 'switch', key: 'autoMagicPool', label: '自动处理魔法池（拾取奖励和收获果实）', accentGreen: true },
+          { kind: 'switch', key: 'mpOpenLand', label: '自动开垦' },
+          { kind: 'switch', key: 'mpUpgradeLand', label: '自动升级土地' },
+          {
+            kind: 'switch_range',
+            key: 'mpAutoPlant',
+            numKey: 'mpLowHpLands',
+            numKey2: 'mpLowXlLands',
+            label: '自动播种（体力果实块数 / 洗练果实块数，其余种经验果实）',
+            unit: '块',
+            min: 0,
+            max: 24,
+          },
+          { kind: 'switch', key: 'mpOnlyBag', label: '只种背包内种子（不购买）' },
+          { kind: 'switch', key: 'mpSpeedFirst', label: '【速度种子】必种' },
+          { kind: 'switch', key: 'mpDestinyFirst', label: '【天命种子】必种' },
+          {
+            kind: 'switch_select',
+            key: 'mpUseTool',
+            selectKey: 'mpToolTarget',
+            label: '自动给守卫使用经验果',
+            options: opt(['最低级', '最高级']),
+          },
+          { kind: 'switch', key: 'mpAddFood', label: '自动补充体力' },
+          { kind: 'switch', key: 'mpAutoPk', label: '自动匹配挑战', accentGreen: true },
+          {
+            kind: 'switch_select',
+            key: 'autoMpTower',
+            selectKey: 'autoMpTowerSquad',
+            label: '自动处理通天塔（自动上下阵）',
+            options: opt(['全上', '1个', '2个', '3个', '4个']),
+          },
+          {
+            kind: 'switch_num',
+            key: 'autoDown5',
+            numKey: 'autoDown5Floor',
+            label: '到达指定层时下降五层',
+            prefix: '到达第',
+            unit: '层',
+            min: 1,
+            max: 200,
+          },
+          { kind: 'switch', key: 'onlyBoss', label: '打完 BOSS 立即上楼' },
+          {
+            kind: 'switch_num',
+            key: 'autoDown5Blood',
+            numKey: 'autoDown5BloodPct',
+            label: '我方战斗损血超过阈值时下降五层',
+            prefix: '损血≥',
+            unit: '%',
+            min: 1,
+            max: 100,
+          },
+          { kind: 'switch', key: 'mpNoUp', label: '打完通天塔不再上阵魔法池（适合误升级守不住）' },
+          { kind: 'switch', key: 'mpTowerNoFeed', label: '刷塔中不加体力（有吸血技能才选，慎重）' },
+          { kind: 'switch', key: 'mpSpGreenExp', label: '神奇绿液秒熟【特级经验种子】' },
+          { kind: 'switch', key: 'mpSpGreenHp', label: '神奇绿液秒熟【特级体力种子】' },
+          { kind: 'switch', key: 'mpSpGreenXl', label: '神奇绿液秒熟【高级洗练种子】' },
+          {
+            kind: 'switch_num',
+            key: 'mpSpGreenXuanYuan',
+            numKey: 'mpXuanYuanFirstCount',
+            label: '神奇绿液秒熟【玄元种子】',
+            prefix: '保留',
+            unit: '个',
+            min: 0,
+            max: 999,
+          },
+          { kind: 'switch', key: 'noZhuZao', label: '不自动神铸灵宝（每日免费依然会铸造）' },
+        ],
+      },
+      {
+        id: 'mp_exchange',
+        title: '自动用晶石兑换（26 项可选）',
+        fields: [
+          { kind: 'chips', key: 'mpExchangeItems', label: '勾选需要自动兑换的晶石道具', chipItems: MP_EXCHANGE_ITEMS },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'DeepSea',
+    label: '深海探险',
+    groups: [
+      {
+        id: 'qt_main',
+        title: '潜艇探险与矿石订单',
+        fields: [
+          { kind: 'switch', key: 'qtAuto', label: '自动处理深海探险', accentGreen: true },
+          { kind: 'switch', key: 'qtAutoGo', label: '自动探险', accentGreen: true },
+          { kind: 'switch', key: 'qtAutoOil', label: '缺油使用付费扳手领油' },
+          { kind: 'switch', key: 'qtAutoUnlockQt', label: '自动解锁潜艇' },
+          { kind: 'switch', key: 'qtAutoUnlockOrder', label: '自动解锁订单' },
+          {
+            kind: 'switch_num',
+            key: 'qtAutoOrder',
+            numKey: 'qtAutoOrderLow',
+            label: '自动提交矿石订单',
+            prefix: '矿石种类≥',
+            unit: '种',
+            min: 1,
+            max: 10,
+          },
+          { kind: 'switch', key: 'qtAutoOrderMuch', label: '订单出现库存量前 2 名的矿石必交（消耗库存太多的矿石）' },
+          {
+            kind: 'switch_range',
+            key: 'qtAutoLevelUpDeep',
+            numKey: 'qtAutoLevelUpNumb',
+            numKey2: 'qtAutoLevelUpToDeep',
+            label: '自动升级潜艇并加深度（潜艇号 / 目标深度）',
+            unit: '级',
+            min: 1,
+            max: 50,
+          },
+          {
+            kind: 'switch_text',
+            key: 'qtBanNumb',
+            textKey: 'qtBanNumbList',
+            label: '禁止探险的潜艇号（多个潜艇用 / 隔开）',
+          },
+        ],
+      },
+      {
+        id: 'qt_shop',
+        title: '商店自动购买（19 项可选）',
+        fields: [
+          { kind: 'chips', key: 'qtExchangeItems', label: '勾选商店自动购买项', chipItems: QT_EXCHANGE_ITEMS },
+        ],
+      },
+    ],
+  },
+];
+
+/** 牧场 2.0 系统专属设置（统一放在「2.0系统 → 牧场 2.0 → 2.0设置」页面） */
+export const RANCH_20_SETTINGS_TABS: SettingTab[] = [
+  {
+    id: 'Research',
+    label: '科研设置',
+    groups: [
+      {
+        id: 'WoResearchBox',
+        title: '窝科研设置',
+        fields: [
+          { kind: 'switch_text', key: 'woResearch', textKey: 'woResearchTarget', label: '自动窝科研（可指定目标动物或留默认）', accentGreen: true },
+          { kind: 'switch', key: 'upWoKy', label: '自动升级窝科研' },
+        ],
+      },
+      {
+        id: 'PeResearchBox',
+        title: '棚科研设置',
+        fields: [
+          { kind: 'switch_text', key: 'peResearch', textKey: 'peResearchTarget', label: '自动棚科研（可指定目标动物或留默认）', accentGreen: true },
+          { kind: 'switch', key: 'upPeKy', label: '自动升级棚科研' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'HighAinmalsTree',
+    label: '大厅 | 大树 | 花园',
+    groups: [
+      {
+        id: 'HighAinmals',
+        title: '饲养大厅',
+        fields: [
+          { kind: 'switch', key: 'autoFeedHigh', label: '自动饲养高级动物', accentGreen: true },
+          { kind: 'switch', key: 'autoSaleHigh', label: '自动出售高级动物副产品', accentGreen: true },
+          { kind: 'select', key: 'highFeedBuyMode', label: '饲料购买方式', options: opt(['金币购买饲料', '点券购买饲料']) },
+          { kind: 'switch', key: 'autoHighTool', label: '自动使用魔力棒（只用于第一个槽）', accentGreen: true },
+          { kind: 'switch', key: 'jzBuyTools', label: '金钻购买罐头', accentGreen: true },
+        ],
+      },
+      {
+        id: 'Tree',
+        title: '栖息大树',
+        fields: [
+          { kind: 'switch', key: 'autoCallFlyHelp', label: '自动求助最高级飞鸟协助', accentGreen: true },
+          { kind: 'switch', key: 'autoSaleFly', label: '自动出售果实', accentGreen: true },
+          { kind: 'chips', key: 'birdDispatchRewards', label: '自动派遣哪种奖励的飞鸟觅食', chipItems: BIRD_REWARDS },
+          { kind: 'chips', key: 'birdLevelUpRewards', label: '自动升级哪种奖励的飞鸟', chipItems: BIRD_REWARDS },
+        ],
+      },
+      {
+        id: 'Sprite',
+        title: '精灵花园',
+        fields: [
+          { kind: 'switch', key: 'spritePlayGame', label: '自动玩耍和比赛（无法玩耍时才比赛）', accentGreen: true },
+          { kind: 'switch', key: 'autoBuyToyJz', label: '自动购买玩具：金钻', accentGreen: true },
+          { kind: 'switch', key: 'autoBuyToyJb', label: '自动购买玩具：金币', accentGreen: true },
+        ],
+      },
+    ],
+  },
+];

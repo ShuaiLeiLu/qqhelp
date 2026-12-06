@@ -1,5 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { IconSearch, IconX } from './Icons';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { IconChevron, IconSearch, IconX } from './Icons';
 
 /* ============ macOS NSSwitch ============ */
 export function MacSwitch({
@@ -224,6 +224,177 @@ export function ContextMenu({ menu, close }: { menu: CtxMenuState | null; close:
           {it.label}
         </button>
       ))}
+    </div>
+  );
+}
+
+/* ============ Unified Table Pagination ============ */
+export interface PaginationState<T> {
+  page: number;
+  pageSize: number;
+  total: number;
+  totalPages: number;
+  startIndex: number;
+  endIndex: number;
+  pageItems: T[];
+  setPage: (p: number) => void;
+  setPageSize: (size: number) => void;
+}
+
+export function usePagination<T>(
+  items: readonly T[],
+  defaultPageSize = 20,
+  resetKey?: string | number,
+): PaginationState<T> {
+  const [page, setPageState] = useState(0);
+  const [pageSize, setPageSizeState] = useState(defaultPageSize);
+
+  useEffect(() => {
+    setPageState(0);
+  }, [resetKey]);
+
+  const total = items.length;
+  const totalPages = Math.max(1, Math.ceil(total / pageSize));
+  const safePage = Math.min(Math.max(0, page), totalPages - 1);
+
+  const pageItems = useMemo(
+    () => items.slice(safePage * pageSize, (safePage + 1) * pageSize),
+    [items, safePage, pageSize],
+  );
+
+  const setPage = useCallback(
+    (next: number) => {
+      const clamped = Math.min(Math.max(0, Math.floor(next)), totalPages - 1);
+      setPageState(clamped);
+    },
+    [totalPages],
+  );
+
+  const setPageSize = useCallback((nextSize: number) => {
+    const valid = Math.max(1, Math.floor(nextSize));
+    setPageSizeState(valid);
+    setPageState(0);
+  }, []);
+
+  const startIndex = total === 0 ? 0 : safePage * pageSize + 1;
+  const endIndex = Math.min(total, (safePage + 1) * pageSize);
+
+  return {
+    page: safePage,
+    pageSize,
+    total,
+    totalPages,
+    startIndex,
+    endIndex,
+    pageItems,
+    setPage,
+    setPageSize,
+  };
+}
+
+export function TablePager<T>({
+  pagination,
+  pageSizeOptions = [10, 20, 50, 100],
+  compact = false,
+}: {
+  pagination: PaginationState<T>;
+  pageSizeOptions?: number[];
+  compact?: boolean;
+}) {
+  const { page, pageSize, total, totalPages, startIndex, endIndex, setPage, setPageSize } = pagination;
+  const [jumpVal, setJumpVal] = useState(String(page + 1));
+
+  useEffect(() => {
+    setJumpVal(String(page + 1));
+  }, [page]);
+
+  const sizeOptions = useMemo(() => {
+    const set = new Set<number>(pageSizeOptions);
+    set.add(pageSize);
+    return [...set].sort((a, b) => a - b);
+  }, [pageSizeOptions, pageSize]);
+
+  const commitJump = () => {
+    const parsed = parseInt(jumpVal, 10);
+    if (!Number.isFinite(parsed) || parsed < 1) {
+      setJumpVal(String(page + 1));
+      return;
+    }
+    const target = Math.min(totalPages, Math.max(1, parsed)) - 1;
+    setPage(target);
+    setJumpVal(String(target + 1));
+  };
+
+  return (
+    <div className={`mac-pager ${compact ? 'mac-pager--compact' : ''}`}>
+      <span className="mac-pager-info tabular">
+        {total > 0
+          ? `第 ${page + 1} / ${totalPages} 页 · 显示 ${startIndex}–${endIndex} / 共 ${total.toLocaleString()} 条`
+          : '第 1 / 1 页 · 共 0 条'}
+      </span>
+      <div className="mac-pager-controls">
+        <select
+          className="mac-select mac-pager-size"
+          aria-label="每页显示条数"
+          value={pageSize}
+          onChange={(e) => setPageSize(Number(e.target.value))}
+        >
+          {sizeOptions.map((sz) => (
+            <option key={sz} value={sz}>
+              {sz} 条/页
+            </option>
+          ))}
+        </select>
+        <button
+          type="button"
+          className="mac-btn mac-btn--sm"
+          disabled={page <= 0}
+          onClick={() => setPage(0)}
+        >
+          首页
+        </button>
+        <button
+          type="button"
+          className="mac-btn mac-btn--sm"
+          disabled={page <= 0}
+          onClick={() => setPage(page - 1)}
+        >
+          <IconChevron dir="left" size={12} />
+          <span>上一页</span>
+        </button>
+        <label className="mac-pager-jump" aria-label="跳转页码">
+          <input
+            type="number"
+            min={1}
+            max={totalPages}
+            className="mac-input mac-pager-jump-input tabular"
+            value={jumpVal}
+            onChange={(e) => setJumpVal(e.target.value)}
+            onBlur={commitJump}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') commitJump();
+            }}
+          />
+          <span className="tabular">/ {totalPages}</span>
+        </label>
+        <button
+          type="button"
+          className="mac-btn mac-btn--sm"
+          disabled={page + 1 >= totalPages}
+          onClick={() => setPage(page + 1)}
+        >
+          <span>下一页</span>
+          <IconChevron dir="right" size={12} />
+        </button>
+        <button
+          type="button"
+          className="mac-btn mac-btn--sm"
+          disabled={page + 1 >= totalPages}
+          onClick={() => setPage(totalPages - 1)}
+        >
+          末页
+        </button>
+      </div>
     </div>
   );
 }

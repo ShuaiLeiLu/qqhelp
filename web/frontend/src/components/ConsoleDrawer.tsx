@@ -139,6 +139,25 @@ export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
               <button
                 type="button"
                 className="mac-btn mac-btn--ghost mac-btn--sm"
+                title="导出当前过滤日志为文本文件（对照原版保存日志）"
+                onClick={() => {
+                  const text = filtered
+                    .map((l) => `[${formatLogTime(l.ts)}] [${CHANNEL_LABELS[l.channel] ?? '系统'}] ${l.text}`)
+                    .join('\n');
+                  const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `qqhelper-log-${accountId}-${new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-')}.txt`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                <span className="mac-hide-xs">保存日志</span>
+              </button>
+              <button
+                type="button"
+                className="mac-btn mac-btn--ghost mac-btn--sm"
                 title="清空当前视图"
                 onClick={() => {
                   linesRef.current = [];

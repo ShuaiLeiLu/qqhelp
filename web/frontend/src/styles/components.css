@@ -222,15 +222,10 @@
 
 .mac-select {
   height: 28px;
-  padding: 0 28px 0 10px;
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border-control);
   background-color: var(--bg-elevated);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 4.5 6 2.2 8.5 4.5M3.5 7.5 6 9.8 8.5 7.5'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 8px center;
-  appearance: none;
-  -webkit-appearance: none;
   color: var(--text-primary);
   font-size: 12.5px;
   box-shadow: var(--shadow-control);
@@ -400,6 +395,12 @@
   border: 1px solid var(--border-card);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-card);
+}
+
+.mac-table--compact thead th,
+.mac-table--compact tbody td {
+  padding: 6.5px 10px;
+  white-space: nowrap;
 }
 
 .mac-table {
@@ -919,56 +920,6 @@
   box-shadow: var(--shadow-card);
 }
 
-/* ---------- Popover (Donate / Info) ---------- */
-.mac-popover-wrap {
-  position: relative;
-}
-
-.mac-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  width: 248px;
-  padding: 14px;
-  border-radius: var(--radius-lg);
-  background: var(--bg-popover);
-  backdrop-filter: saturate(180%) blur(24px);
-  -webkit-backdrop-filter: saturate(180%) blur(24px);
-  border: 1px solid var(--border-control);
-  box-shadow: var(--shadow-popover);
-  z-index: 60;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-/* ---------- Boss Key Privacy Screen ---------- */
-.mac-boss-screen {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  padding: 24px;
-  text-align: center;
-  color: var(--text-secondary);
-  background: var(--bg-canvas);
-}
-
-.mac-boss-icon {
-  width: 52px;
-  height: 52px;
-  border-radius: 16px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--border-card);
-  box-shadow: var(--shadow-card);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--text-tertiary);
-}
-
 /* ---------- Pagination Bar ---------- */
 .mac-pager {
   display: flex;
@@ -976,6 +927,66 @@
   justify-content: space-between;
   gap: 10px;
   flex-wrap: wrap;
+  padding: 8px 12px;
+  margin-top: 8px;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-card);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+
+.mac-pager--compact {
+  padding: 6px 10px;
+  margin-top: 6px;
+}
+
+.mac-stage-scroll > .mac-pager {
+  margin-top: -6px;
+}
+
+.mac-embedded-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mac-embedded-stack > .mac-pager {
+  margin-top: -2px;
+}
+
+.mac-pager-info {
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.mac-pager-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.mac-pager-size {
+  height: 26px;
+  padding: 0 22px 0 8px;
+  font-size: 12px;
+  min-width: 82px;
+}
+
+.mac-pager-jump {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+.mac-pager-jump-input {
+  width: 48px;
+  height: 26px;
+  padding: 0 6px;
+  text-align: center;
+  font-size: 12px;
 }
 
 /* ---------- Checkbox ---------- */
@@ -1009,3 +1020,71 @@
     justify-content: flex-end;
   }
 }
+
+/* ==========================================================================
+   插件功能（shark 功能库）—— SharkView
+   ========================================================================== */
+.shark-wrap { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; }
+.shark-stats { display: flex; flex-wrap: wrap; gap: 6px; }
+.shark-stat-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 3px 10px; border-radius: var(--radius-pill);
+  background: var(--bg-segmented); color: var(--text-secondary);
+  font-size: 12px; box-shadow: var(--inner-highlight);
+}
+.shark-stat-pill--farm { color: var(--green-text); background: var(--green-soft); }
+.shark-stat-pill--ranch { color: var(--indigo-text); background: var(--indigo-soft); }
+.shark-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.shark-tabs { display: inline-flex; padding: 2px; border-radius: var(--radius-sm); background: var(--bg-segmented); box-shadow: var(--shadow-segmented); }
+.shark-tab {
+  border: 0; background: transparent; cursor: pointer;
+  padding: 4px 14px; border-radius: calc(var(--radius-sm) - 1px);
+  font-size: 12.5px; color: var(--text-secondary);
+  transition: background var(--dur-fast) var(--ease-mac), color var(--dur-fast) var(--ease-mac);
+}
+.shark-tab.is-on { background: var(--bg-segmented-thumb); color: var(--text-primary); box-shadow: var(--shadow-control); }
+.shark-search {
+  display: inline-flex; align-items: center; gap: 6px; flex: 1; min-width: 180px; max-width: 340px;
+  padding: 4px 10px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-control); background: var(--bg-input); color: var(--text-tertiary);
+}
+.shark-search input { border: 0; outline: 0; background: transparent; color: var(--text-primary); font-size: 12.5px; width: 100%; }
+.shark-list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 8px; padding-bottom: 8px; }
+.shark-plugin { border: 1px solid var(--border-card); border-radius: var(--radius-lg); background: var(--bg-elevated); box-shadow: var(--shadow-card); overflow: hidden; }
+.shark-plugin-head {
+  display: flex; align-items: center; gap: 8px; width: 100%;
+  padding: 9px 12px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  color: var(--text-primary);
+}
+.shark-plugin-head:hover { background: var(--bg-hover); }
+.shark-plugin.is-open .shark-plugin-head { background: var(--bg-subtle); }
+.shark-plugin-name { font-size: 13.5px; font-weight: 600; }
+.shark-plugin-meta { font-size: 11.5px; color: var(--text-tertiary); flex: 1; }
+.shark-plugin-sha { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-quaternary); }
+.shark-plugin-body { padding: 4px 12px 12px 30px; display: flex; flex-direction: column; gap: 8px; }
+.shark-plugin-desc { margin: 0; font-size: 12px; color: var(--text-secondary); line-height: 1.6; }
+.shark-plugin-dedup { margin: 0; font-size: 11.5px; color: var(--orange-text); line-height: 1.6; }
+.shark-module { border-left: 2px solid var(--border-hairline); padding-left: 10px; }
+.shark-module-head { font-size: 12px; font-weight: 600; color: var(--accent-text); margin: 4px 0 2px; }
+.shark-feature { border-radius: var(--radius-sm); }
+.shark-feature-head {
+  display: flex; align-items: center; gap: 6px; width: 100%;
+  padding: 4px 6px; border: 0; background: transparent; cursor: pointer; text-align: left;
+  color: var(--text-primary); border-radius: var(--radius-sm);
+}
+.shark-feature-head:hover { background: var(--bg-hover); }
+.shark-feature-name { font-size: 12.5px; }
+.shark-badge { font-size: 10px; padding: 1px 6px; border-radius: var(--radius-pill); }
+.shark-badge--canon { color: var(--green-text); background: var(--green-soft); }
+.shark-badge--merged { color: var(--text-tertiary); background: var(--bg-segmented); }
+.shark-merged-from { font-size: 10.5px; color: var(--text-quaternary); }
+.shark-feature-count { margin-left: auto; font-size: 10.5px; color: var(--text-quaternary); }
+.shark-feature-body { padding: 0 6px 4px 24px; }
+.shark-feature-desc { margin: 0 0 4px; font-size: 11.5px; color: var(--text-secondary); line-height: 1.6; }
+.shark-keys { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+.shark-keys th { text-align: left; padding: 3px 8px; background: var(--bg-table-header); color: var(--text-tertiary); font-weight: 600; border-bottom: 1px solid var(--border-hairline); }
+.shark-keys td { padding: 3px 8px; border-bottom: 1px solid var(--border-hairline); color: var(--text-secondary); vertical-align: top; }
+.shark-keys tr:nth-child(even) td { background: var(--bg-table-stripe); }
+.shark-keys code { font-family: var(--font-mono); font-size: 11px; color: var(--accent-text); }
+.shark-keys code.shark-key-def { color: var(--orange-text); }
+.shark-empty { padding: 24px; text-align: center; color: var(--text-tertiary); font-size: 12.5px; }

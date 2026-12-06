@@ -73,12 +73,6 @@
   --teal-text: #0f6f82;
   --teal-soft: rgba(48, 176, 199, 0.14);
 
-  /* Traffic Lights */
-  --tl-close: #ff5f57;
-  --tl-min: #febc2e;
-  --tl-max: #28c840;
-  --tl-border: rgba(0, 0, 0, 0.14);
-
   /* Elevation / Shadows */
   --shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-segmented: 0 1px 3px rgba(0, 0, 0, 0.12), 0 0.5px 1px rgba(0, 0, 0, 0.08);
@@ -172,8 +166,6 @@ body.dark {
   --teal: #64d2ff;
   --teal-text: #70d7ff;
   --teal-soft: rgba(100, 210, 255, 0.18);
-
-  --tl-border: rgba(255, 255, 255, 0.12);
 
   /* Elevation (Dark) */
   --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);
