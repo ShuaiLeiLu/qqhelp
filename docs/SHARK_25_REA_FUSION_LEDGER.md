@@ -34,7 +34,7 @@
 | 22 | `[x]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | `d0b5a03` |
 | 23 | `[x]` | 魔法池[婷婷]@2.2.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolFull.ts` | `13e4d43` |
 | 24 | `[x]` | 农•活动[番茄]@0.0.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesSuite.ts` | `4652f20` |
-| 25 | `[x]` | 活动[戒]@2.7.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesExt.ts` | `rea-25/25` |
+| 25 | `[x]` | 活动[戒]@2.7.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesExt.ts` | `c57363a` |
 
 ---
 
