@@ -177,7 +177,6 @@ function MainPanel({ id, status, onRefresh, view, setView, onOpts }: {
             {status.state === 'working' ? '停止工作' : '开始工作'}
           </button>
         )}
-        <span className="banner">打赏助手</span>
       </div>
 
       {view === 'main' && (
@@ -753,11 +752,6 @@ export default function App() {
           {sel != null && <button onClick={() => void api.system(sel, 'clearStats').then(() => refreshDetail())}>清空昨日统计</button>}
           {sel != null && <button onClick={() => void api.system(sel, 'rest', 300).then(() => refreshDetail())}>休息5分钟</button>}
           {sel != null && <button onClick={() => void api.system(sel, 'monitor').then(() => refreshDetail())}>监控</button>}
-        </div>
-        <div className="about">
-          QQ农牧助手 V1.547 ·{' '}
-          <a href="http://www.qqhelper.net" target="_blank" rel="noreferrer">官方网站</a>
-          <br />本软件仅供学习交流之用
         </div>
       </aside>
       <main className="content">

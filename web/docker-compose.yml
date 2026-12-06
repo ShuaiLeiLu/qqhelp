@@ -1,10 +1,48 @@
 services:
-  qqhelper:
-    build: .
-    container_name: qqhelper
-    ports:
-      - "8080:8080"
+  backend:
+    build:
+      context: .
+      target: dev-backend
+    container_name: qqhelper-backend
+    environment:
+      - QQHELPER_DATA=/data
+      - QQHELPER_XML=/xml
+      - PORT=8080
+      - NO_PROXY=*
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=300
     volumes:
+      - ./backend/src:/app/src
+      - ./backend/tsconfig.json:/app/tsconfig.json:ro
       - ./data:/data
       - ../xml:/xml:ro
+    develop:
+      watch:
+        - path: ./backend/package.json
+          action: rebuild
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      target: dev-frontend
+    container_name: qqhelper-frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:8080"
+    environment:
+      - PORT=8080
+      - VITE_API_TARGET=http://backend:8080
+      - CHOKIDAR_USEPOLLING=true
+      - CHOKIDAR_INTERVAL=300
+    volumes:
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.ts:/app/vite.config.ts
+      - ./frontend/tsconfig.json:/app/tsconfig.json
+    develop:
+      watch:
+        - path: ./frontend/package.json
+          action: rebuild
     restart: unless-stopped
