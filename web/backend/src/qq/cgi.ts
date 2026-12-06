@@ -158,6 +158,8 @@ export class CgiClient {
         merged.farmTime = String(farmSec);
         merged.appid = '358';
         if (this.sess.uId && params.uIdx === undefined) merged.uIdx = this.sess.uId;
+      } else if (channel === 'hydra') {
+        // hydra.qzone.qq.com 免费礼物通道不带 farmKey 签名
       } else {
         // 1:1 0x6cffe8 lines 187-197：farmTime + farmKey + farmKey2 + appid=353
         const sign = buildFarmSign(farmSec);
@@ -189,7 +191,16 @@ export class CgiClient {
 
         const raw = await res.text();
         let data: unknown = null;
-        try { data = JSON.parse(raw); } catch { data = raw; }
+        try {
+          data = JSON.parse(raw);
+        } catch {
+          const cbMatch = raw.match(/^\s*[A-Za-z0-9_$.]+\(([\s\S]*)\)\s*;?\s*$/);
+          if (cbMatch) {
+            try { data = JSON.parse(cbMatch[1]); } catch { data = raw; }
+          } else {
+            data = raw;
+          }
+        }
 
         if (syncClock) {
           const st = extractServerTimeSec(data);
@@ -280,16 +291,16 @@ export class CgiClient {
   getFarmIndex()     { return this.post('cgi_farm_index?mod=user&act=run&wd=0', { uinY: '', uIdx: '', flag: 1 }, true); }
   getTimeSpace()     { return this.callNC('NCGetTimeFarm', {}); }
   getUserCrop(bypassCooldown = false) { return this.post('cgi_farm_getusercrop?f=1', {}, false, bypassCooldown); }
-  getHiveIndex(ownerId: string) { return this.callNC('NCHiveHome', { uId: ownerId, ownerId }); }
-  getWishIndex(ownerId: string) { return this.callNC('NCGetWish', { uIdx: ownerId, ownerId }); }
-  getWorkIndex(ownerId: string) { return this.callNC('NCWorkHome', { uId: ownerId, ownerId }); }
+  getHiveIndex(ownerId: string) { return this.callNC('NCHiveHome', { step: 1, uId: ownerId, ownerId }); }
+  getWishIndex(ownerId: string) { return this.callNC('NCGetWish', { reg: 1, uIdx: ownerId, ownerId }); }
+  getWorkIndex(ownerId: string) { return this.callNC('NCWorkHome', { uid: ownerId, uId: ownerId, ownerId }); }
   getOrderIndex()               { return this.callNC('NCOrderHome', {}); }
   getEssenceIndex()             { return this.callNC('NCFuseHome', {}); }
-  getXiaotanIndex(uId: string, uin: string) { return this.callNC('NCXTHome', { uId, uin }); }
+  getXiaotanIndex(uId: string, uin: string) { return this.callNC('NCXTHome', { from: 0, uId, uin }); }
   getMagicLand()                { return this.callNC('NCMPHome', {}); }
   getMagicCrops()               { return this.callNC('NCMPCrop', {}); }
   getMagicTower()               { return this.callNC('NCMPTowerHome', {}); }
-  getDeepSeaIndex(bypassCooldown = false) { return this.callNC('NCQTHome', {}, bypassCooldown); }
+  getDeepSeaIndex(bypassCooldown = false) { return this.callNC('NCQTHome', { id: 0, uin: this.sess.qq }, bypassCooldown); }
   getDeepSeaOrders()            { return this.callNC('NCQTOrderHome', {}); }
   getUserSeed(bypassCooldown = false) { return this.callNC('NCBag', {}, bypassCooldown); }
   /** 1:1 0x6cffe8 case 1：字段为 cId / number */
@@ -317,7 +328,7 @@ export class CgiClient {
   setLock(kind: string, ids: number[], locktype = 1) {
     return this.callNC('LockCrop', { place: kind, crop: ids.join(','), locktype });
   }
-  moneyCouponChange() { return this.callNC('NCExchangeDQ', {}); }
+  moneyCouponChange(chgid = 1) { return this.callNC('NCExchangeDQ', { chgid }); }
   taskAccept(id: number) { return this.callNC('NCAcceptTask', { taskId: id }); }
   taskUpdate(id: number) { return this.callNC('NCUpdateTask', { taskId: id }); }
   upgrade(kind: string)  { return this.post(`cgi_farm_upgrade_${kind}`, {}); }
@@ -410,11 +421,11 @@ export class CgiClient {
   farmSaleCrop(cId: number, number: number, uIdx: string) {
     return this.callNC('SaleCrop', { cId, number, uIdx, onlineTime: 0 });
   }
-  farmSaleAllCrops(uIdx: string, place = 1) {
-    return this.callNC('SaleAll', { place, uIdx, onelineTime: 0 });
+  farmSaleAllCrops(uIdx: string, place = 1, cIds = '') {
+    return this.callNC('SaleAll', { place, cIds, uIdx, onelineTime: 0 });
   }
-  farmStatusFilter(uIdx: string, friendUids: string) {
-    return this.callNC('GetHelp', { uIdx, friend_uids: friendUids, cmd: 1 });
+  farmStatusFilter(uIdx: string, friendUids: string, friendUins = '') {
+    return this.callNC('GetHelp', { uIdx, friend_uids: friendUids, friend_uins: friendUins || friendUids, cmd: 1, op: 0 });
   }
   farmSignin(uIdx: string) { return this.callNC('SignDay', { uIdx }); }
   farmVipTool(uIdx: string) { return this.postFarm('cgi_farm_tool_vip', { uIdx }); }
@@ -447,7 +458,7 @@ export class CgiClient {
   fishFertilize(index: number, tid: number, uIdx: string, place = 1) { return this.callNC('UseFishTool', { tid, place, index, uIdx }); }
   fishUserRep(bypassCooldown = false) { return this.callNC('FishStore', {}, bypassCooldown); }
   fishBuy(fid: number, num: number)   { return this.callNC('BuyFish', { fid, num }); }
-  fishSale(ids: number[])             { return this.callNC('FishSale', { place: 1, fIds: ids.join(','), flag: 0, single: 0 }); }
+  fishSale(ids: number[], num = 0)    { return this.callNC('FishSale', { place: 1, fIds: ids.join(','), num, flag: 0, single: 0 }); }
   fishUnlock(fid: number)             { return this.callNC('Unlock', { fid }); }
   fishRegister(fid: number)           { return this.callNC('FishOpen', { fid }); }
   fishRepLock(fId: number, flag = 1, place = 1) { return this.callNC('LockFish', { fId, flag, place }); }

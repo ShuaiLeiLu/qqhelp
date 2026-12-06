@@ -182,8 +182,14 @@ export class RanchEngine {
         await ctx.cgi.callMC('MCHitCan', { type: 1 });
         await ctx.cgi.callMC('MCAcceptTask', {});
         await ctx.cgi.callMC('MCUpdateTask', {});
-        await ctx.cgi.callMC('MCCheckGifts', {});
-        await ctx.cgi.callMC('MCRecvNewGifts', { uin: ctx.qq, appid: 358, cb: 1 });
+        const chkGifts = await ctx.cgi.callMC('MCCheckGifts', { appid: 358, uin: ctx.qq, cb: 1 });
+        const giftList = chkGifts.ok && chkGifts.data && typeof chkGifts.data === 'object' && Array.isArray((chkGifts.data as Record<string, unknown>).list)
+          ? ((chkGifts.data as Record<string, unknown>).list as Array<Record<string, unknown>>)
+          : [];
+        const giftIds = giftList.map((g) => num(g.id)).filter((id) => id > 0).join(',');
+        if (giftIds) {
+          await ctx.cgi.callMC('MCRecvNewGifts', { uin: ctx.qq, appid: 358, action: 'accept', id_list: giftIds, cb: 1 });
+        }
         await ctx.cgi.callMC('MCGetGift', { id: 1 });
         await ctx.cgi.callMC('MCMyHistory', {});
         if (rc.mcBookAnimal || rc.lightAllAnimals) {
@@ -191,16 +197,16 @@ export class RanchEngine {
           const bk = await ctx.cgi.callMC('MCGetBooksGift', {});
           if (!check(bk)) return false;
           if (isReplyOk(bk)) ctx.log('ranch', `牧场图鉴奖励领取：${replyMsg(bk)}`);
-          await ctx.cgi.callMC('MCBooksShare', {});
+          await ctx.cgi.callMC('MCBooksShare', { id: 1 });
         }
         if (rc.mchBookAnimal) {
           const hb = await ctx.cgi.callMC('MCHBookHome', { index: 0, uin: ctx.qq });
           if (!check(hb)) return false;
           if (hb.ok) {
             await ctx.cgi.callMC('MCHBookOpenPai', { pai_open: 1, type: 1 });
-            await ctx.cgi.callMC('MCHBookOpenBox', { get_tj_pack: 1, type: 1, zj_index: 0, tj_index: 0, gift_type: 1 });
+            await ctx.cgi.callMC('MCHBookOpenBox', { get_tj_pack: 1, type: 1, zj_index: 0, tj_index: 0, gift_type: 1, id: 1 });
             await ctx.cgi.callMC('MCHBookDian', { dian: 1, zj_index: 0, tj_index: 0, type: 1 });
-            await ctx.cgi.callMC('MCHBookExchange', { dui: 1, type: 1, zj_index: 0, tj_index: 0, level: 1 });
+            await ctx.cgi.callMC('MCHBookExchange', { dui: 1, type: 1, zj_index: 0, tj_index: 0, level: 1, id: 1 });
             await ctx.cgi.callMC('MCHBookBuy', { gold_buy: 1, num: 1 });
             ctx.log('ranch', '牧场高级动物图鉴（翻牌/开箱/点亮/兑换）检查完成');
           }
@@ -476,18 +482,26 @@ export class RanchEngine {
           }
         }
         if (rc.autoSaleHigh) {
-          const sr = await ctx.cgi.callMC('SaleHigh', { uId: ctx.uId });
-          if (!check(sr)) return false;
-          if (isReplyOk(sr)) ctx.log('ranch', `自动出售饲养大厅产物：${replyMsg(sr)}`);
+          const cubs = Array.isArray(ctx.rawHighAnimals.cubJson)
+            ? (ctx.rawHighAnimals.cubJson as Array<Record<string, unknown>>)
+            : [];
+          for (const cb of cubs) {
+            const cid = num(cb.aid ?? cb.id);
+            const cnum = num(cb.num);
+            if (cid <= 0 || cnum <= 0) continue;
+            const sr = await ctx.cgi.callMC('SaleHigh', { id: cid, num: cnum, uId: ctx.uId });
+            if (!check(sr)) return false;
+            if (isReplyOk(sr)) ctx.log('ranch', `自动出售饲养大厅产物 #${cid}×${cnum}：${replyMsg(sr)}`);
+          }
         }
       }
 
       // 3b. 栖息大树飞鸟（收获 / 派遣觅食 / 升级飞鸟与大树 / 买碎片 / 呼叫好友帮忙 / 自动出售 / 领奖）
       if ((rc.birdDispatchRewards.length > 0 || rc.birdLevelUpRewards.length > 0 || rc.autoSaleFly) && ctx.rawBirds.length > 0) {
-        await ctx.cgi.callMC('BirdBag', {});
+        const birdBagRes = await ctx.cgi.callMC('BirdBag', {});
         if (rc.birdLevelUpRewards.length > 0) {
           await ctx.cgi.callMC('BirdBuy', {});
-          await ctx.cgi.callMC('BirdBuyPiece', {});
+          await ctx.cgi.callMC('BirdBuyPiece', { num: 1 });
         }
         for (const b of ctx.rawBirds) {
           const id = num(b.id);
@@ -514,10 +528,19 @@ export class RanchEngine {
             if (isReplyOk(lv)) ctx.log('ranch', `自动升级飞鸟 [${bName}]：${replyMsg(lv)}`);
           }
         }
-        if (rc.autoSaleFly) {
-          const sf = await ctx.cgi.callMC('BirdSale', { uId: ctx.uId });
-          if (!check(sf)) return false;
-          if (isReplyOk(sf)) ctx.log('ranch', `自动出售栖息大树产出：${replyMsg(sf)}`);
+        if (rc.autoSaleFly && birdBagRes.ok && birdBagRes.data && typeof birdBagRes.data === 'object') {
+          const bbObj = birdBagRes.data as Record<string, unknown>;
+          const bItems = Array.isArray(bbObj.rep ?? bbObj.list ?? bbObj.bag ?? bbObj.items)
+            ? ((bbObj.rep ?? bbObj.list ?? bbObj.bag ?? bbObj.items) as Array<Record<string, unknown>>)
+            : [];
+          for (const bi of bItems.slice(0, 10)) {
+            const bid = num(bi.id);
+            const bnum = num(bi.num ?? bi.amount);
+            if (bid <= 0 || bnum <= 0) continue;
+            const sf = await ctx.cgi.callMC('BirdSale', { id: bid, num: bnum, uId: ctx.uId });
+            if (!check(sf)) return false;
+            if (isReplyOk(sf)) ctx.log('ranch', `自动出售栖息大树产出 #${bid}×${bnum}：${replyMsg(sf)}`);
+          }
         }
         await ctx.cgi.callMC('GetTreeGift', {});
       }
@@ -583,7 +606,19 @@ export class RanchEngine {
         const isWhite = ctx.whiteList.has(fr.qq);
         if (rc.friendHelp && !(isWhite && rc.mcWhiteNoHelp)) {
           if (rc.autoCallFlyHelp) await ctx.cgi.callMC('HelpBirdHarvest', { ownerId: String(fr.uid), uId: String(fr.uid) });
-          if (rc.autoFeedHigh) await ctx.cgi.callMC('HelpHigh', { ownerId: String(fr.uid), uId: String(fr.uid) });
+          if (rc.autoFeedHigh) {
+            const fHigh = await ctx.cgi.getPastureHighAnimals(String(fr.uid));
+            const fFeeds = fHigh.ok && fHigh.data && typeof fHigh.data === 'object' && Array.isArray((fHigh.data as Record<string, unknown>).feedListJson)
+              ? ((fHigh.data as Record<string, unknown>).feedListJson as Array<Record<string, unknown>>)
+              : [];
+            for (let fi = 0; fi < fFeeds.length; fi++) {
+              const ff = fFeeds[fi];
+              if (num(ff.status) === 1) {
+                await ctx.cgi.callMC('HelpHigh', { aid: num(ff.aid), index: ff.index !== undefined ? num(ff.index) : fi, uin: fr.qq });
+                break;
+              }
+            }
+          }
           if (rc.spritePlayGame && scanned === 1) await ctx.cgi.callMC('MCDoSpritePKHome', { fuin: fr.qq });
         }
         const fEnter = await ctx.cgi.getPastureEnter(String(fr.uid), String(fr.qq));

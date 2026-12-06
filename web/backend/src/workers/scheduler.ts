@@ -367,8 +367,8 @@ export class AccountWorker {
       r = await this.cgi.callNC('NCDelFri', { fuin: targetId });
     } else if (label === '领取免费礼物') {
       r = channel === 'ranch'
-        ? await this.cgi.callMC('MCRecvNewGifts', { uin: this.session.qq, appid: 358, cb: 1 })
-        : await this.cgi.callNC('NCRecvNewGifts', { uin: this.session.qq, appid: 353, cb: 1 });
+        ? await this.cgi.callMC('MCRecvNewGifts', { uin: this.session.qq, appid: 358, action: 'accept', id_list: String(payload.idList ?? ''), cb: 1 })
+        : await this.cgi.callNC('NCRecvNewGifts', { uin: this.session.qq, appid: 353, action: 'accept', id_list: String(payload.idList ?? ''), cb: 1 });
     } else if (label === '开启鱼塘') {
       r = await this.cgi.callNC('NCOpenPool', {});
     }
