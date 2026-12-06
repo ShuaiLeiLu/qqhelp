@@ -1848,7 +1848,12 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
           { kind: 'switch', key: 'mineAutoUpgrade', label: '自动升级矿山、矿洞与矿山仓库' },
           { kind: 'switch', key: 'mineAutoEgg', label: '自动砸开化石蛋', accentGreen: true },
           { kind: 'switch', key: 'mineAutoFurnace', label: '每日免费开启青铜/秘银熔炉', accentGreen: true },
-          { kind: 'switch', key: 'mineAutoCooperation', label: '自动参与矿山合作社贡献', accentGreen: true },
+          { kind: 'switch', key: 'mineAutoCooperation', label: '自动参与矿山合作社（收收益/发车/卖矿）', accentGreen: true },
+          { kind: 'switch', key: 'mineAutoOutside', label: '空闲矿工自动外矿探索（好友矿洞）' },
+          { kind: 'switch', key: 'mineMenghuanEnable', label: '开启梦幻矿山收矿/免费搜/赤晶领奖', accentGreen: true },
+          { kind: 'switch', key: 'mineAutoAddHp', label: '梦幻矿工血量低于 50% 自动加血', accentGreen: true },
+          { kind: 'switch', key: 'mineFurnaceHighTier', label: '装备熔炉开启秘银/金鼎熔炉' },
+          { kind: 'switch', key: 'mineAutoTasks', label: '自动领取矿山月卡/每日任务/勤劳与免费矿工', accentGreen: true },
           {
             kind: 'switch_num',
             key: 'mineAutoEquipSuit',

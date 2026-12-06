@@ -18,7 +18,7 @@
  *     - sprite_ext    精灵花园金钻树 / 领主礼包 / 表演场派遣与PK / 神秘礼盒（cgi_pasture_sprite_garden / cgi_pasture_performe）
  */
 import type { FarmOptions, RanchOptions } from '../config.js';
-import type { CgiClient, CgiReply } from '../qq/cgi.js';
+import { AutomaticWorkSuspended, type CgiClient, type CgiReply, type CgiWorkDomain } from '../qq/cgi.js';
 import {
   BEAST_SPRITE,
   fmtBeastCounts,
@@ -126,6 +126,12 @@ import {
   parseIgnoreIdx,
   syncAndBuildMinerEquipSets,
 } from './modules/minerEquipSuit.js';
+import {
+  runClassicMineRound,
+  runDreamMineRound,
+  runMineCooperationRound,
+  runMineFurnaceAndTasksRound,
+} from './modules/mineSuite.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -623,27 +629,35 @@ export async function executeNativeModuleAction(
   };
 
   if (module === 'mine') {
-    if (action === 'egg' || action === 'run') {
-      await step('nc', 'cgi_ios_mine?act=rgift', { uIdx, appid: 353 }, '砸开化石蛋');
+    if (action === 'dispatch' || action === 'egg' || action === 'upgrade' || action === 'run') {
+      const cr = await runClassicMineRound(ctx);
+      actions += Math.max(1, cr.actions);
+      if (cr.authExpired) authExpired = true;
+      notes.push(`经典矿山:${cr.summary}`);
     }
-    if (action === 'furnace' || action === 'run') {
-      await step('nc', 'cgi_equip_mine?act=qing_tong', { uIdx, appid: 353 }, '开启青铜熔炉');
-    }
-    if (action === 'upgrade' || (action === 'run' && ctx.farm.mineAutoUpgrade)) {
-      await step('nc', 'cgi_ios_mine?act=lvup', { uIdx, appid: 353 }, '升级矿山');
+    if (action === 'dispatch' || action === 'menghuan' || (action === 'run' && ctx.farm.mineMenghuanEnable)) {
+      const dr = await runDreamMineRound(ctx);
+      actions += Math.max(1, dr.actions);
+      if (dr.authExpired) authExpired = true;
+      notes.push(`梦幻矿山:${dr.summary}`);
     }
     if (action === 'cooperation' || (action === 'run' && ctx.farm.mineAutoCooperation)) {
-      await step('nc', 'cgi_mine_cooperation?act=index', { uIdx, appid: 353 }, '同步矿山合作社');
+      const co = await runMineCooperationRound(ctx);
+      actions += Math.max(1, co.actions);
+      if (co.authExpired) authExpired = true;
+      notes.push(`合作社:${co.summary}`);
+    }
+    if (action === 'furnace' || action === 'tasks' || (action === 'run' && (ctx.farm.mineAutoFurnace || ctx.farm.mineAutoTasks))) {
+      const ft = await runMineFurnaceAndTasksRound(ctx);
+      actions += Math.max(1, ft.actions);
+      if (ft.authExpired) authExpired = true;
+      notes.push(`熔炉任务:${ft.summary}`);
     }
     if (action === 'equip_suit' || (action === 'run' && ctx.farm.mineAutoEquipSuit)) {
       const sr = await syncAndBuildMinerEquipSets(ctx);
       actions++;
       if (sr.authExpired) authExpired = true;
       notes.push(`装备组套:${sr.summary}`);
-    }
-    if (action === 'dispatch' || action === 'run') {
-      await step('nc', 'cgi_ios_mine?act=index', { uIdx, appid: 353 }, '巡检经典矿山');
-      await step('nc', 'cgi_distant_mine?act=index', { uIdx, appid: 353 }, '巡检梦幻矿山');
     }
   } else if (module === 'magic_ext') {
     if (action === 'gem_synth' || (action === 'run' && ctx.farm.mpAutoGemSynth)) {
@@ -1055,7 +1069,7 @@ export async function executeNativeModuleAction(
 }
 
 /** 供后台大循环调用：自动运行所有在原生设置中开启的扩展子系统 */
-export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Promise<boolean> {
+export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWork: (domain: CgiWorkDomain) => boolean): Promise<boolean> {
   const jobs: Array<{ enabled: boolean; module: NativeModuleId }> = [
     { enabled: ctx.farm.mineAutoEnable, module: 'mine' },
     {
@@ -1122,9 +1136,14 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Prom
   ];
 
   for (const job of jobs) {
-    if (!job.enabled) continue;
-    const res = await executeNativeModuleAction(job.module, 'run', ctx);
-    if (res.authExpired) return false;
+    const domain = job.module === 'ranch_family' || job.module === 'ranch_ext' || job.module === 'dreamland' || job.module === 'sprite_ext' ? 'ranch' : 'farm';
+    if (!job.enabled || !canWork(domain)) continue;
+    try {
+      const res = await executeNativeModuleAction(job.module, 'run', ctx);
+      if (res.authExpired) return false;
+    } catch (error) {
+      if (!(error instanceof AutomaticWorkSuspended)) throw error;
+    }
   }
   return true;
 }

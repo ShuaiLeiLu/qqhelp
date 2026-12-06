@@ -6,7 +6,7 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（20 / 25）
+## 总体进度（21 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
@@ -29,8 +29,8 @@
 | 17 | `[x]` | 农场土地种植[戒]@1.6.3 | 农场 1.0（菜地/播种/施肥/收获/秒熟） | `modules/farmLandPlant.ts` | `fe847a3` |
 | 18 | `[x]` | 农•时光[番茄]@0.0.1 | 农场 1.0（时光/庭院/节气控分/偷种） | `modules/timeFarmSuite.ts` | `d07bd17` |
 | 19 | `[x]` | 农场助手[毛巴马]@0.7.5 | 农场 1.0（日常/VIP花园/小仙/好友/收获前施肥） | `modules/farmHelperSuite.ts` | `881719a` |
-| 20 | `[x]` | 农•功能[番茄]@0.0.1 | 农场 1.0 & 2.0（运输机/精华/蜂巢/小摊/加工坊/许愿树/鱼塘/兑换） | `modules/farmFuncSuite.ts` | `rea-20/25` |
-| 21 | `[ ]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | — |
+| 20 | `[x]` | 农•功能[番茄]@0.0.1 | 农场 1.0 & 2.0（运输机/精华/蜂巢/小摊/加工坊/许愿树/鱼塘/兑换） | `modules/farmFuncSuite.ts` | `7b5fe96` |
+| 21 | `[x]` | 矿山[养鲨鱼的高哥]@0.27.1 | 2.0系统 · 农场 2.0 → 矿山 | `modules/mineSuite.ts` | `rea-21/25` |
 | 22 | `[ ]` | 魔法池L[王叔]@1.7.6 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolL.ts` | — |
 | 23 | `[ ]` | 魔法池[婷婷]@2.2.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/magicPoolFull.ts` | — |
 | 24 | `[ ]` | 农•活动[番茄]@0.0.1 | 2.0系统 · 农场 2.0 → 限时活动 | `modules/activitiesSuite.ts` | — |
@@ -198,4 +198,14 @@
   - 鱼塘与珍珠蚌：`{!nc}cgi_fish_index/harvest/fertilize/pearl_gift/piece`、`{!nc}cgi_pearl_mussles (index/harvest/sick/feed/buy/levelup)`
   - 捕鱼商店/福袋/多选包裹：`{!nc}cgi_farm_buling (shopIndex/shopEx)`、`{!nc}cgi_farm_virtualtool_usage`、`{!nc}cgi_multipkg (index/use)`
 - **完整规则落地**：十大农场扩展功能全原生接入，含钻石订单优先与 3 天自动刷新、珍珠蚌喂食治病升级、鱼苗碎片合成、贝壳兑换、铜银金福袋及多选包裹自动开启。
+
+### 21/25 `[x]` 矿山[养鲨鱼的高哥]@0.27.1（SHA256 `814fc79a...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 矿山（[mineSuite.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/mineSuite.ts)）
+- **精确协议**：
+  - 经典矿山与外矿：`{!nc}cgi_ios_mine`（`index/harvest/work/flist/rgift/collect/buychui/lvup/repup/rllv/rlget/freeMaxMiner`）
+  - 梦幻矿山/加血/赤晶：`{!nc}cgi_distant_mine`（`index/reward/getrewardCommon/blood/upCommon/search appid=353/cj_rank/cj_award/cj_score`）
+  - 合作社：`{!nc}cgi_mine_cooperation`（`index/selfTeam/mine_index/reward/work/warehouse/selfSale`）
+  - 装备熔炉：`{!nc}cgi_equip_mine`（`qing_tong/miyin/jin_ding id=1 appid=353`）
+  - 矿山任务与月卡：`{!nc}cgi_common_activity`（`monthcard_draw/minedaytask_index/minedaytask_draw/minedaytask_score`）、`{!nc}act_ios_mine`（`progress/get/ex`）、`{!nc}cgi_mine_activity`（`index/daily/ex/miner`）
+- **完整规则落地**：经典矿山/外矿探索、梦幻矿山收矿免费搜与赤晶领奖、矿工低于 50% 血量自动加血、矿山合作社收收益发车与售矿、青铜/秘银/金鼎熔炉、月卡/每日任务/勤劳与免费矿工活动全原生落地。
 

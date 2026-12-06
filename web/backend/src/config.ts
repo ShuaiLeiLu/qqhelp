@@ -522,6 +522,11 @@ export interface FarmOptions {
   mineEquipSuitCount: number;
   mineEquipIgnoreIdx: string;
   mineEquipExcludeQualities: string[];
+  mineAutoOutside: boolean;
+  mineMenghuanEnable: boolean;
+  mineAutoAddHp: boolean;
+  mineFurnaceHighTier: boolean;
+  mineAutoTasks: boolean;
 
   // ===== 14. 农场 2.0 原生板块：灵宝 =====
   lingbaoAutoEnable: boolean;
@@ -920,6 +925,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   mineAutoEnable: false, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
   mineAutoFurnace: true, mineAutoCooperation: true, mineAutoEquipSuit: false, mineEquipSuitCount: 0,
   mineEquipIgnoreIdx: '', mineEquipExcludeQualities: [],
+  mineAutoOutside: false, mineMenghuanEnable: true, mineAutoAddHp: true, mineFurnaceHighTier: false, mineAutoTasks: true,
   // 灵宝
   lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
   lingbaoNormalDraws: [], lingbaoSpecialDraws: [], lingbaoLingcuiChoice: '1', lingbaoSpecialPool: '1',
