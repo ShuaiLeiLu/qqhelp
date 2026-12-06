@@ -335,6 +335,9 @@ export interface FarmOptions {
   gloveHarvestJieqiOnly: boolean;
   instantCookedJieqi: boolean;
   instantCookedSecondSeason: boolean;
+  farmLandPurchaseJieqi: boolean;
+  farmLandPurchaseJieqiLimit: number;
+  farmLandFertilizeToolId: number;
   yingyangyeTask: boolean;
   yingyangyeFreeBuy: boolean;
   xiaoxianEnable: boolean;
@@ -802,6 +805,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   fertilizeMode: 'stage', fertilizeInterval: 30, fertilizePreHarvestRules: '', fertilizeVipRules: '',
   gloveHarvestType: 'none', gloveHarvestJieqiOnly: false,
   instantCookedJieqi: false, instantCookedSecondSeason: false,
+  farmLandPurchaseJieqi: false, farmLandPurchaseJieqiLimit: 1, farmLandFertilizeToolId: 1,
   yingyangyeTask: true, yingyangyeFreeBuy: true,
   xiaoxianEnable: false, xiaoxianTargets: ['小仙女', '土地公', '财神爷', '仙皇'],
   autoLockJieqiCrop: true, autoLockCropIds: '', autoLockFishIds: '',

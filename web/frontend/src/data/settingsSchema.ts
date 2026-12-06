@@ -625,6 +625,17 @@ export const FARM_SETTINGS_TABS: SettingTab[] = [
             ],
           },
           { kind: 'number', key: 'fertilizeInterval', label: '时间间隔模式最小施肥间隔', unit: '分钟', min: 1, max: 1440 },
+          { kind: 'number', key: 'farmLandFertilizeToolId', label: '普通菜地施肥化肥工具 ID（1普通/2高速/3极速/7有机）', min: 1, max: 99 },
+          {
+            kind: 'switch_num',
+            key: 'farmLandPurchaseJieqi',
+            numKey: 'farmLandPurchaseJieqiLimit',
+            label: '自动在节气商店购买本期节气种子（每次限购份数）',
+            prefix: '限购',
+            unit: '份',
+            min: 1,
+            max: 20,
+          },
           { kind: 'text', key: 'fertilizePreHarvestRules', label: '收获前施肥规则（土地:季数=化肥ID）', prefix: '如 1-20:1=32' },
           { kind: 'text', key: 'fertilizeVipRules', label: 'VIP 土地施肥规则', prefix: '如 1-10:1:5=32' },
           {

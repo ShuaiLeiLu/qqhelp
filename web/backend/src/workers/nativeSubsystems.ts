@@ -97,6 +97,7 @@ import {
   runRanchAquaEnhanced,
   runRanchFriendInteractions,
 } from './modules/ranchEnhanced.js';
+import { runFarmLandPlantRound } from './modules/farmLandPlant.js';
 import {
   buildMinerEquipSets,
   formatMinerPlanIds,
@@ -113,6 +114,7 @@ export type NativeModuleId =
   | 'family'
   | 'activities'
   | 'storage_lock'
+  | 'farm_ext'
   | 'ranch_family'
   | 'ranch_ext'
   | 'dreamland'
@@ -784,6 +786,13 @@ export async function executeNativeModuleAction(
     actions += Math.max(1, lr.actions);
     if (lr.authExpired) authExpired = true;
     notes.push(`仓库锁解:${lr.summary}`);
+  } else if (module === 'farm_ext') {
+    if (action === 'land_plant' || action === 'run') {
+      const fr = await runFarmLandPlantRound(ctx);
+      actions += Math.max(1, fr.actions);
+      if (fr.authExpired) authExpired = true;
+      notes.push(`土地种植:${fr.summary}`);
+    }
   } else if (module === 'ranch_family') {
     if (action === 'sign' || action === 'run') {
       const r1 = await runRanchFamilySign(ctx);
@@ -927,6 +936,10 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Prom
     {
       enabled: ctx.farm.autoLockJieqiCrop || Boolean(ctx.farm.autoLockCropIds.trim()) || Boolean(ctx.farm.autoLockFishIds.trim()),
       module: 'storage_lock',
+    },
+    {
+      enabled: Boolean(ctx.farm.plantingRules.trim()) || ctx.farm.priorityMissingFruit || ctx.farm.farmLandPurchaseJieqi,
+      module: 'farm_ext',
     },
     { enabled: ctx.ranch.mcFamilyEnable, module: 'ranch_family' },
     {

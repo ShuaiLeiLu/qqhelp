@@ -748,7 +748,7 @@ app.post('/api/accounts/:id/action', async (req, res) => {
     return;
   }
   const result = await ctx.worker.executePopupAction(label, channel, body);
-  res.json({ ok: result.ok, message: result.message, status: ctx.worker.snapshot() });
+  res.json({ ok: result.ok, message: result.message, smallHandRows: result.smallHandRows, status: ctx.worker.snapshot() });
 });
 
 const CURRENT_VERSION = '1.5.4.603';
@@ -905,6 +905,7 @@ const NATIVE_MODULES = new Set<NativeModuleId>([
   'family',
   'activities',
   'storage_lock',
+  'farm_ext',
   'ranch_family',
   'ranch_ext',
   'dreamland',
