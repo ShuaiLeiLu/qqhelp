@@ -1387,7 +1387,13 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
             max: 15,
             accentGreen: true,
           },
-          { kind: 'switch', key: 'mpAutoGuardEquip', label: '自动同步与整备守卫装备', accentGreen: true },
+          { kind: 'switch', key: 'mpAutoGuardEquip', label: '自动同步守卫与装备穿戴状态', accentGreen: true },
+          {
+            kind: 'chips',
+            key: 'mpGuardEquipExcludeQualities',
+            label: '守卫装备穿戴排除品质（卸下不受影响）',
+            chipItems: ['普通', '精良', '史诗'],
+          },
           {
             kind: 'switch_select',
             key: 'mpAutoYanling',

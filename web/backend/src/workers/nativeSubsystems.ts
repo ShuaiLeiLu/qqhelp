@@ -30,6 +30,12 @@ import {
   runFamilyTechUpgrade,
 } from './modules/familyTech.js';
 import {
+  equipGuardOne,
+  syncGuardEquips,
+  unequipGuardBatch,
+  unequipGuardOne,
+} from './modules/guardEquip.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -670,7 +676,28 @@ export async function executeNativeModuleAction(
       await step('nc', 'magicexchange?act=2010072', { uIdx, op: 1 }, '宝石一键合成');
     }
     if (action === 'guard_equip' || (action === 'run' && ctx.farm.mpAutoGuardEquip)) {
-      await step('nc', 'magicquery?act=2010039', { uIdx }, '同步守卫装备');
+      const gs = await syncGuardEquips(ctx);
+      actions += 2;
+      if (gs.authExpired) authExpired = true;
+      notes.push(`守卫装备:${gs.summary}`);
+    }
+    if (action === 'guard_unequip_all') {
+      const ur = await unequipGuardBatch(ctx, null);
+      actions += Math.max(1, ur.done);
+      if (ur.authExpired) authExpired = true;
+      notes.push(`一键卸下守卫装备:${ur.summary}`);
+    }
+    if (action === 'guard_unequip_one') {
+      const ur = await unequipGuardOne(ctx, num(payload.equipIndex), num(payload.heroIndex));
+      actions++;
+      if (ur.authExpired) authExpired = true;
+      notes.push(`单件卸下:${ur.message}`);
+    }
+    if (action === 'guard_equip_one') {
+      const er = await equipGuardOne(ctx, num(payload.equipIndex), num(payload.heroIndex));
+      actions++;
+      if (er.authExpired) authExpired = true;
+      notes.push(`单件穿戴:${er.message}`);
     }
     if (action === 'yanling_up' || (action === 'run' && ctx.farm.mpAutoYanling)) {
       const rYl = await step('nc', 'magicquery?act=2010118', { uIdx }, '查询言灵状态');

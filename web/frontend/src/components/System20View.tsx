@@ -707,6 +707,8 @@ export function System20View({
                 compactHeader
                 quickActions={[
                   { label: '宝石合成', actionId: 'gem_synth' },
+                  { label: '同步守卫装备', actionId: 'guard_equip' },
+                  { label: '一键卸下守卫装备', actionId: 'guard_unequip_all' },
                   { label: '言灵升星培养', actionId: 'yanling_up' },
                   { label: '牧野争霸领奖', actionId: 'pasture_battle' },
                   { label: '领取玄元奖', actionId: 'xuanyuan_claim' },

@@ -347,6 +347,7 @@ export interface FarmOptions {
   mpAutoGemSynth: boolean;
   mpGemTargetLevel: number;
   mpAutoGuardEquip: boolean;
+  mpGuardEquipExcludeQualities: string[];
   mpAutoYanling: boolean;
   mpYanlingMode: string;
   mpDreamArenaEnable: boolean;
@@ -669,7 +670,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   vipGardenEnable: false, vipGardenSmartMode: true, vipGardenAutoUpgrade: false, vipGardenAutoSale: true,
   jqPlan: 'a', jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
   // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
-  mpAutoGemSynth: false, mpGemTargetLevel: 8, mpAutoGuardEquip: false,
+  mpAutoGemSynth: false, mpGemTargetLevel: 8, mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
   mpAutoYanling: false, mpYanlingMode: 'both',
   mpDreamArenaEnable: false, mpDreamArenaAutoUnset: false, mpDreamArenaMaxPower: 0,
   mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleShareGift: true, mpPastureBattleShop: false,
