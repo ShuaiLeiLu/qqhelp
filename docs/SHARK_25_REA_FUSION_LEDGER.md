@@ -6,12 +6,12 @@
 > 3. **彻底去插件化**：全部功能直接融入 `web/` 对应原生板块与原生设置页签，不保留插件壳。
 > 4. **完成一项、标记一项 `[x]`、验证编译通过、单独 `git commit` 一次**。
 
-## 总体进度（1 / 25）
+## 总体进度（2 / 25）
 
 | # | 状态 | 原插件 | 归属原生板块 | 后端原生模块 | Commit |
 |---:|:---:|---|---|---|---|
-| 01 | `[x]` | 神兽材料供奉[佚名]@1.3.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyBeast.ts` | `rea-01/25` |
-| 02 | `[ ]` | 矿工装备组套[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 矿山 | `modules/minerEquipSuit.ts` | — |
+| 01 | `[x]` | 神兽材料供奉[佚名]@1.3.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyBeast.ts` | `bdae650` |
+| 02 | `[x]` | 矿工装备组套[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 矿山 | `modules/minerEquipSuit.ts` | `rea-02/25` |
 | 03 | `[ ]` | 家族科技升级[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 家族 | `modules/familyTech.ts` | — |
 | 04 | `[ ]` | 守卫装备管理[佚名]@1.0.0 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/guardEquip.ts` | — |
 | 05 | `[ ]` | 言灵升星升级[佚名]@1.0.1 | 2.0系统 · 农场 2.0 → 魔法池 | `modules/yanling.ts` | — |
@@ -46,4 +46,9 @@
   - `{!nc}query` `{ act: '2010047' }`：`VT_BASE = { 1(朱雀): 2292, 2(青龙): 2288, 3(白虎): 2296, 4(玄武): 2300 }`，部位 1..4 = `魂/牙/羽/血`
   - `{!nc}cgi_farm_family` `{ act: 'spritedonate', sprite, body, version: '1' }`：`code===1` 成功并累计 `pkg` 中 `经验/仙币/真灵`
 - **完整规则落地**：`donateLimit`（-1 无限自动限 100 / 0 停 / 1-999）、`keepTotal`（全部神兽取十位总保留预算）、`startThreshold`（启动门槛默认 100）、`zhenlingStop`（获真灵即停）、四神兽逐部位次数与单材料保留（`魂-牙-羽-血`）、3 秒供奉间隔 / 5 秒失败重试最多 3 次、`roundGap` 小时间隔节流。
+
+### 02/25 `[x]` 矿工装备组套[佚名]@1.0.0（SHA256 `f7f34523...`）
+- **归属板块**：2.0系统 · 农场 2.0 → 矿山（[minerEquipSuit.ts](file:///c:/workspace/qqhelper/web/backend/src/workers/modules/minerEquipSuit.ts)）
+- **精确协议**：`{!nc}cgi_ios_mine` `{ act: 'index', version: '1' }`，读取 `res.code === 1` 下的 `equipList` 与 `miner`。
+- **完整规则落地**：8 部位（矿工帽/服/包/靴/搞/披风/水壶/手套）按 `jiejinglv > star > lv > quality` 降序组套、`setCount`（0 不限 / 1-999 固定套数）、`excludeQualities`（品质 2..6 排除）、`ignoreIdx`（指定实例号忽略）、每套 8 位 idx 编号串输出（空位 -1）。
 

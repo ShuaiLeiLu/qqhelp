@@ -366,6 +366,8 @@ export interface FarmOptions {
   mineAutoCooperation: boolean;
   mineAutoEquipSuit: boolean;
   mineEquipSuitCount: number;
+  mineEquipIgnoreIdx: string;
+  mineEquipExcludeQualities: string[];
 
   // ===== 14. 农场 2.0 原生板块：灵宝 =====
   lingbaoAutoEnable: boolean;
@@ -674,6 +676,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   // 矿山 & 矿工装备组套
   mineAutoEnable: false, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
   mineAutoFurnace: true, mineAutoCooperation: true, mineAutoEquipSuit: false, mineEquipSuitCount: 0,
+  mineEquipIgnoreIdx: '', mineEquipExcludeQualities: [],
   // 灵宝
   lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
   // 家族科技 & 神兽供奉

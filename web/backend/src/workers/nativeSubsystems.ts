@@ -25,6 +25,13 @@ import {
   queryAllBeastMaterials,
   runFamilyBeastDonate,
 } from './modules/familyBeast.js';
+import {
+  buildMinerEquipSets,
+  formatMinerPlanIds,
+  parseExcludeQualities,
+  parseIgnoreIdx,
+  syncAndBuildMinerEquipSets,
+} from './modules/minerEquipSuit.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -163,11 +170,27 @@ export async function fetchNativeModuleSnapshot(
     const dCoop = rec(rCoop.data);
     const dEq = rec(rEquip.data);
     const mineLv = num(dm.lv ?? dm.mineLv ?? rec(dm.mine).lv);
-    const miners = asArray(dMiner.miner ?? dMiner.miners ?? dm.miner);
-    const equips = asArray(dMiner.equipList ?? dMiner.equips ?? dEq.equipList);
+    const miners = asArray(dm.miner ?? dMiner.miner ?? dMiner.miners);
+    const equips = asArray(dm.equipList ?? dMiner.equipList ?? dMiner.equips ?? dEq.equipList);
     const distMines = asArray(dDist.mineList ?? dDist.mines ?? dDist.list);
     const coopLv = num(dCoop.mineLv ?? dCoop.lv ?? rec(dCoop.mineData).lv);
+    const suitCalc = buildMinerEquipSets(equips, {
+      setCount: Number(ctx.farm.mineEquipSuitCount || 0),
+      ignoreIdx: parseIgnoreIdx(ctx.farm.mineEquipIgnoreIdx),
+      excludeQualities: parseExcludeQualities(ctx.farm.mineEquipExcludeQualities),
+    });
+    const suitIds = formatMinerPlanIds(suitCalc.plans);
     const rows: NativeRow[] = [];
+    if (suitCalc.plans.length > 0) {
+      rows.push({
+        id: 'miner-suit-summary',
+        name: `矿工装备组套方案（${suitCalc.plans.length} 套）`,
+        col1: `完整 ${suitCalc.plans.filter((p) => p.complete).length} 套 · 余 ${suitCalc.unusedCount} 件`,
+        col2: suitIds ? `idx串: ${suitIds.slice(0, 70)}` : '无可用套装',
+        status: '阶段>星>级>品',
+        action: { label: '重新组套', actionId: 'equip_suit' },
+      });
+    }
     for (const m of miners.slice(0, 60)) {
       const id = String(m.id ?? m.minerId ?? m._key ?? rows.length + 1);
       const name = String(m.name ?? m.minerName ?? `矿工 #${id}`);
@@ -638,7 +661,10 @@ export async function executeNativeModuleAction(
       await step('nc', 'cgi_mine_cooperation?act=index', { uIdx, appid: 353 }, '同步矿山合作社');
     }
     if (action === 'equip_suit' || (action === 'run' && ctx.farm.mineAutoEquipSuit)) {
-      await step('nc', 'cgi_ios_mine?act=miner', { uIdx, appid: 353 }, '同步矿工装备组套');
+      const sr = await syncAndBuildMinerEquipSets(ctx);
+      actions++;
+      if (sr.authExpired) authExpired = true;
+      notes.push(`装备组套:${sr.summary}`);
     }
     if (action === 'dispatch' || action === 'run') {
       await step('nc', 'cgi_ios_mine?act=index', { uIdx, appid: 353 }, '巡检经典矿山');
