@@ -130,6 +130,17 @@ export function upsertAccount(qq: string, nickname = '', remember = 0, cookie = 
   return getAccount(qq)!;
 }
 
+export function clearAccountCookie(id: number): void {
+  getDb().prepare("UPDATE accounts SET cookie = '' WHERE id = ?").run(id);
+}
+
+export function deleteAccount(id: number): void {
+  const d = getDb();
+  d.prepare('DELETE FROM settings WHERE account_id = ?').run(id);
+  d.prepare('DELETE FROM logs WHERE account_id = ?').run(id);
+  d.prepare('DELETE FROM accounts WHERE id = ?').run(id);
+}
+
 export function loadOptions<T extends object>(accountId: number, section: string, defaults: T): T {
   const row = getDb().prepare('SELECT value FROM settings WHERE account_id = ? AND section = ?')
     .get(accountId, section) as { value: string } | undefined;

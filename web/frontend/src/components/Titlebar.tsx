@@ -99,6 +99,7 @@ export function Titlebar({
       {hasAccount && currentView === 'main' && (
         <div className="mac-titlebar-center">
           <SegmentedControl
+            ariaLabel="主视图切换"
             value={mainTab}
             onChange={onChangeMainTab}
             options={[
@@ -131,45 +132,6 @@ export function Titlebar({
             </button>
           </>
         )}
-
-        <div className="mac-popover-wrap" ref={popRef}>
-          <button
-            type="button"
-            className="mac-btn mac-btn--ghost"
-            onClick={() => setDonateOpen((o) => !o)}
-            aria-expanded={donateOpen}
-            title="打赏助手"
-          >
-            <IconHeart size={14} />
-            <span className="mac-hide-xs">打赏助手</span>
-          </button>
-          {donateOpen && (
-            <div className="mac-popover" role="dialog" aria-label="打赏与关于">
-              <div style={{ fontWeight: 600, fontSize: 13 }}>QQ农牧助手 · 网页版</div>
-              <div style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.55 }}>
-                原软件 QQHelper V1.547 的网页端重实现，支持农场、牧场、鱼塘与多账号服务端托管。
-              </div>
-              <div style={{ display: 'flex', gap: 6, marginTop: 4 }}>
-                <a
-                  className="mac-btn mac-btn--primary mac-btn--sm"
-                  style={{ flex: 1, textDecoration: 'none' }}
-                  href="http://www.qqhelper.net"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  访问官网
-                </a>
-                <button
-                  type="button"
-                  className="mac-btn mac-btn--sm"
-                  onClick={() => setDonateOpen(false)}
-                >
-                  关闭
-                </button>
-              </div>
-            </div>
-          )}
-        </div>
 
         <button
           type="button"

@@ -44,11 +44,13 @@
 
   /* Apple System Accents */
   --accent: #007aff;
+  --accent-text: #0066d6;
   --accent-hover: #0066d6;
   --accent-active: #0055b3;
   --accent-soft: rgba(0, 122, 255, 0.12);
   --accent-soft-hover: rgba(0, 122, 255, 0.18);
   --accent-ring: rgba(0, 122, 255, 0.35);
+  --switch-off-bg: rgba(120, 120, 128, 0.28);
 
   /* Semantic System Colors */
   --green: #34c759;
@@ -142,11 +144,13 @@ body.dark {
 
   /* Apple System Accents (Dark) */
   --accent: #0a84ff;
+  --accent-text: #64b5ff;
   --accent-hover: #2994ff;
   --accent-active: #0071e3;
   --accent-soft: rgba(10, 132, 255, 0.22);
   --accent-soft-hover: rgba(10, 132, 255, 0.3);
   --accent-ring: rgba(10, 132, 255, 0.45);
+  --switch-off-bg: rgba(120, 120, 128, 0.42);
 
   /* Semantic System Colors (Dark) */
   --green: #30d158;
