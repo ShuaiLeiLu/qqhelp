@@ -617,6 +617,10 @@ export interface RanchOptions {
   mcGoldCardMature: boolean;
   mcAutoLuckyBag: boolean;
   mcStealHelpProduce: boolean;
+  mcJingzuanExchangeTypes: string;
+  mcLuckyBagIds: string;
+  mcAutoUsePropIds: string;
+  mcHallFriendHelp: boolean;
   spritePerformHome: boolean;
   spritePerformAway: boolean;
   spritePerformKeepLast: boolean;
@@ -899,6 +903,7 @@ export const RANCH_DEFAULTS: RanchOptions = {
   // 牧场养殖/精灵表演场/牧场家族/老农梦境原生扩展
   mcAutoBookExchange: false, mcAutoGoldCard: false, mcGoldCardMin: 5, mcGoldCardMature: false,
   mcAutoLuckyBag: true, mcStealHelpProduce: true,
+  mcJingzuanExchangeTypes: '', mcLuckyBagIds: '350,351,352,353', mcAutoUsePropIds: '', mcHallFriendHelp: false,
   spritePerformHome: false, spritePerformAway: false, spritePerformKeepLast: false,
   spritePerformAutoPk: false, spritePerformPkMax: 2,
   spriteSecretBox: false, spriteSecretBoxSixOnly: false, spriteWarehouseUpLv: 0, spriteAutoSellWarehouse: false,

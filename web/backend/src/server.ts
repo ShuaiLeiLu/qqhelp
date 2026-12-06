@@ -44,8 +44,9 @@ import { CgiClient } from './qq/cgi.js';
 import { ACTION_REGISTRY_STATS } from './qq/actionRegistry.js';
 import { GameData } from './qq/gamedata.js';
 import { AccountWorker } from './workers/scheduler.js';
+import type { SeedMixRequest } from './workers/modules/seedMix.js';
 import type { NativeModuleId } from './workers/nativeSubsystems.js';
-import { FARM_DEFAULTS, RANCH_DEFAULTS, GLOBAL_DEFAULTS } from './config.js';
+import { FARM_DEFAULTS, RANCH_DEFAULTS, GLOBAL_DEFAULTS, nativeOptionRangeError } from './config.js';
 import { httpGetBuffer } from './httpx.js';
 import { SHARK_DOMAINS, SHARK_PLUGINS, sharkPluginById, sharkPluginsOf, sharkStats } from './shark/catalog.js';
 import { resolveSharkConfig, type SharkAccountConfig } from './shark/engine.js';
@@ -230,15 +231,17 @@ app.use(express.json({ limit: '512kb' }));
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, accounts: listAccounts().length }));
 
-/* ---- 1:1 REA 覆盖率与协议元数据 ---- */
+/* ---- REA 静态清单与协议元数据 ---- */
 app.get('/api/rea/coverage', (_req, res) => {
   res.json({
     qqhelper: {
       version: '1.5.4.603',
+      scope: 'static-inventory',
       actions: ACTION_REGISTRY_STATS,
       dfmForms: 24,
       dfmOptions: { nc: 355, mc: 108, total: 463 },
-      popupMenus: 12,
+      popupMenus: 13,
+      popupMenuItems: 43,
       timers: 10,
     },
     shark: sharkStats(),
@@ -404,10 +407,15 @@ app.put('/api/accounts/:id/options', (req, res) => {
   const acc = getAccountById(id);
   if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const body = req.body ?? {};
-  if (body.farm) saveOptions(id, 'farm', { ...FARM_DEFAULTS, ...body.farm });
-  if (body.ranch) saveOptions(id, 'ranch', { ...RANCH_DEFAULTS, ...body.ranch });
+  const previous = loadAllOptions(id);
+  const rangeError = (body.farm && nativeOptionRangeError('farm', body.farm, previous.farm))
+    || (body.ranch && nativeOptionRangeError('ranch', body.ranch, previous.ranch));
+  if (rangeError) { res.status(400).json({ message: rangeError }); return; }
+  // 设置页用空对象明确还原该域，普通更新保留请求没有提交的设置。
+  if (body.farm) saveOptions(id, 'farm', Object.keys(body.farm).length ? { ...previous.farm, ...body.farm } : FARM_DEFAULTS);
+  if (body.ranch) saveOptions(id, 'ranch', Object.keys(body.ranch).length ? { ...previous.ranch, ...body.ranch } : RANCH_DEFAULTS);
   if (body.global) {
-    const mergedGlobal = { ...GLOBAL_DEFAULTS, ...body.global };
+    const mergedGlobal = Object.keys(body.global).length ? { ...previous.global, ...body.global } : GLOBAL_DEFAULTS;
     saveOptions(id, 'global', mergedGlobal);
     writeAutoRunFlag(DATA_DIR, acc.qq, Boolean(mergedGlobal.autoWorkAfterLogin));
   }
@@ -570,6 +578,24 @@ app.get('/api/accounts/:id/shop', (req, res) => {
   res.json(ctx.worker.shopCrops(page, size));
 });
 
+app.get('/api/accounts/:id/shop/seed-mix', async (req, res) => {
+  const acc = getAccountById(parseInt(req.params.id, 10));
+  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  res.json(await ensureWorker(acc).worker.seedMixCatalog());
+});
+
+app.post('/api/accounts/:id/shop/seed-mix', async (req, res) => {
+  const acc = getAccountById(parseInt(req.params.id, 10));
+  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  const { targetId, count, useStock, purchaseLimit } = (req.body ?? {}) as Partial<SeedMixRequest>;
+  if (typeof targetId !== 'number' || !Number.isSafeInteger(targetId) || targetId <= 0 ||
+      typeof count !== 'number' || !Number.isSafeInteger(count) || typeof useStock !== 'boolean') {
+    res.status(400).json({ error: '请选择目标种子并填写合成数量' });
+    return;
+  }
+  res.json(await ensureWorker(acc).worker.mixSeeds({ targetId, count, useStock, purchaseLimit }));
+});
+
 app.get('/api/accounts/:id/bag', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const acc = getAccountById(id);
@@ -704,17 +730,16 @@ app.post('/api/accounts/:id/action', async (req, res) => {
   const channel = (body.channel as 'farm' | 'ranch' | 'system') ?? 'farm';
   if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
-  const listAction = body.menu === 'WhiteMenu' ? friendListActions.get(label) : undefined;
-  if (listAction) {
+  const addToWhiteList = body.menu === 'WhiteMenu' ? whiteListActions.get(label) : undefined;
+  if (addToWhiteList !== undefined) {
     const qq = Number(body.targetId);
     if (!Number.isSafeInteger(qq) || qq <= 0) {
       res.status(400).json({ ok: false, message: '缺少好友 QQ 号' });
       return;
     }
     const lists = readFriendsLists(id);
-    const { list, add } = listAction;
-    if (lists[list].includes(qq) !== add) {
-      lists[list] = add ? [...lists[list], qq] : lists[list].filter((item) => item !== qq);
+    if (lists.white.includes(qq) !== addToWhiteList) {
+      lists.white = addToWhiteList ? [...lists.white, qq] : lists.white.filter((item) => item !== qq);
       saveOptions(id, 'friends', lists);
     }
     const message = `${label} (${qq})`;
@@ -760,10 +785,9 @@ app.post('/api/accounts/:id/system', (req, res) => {
 });
 
 interface FriendsLists { white: number[]; bless: number[]; gift: number[]; }
-const friendListActions = new Map<string, { list: keyof FriendsLists; add: boolean }>([
-  ['加入白名单', { list: 'white', add: true }],
-  ['从白名单去除', { list: 'white', add: false }],
-  ['加入祝福(加工次数)名单', { list: 'bless', add: true }],
+const whiteListActions = new Map<string, boolean>([
+  ['加入白名单', true],
+  ['从白名单去除', false],
 ]);
 
 function readFriendsLists(accountId: number): FriendsLists {
@@ -882,6 +906,7 @@ const NATIVE_MODULES = new Set<NativeModuleId>([
   'activities',
   'storage_lock',
   'ranch_family',
+  'ranch_ext',
   'dreamland',
   'sprite_ext',
 ]);
@@ -909,7 +934,7 @@ app.post('/api/accounts/:id/native/:module/action', async (req, res) => {
   res.json({ result, snapshot, status: ctx.worker.snapshot() });
 });
 
-/* ---- 作物/动物全量检索接口（供可视化清单选择器使用） ---- */
+/* ---- 作物、动物及秘方检索 ---- */
 app.get('/api/gamedata/list', (req, res) => {
   const kind = String(req.query.kind ?? 'crops');
   const q = String(req.query.q ?? '').trim().toLowerCase();
@@ -920,6 +945,15 @@ app.get('/api/gamedata/list', (req, res) => {
       .slice(0, limit)
       .map((a) => ({ id: a.id, name: a.name, level: a.level, extra: a.house === 'pe' ? '棚' : '窝' }));
     res.json({ kind: 'animals', total: gamedata.animals.length, items: filtered });
+    return;
+  }
+  if (kind === 'recipes') {
+    const recipes = gamedata.workRecipes().filter((recipe) => recipe.materials?.length);
+    const items = recipes
+      .filter((recipe) => !q || recipe.name.toLowerCase().includes(q) || String(recipe.id).includes(q))
+      .slice(0, limit)
+      .map((recipe) => ({ id: recipe.id, name: recipe.name, level: recipe.level, extra: recipe.desc }));
+    res.json({ kind, total: recipes.length, items });
     return;
   }
   const filtered = gamedata.crops

@@ -93,6 +93,11 @@ import {
   runSpriteSecretBox,
 } from './modules/spriteSuite.js';
 import {
+  fetchRanchEnhancedSnapshot,
+  runRanchAquaEnhanced,
+  runRanchFriendInteractions,
+} from './modules/ranchEnhanced.js';
+import {
   buildMinerEquipSets,
   formatMinerPlanIds,
   parseExcludeQualities,
@@ -109,6 +114,7 @@ export type NativeModuleId =
   | 'activities'
   | 'storage_lock'
   | 'ranch_family'
+  | 'ranch_ext'
   | 'dreamland'
   | 'sprite_ext';
 
@@ -521,6 +527,19 @@ export async function fetchNativeModuleSnapshot(
     };
   }
 
+  if (module === 'ranch_ext') {
+    const snap = await fetchRanchEnhancedSnapshot(ctx);
+    return {
+      ok: snap.ok,
+      module,
+      updatedAt: now,
+      message: snap.message,
+      metrics: snap.metrics,
+      rows: snap.rows,
+      columns: ['牧场增强模块', '实时数据', '协议能力', '状态'],
+    };
+  }
+
   if (module === 'dreamland') {
     const snap = await fetchDreamlandSnapshot(ctx);
     return {
@@ -790,6 +809,19 @@ export async function executeNativeModuleAction(
       if (r4.authExpired) authExpired = true;
       notes.push(`联动:${r4.summary}`);
     }
+  } else if (module === 'ranch_ext') {
+    if (action === 'aqua' || action === 'run') {
+      const r1 = await runRanchAquaEnhanced(ctx);
+      actions += Math.max(1, r1.actions);
+      if (r1.authExpired) authExpired = true;
+      notes.push(`养殖增强:${r1.summary}`);
+    }
+    if (action === 'friends' || action === 'run') {
+      const r2 = await runRanchFriendInteractions(ctx);
+      actions += Math.max(1, r2.actions);
+      if (r2.authExpired) authExpired = true;
+      notes.push(`好友互动:${r2.summary}`);
+    }
   } else if (module === 'dreamland') {
     if (action === 'gift' || (action === 'run' && ctx.ranch.dreamlandAutoGift)) {
       const r1 = await runDreamlandDailyGifts(ctx);
@@ -897,6 +929,15 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext): Prom
       module: 'storage_lock',
     },
     { enabled: ctx.ranch.mcFamilyEnable, module: 'ranch_family' },
+    {
+      enabled:
+        ctx.ranch.mcAutoBookExchange ||
+        ctx.ranch.mcAutoGoldCard ||
+        ctx.ranch.mcStealHelpProduce ||
+        ctx.ranch.mcHallFriendHelp ||
+        Boolean(ctx.ranch.mcJingzuanExchangeTypes.trim()),
+      module: 'ranch_ext',
+    },
     { enabled: ctx.ranch.dreamlandEnable, module: 'dreamland' },
     {
       enabled:
