@@ -300,6 +300,7 @@ export class CgiClient {
       cIds: seeds.map(s => `${s.id}:${s.num}`).join(','),
       cId: seeds[0]?.id ?? 0,
       number: seeds[0]?.num ?? 0,
+      place: 0,
       onlineTime: 0,
     });
   }
@@ -409,8 +410,8 @@ export class CgiClient {
   farmSaleCrop(cId: number, number: number, uIdx: string) {
     return this.callNC('SaleCrop', { cId, number, uIdx, onlineTime: 0 });
   }
-  farmSaleAllCrops(uIdx: string) {
-    return this.callNC('SaleAll', { uIdx, onelineTime: 0 });
+  farmSaleAllCrops(uIdx: string, place = 1) {
+    return this.callNC('SaleAll', { place, uIdx, onelineTime: 0 });
   }
   farmStatusFilter(uIdx: string, friendUids: string) {
     return this.callNC('GetHelp', { uIdx, friend_uids: friendUids, cmd: 1 });
@@ -423,7 +424,7 @@ export class CgiClient {
   timeBatchHarvest(place: string, uIdx: string) { return this.callNC('NCTimeHarvest', { place, uIdx }); }
   timeBatchDig(place: string, uIdx: string)     { return this.callNC('NCTimeDigAll', { place, uIdx }); }
   timePlant(landid: number, cropid: number, uIdx: string) { return this.callNC('NCTimePlant', { landid, cropid, uIdx }); }
-  timeFertilize(landid: number, toolid: number, uIdx: string) { return this.callNC('NCTimeUseTool', { landid, toolid, uIdx }); }
+  timeFertilize(landid: number, toolid: number, uIdx: string) { return this.callNC('NCTimeUseTool', { appid: 353, landid, toolid, uIdx }); }
 
   // —— 2.0 动作（蜂巢/许愿树/加工坊/订单/精华） ——
   hiveHarvest(uId: string) { return this.callNC('NCHiveHarvest', { uId, ownerId: uId }); }
@@ -432,23 +433,23 @@ export class CgiClient {
   workHarvest(uId: string) { return this.callNC('NCWorkHarvest', { uId, ownerId: uId }); }
   getWorkProductList(bypassCooldown = false) { return this.callNC('NCMyWorkList', {}, bypassCooldown); }
   workSale(id: number, num: number) { return this.callNC('NCWorkSale', { id, num }, true); }
-  orderCommit(index: number, uIdx: string) { return this.callNC('NCOrderCommit', { index, uIdx }); }
+  orderCommit(level: number, uIdx: string) { return this.callNC('NCOrderCommit', { level, uIdx }); }
   essenceHarvest(box: number, uIdx: string) { return this.callNC('NCFuseHarvest', { box, uIdx }); }
 
   // —— 鱼塘（cgi_fish_*）——
   getFishIndex(ownerId: string) { return this.callNC('MyFish', { ownerId }); }
   getPearlMussels(uId: string)  { return this.callNC('NCMussleHome', { uId }); }
   musselHarvest(uId: string)    { return this.callNC('NCMussleHarvest', { uId }); }
-  musselFeed(uId: string)       { return this.callNC('NCMussleFeed', { uId }); }
-  musselTreat(uId: string)      { return this.callNC('NCMussleSick', { uId }); }
-  fishHarvest(index: number, uIdx: string) { return this.callNC('FishHarvest', { index, uIdx }); }
-  fishPlant(index: number, fid: number, uIdx: string) { return this.callNC('FishRaise', { index, fid, uIdx }); }
-  fishFertilize(index: number, toolid: number, uIdx: string) { return this.callNC('UseFishTool', { index, toolid, uIdx }); }
+  musselFeed(uId: string, id = 1)  { return this.callNC('NCMussleFeed', { id, uId }); }
+  musselTreat(uId: string, id = 1) { return this.callNC('NCMussleSick', { id, uId }); }
+  fishHarvest(index: number, uIdx: string, place = 1, flag = 0) { return this.callNC('FishHarvest', { place, index, flag, uIdx }); }
+  fishPlant(_index: number, fid: number, uIdx: string) { return this.callNC('FishRaise', { fid, uIdx }); }
+  fishFertilize(index: number, tid: number, uIdx: string, place = 1) { return this.callNC('UseFishTool', { tid, place, index, uIdx }); }
   fishUserRep(bypassCooldown = false) { return this.callNC('FishStore', {}, bypassCooldown); }
-  fishBuy(fId: number, number: number)   { return this.callNC('BuyFish', { fId, fishId: fId, number, num: number }); }
-  fishSale(ids: number[])            { return this.callNC('FishSale', { fIds: ids.join(','), ids: ids.join(',') }); }
-  fishUnlock(fId: number)             { return this.callNC('Unlock', { fId, fishId: fId }); }
-  fishRegister(fId: number)           { return this.callNC('FishOpen', { fId, fishId: fId }); }
+  fishBuy(fid: number, num: number)   { return this.callNC('BuyFish', { fid, num }); }
+  fishSale(ids: number[])             { return this.callNC('FishSale', { place: 1, fIds: ids.join(','), flag: 0, single: 0 }); }
+  fishUnlock(fid: number)             { return this.callNC('Unlock', { fid }); }
+  fishRegister(fid: number)           { return this.callNC('FishOpen', { fid }); }
   fishRepLock(fId: number, flag = 1, place = 1) { return this.callNC('LockFish', { fId, flag, place }); }
 
   // —— 牧场（mc.*.qq.com，已按 0x69a0c4 / 0x6e0d04 1:1 补全 farmTime + appid=358 + 精确字段）——
@@ -477,29 +478,32 @@ export class CgiClient {
     }
     return this.callMC('HarvestP', { serial, type: -1, harvesttype: 1, version: 1, uIdx });
   }
-  mcPostProduct(serial: number, ownerId: string, uIdx: string) {
-    return this.callMC('Post', { serial, ownerId, uIdx });
+  mcPostProduct(serial: number, ownerId: string, uIdx: string, nick = '') {
+    return this.callMC('Post', { serial, uId: ownerId, ownerId, uIdx, nick });
   }
   mcFeedFood(foodnum: number, ownerId: string, uIdx: string) {
-    return this.callMC('AddFood', { foodnum, ownerId, uIdx, type: 1 });
+    return this.callMC('AddFood', { foodnum, type: 0, ownerId, uIdx });
   }
   mcBuyFood(foodnum: number, uIdx: string) {
-    return this.callMC('BuyFood', { foodnum, uIdx, type: 1 });
+    return this.callMC('BuyFood', { tId: 1, foodnum, uIdx });
   }
-  mcHelpPasture(type: 1 | 2, ownerId: string, uIdx: string) {
-    return this.callMC(type === 1 ? 'ClearDejecta' : 'KillMosquito', { type, ownerId, uIdx });
+  mcHelpPasture(type: 1 | 2, ownerId: string, uIdx: string, pos = 0, num = 1) {
+    return this.callMC(type === 2 ? 'ClearDejecta' : 'KillMosquito', { type, pos, num, ownerId, uIdx });
   }
   mcRaiseCub(cId: number, number: number, uIdx: string) {
-    return this.callMC('RaiseCub', { cId, number, uIdx });
+    return this.callMC('RaiseCub', { type: cId, number, uIdx });
   }
   mcStealProduct(serial: number, ownerId: string, uIdx: string) {
-    return this.callMC('Steal', { serial, ownerId, uIdx });
+    return this.callMC('Steal', { type: -1, serial, version: 1, ownerId, uIdx });
   }
   mcSaleProduct(cId: number, number: number, uIdx: string, saleAll = 0) {
-    return this.callMC(saleAll ? 'SaleAllAnimal' : 'SaleAnimal', { cId, number, saleAll, uIdx });
+    if (saleAll) {
+      return this.callMC('SaleAllAnimal', { saleAll: 1, uIdx });
+    }
+    return this.callMC('SaleAnimal', { cId, num: number, uIdx });
   }
-  mcSignClick(uIdx: string)          { return this.callMC('MCBeforeSign', { uIdx }); }
-  mcSignNew(uIdx: string)            { return this.callMC('MCSign', { uIdx }); }
+  mcSignClick(uIdx: string)          { return this.callMC('MCBeforeSign', { v: 1, uIdx }); }
+  mcSignNew(uIdx: string, days = 1)  { return this.callMC('MCSign', { flag: 2, pid: 0, yellow: 1, v: 1, days, uIdx }); }
   mcUpgradeHouse(type: 1 | 2, uIdx: string) { return this.callMC('OpenWoPe', { type, uIdx }); }
   mcHighHarvest(aid: number, uId: string, index = 0) { return this.callMC('HarvestHigh', { aid, index, uId }); }
   mcHighFeed(aid: number, uId: string, index = 0)    { return this.callMC('FeedHigh', { aid, index, uId }); }

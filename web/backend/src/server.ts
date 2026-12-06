@@ -43,6 +43,7 @@ import { CgiClient } from './qq/cgi.js';
 import { ACTION_REGISTRY_STATS } from './qq/actionRegistry.js';
 import { GameData } from './qq/gamedata.js';
 import { AccountWorker } from './workers/scheduler.js';
+import type { NativeModuleId } from './workers/nativeSubsystems.js';
 import { FARM_DEFAULTS, RANCH_DEFAULTS, GLOBAL_DEFAULTS } from './config.js';
 import { httpGetBuffer } from './httpx.js';
 import { SHARK_DOMAINS, SHARK_PLUGINS, sharkPluginById, sharkPluginsOf, sharkStats } from './shark/catalog.js';
@@ -843,6 +844,42 @@ app.post('/api/accounts/:id/timeyard/action', async (req, res) => {
   const body = (req.body ?? {}) as { action?: string; roomId?: number; npcId?: number; giftId?: number; itemId?: number };
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.executeTimeYardAction(String(body.action ?? ''), body));
+});
+
+/* ---- 原生业务子系统（矿山/魔法池扩展/灵宝/家族科技神兽/限时活动/仓库批锁/牧场家族/老农梦境/精灵扩展） ---- */
+const NATIVE_MODULES = new Set<NativeModuleId>([
+  'mine',
+  'magic_ext',
+  'lingbao',
+  'family',
+  'activities',
+  'storage_lock',
+  'ranch_family',
+  'dreamland',
+  'sprite_ext',
+]);
+
+app.get('/api/accounts/:id/native/:module', async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const mod = String(req.params.module ?? '') as NativeModuleId;
+  const acc = getAccountById(id);
+  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  if (!NATIVE_MODULES.has(mod)) { res.status(400).json({ error: 'unknown native module' }); return; }
+  const ctx = ensureWorker(acc);
+  res.json(await ctx.worker.getNativeModule(mod));
+});
+
+app.post('/api/accounts/:id/native/:module/action', async (req, res) => {
+  const id = parseInt(req.params.id, 10);
+  const mod = String(req.params.module ?? '') as NativeModuleId;
+  const acc = getAccountById(id);
+  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  if (!NATIVE_MODULES.has(mod)) { res.status(400).json({ error: 'unknown native module' }); return; }
+  const body = (req.body ?? {}) as { action?: string; payload?: Record<string, unknown> };
+  const ctx = ensureWorker(acc);
+  const result = await ctx.worker.runNativeModuleAction(mod, String(body.action ?? 'run'), body.payload ?? {});
+  const snapshot = mod !== 'storage_lock' ? await ctx.worker.getNativeModule(mod) : null;
+  res.json({ result, snapshot, status: ctx.worker.snapshot() });
 });
 
 /* ---- 作物/动物全量检索接口（供可视化清单选择器使用） ---- */

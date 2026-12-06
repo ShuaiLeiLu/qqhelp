@@ -319,9 +319,12 @@ export class RanchEngine {
         }
       }
 
-      // 2d. 窝 / 棚空位自动放养幼崽（支持图鉴动物/点亮全部/黄金动物优先）
-      const woMax = num((ctx.rawEnter.items as Record<string, unknown> | undefined)?.woMax ?? ctx.rawEnter.woNum) || 0;
-      const peMax = num((ctx.rawEnter.items as Record<string, unknown> | undefined)?.peMax ?? ctx.rawEnter.peNum) || 0;
+      // 2d. 窝 / 棚空位自动放养幼崽（实网 items["2"].lv 为窝等级、items["3"].lv 为棚等级，容量 = lv + 2）
+      const itemsObj = (ctx.rawEnter.items && typeof ctx.rawEnter.items === 'object' ? ctx.rawEnter.items : {}) as Record<string, Record<string, unknown>>;
+      const woLv = num(itemsObj['2']?.lv);
+      const peLv = num(itemsObj['3']?.lv);
+      const woMax = num(itemsObj.woMax ?? ctx.rawEnter.woNum) || (woLv > 0 ? woLv + 2 : 0);
+      const peMax = num(itemsObj.peMax ?? ctx.rawEnter.peNum) || (peLv > 0 ? peLv + 2 : 0);
       if (!rc.autoFreshExpOnly && ((rc.woAutoStock && woMax > woCount) || (rc.peAutoStock && peMax > peCount))) {
         const bag = await ctx.cgi.getPasturePackage();
         if (!check(bag)) return false;
@@ -381,15 +384,14 @@ export class RanchEngine {
       }
 
       // 2e. 升级窝 / 棚
-      if (rc.upWo || rc.upPe) {
-        await ctx.cgi.callMC('CheckWoPe', {});
-      }
       if (rc.upWo) {
+        await ctx.cgi.callMC('CheckWoPe', { type: 1, query: 1, level: woLv });
         const r = await ctx.cgi.mcUpgradeHouse(1, ctx.uId);
         if (!check(r)) return false;
         if (isReplyOk(r)) { ctx.noteAction('升级窝'); ctx.log('ranch', `自动升级窝：${replyMsg(r)}`); }
       }
       if (rc.upPe) {
+        await ctx.cgi.callMC('CheckWoPe', { type: 2, query: 1, level: peLv });
         const r = await ctx.cgi.mcUpgradeHouse(2, ctx.uId);
         if (!check(r)) return false;
         if (isReplyOk(r)) { ctx.noteAction('升级棚'); ctx.log('ranch', `自动升级棚：${replyMsg(r)}`); }
@@ -449,11 +451,15 @@ export class RanchEngine {
           await ctx.cgi.callMC('BuyHighFeed', { id: 1, num: 1, type: payMode });
           await ctx.cgi.callMC('MCBuyItem', { itemId: 901, yellow: 0, skinBool: 0, msgBool: 0 });
         }
-        for (const f of feeds) {
+        const nowSec = ctx.nowSec();
+        for (let fi = 0; fi < feeds.length; fi++) {
+          const f = feeds[fi];
           const aid = num(f.aid);
-          const idx = num(f.index);
+          const idx = f.index !== undefined ? num(f.index) : fi;
           const st = num(f.status);
-          if (st === 2) {
+          const stamp = num(f.stamp);
+          const canHarvest = st === 2 || (st === 1 && stamp > 0 && stamp <= nowSec);
+          if (canHarvest) {
             const r = await ctx.cgi.mcHighHarvest(aid, ctx.uId, idx);
             if (!check(r)) return false;
             if (isReplyOk(r)) { ctx.noteAction(`大厅收获#${aid}`); ctx.log('ranch', `饲养大厅收获高级动物 #${aid}：${replyMsg(r)}`); }
@@ -464,7 +470,7 @@ export class RanchEngine {
             if (isReplyOk(r)) { ctx.noteAction(`大厅饲养#${aid}`); ctx.log('ranch', `饲养大厅喂养高级动物 #${aid}：${replyMsg(r)}`); }
             await sleep(150);
           } else if (st === 1 && (rc.autoHighTool || rc.jzBuyTools)) {
-            const r = await ctx.cgi.callMC('HighUseTool', { aid, index: idx, num: 1, useJz: rc.jzBuyTools ? 1 : 0 });
+            const r = await ctx.cgi.callMC('HighUseTool', { aid, index: idx, num: 1 });
             if (!check(r)) return false;
             if (isReplyOk(r)) ctx.log('ranch', `饲养大厅加速高级动物 #${aid}：${replyMsg(r)}`);
           }

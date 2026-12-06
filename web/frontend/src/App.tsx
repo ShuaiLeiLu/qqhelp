@@ -5,14 +5,13 @@ import { FriendsView } from './components/FriendsView';
 import { LoginView } from './components/LoginView';
 import { MainWorkspace } from './components/MainWorkspace';
 import { SettingsView } from './components/SettingsView';
-import { SharkView } from './components/SharkView';
 import { Sidebar, type NavView } from './components/Sidebar';
 import { System20View } from './components/System20View';
 import { Titlebar, type MainTab } from './components/Titlebar';
 
 function parseHashView(): NavView | null {
   const h = window.location.hash.replace(/^#/, '');
-  if (h === 'friends' || h === 'opts' || h === 'main' || h === 'shark') {
+  if (h === 'friends' || h === 'opts' || h === 'main') {
     return h;
   }
   return null;
@@ -308,9 +307,7 @@ export default function App() {
         />
 
         <main className="mac-stage">
-          {view === 'shark' ? (
-            <SharkView accountId={sel} />
-          ) : !hasAccount ? (
+          {!hasAccount ? (
             <LoginView
               accounts={accounts}
               prefillQq={prefillQq}

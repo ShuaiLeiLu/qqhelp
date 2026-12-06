@@ -234,6 +234,17 @@ export function OptionFormPanel({
             </>
           )}
 
+          {f.kind === 'text' && (
+            <input
+              type="text"
+              className="mac-input"
+              style={{ width: 220 }}
+              value={String(draft[f.key] ?? '')}
+              placeholder={f.prefix || ''}
+              onChange={(e) => setVal(f.key, e.target.value)}
+            />
+          )}
+
           {f.kind === 'select' && (
             <select
               className="mac-select"

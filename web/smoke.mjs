@@ -66,6 +66,38 @@ if (id != null) {
     const shRun = await jpost(`/api/accounts/${id}/shark/${encodeURIComponent(firstPlugin.id)}/run`, {});
     ok('account shark run endpoint', Boolean(shRun.result && shRun.result.pluginId === firstPlugin.id), JSON.stringify(shRun.result ?? {}));
   }
+  for (const mod of ['mine', 'magic_ext', 'lingbao', 'family', 'activities', 'ranch_family', 'dreamland', 'sprite_ext']) {
+    const nm = await jget(`/api/accounts/${id}/native/${mod}`);
+    ok(`native module GET ${mod}`, nm && nm.module === mod && Array.isArray(nm.rows), JSON.stringify(nm).slice(0, 80));
+  }
+  const nAct = await jpost(`/api/accounts/${id}/native/mine/action`, { action: 'egg' });
+  ok('native module POST mine/action', Boolean(nAct.result && nAct.result.module === 'mine'), JSON.stringify(nAct.result ?? {}));
+  const optExt = await jput(`/api/accounts/${id}/options`, {
+    farm: { mineAutoEnable: true, mpAutoGemSynth: true, lingbaoAutoEnable: true, familyTechAutoUpgrade: true, activityAutoEnable: true },
+    ranch: { mcFamilyEnable: true, dreamlandEnable: true, spritePerformHome: true },
+  });
+  ok(
+    'native fused options persistence',
+    optExt.options?.farm?.mineAutoEnable === true &&
+      optExt.options?.farm?.mpAutoGemSynth === true &&
+      optExt.options?.farm?.lingbaoAutoEnable === true &&
+      optExt.options?.ranch?.dreamlandEnable === true,
+    '',
+  );
+  await jput(`/api/accounts/${id}/options`, {
+    farm: {
+      mineAutoEnable: Boolean(det.options.farm.mineAutoEnable),
+      mpAutoGemSynth: Boolean(det.options.farm.mpAutoGemSynth),
+      lingbaoAutoEnable: Boolean(det.options.farm.lingbaoAutoEnable),
+      familyTechAutoUpgrade: Boolean(det.options.farm.familyTechAutoUpgrade),
+      activityAutoEnable: Boolean(det.options.farm.activityAutoEnable),
+    },
+    ranch: {
+      mcFamilyEnable: Boolean(det.options.ranch.mcFamilyEnable),
+      dreamlandEnable: Boolean(det.options.ranch.dreamlandEnable),
+      spritePerformHome: Boolean(det.options.ranch.spritePerformHome),
+    },
+  });
   const actRes = await jpost(`/api/accounts/${id}/action`, { label: '翻地', channel: 'farm', targetId: 0 });
   ok('popup action endpoint', actRes.ok === true, JSON.stringify(actRes).slice(0, 80));
   const log = await jget(`/api/accounts/${id}/log?after=0`);

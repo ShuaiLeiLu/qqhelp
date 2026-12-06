@@ -14,6 +14,14 @@ import type { FarmOptions, RanchOptions, GlobalOptions } from '../config.js';
 import { FarmEngine } from './farmEngine.js';
 import { RanchEngine } from './ranchEngine.js';
 import {
+  executeNativeModuleAction,
+  fetchNativeModuleSnapshot,
+  runEnabledNativeSubsystems,
+  type NativeActionResult,
+  type NativeModuleId,
+  type NativeModuleSnapshot,
+} from './nativeSubsystems.js';
+import {
   resolveSharkConfig,
   runSharkPlugin,
   type SharkAccountConfig,
@@ -396,6 +404,53 @@ export class AccountWorker {
     return res;
   }
 
+  private nativeCtx() {
+    return {
+      uId: this.session.uId || this.session.qq,
+      qq: this.session.qq,
+      cgi: this.cgi,
+      farm: this.farm,
+      ranch: this.ranch,
+      log: (ch: 'farm' | 'ranch' | 'system', txt: string) => this.log(ch, txt),
+      noteAction: (lbl: string) => this.noteAction(lbl),
+      onAuthExpired: (reason: string) => this.handleAuthExpired(reason),
+    };
+  }
+
+  /** 读取原生融合板块（矿山 / 魔法池扩展 / 灵宝 / 家族 / 活动 / 牧场家族 / 老农梦境 / 精灵扩展）实时数据 */
+  async getNativeModule(module: NativeModuleId): Promise<NativeModuleSnapshot> {
+    if (!this.session.loggedIn) {
+      return {
+        ok: false,
+        module,
+        updatedAt: Date.now(),
+        message: '账号未登录，请先扫码授权',
+        metrics: [],
+        rows: [],
+        columns: ['项目', '数据', '详情', '状态'],
+      };
+    }
+    return fetchNativeModuleSnapshot(module, this.nativeCtx());
+  }
+
+  /** 执行原生融合板块单项或批量动作 */
+  async runNativeModuleAction(
+    module: NativeModuleId,
+    action: string,
+    payload: Record<string, unknown> = {},
+  ): Promise<NativeActionResult> {
+    if (!this.session.loggedIn) {
+      return {
+        ok: false,
+        module,
+        action,
+        actions: 0,
+        message: '账号未登录，请先扫码授权',
+      };
+    }
+    return executeNativeModuleAction(module, action, this.nativeCtx(), payload);
+  }
+
   clearYesterdayStats(): void {
     this.status.farm.todayExp = 0;
     this.status.farm.todayMoney = 0;
@@ -725,6 +780,12 @@ export class AccountWorker {
       }
       this.noteAction('大循环：背包/统计');
       this.log('farm', `大循环完成：${pkg.message}`);
+
+      // 执行原生配置中启用的融合子系统（矿山/宝石/守卫装备/言灵/梦幻竞技场/牧野争霸/灵宝/家族科技与神兽/活动/牧场家族/老农梦境/精灵扩展）
+      if (this.status.state === 'working') {
+        const keep = await runEnabledNativeSubsystems(this.nativeCtx());
+        if (!keep) return;
+      }
 
       // 执行已启用的鲨鱼助手插件
       if (this.sharkConfigProvider && this.status.state === 'working') {
@@ -1129,21 +1190,23 @@ export class AccountWorker {
         this.status.farm.essence = { num: num(ed.num), boxes, compose };
       }
 
-      // 8. 路边小摊
+      // 8. 路边小摊（实网货架商品嵌套在 saleInfo 内）
       if (xtRes.status === 'fulfilled' && xtRes.value?.ok && xtRes.value.data && typeof xtRes.value.data === 'object') {
         const xd = xtRes.value.data as Record<string, unknown>;
         const shelvesRaw = Array.isArray(xd.shelf) ? xd.shelf : [];
         const shelves = shelvesRaw
           .filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'))
           .map((s, i) => {
-            const cid = num(s.cId ?? s.cid ?? s.itemid);
+            const info = (s.saleInfo && typeof s.saleInfo === 'object' ? s.saleInfo : s) as Record<string, unknown>;
+            const cid = num(info.saleItemid ?? s.cId ?? s.cid ?? s.itemid);
+            const st = num(s.status);
             const name = cid > 0 ? (this.gamedata.crop(cid)?.name || CROP_NAMES[String(cid)] || `物品#${cid}`) : '空货架';
             return {
               idx: i + 1,
               name,
-              num: num(s.num ?? s.amount),
-              price: num(s.price),
-              status: cid > 0 ? '在售' : '空闲',
+              num: num(info.saleItemNum ?? s.num ?? s.amount),
+              price: num(info.salePerPrice ?? s.price),
+              status: st === 2 ? '待收款' : (st === 1 || cid > 0) ? '在售' : '空闲',
             };
           });
         this.status.farm.xiaotan = {
@@ -1597,7 +1660,7 @@ export class AccountWorker {
     } else if (tab === 'product' || tab === 'cub') {
       r = await this.cgi.callMC('LockAnimal', { target: tab === 'cub' ? 1 : 2, cId: itemId, locktype: lock ? 1 : 0 });
     } else {
-      r = await this.cgi.callNC('LockCrop', { place: 1, crop: itemId, cId: itemId, locktype: lock ? 1 : 0 });
+      r = await this.cgi.callNC('LockCrop', { place: 1, crop: itemId, locktype: lock ? 1 : 0 });
     }
     if (r.authExpired) this.handleAuthExpired(r.message);
     const actText = `${lock ? '锁定' : '解锁'} #${itemId}`;

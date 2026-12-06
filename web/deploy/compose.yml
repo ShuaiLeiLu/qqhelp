@@ -1,0 +1,16 @@
+services:
+  qqhelp:
+    image: qqhelper:${QQHELP_RELEASE:?Set the release SHA}
+    ports:
+      - "127.0.0.1:18080:8080"
+    volumes:
+      - ../data:/data
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(async r => { if (!r.ok || !(await r.json()).ok) process.exitCode = 1 }).catch(() => process.exitCode = 1)"]
+      interval: 5s
+      timeout: 3s
+      retries: 6
+      start_period: 5s

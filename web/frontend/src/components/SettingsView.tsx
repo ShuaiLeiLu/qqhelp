@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api, type Options } from '../api';
-import { IconPaw, IconSettings, IconSprout } from './Icons';
+import { IconPaw, IconSettings, IconSparkles, IconSprout } from './Icons';
 import { MacSwitch, SegmentedControl } from './MacControls';
 import { OptionFormPanel } from './OptionFormPanel';
 
@@ -10,7 +10,7 @@ interface SettingsViewProps {
   onSaved: (o: Options) => void;
 }
 
-type SettingsTab = 'farm' | 'ranch' | 'global';
+type SettingsTab = 'farm' | 'farm20' | 'ranch' | 'ranch20' | 'global';
 
 export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
   const [tab, setTab] = useState<SettingsTab>('farm');
@@ -49,19 +49,29 @@ export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'farm', label: '农场设置（6页签）', icon: <IconSprout size={14} /> },
-            { value: 'ranch', label: '牧场设置（5页签）', icon: <IconPaw size={14} /> },
+            { value: 'farm', label: '农场设置', icon: <IconSprout size={14} /> },
+            { value: 'farm20', label: '农场 2.0 设置', icon: <IconSparkles size={14} /> },
+            { value: 'ranch', label: '牧场设置', icon: <IconPaw size={14} /> },
+            { value: 'ranch20', label: '牧场 2.0 设置', icon: <IconSparkles size={14} /> },
             { value: 'global', label: '全局系统', icon: <IconSettings size={14} /> },
           ]}
         />
       </div>
 
       {tab === 'farm' && (
-        <OptionFormPanel id={id} domain="farm" options={options} onSaved={onSaved} />
+        <OptionFormPanel id={id} domain="farm" scope="1.0" options={options} onSaved={onSaved} />
+      )}
+
+      {tab === 'farm20' && (
+        <OptionFormPanel id={id} domain="farm" scope="2.0" options={options} onSaved={onSaved} />
       )}
 
       {tab === 'ranch' && (
-        <OptionFormPanel id={id} domain="ranch" options={options} onSaved={onSaved} />
+        <OptionFormPanel id={id} domain="ranch" scope="1.0" options={options} onSaved={onSaved} />
+      )}
+
+      {tab === 'ranch20' && (
+        <OptionFormPanel id={id} domain="ranch" scope="2.0" options={options} onSaved={onSaved} />
       )}
 
       {tab === 'global' && (
