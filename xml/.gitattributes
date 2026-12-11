@@ -1,0 +1,3 @@
+# Keep the CDN bytes identical to the hashes in the offline replay.
+config_addon_m.xml -text
+config_cooperative.xml -text

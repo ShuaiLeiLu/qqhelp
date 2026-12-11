@@ -455,34 +455,42 @@ export async function runDreamlandActivities(ctx: NativeModuleContext): Promise<
   // 召唤台免费抽
   const rAct = await call('cgi_pasture_kingdoms_activity?act=index', {});
   if (!rAct) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
-  await call('cgi_pasture_kingdoms_activity', { act: 'draw', pool: 1, type: 1 });
+  if (ctx.ranch.dreamlandActDraw) {
+    await call('cgi_pasture_kingdoms_activity', { act: 'draw', pool: 1, type: 1 });
+  }
 
   // a2 登录礼
   await call('cgi_pasture_kingdoms_activity?act=a2index', {});
   await call('cgi_pasture_kingdoms_activity?act=a2draw', {});
 
   // a4 丰收好礼 & a5
-  await call('cgi_pasture_kingdoms_activity?act=a4index', {});
-  for (let id = 1; id <= 5; id++) await call('cgi_pasture_kingdoms_activity?act=a4task', { id });
-  for (let id = 1; id <= 3; id++) await call('cgi_pasture_kingdoms_activity?act=a4draw', { id });
-  await call('cgi_pasture_kingdoms_activity?act=a5index', {});
-  for (let id = 1; id <= 5; id++) await call('cgi_pasture_kingdoms_activity?act=a5task', { id });
+  if (ctx.ranch.dreamlandActFenshou) {
+    await call('cgi_pasture_kingdoms_activity?act=a4index', {});
+    for (let id = 1; id <= 5; id++) await call('cgi_pasture_kingdoms_activity?act=a4task', { id });
+    for (let id = 1; id <= 3; id++) await call('cgi_pasture_kingdoms_activity?act=a4draw', { id });
+    await call('cgi_pasture_kingdoms_activity?act=a5index', {});
+    for (let id = 1; id <= 5; id++) await call('cgi_pasture_kingdoms_activity?act=a5task', { id });
+  }
 
   // a6 奇遇 & a14 森林奇遇
-  await call('cgi_pasture_kingdoms_activity?act=a6index', {});
-  await call('cgi_pasture_kingdoms_activity?act=a6qy', { type: 1 });
-  await call('cgi_pasture_kingdoms_activity?act=a14index', {});
-  for (const tid of [18, 46, 49]) await call('cgi_pasture_kingdoms_activity?act=a14drawtask', { id: tid });
+  if (ctx.ranch.dreamlandActSenlin) {
+    await call('cgi_pasture_kingdoms_activity?act=a6index', {});
+    await call('cgi_pasture_kingdoms_activity?act=a6qy', { type: 1 });
+    await call('cgi_pasture_kingdoms_activity?act=a14index', {});
+    for (const tid of [18, 46, 49]) await call('cgi_pasture_kingdoms_activity?act=a14drawtask', { id: tid });
+  }
 
   // a13 双倍首领/练兵冲榜 & a15 联军挑战
-  await call('cgi_pasture_kingdoms_activity?act=a13index', {});
-  for (const tid of [36, 42]) await call('cgi_pasture_kingdoms_activity?act=a13drawtask', { id: tid });
-  await call('cgi_pasture_kingdoms_activity?act=a13rank', { type: 1 });
-  await call('cgi_pasture_kingdoms_activity?act=a15index', {});
-  await call('cgi_pasture_kingdoms_activity?act=a15rank', { type: 1 });
-
-  // 牧场家族联军 fbindex
-  await call('cgi_pasture_family?act=fbindex', {});
+  if (ctx.ranch.dreamlandActBossRank) {
+    await call('cgi_pasture_kingdoms_activity?act=a13index', {});
+    for (const tid of [36, 42]) await call('cgi_pasture_kingdoms_activity?act=a13drawtask', { id: tid });
+    await call('cgi_pasture_kingdoms_activity?act=a13rank', { type: 1 });
+  }
+  if (ctx.ranch.dreamlandActAlliance) {
+    await call('cgi_pasture_kingdoms_activity?act=a15index', {});
+    await call('cgi_pasture_kingdoms_activity?act=a15rank', { type: 1 });
+    await call('cgi_pasture_family?act=fbindex', {});
+  }
 
   ctx.noteAction('老农梦境活动');
   const summary = `巡检 9 项梦境常驻/限时活动（响应 ${claimed}/${actions}）`;

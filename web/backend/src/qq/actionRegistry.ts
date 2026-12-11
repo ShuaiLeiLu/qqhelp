@@ -1,8 +1,9 @@
 /**
- * QQHelper_1547.exe 1:1 完整动作注册表（由 REA 逆向 Delphi RTTI 0x6cb358 / 0x6cc06c + 0x6cffe8 / 0x6e0d04 自动生成）
+ * QQHelper_1547.exe 动作注册表（Delphi RTTI 0x6cb358 / 0x6cc06c，表单 0x6cffe8 / 0x6e0d04）
  * - TNCActionType：267 项农场/鱼塘/时光/2.0/家族/魔法池/深海/活动动作
  * - TMCActionType：95 项牧场/大厅/大树/精灵/科研/活动动作
- * 共计 362 项原生动作，全部统一升级为 HTTPS 且标注原始 POST 字段键。
+ * 保留全部 362 项编号。端点为 null 表示尚未确认该编号在原版的请求地址。
+ * 已停用的动作保留原版注册地址和字段供核对。
  */
 
 export type ActionChannel = 'nc' | 'farm' | 'mc' | 'hydra' | 'ams';
@@ -10,16 +11,17 @@ export type ActionChannel = 'nc' | 'farm' | 'mc' | 'hydra' | 'ams';
 export interface ActionDef {
   id: number;
   name: string;
-  url: string;
+  url: string | null;
   channel: ActionChannel;
   params: readonly string[];
+  disabled?: boolean;
 }
 
 export const NC_ACTIONS = {
   "GetMyFarm": {
     "id": 0,
     "name": "GetMyFarm",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_index?mod=user&act=run",
+    "url": "https://nc.%s.qq.com/cgi-bin/cgi_farm_index?mod=user&act=run",
     "channel": "nc",
     "params": [
       "0",
@@ -243,7 +245,7 @@ export const NC_ACTIONS = {
   "GetDQSeed": {
     "id": 23,
     "name": "GetDQSeed",
-    "url": "https://farm.qzone.qq.com/cgi-bin/cgi_farm_seed_list",
+    "url": null,
     "channel": "farm",
     "params": []
   },
@@ -490,7 +492,7 @@ export const NC_ACTIONS = {
   "NCTaskCommit": {
     "id": 51,
     "name": "NCTaskCommit",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_task_update?mod=task&act=update",
+    "url": null,
     "channel": "nc",
     "params": [
       "params",
@@ -573,6 +575,7 @@ export const NC_ACTIONS = {
     "id": 58,
     "name": "NCRecvNewGifts",
     "url": "https://hydra.qzone.qq.com/cgi-bin/freegift/freegift_take",
+    "disabled": true,
     "channel": "hydra",
     "params": [
       "uin",
@@ -867,7 +870,8 @@ export const NC_ACTIONS = {
     "channel": "nc",
     "params": [
       "appid",
-      "353"
+      "353",
+      "opt"
     ]
   },
   "NCTimeAskNPC": {
@@ -1013,7 +1017,7 @@ export const NC_ACTIONS = {
   "NCQTUnlockArea": {
     "id": 105,
     "name": "NCQTUnlockArea",
-    "url": "https://nc.qzone.qq.com/cgi-bin/exchange?act=2110002",
+    "url": null,
     "channel": "nc",
     "params": []
   },
@@ -1295,7 +1299,7 @@ export const NC_ACTIONS = {
   "NCMPXYGetDailyGift": {
     "id": 138,
     "name": "NCMPXYGetDailyGift",
-    "url": "https://nc.qzone.qq.com/cgi-bin/magicexchange?act=2309003",
+    "url": "https://nc.qzone.qq.com/cgi-bin/magicexchange?act=2309004",
     "channel": "nc",
     "params": [
       "id"
@@ -1313,9 +1317,11 @@ export const NC_ACTIONS = {
   "NCMPXYGetDailyLastGift": {
     "id": 140,
     "name": "NCMPXYGetDailyLastGift",
-    "url": "https://nc.qzone.qq.com/cgi-bin/magicexchange?act=2309004",
+    "url": "https://nc.qzone.qq.com/cgi-bin/magicexchange?act=2309003",
     "channel": "nc",
-    "params": []
+    "params": [
+      "id"
+    ]
   },
   "NCHBHome": {
     "id": 141,
@@ -1562,7 +1568,6 @@ export const NC_ACTIONS = {
     "channel": "nc",
     "params": [
       "from",
-      "1",
       "index"
     ]
   },
@@ -1868,7 +1873,7 @@ export const NC_ACTIONS = {
     "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_essence",
     "channel": "nc",
     "params": [
-      "plant",
+      "act",
       "box",
       "cid"
     ]
@@ -1888,7 +1893,7 @@ export const NC_ACTIONS = {
     "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_essence",
     "channel": "nc",
     "params": [
-      "exchange",
+      "act",
       "cid"
     ]
   },
@@ -1915,7 +1920,6 @@ export const NC_ACTIONS = {
     "channel": "nc",
     "params": [
       "tid",
-      "place",
       "index"
     ]
   },
@@ -1929,7 +1933,7 @@ export const NC_ACTIONS = {
   "NCGetGift": {
     "id": 211,
     "name": "NCGetGift",
-    "url": "https://hydra.qzone.qq.com/cgi-bin/freegift/freegift_get_list",
+    "url": null,
     "channel": "hydra",
     "params": [
       "id"
@@ -1938,7 +1942,7 @@ export const NC_ACTIONS = {
   "NCBooksGift": {
     "id": 212,
     "name": "NCBooksGift",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_bookgift_accept",
+    "url": null,
     "channel": "nc",
     "params": []
   },
@@ -1996,7 +2000,6 @@ export const NC_ACTIONS = {
     "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_wish_index",
     "channel": "nc",
     "params": [
-      "1",
       "reg"
     ]
   },
@@ -2040,8 +2043,7 @@ export const NC_ACTIONS = {
     "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_hive_index",
     "channel": "nc",
     "params": [
-      "step",
-      "1"
+      "step"
     ]
   },
   "NCHiveWork": {
@@ -2057,8 +2059,7 @@ export const NC_ACTIONS = {
     "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_hive_upgrade",
     "channel": "nc",
     "params": [
-      "step",
-      "1"
+      "step"
     ]
   },
   "NCBeeUpgrade": {
@@ -2086,8 +2087,7 @@ export const NC_ACTIONS = {
     "channel": "nc",
     "params": [
       "num",
-      "step",
-      "1"
+      "step"
     ]
   },
   "NCHiveHarvest": {
@@ -2147,7 +2147,6 @@ export const NC_ACTIONS = {
     "params": [
       "appid",
       "353",
-      "place",
       "uins"
     ]
   },
@@ -2159,7 +2158,6 @@ export const NC_ACTIONS = {
     "params": [
       "index",
       "cmd",
-      "uinX",
       "uin"
     ]
   },
@@ -2230,9 +2228,9 @@ export const NC_ACTIONS = {
     "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_plant?mod=farmlandstatus&act=fertilize",
     "channel": "nc",
     "params": [
+      "place",
       "tId",
-      "__gact",
-      "1007002"
+      "__gact"
     ]
   },
   "FishHarvest": {
@@ -2249,7 +2247,7 @@ export const NC_ACTIONS = {
   "GetFishList": {
     "id": 246,
     "name": "GetFishList",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_fish_index",
+    "url": null,
     "channel": "nc",
     "params": []
   },
@@ -2395,32 +2393,28 @@ export const NC_ACTIONS = {
   "NCGetBound": {
     "id": 263,
     "name": "NCGetBound",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_seedhb?act=1",
+    "url": null,
     "channel": "nc",
     "params": []
   },
   "NCSendBound": {
     "id": 264,
     "name": "NCSendBound",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_seedhb?act=2",
+    "url": null,
     "channel": "nc",
     "params": [
-      "place",
       "ids",
-      "op",
-      "1"
+      "op"
     ]
   },
   "NCOpenBound": {
     "id": 265,
     "name": "NCOpenBound",
-    "url": "https://nc.qzone.qq.com/cgi-bin/cgi_farm_seedhb?act=3",
+    "url": null,
     "channel": "nc",
     "params": [
-      "place",
       "ids",
-      "op",
-      "3"
+      "op"
     ]
   },
   "FishSale": {
@@ -2580,21 +2574,21 @@ export const MC_ACTIONS = {
   "MCGetSpritePKHome": {
     "id": 12,
     "name": "MCGetSpritePKHome",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_sprite_garden?act=index",
+    "url": null,
     "channel": "mc",
     "params": []
   },
   "MCSpritePKRank": {
     "id": 13,
     "name": "MCSpritePKRank",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_sprite_garden?act=rank",
+    "url": null,
     "channel": "mc",
     "params": []
   },
   "MCDoSpritePKHome": {
     "id": 14,
     "name": "MCDoSpritePKHome",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_sprite?act=newpk",
+    "url": null,
     "channel": "mc",
     "params": [
       "fuin"
@@ -2639,6 +2633,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_kingdoms_activity?act=a17draw",
     "channel": "mc",
     "params": [
+      "opt",
       "1"
     ]
   },
@@ -2659,8 +2654,8 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_high_animal_index",
     "channel": "mc",
     "params": [
+      "uId",
       "regist",
-      "1",
       "uin"
     ]
   },
@@ -2711,6 +2706,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_high_animal_help",
     "channel": "mc",
     "params": [
+      "uId",
       "aid",
       "index",
       "uin"
@@ -2838,7 +2834,7 @@ export const MC_ACTIONS = {
   "BirdBuy": {
     "id": 41,
     "name": "BirdBuy",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_bird_index?act=buypiece",
+    "url": null,
     "channel": "mc",
     "params": []
   },
@@ -2882,8 +2878,7 @@ export const MC_ACTIONS = {
     "params": [
       "friend_uids",
       "friend_uins",
-      "op",
-      "5"
+      "op"
     ]
   },
   "GetMCHelp": {
@@ -2997,7 +2992,7 @@ export const MC_ACTIONS = {
   "MCCheckGifts": {
     "id": 58,
     "name": "MCCheckGifts",
-    "url": "https://hydra.qzone.qq.com/cgi-bin/freegift/freegift_get_list",
+    "url": null,
     "channel": "hydra",
     "params": []
   },
@@ -3005,6 +3000,7 @@ export const MC_ACTIONS = {
     "id": 59,
     "name": "MCRecvNewGifts",
     "url": "https://hydra.qzone.qq.com/cgi-bin/freegift/freegift_take",
+    "disabled": true,
     "channel": "hydra",
     "params": [
       "uin",
@@ -3029,6 +3025,7 @@ export const MC_ACTIONS = {
     "id": 61,
     "name": "MCSendGifts",
     "url": "https://hydra.qzone.qq.com/cgi-bin/freegift/freegift_send",
+    "disabled": true,
     "channel": "hydra",
     "params": [
       "appid",
@@ -3045,14 +3042,14 @@ export const MC_ACTIONS = {
     "name": "MCAcceptTask",
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_up_task",
     "channel": "mc",
-    "params": []
+    "params": ["act"]
   },
   "MCUpdateTask": {
     "id": 63,
     "name": "MCUpdateTask",
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_up_task",
     "channel": "mc",
-    "params": []
+    "params": ["act"]
   },
   "AddFood": {
     "id": 64,
@@ -3068,7 +3065,7 @@ export const MC_ACTIONS = {
   "MCVIP": {
     "id": 65,
     "name": "MCVIP",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_vip?act=get",
+    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_accept_gift",
     "channel": "mc",
     "params": []
   },
@@ -3142,7 +3139,7 @@ export const MC_ACTIONS = {
     "channel": "mc",
     "params": [
       "type",
-      "query",
+      "act",
       "level"
     ]
   },
@@ -3212,6 +3209,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_bookgift_share",
     "channel": "mc",
     "params": [
+      "act",
       "id"
     ]
   },
@@ -3247,7 +3245,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_new_handbox",
     "channel": "mc",
     "params": [
-      "index",
+      "act",
       "uin"
     ]
   },
@@ -3257,7 +3255,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_new_handbox",
     "channel": "mc",
     "params": [
-      "dui",
+      "act",
       "type",
       "zj_index",
       "tj_index",
@@ -3271,9 +3269,8 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_new_handbox",
     "channel": "mc",
     "params": [
-      "pai_open",
-      "type",
-      "1"
+      "act",
+      "type"
     ]
   },
   "MCHBookOpenBox": {
@@ -3282,7 +3279,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_new_handbox",
     "channel": "mc",
     "params": [
-      "get_tj_pack",
+      "act",
       "type",
       "zj_index",
       "tj_index",
@@ -3296,7 +3293,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_new_handbox",
     "channel": "mc",
     "params": [
-      "gold_buy",
+      "act",
       "num"
     ]
   },
@@ -3306,7 +3303,7 @@ export const MC_ACTIONS = {
     "url": "https://mc.qzone.qq.com/cgi-bin/cgi_new_handbox",
     "channel": "mc",
     "params": [
-      "dian",
+      "act",
       "zj_index",
       "tj_index",
       "type"
@@ -3315,14 +3312,14 @@ export const MC_ACTIONS = {
   "MCListen": {
     "id": 88,
     "name": "MCListen",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_login_click",
+    "url": null,
     "channel": "mc",
     "params": []
   },
   "MCBlogToday": {
     "id": 89,
     "name": "MCBlogToday",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_pasture_signin_new",
+    "url": null,
     "channel": "mc",
     "params": [
       "src",
@@ -3333,7 +3330,7 @@ export const MC_ACTIONS = {
   "MCGetGift": {
     "id": 90,
     "name": "MCGetGift",
-    "url": "https://mc.qzone.qq.com/cgi-bin/cgi_accept_gift",
+    "url": null,
     "channel": "mc",
     "params": [
       "id"

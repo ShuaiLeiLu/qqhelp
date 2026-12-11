@@ -1,0 +1,398 @@
+import { setTimeout as delay } from 'node:timers/promises';
+import { isRetryableError } from '../../qq/cgi.js';
+import { experienceDay, experienceInteger as integer, experienceReply } from '../experience.js';
+export const EMPTY_DRAGON_GATE_STATE = {
+    owner: '', event: 0, day: '', invited: [], tasks: [], inviteLimit: 0,
+    helped: {}, jumpPhy: -1, jumpHeight: -1,
+    panel: {
+        until: 0, helpersReadAt: 0, requestsReadAt: 0, helpers: [], requests: [],
+        accepted: [], refused: [],
+        attempts: {},
+        nicknames: {},
+    },
+};
+const runningAccounts = new Set();
+const chinaOffset = 28_800;
+function records(value) {
+    return Array.isArray(value) ? value.filter((row) => Boolean(row && typeof row === 'object' && !Array.isArray(row))) : [];
+}
+function qqNumber(value) {
+    if (typeof value === 'number' && !Number.isSafeInteger(value))
+        return;
+    const qq = String(value ?? '').trim();
+    if (/^[1-9]\d*$/.test(qq))
+        return qq;
+}
+function dragonGateQqs(value, ownQq) {
+    const ids = value?.split(/[\s,，、]+/).map(qqNumber).filter((qq) => Boolean(qq && qq !== ownQq));
+    return [...new Set(ids)].slice(0, 10);
+}
+function nextThursdayMorning(stamp) {
+    const day = Math.floor((stamp + chinaOffset) / 86_400);
+    const shift = (4 - new Date(day * 86_400 * 1000).getUTCDay() + 7) % 7;
+    const morning = (day + shift) * 86_400;
+    return morning > stamp ? morning : morning + 7 * 86_400;
+}
+function digits(value) {
+    const result = String(value ?? '');
+    return /^\d+$/.test(result) ? result : undefined;
+}
+export function readDragonGateHelp(ctx) {
+    const now = ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
+    const period = ctx.magicPoolRewards?.dragonGate;
+    const qqs = dragonGateQqs(ctx.farm.mpDragonQqList, ctx.qq);
+    const stored = ctx.magicDragonGateStore?.load();
+    const panel = stored?.owner === `${ctx.qq}/${ctx.uId}` && stored.event === period?.start ? stored.panel : undefined;
+    const current = panel && panel.until > now ? panel : EMPTY_DRAGON_GATE_STATE.panel;
+    const updatedAt = Math.max(current.helpersReadAt, current.requestsReadAt);
+    const rows = qqs.map((qq, index) => {
+        const status = [];
+        if (current.helpersReadAt)
+            status.push(current.helpers.includes(qq) ? '已助我' : '未助我');
+        if (current.requestsReadAt && current.requests.includes(qq))
+            status.push('待我助');
+        else if (current.accepted.includes(qq))
+            status.push('我已助');
+        return { order: index + 1, qq, nickname: panel?.nicknames?.[qq], status };
+    });
+    if (!ctx.farm.mpDragonEnable)
+        return { rows: [], updatedAt: 0, message: '鱼跃龙门未启用' };
+    if (!rows.length)
+        return { rows, updatedAt, message: '请在鱼跃龙门设置中填写互助 QQ' };
+    return { rows, updatedAt, message: updatedAt ? undefined : '互助状态待巡检同步' };
+}
+/** 魔法池 L 保留五次高度目标及日常辅助任务，互动活动保留 10 点起及体力耗尽策略。 */
+export async function runMagicDragonGate(ctx, mode = 'magic', wait = delay) {
+    const farm = ctx.farm;
+    const plugin = mode === 'magic';
+    const now = ctx.farmNowSeconds ?? (() => Math.floor(Date.now() / 1000));
+    const stamp = now();
+    const day = experienceDay(stamp);
+    const midnight = Math.floor((stamp + chinaOffset) / 86_400) * 86_400 - chinaOffset;
+    const begin = Math.max(0, Math.min(23, integer(plugin ? farm.mpDragonHour : 10) ?? 6));
+    const interval = Math.max(1, Math.min(9999, integer(farm.mpDragonMinutes) ?? 60)) * 60;
+    const period = ctx.magicPoolRewards?.dragonGate;
+    const target = Math.max(20, Math.min(25, integer(farm.mpDragonHeight) || 20));
+    const qqs = new Set(dragonGateQqs(plugin ? farm.mpDragonQqList : farm.actYylmInviteQqList, ctx.qq));
+    let actions = 0;
+    let authExpired = false;
+    let cooldown = false;
+    let unresolved = false;
+    const notes = [];
+    const finish = (message, nextAt = now() + interval, inactive = false) => ({
+        actions, authExpired, cooldown, unresolved, inactive, nextAt,
+        summary: [...notes, ...(unresolved ? ['有操作结果待确认'] : [])].join(' / ') || message,
+    });
+    if (plugin && (!farm.mpAutoDailyModules || !farm.mpDragonEnable))
+        return finish('鱼跃龙门未开启');
+    if (!period || stamp < period.start || stamp > period.end)
+        return finish('鱼跃龙门未开放', now() + interval, true);
+    if (stamp < midnight + begin * 3600)
+        return finish('鱼跃龙门等待每日开始时间', midnight + begin * 3600);
+    if (plugin && !qqs.size)
+        return finish('魔法池 L 鱼跃龙门需填写互助 QQ');
+    if (!ctx.qq || !ctx.uId || runningAccounts.has(ctx.qq))
+        return finish('鱼跃龙门已有本账号巡检');
+    const active = () => !authExpired && !cooldown && !unresolved && now() <= period.end && (ctx.magicRewardsActive?.() ?? true);
+    const identity = plugin ? { uinY: ctx.qq, uIdx: ctx.uId, version: 1 } : {};
+    const acceptReply = (reply, label, structural) => {
+        authExpired ||= Boolean(reply.authExpired);
+        cooldown ||= Boolean(reply.banUntil || reply.freqCooldownUntil);
+        if (!active())
+            return {};
+        const raw = reply.data;
+        const code = integer(raw?.ecode);
+        const direction = typeof raw?.direction === 'string' ? raw.direction : undefined;
+        const success = structural ? Boolean(reply.ok && raw && structural(raw)) : code === 0 && Boolean(experienceReply(reply));
+        if (!success) {
+            if (label && (code === undefined || code === 0 || isRetryableError(raw)))
+                unresolved = true;
+            return { code, direction };
+        }
+        if (label) {
+            actions++;
+            notes.push(label);
+            const gifts = records(raw?.pkg).flatMap(row => typeof row.name === 'string' && (integer(row.num) ?? 0) > 0 ? [`${row.name}×${row.num}`] : []);
+            ctx.log('farm', gifts.length ? `${label}：${gifts.join('、')}` : label);
+        }
+        return { data: raw ?? {}, code, direction };
+    };
+    const request = async (act, fields = {}, label) => {
+        if (!active())
+            return {};
+        return acceptReply(await ctx.cgi.callShark('nc', act === 2231001 ? 'query' : 'exchange', { ...identity, act, ...fields }), label);
+    };
+    const auxiliary = async (realm, path, fields, label, structural) => active()
+        ? acceptReply(await ctx.cgi.callShark(realm, path, { ...identity, ...fields }), label, structural).data : undefined;
+    const owner = `${ctx.qq}/${ctx.uId}`;
+    const saved = ctx.magicDragonGateStore?.load();
+    let stored = saved?.owner === owner && saved.event === period.start ? saved : { ...EMPTY_DRAGON_GATE_STATE, owner, event: period.start };
+    if (stored.day !== day)
+        stored = { ...stored, day, tasks: [], invited: [] };
+    const update = (patch) => {
+        stored = { ...stored, ...patch };
+        ctx.magicDragonGateStore?.save(stored);
+    };
+    const panel = () => stored.panel?.until > now() ? stored.panel
+        : { ...EMPTY_DRAGON_GATE_STATE.panel, nicknames: stored.panel?.nicknames ?? {} };
+    const updatePanel = (patch) => {
+        if (plugin)
+            update({ panel: { ...panel(), ...patch, until: nextThursdayMorning(now()) } });
+    };
+    const readPanelList = (kind, source) => {
+        const ids = [...new Set(records(source).flatMap(row => {
+                const qq = qqNumber(row.uin);
+                return qq ? [qq] : [];
+            }))];
+        if (Array.isArray(source)) {
+            if (kind === 'helpers')
+                updatePanel({ helpers: ids, helpersReadAt: now() });
+            else
+                updatePanel({ requests: ids, requestsReadAt: now() });
+        }
+        return ids;
+    };
+    const loadNames = async (ids) => {
+        const names = { ...panel().nicknames };
+        const missing = [...new Set(ids)].filter(qq => !Object.hasOwn(names, qq));
+        for (let offset = 0; offset < missing.length && active(); offset += 200) {
+            const batch = missing.slice(offset, offset + 200);
+            const input = new Set(batch);
+            const reply = await auxiliary('nc', 'query', { act: 2010029, type: 1, hide: 0, uinlist: batch.join(',') });
+            for (const row of records(reply?.name)) {
+                const qq = qqNumber(row.uin);
+                if (qq && input.has(qq) && typeof row.nick === 'string' && row.nick.trim())
+                    names[qq] = row.nick;
+            }
+        }
+        if (Object.keys(names).length > Object.keys(panel().nicknames).length)
+            updatePanel({ nicknames: names });
+    };
+    const doTasks = async () => {
+        const mission = (await request(2231009)).data;
+        const flags = digits(mission?.missionCompleteFlag)?.padStart(8, '0').split('').reverse();
+        if (!flags)
+            return;
+        const task = async (name, index, execute) => {
+            if (active() && flags[index] === '0' && !stored.tasks.includes(name)) {
+                if (await execute() || unresolved)
+                    update({ tasks: [...stored.tasks, name] });
+            }
+        };
+        if (farm.mpDragonFruit)
+            await task('fruit', 6, async () => {
+                const pool = await auxiliary('nc', 'magicquery', { act: 2010058 });
+                const fruit = records(pool?.crop).map(row => ({ id: integer(row.crop_id), count: integer(row.crop_num), name: row.name }))
+                    .filter(row => row.id !== undefined && (row.count ?? 0) > 0 && (typeof row.name === 'string' ? row.name : ctx.magicDragonCropName?.(row.id) ?? '').includes('体力'))
+                    .sort((a, b) => (a.id ?? 0) - (b.id ?? 0))[0];
+                const hero = records(pool?.hero).find(row => (integer(row.leftPhysical) ?? Infinity) < (integer(row.physical) ?? 0));
+                const index = integer(hero?.heroIndex);
+                if (fruit?.id !== undefined && index !== undefined && index > 0) {
+                    return auxiliary('nc', 'magicexchange', { act: 2010007, index, id: fruit.id, num: 1 }, '鱼跃龙门任务使用体力果');
+                }
+            });
+        if (farm.mpDragonStall)
+            await task('stall', 4, async () => {
+                const bag = await auxiliary('nc', 'cgi_farm_getusercrop', { f: 1 }, undefined, data => Array.isArray(data.crop));
+                const stock = new Map(records(bag?.crop).map(item => [integer(item.cId), integer(item.amount)]));
+                if (!stock.size)
+                    return;
+                const stall = await auxiliary('nc', 'cgi_farm_xiaotan_index', { uin: ctx.qq, from: '0' }, undefined, data => Array.isArray(data.npc));
+                if (!Array.isArray(stall?.npc))
+                    return;
+                for (const [index, item] of stall.npc.entries()) {
+                    const id = integer(item?.id);
+                    if (id === undefined || (stock.get(id) ?? 0) <= 0 || (integer(item?.max) ?? 0) <= (integer(item?.num) ?? Infinity))
+                        continue;
+                    const submitted = await auxiliary('nc', 'cgi_farm_xiaotan_salenpc', { index, itemid: id, num: 1, type: 1 }, '鱼跃龙门任务提交小摊果实');
+                    if (submitted || !active())
+                        return submitted;
+                }
+            });
+        if (farm.mpDragonFertilize)
+            await task('fertilizer', 1, async () => {
+                const tool = integer(farm.mpDragonTool);
+                const land = integer(farm.mpDragonLand);
+                if (tool === undefined || ![1, 2, 3, 7, 30, 31, 32, 33].includes(tool) || land === undefined || land < 1 || land > 36)
+                    return;
+                if (!active())
+                    return;
+                const bag = await ctx.cgi.callShark('ncf', 'cgi_farm_getuserseed', { ...identity, act: 'getUserSeed', mod: 'repertory' });
+                authExpired ||= Boolean(bag.authExpired);
+                cooldown ||= Boolean(bag.banUntil || bag.freqCooldownUntil);
+                const stock = bag.ok ? records(bag.data) : [];
+                if (!stock.some(item => integer(item.tId) === tool && (integer(item.amount ?? item.num) ?? 0) > 0))
+                    return;
+                return auxiliary('nc', 'cgi_farm_plant', { act: 'fertilize', mod: 'farmlandstatus', place: land - 1, tId: tool,
+                    v_client: 1, ownerId: ctx.uId }, '鱼跃龙门任务施肥', data => data.status !== undefined);
+            });
+    };
+    runningAccounts.add(ctx.qq);
+    try {
+        const home = (await request(2231001)).data;
+        if (!home)
+            return finish('鱼跃龙门首页未确认');
+        if (stored.jumpPhy >= 0) {
+            const phy = integer(home.phy);
+            const height = integer(home.height);
+            if (phy === undefined || (phy === stored.jumpPhy && (height === undefined || height === stored.jumpHeight))) {
+                return finish('鱼跃龙门等待上次跳跃状态更新', now() + 60);
+            }
+            update({ jumpPhy: -1, jumpHeight: -1 });
+        }
+        const first = (await request(plugin ? 2231010 : 2231011)).data;
+        if (!first)
+            return finish('鱼跃龙门互助名单未确认');
+        const helpers = plugin ? readPanelList('helpers', first.helpList) : [];
+        const second = (await request(plugin ? 2231011 : 2231010)).data;
+        if (!second)
+            return finish('鱼跃龙门互助名单未确认');
+        const helper = plugin ? first : second;
+        const invites = plugin ? second : first;
+        let qualifying = 0;
+        if (plugin) {
+            const requested = readPanelList('requests', invites.inviteList);
+            await loadNames([...qqs, ...helpers, ...requested]);
+            const ledger = (await request(2231003)).data;
+            if (!Array.isArray(ledger?.recordList))
+                return finish('鱼跃龙门跳跃记录未确认');
+            qualifying = records(ledger.recordList).filter(row => (integer(row.height) ?? 0) >= target).length;
+            await doTasks();
+        }
+        let over = false;
+        let jumpFailed = false;
+        const jump = async () => {
+            let phy = integer(home.phy) ?? 0;
+            let jumped = false;
+            for (let attempts = 0; active() && phy > 0 && (plugin ? qualifying < 5 : attempts < 100); attempts++) {
+                update({ jumpPhy: phy, jumpHeight: integer(home.height) ?? -1 });
+                const step = await request(2231002, {}, '鱼跃龙门跳跃');
+                if (active())
+                    update({ jumpPhy: -1, jumpHeight: -1 });
+                if (!step.data) {
+                    over = step.code === -102;
+                    jumpFailed = !over;
+                    break;
+                }
+                jumped = true;
+                const height = integer(step.data.jumpHeight);
+                if (plugin && height === undefined)
+                    break;
+                if (plugin && (height ?? 0) >= target)
+                    qualifying++;
+                if (integer(step.data.height) !== undefined)
+                    home.height = step.data.height;
+                const newPhy = integer(step.data.phy);
+                if (newPhy === undefined)
+                    break;
+                phy = Math.min(phy - 1, newPhy);
+                if (active() && (plugin || phy > 0))
+                    await wait(plugin ? 4000 : 2000);
+            }
+            if (plugin && jumped && active())
+                await request(2231003);
+        };
+        if (!plugin && farm.actYylmAutoJump)
+            await jump();
+        if (!plugin && jumpFailed)
+            return finish('鱼跃龙门跳跃未确认');
+        if (active() && !over && (!plugin || farm.mpDragonInvite)) {
+            const alreadyHelping = new Set(records(helper.helpList).map(row => qqNumber(row.uin)));
+            for (const qq of qqs) {
+                if (!active() || stored.inviteLimit > now())
+                    break;
+                if (stored.invited.includes(qq) || (plugin && alreadyHelping.has(qq)))
+                    continue;
+                const step = await request(2231012, { frienduin: qq }, `鱼跃龙门邀请 ${qq}`);
+                if (plugin) {
+                    const attempts = panel().attempts;
+                    const result = step.data ? 'sent' : step.code !== undefined && !unresolved ? 'refused' : 'unconfirmed';
+                    updatePanel({ attempts: { ...attempts, [qq]: [...(attempts[qq] ?? []), { at: now(), result, message: step.direction }] } });
+                }
+                if (step.direction?.includes('本周已无邀请次数')) {
+                    update({ inviteLimit: nextThursdayMorning(now()) });
+                    break;
+                }
+                if (plugin || step.data || unresolved || step.direction?.includes('已经邀请'))
+                    update({ invited: [...stored.invited, qq] });
+                else
+                    return finish('鱼跃龙门邀请未确认');
+            }
+            let helpHeight = integer(home.helpHeight) ?? 0;
+            let helpLimit = integer(invites.helpTimesLimit) ?? 0;
+            const pending = records(invites.inviteList);
+            const mode = String(farm.actYylmAgreeModel ?? '0');
+            const ordered = plugin ? [...pending.filter(row => !qqs.has(qqNumber(row.uin) ?? '')), ...pending.filter(row => qqs.has(qqNumber(row.uin) ?? ''))] : pending;
+            const seen = new Set();
+            let handled = false;
+            for (const item of ordered) {
+                if (!active())
+                    break;
+                const qq = qqNumber(item.uin);
+                if (!qq || qq === ctx.qq || seen.has(qq) || (stored.helped[qq] ?? 0) > now())
+                    continue;
+                if (!plugin && (integer(item.status) !== 1 || helpHeight < 20 || helpLimit <= 0))
+                    continue;
+                const onList = qqs.has(qq);
+                const apply = plugin ? (onList ? 1 : 2) : mode === '0' || onList ? 1 : mode === '2' ? 2 : 0;
+                if (!apply || (apply === 1 && (helpHeight < 20 || helpLimit <= 0)))
+                    continue;
+                seen.add(qq);
+                const step = await request(2231013, { frienduin: qq, apply }, `鱼跃龙门${apply === 1 ? '同意' : '拒绝'}助力 ${qq}`);
+                if (step.data) {
+                    handled = true;
+                    if (apply === 1) {
+                        helpHeight = integer(step.data.helpHeight) ?? helpHeight - 20;
+                        helpLimit = integer(step.data.helpTimesLimit) ?? helpLimit - 1;
+                    }
+                    update({ helped: { ...stored.helped, [qq]: nextThursdayMorning(now()) } });
+                    if (plugin) {
+                        const list = apply === 1 ? 'accepted' : 'refused';
+                        updatePanel({ [list]: [...new Set([...panel()[list], qq])] });
+                    }
+                }
+                else if (step.direction?.includes('本周已为好友助力过')) {
+                    update({ helped: { ...stored.helped, [qq]: nextThursdayMorning(now()) } });
+                }
+                else if (step.direction?.includes('无法接受助力') || unresolved) {
+                    update({ helped: { ...stored.helped, [qq]: midnight + 86_400 + chinaOffset } });
+                    break;
+                }
+                else if (!plugin)
+                    return finish('鱼跃龙门助力未确认');
+            }
+            if (plugin && handled && active()) {
+                const refreshed = (await request(2231011)).data;
+                const requested = readPanelList('requests', refreshed?.inviteList);
+                if (refreshed)
+                    await loadNames(requested);
+            }
+        }
+        if (plugin && farm.mpDragonJump)
+            await jump();
+        if (plugin ? farm.mpDragonHeightGift : farm.actYylmAutoGet) {
+            const height = integer(home.height) ?? 0;
+            let mark = digits(home.getDoorGiftFlag);
+            for (const gift of period.heights) {
+                if (!active() || mark === undefined)
+                    break;
+                if (height < gift.height || mark.at(-gift.id) === '1')
+                    continue;
+                const received = (await request(2231005, { id: gift.id }, `鱼跃龙门领取 ${gift.height} 米奖励`)).data;
+                if (received)
+                    mark = digits(received.getDoorGiftFlag) ?? mark;
+                else if (!plugin)
+                    return finish('鱼跃龙门高度奖励未确认');
+            }
+        }
+        if (plugin ? farm.mpDragonRankGift : farm.actYylmAutoGetRankGift) {
+            const rank = (await request(2231004)).data;
+            if (integer(rank?.getRankGiftFlag) === 0)
+                await request(2231008, {}, '鱼跃龙门领取助力排行奖励');
+        }
+        return finish('鱼跃龙门巡检完成');
+    }
+    finally {
+        runningAccounts.delete(ctx.qq);
+    }
+}

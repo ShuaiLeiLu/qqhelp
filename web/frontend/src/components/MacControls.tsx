@@ -7,11 +7,13 @@ export function MacSwitch({
   onChange,
   variant = 'accent',
   ariaLabel,
+  disabled,
 }: {
   checked: boolean;
   onChange: (next: boolean) => void;
   variant?: 'accent' | 'green';
   ariaLabel?: string;
+  disabled?: boolean;
 }) {
   return (
     <button
@@ -19,6 +21,7 @@ export function MacSwitch({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      disabled={disabled}
       className={`mac-switch ${variant === 'green' ? 'mac-switch--green' : ''} ${checked ? 'is-on' : ''}`}
       onClick={() => onChange(!checked)}
     >
@@ -156,6 +159,7 @@ export function EmptyState({
 export interface CtxMenuItem {
   label: string;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
 export interface CtxMenuState {
@@ -216,6 +220,7 @@ export function ContextMenu({ menu, close }: { menu: CtxMenuState | null; close:
           type="button"
           role="menuitem"
           className="mac-ctxmenu-item"
+          disabled={it.disabled}
           onClick={() => {
             it.onClick?.();
             close();

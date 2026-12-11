@@ -84,15 +84,22 @@
   color: var(--text-primary);
 }
 
-.mac-btn--icon {
-  width: 28px;
-  padding: 0;
-}
-
 .mac-btn--sm {
   height: 24px;
   padding: 0 9px;
   font-size: 12px;
+}
+
+.mac-btn--icon {
+  width: 28px;
+  padding: 0;
+  flex-shrink: 0;
+}
+
+.mac-btn--icon.mac-btn--sm {
+  width: 24px;
+  height: 24px;
+  padding: 0;
 }
 
 .mac-btn--lg {
@@ -202,6 +209,93 @@
 .mac-input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.mac-quick-actions {
+  position: relative;
+}
+
+.mac-quick-actions-panel {
+  position: absolute;
+  inset: calc(100% + 8px) 0 auto auto;
+  min-width: 152px;
+  padding: 4px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  box-shadow: var(--shadow-popover);
+}
+
+.mac-quick-actions-panel > :is(button, a) {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  color: var(--text-primary);
+  font: inherit;
+  line-height: 22px;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mac-quick-actions-panel > :is(a, button:enabled):is(:hover, :focus-visible) {
+  background: var(--bg-hover);
+}
+
+.mac-quick-actions-panel > button:disabled {
+  color: var(--text-quaternary);
+  cursor: default;
+}
+
+.mac-quick-action-dialog {
+  box-sizing: border-box;
+  width: min(360px, calc(100% - 32px));
+  padding: 20px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--bg-elevated);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-sheet);
+}
+
+.mac-quick-action-dialog::backdrop {
+  background: var(--bg-scrim);
+}
+
+.mac-quick-action-dialog h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.mac-quick-action-dialog p {
+  margin: 8px 0 14px;
+  color: var(--text-secondary);
+}
+
+.mac-boss-key-field,
+.mac-quick-action-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mac-boss-key-field .mac-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.mac-quick-action-footer {
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+
+.mac-quick-action-dialog .mac-boss-key-error {
+  color: var(--red-text);
 }
 
 .mac-input::placeholder {
@@ -343,11 +437,23 @@
   gap: 2px;
   border-right: 1px solid var(--border-hairline);
   border-bottom: 1px solid var(--border-hairline);
+  margin-bottom: -1px;
   min-width: 96px;
 }
 
 .mac-metric-cell:last-child {
   border-right: none;
+}
+
+.mac-metric-cell--exact {
+  flex-basis: max-content;
+  max-width: 100%;
+}
+
+.mac-metric-cell--exact .mac-metric-value {
+  height: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .mac-metric-label {
@@ -370,6 +476,14 @@
 .mac-metric-value--accent { color: var(--accent); }
 .mac-metric-value--green { color: var(--green-text); }
 .mac-metric-value--orange { color: var(--orange-text); }
+
+.mac-metric-progress {
+  width: 100%;
+  max-width: 7rem;
+  height: 5px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
 
 /* ---------- Toolbar Strip inside Workspace ---------- */
 .mac-subbar {
@@ -447,6 +561,28 @@
   background: var(--accent-soft-hover);
 }
 
+.mac-friend-table {
+  min-width: 760px;
+}
+
+.mac-friend-table--ranch {
+  min-width: 490px;
+}
+
+.mac-friend-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mac-table tbody tr.is-friend-time-pending {
+  background: color-mix(in srgb, #a0aaff 27%, var(--bg-elevated));
+}
+
+.mac-table tbody tr.is-friend-time-pending:hover {
+  background: color-mix(in srgb, #a0aaff 39%, var(--bg-elevated));
+}
+
 .mac-table-actions {
   display: inline-flex;
   align-items: center;
@@ -520,9 +656,13 @@
   transition: background-color 80ms var(--ease-mac), color 80ms var(--ease-mac);
 }
 
-.mac-ctxmenu-item:hover {
+.mac-ctxmenu-item:hover:not(:disabled) {
   background: var(--accent);
   color: var(--text-on-accent);
+}
+
+.mac-ctxmenu-item:disabled {
+  opacity: 0.5;
 }
 
 /* ---------- Collapsible macOS Console.app Live Log Drawer ---------- */
@@ -571,6 +711,34 @@
 
 .mac-console.is-collapsed .mac-console-body {
   display: none;
+}
+
+.mac-quick-action-dialog.mac-desktop-log-dialog {
+  width: min(680px, calc(100vw - 32px));
+}
+
+.mac-desktop-log-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.mac-desktop-log-text {
+  max-height: min(52vh, 440px);
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 10px;
+  background: var(--bg-console);
+  border: 1px solid var(--border-hairline);
+  border-radius: 6px;
+  font: 12px/1.55 var(--font-mono);
+}
+
+.mac-desktop-log-text.is-rich {
+  background: #fff;
+  color: #1f1f1f;
 }
 
 .mac-console-row {
@@ -771,22 +939,114 @@
   background: #ffffff;
 }
 
+.mac-login-options {
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px 10px;
+  border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md);
+  font-size: 12px;
+}
+
+.mac-login-options legend {
+  padding: 0 4px;
+  color: var(--text-secondary);
+}
+
+.mac-login-options > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+}
+
+.mac-login-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mac-login-options label input {
+  margin: 0;
+}
+
+.mac-login-options .mac-login-options-error {
+  margin-top: 7px;
+  color: var(--red);
+}
+
+.mac-quick-login {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+}
+
 .mac-quick-list {
   display: flex;
   flex-direction: column;
+  min-width: 0;
+  max-height: 280px;
+  margin: 0;
+  padding: 0;
   border: 1px solid var(--border-hairline);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  overflow: auto;
   background: var(--bg-canvas);
 }
 
 .mac-quick-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   padding: 8px 12px;
   border-bottom: 1px solid var(--border-hairline);
+}
+
+.mac-quick-row.is-selected {
+  background: var(--accent-soft);
+}
+
+.mac-quick-choice,
+.mac-quick-head {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 1.25fr);
+  align-items: center;
+  gap: 8px;
+}
+
+.mac-quick-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding-inline-end: 42px;
+  background: var(--bg-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.mac-quick-choice {
+  min-width: 0;
+  cursor: pointer;
+}
+
+.mac-quick-choice input {
+  margin: 0;
+}
+
+.mac-quick-choice .mono {
+  overflow-wrap: anywhere;
+}
+
+.mac-quick-account-name {
+  display: grid;
+  min-width: 0;
+  gap: 3px;
+  overflow-wrap: anywhere;
+}
+
+.mac-quick-account-name > span {
+  color: var(--text-secondary);
+  font-size: 11px;
 }
 
 .mac-quick-row:last-child {
@@ -907,6 +1167,7 @@
 .mac-settings-bar {
   position: sticky;
   bottom: 0;
+  z-index: 10;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -918,6 +1179,19 @@
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border: 1px solid var(--border-control);
   box-shadow: var(--shadow-card);
+}
+
+.mac-settings-bar--docked {
+  position: static;
+  flex-shrink: 0;
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-elevated);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  padding: 12px 16px;
 }
 
 /* ---------- Pagination Bar ---------- */
@@ -1088,3 +1362,45 @@
 .shark-keys code { font-family: var(--font-mono); font-size: 11px; color: var(--accent-text); }
 .shark-keys code.shark-key-def { color: var(--orange-text); }
 .shark-empty { padding: 24px; text-align: center; color: var(--text-tertiary); font-size: 12.5px; }
+
+.land-plugin-content { display: grid; gap: 8px; max-height: 65vh; overflow: auto; padding: 8px; }
+.land-plugin-content fieldset { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; border: 1px solid var(--border-card); min-width: 0; padding: 8px; }
+.land-plugin-content fieldset fieldset, .land-plugin-content table { flex-basis: 100%; }
+.land-plugin-content legend { font-weight: 600; }
+.land-plugin-content label { display: inline-flex; align-items: center; gap: 4px; }
+.land-plugin-content input[type=number] { width: 6em; }
+.shark-numeric-rule { appearance: textfield; }
+.shark-numeric-rule::-webkit-inner-spin-button { appearance: none; }
+.land-plugin-content table { border-collapse: collapse; text-align: left; }
+.land-plugin-content td, .land-plugin-content th { padding: 4px 8px; border-bottom: 1px solid var(--border-card); }
+
+.storage-lock-help { display: inline-block; position: relative; }
+.storage-lock-help [role="tooltip"] {
+  display: none;
+  position: absolute;
+  bottom: 100%;
+  right: 0;
+  z-index: 2;
+  width: max-content;
+  max-width: min(18rem, 75vw);
+  padding: .45rem .65rem;
+  border-radius: .35rem;
+  background: #292b30;
+  color: white;
+}
+.storage-lock-help:hover [role="tooltip"],
+.storage-lock-help button:focus-visible + [role="tooltip"] { display: block; }
+.ranch-bird-rewards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  min-width: 0;
+  margin: 8px 14px;
+  padding: 8px 12px;
+  border: 1px solid var(--border-card);
+}
+.ranch-bird-rewards label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

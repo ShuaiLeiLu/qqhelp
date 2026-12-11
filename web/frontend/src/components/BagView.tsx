@@ -1,16 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { IconBag, IconLock, IconPaw, IconRefresh, IconSparkles } from './Icons';
 import { EmptyState, SegmentedControl, TablePager, usePagination } from './MacControls';
+import { compareDesktopListValues } from '../utils/desktopListSort';
+import { formatCnNumber, formatExactNumber } from '../utils/format';
 
-interface BagRow {
-  id: number;
-  name: string;
-  level: number;
-  num: number;
-  lockPlant: boolean;
-  lockSell: boolean;
-}
+type FarmBag = Awaited<ReturnType<typeof api.bag>>;
+type BagRow = FarmBag['seeds'][number];
+type FryRow = FarmBag['fry'][number] & { ordinal: number };
 
 interface BagToolRow {
   id: number;
@@ -18,146 +15,288 @@ interface BagToolRow {
   num: number;
   desc: string;
 }
+type FarmToolRow = BagToolRow & { ordinal: number };
 
-interface McCubRow {
-  id: number;
-  name: string;
-  house: string;
-  level: number;
-  num: number;
-  lock: boolean;
-  price: number;
-}
+type CubData = Awaited<ReturnType<typeof api.mcBag>>['cubs'][number];
+type McCubRow = CubData & { ordinal: number };
 
 interface BagViewProps {
   id: number;
   domain: 'NC' | 'MC';
   embedded?: boolean;
+  visible?: boolean;
 }
 
-type FarmBagTab = 'seeds' | 'tools' | 'fishtools';
+type FarmBagTab = 'seeds' | 'fry' | 'tools' | 'fishtools';
 type RanchBagTab = 'cubs' | 'mctools';
+type CubSortKey = 'selected' | 'name' | 'house' | 'saleLocked' | 'raiseLocked' | 'bookLit' | 'level' | 'num' | 'price' | 'desc';
+type FarmToolSortKey = Exclude<keyof FarmToolRow, 'id'>;
+type SeedSortKey = 'selected' | 'name' | 'sale' | 'plant' | 'bookLit' | 'level' | 'score' | 'price' | 'num' | 'order' | 'work' | 'pasture';
+type FrySortKey = Exclude<keyof FryRow, 'id'>;
+const seedColumns: { key: SeedSortKey; label: string; width: string }[] = [
+  { key: 'selected', label: '选定', width: '8%' },
+  { key: 'name', label: '种子名称', width: '19%' },
+  { key: 'sale', label: '不卖', width: '8%' },
+  { key: 'plant', label: '不种', width: '8%' },
+  { key: 'bookLit', label: '点亮', width: '8%' },
+  { key: 'level', label: '等级', width: '7%' },
+  { key: 'score', label: '评估分值', width: '10%' },
+  { key: 'price', label: '售价', width: '9%' },
+  { key: 'num', label: '数量', width: '7%' },
+  { key: 'order', label: '订', width: '5%' },
+  { key: 'work', label: '加', width: '5%' },
+  { key: 'pasture', label: '牧场', width: '6%' },
+];
+const fryColumns: { key: FrySortKey; label: string; width: string }[] = [
+  { key: 'ordinal', label: '编号', width: '12%' },
+  { key: 'name', label: '鱼苗名称', width: '34%' },
+  { key: 'level', label: '等级', width: '14%' },
+  { key: 'score', label: '评估分值', width: '21%' },
+  { key: 'num', label: '数量', width: '19%' },
+];
+const farmToolColumns: { key: FarmToolSortKey; label: string; width: string }[] = [
+  { key: 'ordinal', label: '编号', width: '12%' },
+  { key: 'name', label: '名称', width: '32%' },
+  { key: 'num', label: '数量', width: '16%' },
+  { key: 'desc', label: '备注', width: '40%' },
+];
+const cubColumns: { key: CubSortKey; label: string; width: string }[] = [
+  { key: 'selected', label: '选定', width: '8%' }, { key: 'name', label: '动物名称', width: '17%' },
+  { key: 'house', label: '窝/棚', width: '8%' }, { key: 'saleLocked', label: '不卖', width: '7%' },
+  { key: 'raiseLocked', label: '不养', width: '7%' }, { key: 'bookLit', label: '点亮', width: '7%' },
+  { key: 'level', label: '等级', width: '7%' }, { key: 'num', label: '数量', width: '7%' },
+  { key: 'price', label: '卖价', width: '8%' }, { key: 'desc', label: '说明', width: '24%' },
+];
 
-export function BagView({ id, domain, embedded = false }: BagViewProps) {
-  const [rows, setRows] = useState<BagRow[]>([]);
-  const [tools, setTools] = useState<BagToolRow[]>([]);
-  const [fishtools, setFishtools] = useState<BagToolRow[]>([]);
-  const [cubs, setCubs] = useState<McCubRow[]>([]);
-  const [mcTools, setMcTools] = useState<BagToolRow[]>([]);
+function compareBagCells(left: string | number | boolean | null, right: string | number | boolean | null): number {
+  if (typeof left === 'string' && typeof right === 'string') {
+    return compareDesktopListValues(left, right);
+  }
+  return Number(left ?? -1) - Number(right ?? -1);
+}
+
+type BagCell = Parameters<typeof compareBagCells>[0];
+
+function useBagTable<Row, Key extends string>(cell: (row: Row, key: Key) => BagCell) {
+  const [table, setTable] = useState<{ rows: Row[]; key?: Key; direction: 1 | -1 }>({ rows: [], direction: 1 });
+  const replace = useCallback((rows: Row[]) => setTable(current => ({ rows, direction: current.direction })), []);
+  const toggle = (key: Key) => setTable(current => {
+    const direction = current.direction === 1 ? -1 : 1;
+    const rows = [...current.rows].sort((a, b) => direction * compareBagCells(cell(a, key), cell(b, key)));
+    return { rows, key, direction };
+  });
+  const updateRows = (update: (row: Row) => Row) => setTable(current => ({ ...current, rows: current.rows.map(update) }));
+  return { ...table, replace, toggle, updateRows };
+}
+
+function seedCell(row: BagRow, key: SeedSortKey): BagCell {
+  if (key === 'selected') return '';
+  if (key === 'sale') return row.lockSell || row.serverSaleLocked;
+  if (key === 'plant') return row.lockPlant || row.serverPlantLocked;
+  return row[key];
+}
+
+function cubHouseLabel(row: McCubRow) {
+  return row.houseLabel ?? (row.house === 'pe' ? '棚' : '窝');
+}
+
+function cubCell(row: McCubRow, key: CubSortKey): BagCell {
+  if (key === 'selected') return '';
+  if (key === 'house') return cubHouseLabel(row);
+  if (key === 'saleLocked' || key === 'raiseLocked') return row[key] ? '√' : '';
+  if (key === 'bookLit') return row.bookLit === null ? '—' : row.bookLit ? '√' : '';
+  return row[key];
+}
+
+export function BagView({ id, domain, embedded = false, visible = true }: BagViewProps) {
+  const seedSort = useBagTable(seedCell);
+  const seedInventory = useRef<BagRow[]>([]);
+  const cubSort = useBagTable<McCubRow, CubSortKey>(cubCell);
+  const frySort = useBagTable<FryRow, FrySortKey>((row, key) => row[key]);
+  const toolsTable = useBagTable<FarmToolRow, FarmToolSortKey>((row, key) => row[key]);
+  const fishToolsTable = useBagTable<FarmToolRow, FarmToolSortKey>((row, key) => row[key]);
+  const ranchToolSort = useBagTable<FarmToolRow, FarmToolSortKey>((row, key) => row[key]);
+  const { rows, replace: setRows } = seedSort;
+  const { rows: cubs, replace: setCubs } = cubSort;
+  const { rows: fry, replace: setFry } = frySort;
+  const { replace: setTools } = toolsTable;
+  const { replace: setFishtools } = fishToolsTable;
+  const { rows: mcTools, replace: setMcTools } = ranchToolSort;
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [cubSel, setCubSel] = useState<Set<number>>(new Set());
+  const replaceCubRows = useCallback((rows: CubData[]) => {
+    setCubs(rows.map((row, ordinal) => ({ ...row, ordinal })));
+    setCubSel(new Set());
+  }, [setCubs]);
   const [msg, setMsg] = useState('');
   const [loading, setLoading] = useState(false);
+  const [seedBusy, setSeedBusy] = useState(false);
+  const [cubBusy, setCubBusy] = useState(false);
   const [farmTab, setFarmTab] = useState<FarmBagTab>('seeds');
   const [ranchTab, setRanchTab] = useState<RanchBagTab>('cubs');
+  const ranchReads = useRef(new Set<RanchBagTab>());
+  const ranchVisible = useRef(false);
 
-  const loadFarm = useCallback(async () => {
+  const loadFarm = useCallback(async (notice = '') => {
     setLoading(true);
     try {
       const r = await api.bag(id);
-      const s = r.seeds;
-      let arr: BagRow[] = [];
-      if (Array.isArray(s)) {
-        arr = s.map((x, i) => {
-          const rec = (x ?? {}) as Record<string, unknown>;
-          return {
-            id: Number(rec.id ?? rec.seedId ?? i + 1),
-            name: String(rec.name ?? rec.seedName ?? ''),
-            level: Number(rec.level ?? 0),
-            num: Number(rec.num ?? rec.count ?? 0),
-            lockPlant: Boolean(rec.lockPlant),
-            lockSell: Boolean(rec.lockSell),
-          };
-        });
-        arr.sort((a, b) => (a.level - b.level) || (a.id - b.id));
+      if (r.error) {
+        setMsg([notice, r.error].filter(Boolean).join('。'));
+        return;
       }
-      setRows(arr);
-      setTools(Array.isArray(r.tools) ? r.tools : []);
-      setFishtools(Array.isArray(r.fishtools) ? r.fishtools : []);
+      seedInventory.current = Array.isArray(r.seeds) ? r.seeds : [];
+      setRows(seedInventory.current);
+      setFry(Array.isArray(r.fry) ? r.fry.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
+      setTools(Array.isArray(r.tools) ? r.tools.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
+      setFishtools(Array.isArray(r.fishtools) ? r.fishtools.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
       setSel(new Set());
+      setMsg(notice);
     } catch (e) {
       setMsg(String(e));
     } finally {
       setLoading(false);
     }
-  }, [id]);
+  }, [id, setRows, setFry, setTools, setFishtools]);
 
-  const loadRanch = useCallback(async () => {
+  const loadRanch = useCallback(async (tab: RanchBagTab | 'both', notice = '', opening = false) => {
+    const pending = ranchReads.current;
+    if (tab !== 'mctools') pending.add('cubs');
+    if (tab !== 'cubs') pending.add('mctools');
     setLoading(true);
     try {
-      const r = await api.mcBag(id);
-      setCubs(Array.isArray(r.cubs) ? r.cubs : []);
-      setMcTools(Array.isArray(r.tools) ? r.tools : []);
-      setCubSel(new Set());
+      const r = await api.mcBag(id, tab, opening);
+      if (r.error) {
+        setMsg([notice, r.error].filter(Boolean).join('。'));
+        return;
+      }
+      if (tab !== 'mctools') {
+        replaceCubRows(Array.isArray(r.cubs) ? r.cubs : []);
+      }
+      if (tab !== 'cubs') {
+        setMcTools(Array.isArray(r.tools) ? r.tools.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
+      }
+      setMsg(notice);
     } catch (e) {
       setMsg(String(e));
     } finally {
-      setLoading(false);
+      if (tab !== 'mctools') pending.delete('cubs');
+      if (tab !== 'cubs') pending.delete('mctools');
+      setLoading(pending.size > 0);
     }
-  }, [id]);
+  }, [id, replaceCubRows, setMcTools]);
 
   useEffect(() => {
-    setMsg('');
-    if (domain === 'NC') void loadFarm();
-    else void loadRanch();
-  }, [domain, loadFarm, loadRanch]);
+    if (domain === 'NC') {
+      setMsg('');
+      void loadFarm();
+    }
+  }, [domain, loadFarm]);
+
+  useEffect(() => {
+    if (domain !== 'MC') return;
+    const opening = visible && !ranchVisible.current;
+    ranchVisible.current = visible;
+    if (!opening) return;
+    const fillCubs = !cubs.length && !ranchReads.current.has('cubs');
+    const fillTools = !mcTools.length && !ranchReads.current.has('mctools');
+    if (fillCubs || fillTools) void loadRanch(fillCubs && fillTools ? 'both' : fillCubs ? 'cubs' : 'mctools', '', true);
+  }, [domain, visible, cubs.length, mcTools.length, loadRanch]);
 
   // 农场种子操作
-  const totalSeeds = rows.filter((r) => sel.has(r.id)).reduce((a, r) => a + r.num, 0);
+  const selectedSeeds = rows.filter((row) => sel.has(row.id));
+  const seedValue = selectedSeeds.every(({ price, num }) => price != null || num === 0)
+    ? selectedSeeds.reduce((total, { price, num }) => total + BigInt(Math.imul(price ?? 0, num)), 0n)
+    : null;
   const toggleAllSeeds = () => setSel(new Set(rows.map((r) => r.id)));
   const invertSeeds = () => setSel(new Set(rows.filter((r) => !sel.has(r.id)).map((r) => r.id)));
 
   const sellSelectedSeeds = async () => {
-    if (!sel.size) { setMsg('请先勾选要卖出的种子'); return; }
-    const res = await api.sell(id, [...sel].map((i) => ({ id: i, num: 1 })));
-    setMsg(res.message);
-    await loadFarm();
+    if (!window.confirm('您确定要出售背包中的种子吗？')) return;
+    if (!window.confirm('卖出种子后只能花金币购买种子，是否继续？')) return;
+    const items = rows.filter((row) => sel.has(row.id) && row.num > 0 && !row.lockSell && !row.serverSaleLocked);
+    if (!items.length) {
+      await loadFarm();
+      return;
+    }
+    setSeedBusy(true);
+    try {
+      const res = await api.sell(id, items.map(({ id, num }) => ({ id, num })));
+      await loadFarm(res.message);
+    } catch (error) {
+      setMsg(String(error));
+    } finally {
+      setSeedBusy(false);
+    }
   };
 
   const lockSelectedSeeds = async (kind: 'plant' | 'sell') => {
-    if (!sel.size) { setMsg('请先勾选要锁定的种子'); return; }
-    const res = await api.lock(id, kind, [...sel]);
-    setMsg(res.message);
-    await loadFarm();
+    if (kind === 'plant' && !window.confirm('种子若上锁，则无法用于播种，是否继续？')) return;
+    if (!sel.size) {
+      setRows(seedInventory.current);
+      return;
+    }
+    setSeedBusy(true);
+    try {
+      const res = await api.lock(id, kind, rows.filter((row) => sel.has(row.id)).map(({ id }) => id));
+      await loadFarm(res.message);
+    } catch (error) {
+      setMsg(String(error));
+    } finally {
+      setSeedBusy(false);
+    }
   };
 
   // 牧场幼崽操作
-  const totalCubs = cubs.filter((c) => cubSel.has(c.id)).reduce((a, c) => a + c.num, 0);
-  const toggleAllCubs = () => setCubSel(new Set(cubs.map((c) => c.id)));
-  const invertCubs = () => setCubSel(new Set(cubs.filter((c) => !cubSel.has(c.id)).map((c) => c.id)));
+  const selectedCubs = cubs.filter((cub) => cubSel.has(cub.ordinal));
+  // 0x693193 keeps the signed low 32 bits of each product before adding it to the 64-bit total.
+  const totalCubs = selectedCubs.reduce((total, cub) => total + BigInt(Math.imul(cub.price, cub.num)), 0n);
+  const toggleAllCubs = () => setCubSel(new Set(cubs.map((c) => c.ordinal)));
+  const invertCubs = () => setCubSel(new Set(cubs.filter((c) => !cubSel.has(c.ordinal)).map((c) => c.ordinal)));
 
   const sellSelectedCubs = async (saleAll = false) => {
-    if (!saleAll && !cubSel.size) { setMsg('请先勾选要卖出的幼崽'); return; }
-    if (saleAll && !window.confirm('确定要一键出售牧场背包中所有未锁定的幼崽吗？')) return;
-    const items = cubs.filter((c) => cubSel.has(c.id)).map((c) => ({ id: c.id, num: c.num }));
-    const res = await api.mcSellCub(id, items, saleAll);
-    setMsg(res.message);
-    await loadRanch();
-  };
-
-  const lockSelectedCubs = async (lock: boolean) => {
-    if (!cubSel.size) { setMsg('请先勾选幼崽'); return; }
-    let last = '';
-    for (const cid of cubSel) {
-      const r = await api.toggleStorageLock(id, 'cub', cid, lock);
-      last = r.message;
+    if (loading || cubBusy) return;
+    const prompt = saleAll ? '您确定要半价回收仓库中的全部幼崽吗？' : '您确定要出售背包中的幼崽吗？';
+    if (!window.confirm(prompt)) return;
+    setCubBusy(true);
+    try {
+      const items = saleAll ? [] : selectedCubs.map(({ id, num }) => ({ id, num }));
+      const result = await api.mcSellCub(id, items, saleAll);
+      if (result.cubs) replaceCubRows(result.cubs);
+      setMsg(result.message);
+    } catch (e) {
+      setMsg(String(e));
+    } finally {
+      setCubBusy(false);
     }
-    setMsg(last || '操作完成');
-    await loadRanch();
   };
 
-  const raiseOneCub = async (c: McCubRow) => {
-    const res = await api.mcRaiseCub(id, c.id, 1);
-    setMsg(res.message);
-    await loadRanch();
+  const lockSelectedCubs = async (kind: 'raise' | 'sell') => {
+    if (loading || cubBusy || !selectedCubs.length) return;
+    setCubBusy(true);
+    try {
+      const field = kind === 'raise' ? 'raiseLocked' : 'saleLocked';
+      const result = await api.mcLockCubs(id, kind, selectedCubs.map(cub => cub.id), selectedCubs.map(cub => cub[field]));
+      // The response contains the processed prefix of the selection, in the order sent.
+      const locks = new Map(result.changes.map(({ locked }, index) => [selectedCubs[index].ordinal, locked]));
+      cubSort.updateRows(cub => locks.has(cub.ordinal) ? { ...cub, [field]: locks.get(cub.ordinal)! } : cub);
+      setMsg(result.message);
+    } catch (error) {
+      setMsg(String(error));
+    } finally {
+      setCubBusy(false);
+    }
   };
 
-  const farmToolsList = farmTab === 'tools' ? tools : fishtools;
-  const seedsPager = usePagination(rows, 20, `seeds|${id}`);
-  const farmToolsPager = usePagination(farmToolsList, 20, `farmTools|${farmTab}|${id}`);
-  const cubsPager = usePagination(cubs, 20, `cubs|${id}`);
-  const mcToolsPager = usePagination(mcTools, 20, `mcTools|${id}`);
+  const toolTab = farmTab === 'tools' ? 'tools' : 'fishtools';
+  const toolSort = toolTab === 'tools' ? toolsTable : fishToolsTable;
+  const seedsPager = usePagination(rows, 20, `seeds|${id}|${seedSort?.key ?? ''}|${seedSort?.direction ?? ''}`);
+  const fryPager = usePagination(fry, 20, `fry|${id}|${frySort?.key ?? ''}|${frySort?.direction ?? ''}`);
+  const farmToolsPager = usePagination(toolSort.rows, 20, `farmTools|${toolTab}|${id}|${toolSort?.key ?? ''}|${toolSort?.direction ?? ''}`);
+  const cubsPager = usePagination(cubs, 20, `cubs|${id}|${cubSort?.key ?? ''}|${cubSort?.direction ?? ''}`);
+  const mcToolsPager = usePagination(mcTools, 20, `mcTools|${id}|${ranchToolSort?.key ?? ''}|${ranchToolSort?.direction ?? ''}`);
 
+  if (!visible) return null;
   return (
     <div className={embedded ? 'mac-embedded-stack' : 'mac-stage-scroll'}>
       {domain === 'NC' ? (
@@ -169,23 +308,26 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
               onChange={setFarmTab}
               options={[
                 { value: 'seeds', label: '我的种子', badge: rows.length || undefined },
-                { value: 'tools', label: '我的工具', badge: tools.length || undefined },
-                { value: 'fishtools', label: '我的鱼食', badge: fishtools.length || undefined },
+                { value: 'fry', label: '我的鱼苗', badge: fry.length || undefined },
+                { value: 'tools', label: '我的化肥', badge: toolsTable.rows.length || undefined },
+                { value: 'fishtools', label: '我的鱼食', badge: fishToolsTable.rows.length || undefined },
               ]}
             />
             <div className="mac-subbar-group">
               {farmTab === 'seeds' && (
                 <>
-                  <span className="mac-pill mac-pill--accent tabular">选中种子数：{totalSeeds}</span>
+                  <span className="mac-pill mac-pill--accent tabular">
+                    选中的种子总价：{seedValue === null ? '售价未同步' : seedValue.toString()}
+                  </span>
                   <button type="button" className="mac-btn mac-btn--sm" onClick={toggleAllSeeds}>全选</button>
                   <button type="button" className="mac-btn mac-btn--sm" onClick={invertSeeds}>反选</button>
-                  <button type="button" className="mac-btn mac-btn--sm" onClick={() => void lockSelectedSeeds('plant')}>
+                  <button type="button" className="mac-btn mac-btn--sm" onClick={() => void lockSelectedSeeds('plant')} disabled={loading || seedBusy}>
                     <IconLock size={12} /><span>锁（种植）</span>
                   </button>
-                  <button type="button" className="mac-btn mac-btn--sm" onClick={() => void lockSelectedSeeds('sell')}>
+                  <button type="button" className="mac-btn mac-btn--sm" onClick={() => void lockSelectedSeeds('sell')} disabled={loading || seedBusy}>
                     <IconLock size={12} /><span>锁（出售）</span>
                   </button>
-                  <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" onClick={() => void sellSelectedSeeds()}>
+                  <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" onClick={() => void sellSelectedSeeds()} disabled={loading || seedBusy}>
                     卖出
                   </button>
                 </>
@@ -196,15 +338,14 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
                   className="mac-btn mac-btn--sm mac-btn--primary"
                   onClick={async () => {
                     const r = await api.action(id, '年费黄钻|VIP领满化肥', 'farm');
-                    setMsg(r.message || '已执行年费黄钻|VIP领满化肥');
-                    await loadFarm();
+                    await loadFarm(r.message || '已执行年费黄钻|VIP领满化肥');
                   }}
                 >
                   <IconSparkles size={12} />
                   <span>年费黄钻|VIP领满化肥</span>
                 </button>
               )}
-              <button type="button" className="mac-btn mac-btn--sm" onClick={() => void loadFarm()} disabled={loading}>
+              <button type="button" className="mac-btn mac-btn--sm" onClick={() => void loadFarm()} disabled={loading || seedBusy}>
                 <IconRefresh size={12} />
                 <span>{loading ? '同步中…' : '刷新'}</span>
               </button>
@@ -221,24 +362,23 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
           {farmTab === 'seeds' ? (
             <>
             <div className="mac-table-wrap">
-              <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
+              <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed', minWidth: 780 }}>
                 <thead>
                   <tr>
-                    <th style={{ width: '5%' }}>
-                      <input
-                        type="checkbox"
-                        aria-label="全选所有种子"
-                        checked={rows.length > 0 && sel.size === rows.length}
-                        onChange={(e) => (e.target.checked ? toggleAllSeeds() : setSel(new Set()))}
-                        style={{ accentColor: 'var(--accent)' }}
-                      />
-                    </th>
-                    <th style={{ width: '10%' }}>编号</th>
-                    <th style={{ width: '31%' }}>名称</th>
-                    <th style={{ width: '11%' }}>等级</th>
-                    <th style={{ width: '15%' }}>数量</th>
-                    <th style={{ width: '14%' }}>锁种植</th>
-                    <th style={{ width: '14%' }}>锁出售</th>
+                    {seedColumns.map(({ key, label, width }) => (
+                      <th key={key} style={{ width }} aria-sort={seedSort?.key === key ? seedSort.direction === 1 ? 'ascending' : 'descending' : undefined}>
+                        {key === 'selected' && (
+                          <input type="checkbox" aria-label="全选所有种子"
+                            checked={rows.length > 0 && sel.size === rows.length}
+                            onChange={(e) => (e.target.checked ? toggleAllSeeds() : setSel(new Set()))}
+                            style={{ accentColor: 'var(--accent)', marginInlineEnd: 3 }} />
+                        )}
+                        <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0 }}
+                          onClick={() => seedSort.toggle(key)}>
+                          {label}{seedSort?.key === key && <span aria-hidden="true"> {seedSort.direction === 1 ? '↑' : '↓'}</span>}
+                        </button>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
@@ -260,26 +400,33 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
                             }}
                           />
                         </td>
-                        <td className="mono">{r.id}</td>
-                        <td style={{ fontWeight: 500 }}>{r.name || '—'}</td>
-                        <td className="tabular">Lv.{r.level}</td>
-                        <td className="tabular">{r.num}</td>
+                        <td style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${r.name} · #${r.id}`}>{r.name || '—'}</td>
                         <td>
-                          {r.lockPlant ? (
-                            <span className="mac-pill mac-pill--resting"><IconLock size={11} /><span>已锁</span></span>
-                          ) : <span style={{ color: 'var(--text-quaternary)' }}>—</span>}
+                          {(r.lockSell || r.serverSaleLocked) && (
+                            <span className="mac-pill mac-pill--resting"><IconLock size={11} /><span>{r.lockSell ? '已锁' : '背包锁'}</span></span>
+                          )}
                         </td>
                         <td>
-                          {r.lockSell ? (
-                            <span className="mac-pill mac-pill--resting"><IconLock size={11} /><span>已锁</span></span>
-                          ) : <span style={{ color: 'var(--text-quaternary)' }}>—</span>}
+                          {(r.lockPlant || r.serverPlantLocked) && (
+                            <span className="mac-pill mac-pill--resting"><IconLock size={11} /><span>{r.lockPlant ? '已锁' : '背包锁'}</span></span>
+                          )}
                         </td>
+                        <td title={r.bookLit === null ? '图鉴未同步' : r.bookLit ? '已点亮' : '未点亮'}>
+                          {r.bookLit === null ? '—' : r.bookLit ? '√' : ''}
+                        </td>
+                        <td className="tabular">{r.level}</td>
+                        <td className="tabular">{r.score ?? '—'}</td>
+                        <td className="tabular">{r.price == null ? '—' : formatExactNumber(r.price)}</td>
+                        <td className="tabular">{formatExactNumber(r.num)}</td>
+                        <td>{r.order ? '√' : ''}</td>
+                        <td>{r.work ? '√' : ''}</td>
+                        <td>{r.pasture ? '√' : ''}</td>
                       </tr>
                     );
                   })}
                   {rows.length === 0 && (
                     <tr>
-                      <td colSpan={7} className="mac-empty-cell">
+                      <td colSpan={seedColumns.length} className="mac-empty-cell">
                         <EmptyState icon={<IconBag size={18} />} title="暂无背包种子数据" desc="点击右上角「刷新」同步农场背包种子列表。" />
                       </td>
                     </tr>
@@ -289,31 +436,73 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
             </div>
             <TablePager pagination={seedsPager} />
             </>
+          ) : farmTab === 'fry' ? (
+            <>
+              <div className="mac-table-wrap">
+                <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
+                  <thead>
+                    <tr>
+                      {fryColumns.map(({ key, label, width }) => (
+                        <th key={key} style={{ width }} aria-sort={frySort?.key === key ? frySort.direction === 1 ? 'ascending' : 'descending' : undefined}>
+                          <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0 }}
+                            onClick={() => frySort.toggle(key)}>
+                            {label}{frySort?.key === key && <span aria-hidden="true"> {frySort.direction === 1 ? '↑' : '↓'}</span>}
+                          </button>
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {fryPager.pageItems.map((row) => (
+                      <tr key={row.ordinal}>
+                        <td className="mono">{row.ordinal}</td>
+                        <td>{row.name}</td>
+                        <td className="tabular">{row.level ?? '—'}</td>
+                        <td className="tabular">{row.score ?? '—'}</td>
+                        <td className="tabular">{formatExactNumber(row.num)}</td>
+                      </tr>
+                    ))}
+                    {fry.length === 0 && (
+                      <tr>
+                        <td colSpan={fryColumns.length} className="mac-empty-cell">
+                          <EmptyState icon={<IconBag size={18} />} title="暂无鱼苗库存" />
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <TablePager pagination={fryPager} />
+            </>
           ) : (
             <>
             <div className="mac-table-wrap">
               <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
                 <thead>
                   <tr>
-                    <th style={{ width: '12%' }}>编号</th>
-                    <th style={{ width: '32%' }}>名称</th>
-                    <th style={{ width: '16%' }}>数量</th>
-                    <th style={{ width: '40%' }}>说明</th>
+                    {farmToolColumns.map(({ key, label, width }) => (
+                      <th key={key} style={{ width }} aria-sort={toolSort?.key === key ? toolSort.direction === 1 ? 'ascending' : 'descending' : undefined}>
+                        <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0 }}
+                          onClick={() => toolSort.toggle(key)}>
+                          {label}{toolSort?.key === key && <span aria-hidden="true"> {toolSort.direction === 1 ? '↑' : '↓'}</span>}
+                        </button>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {farmToolsPager.pageItems.map((t) => (
-                    <tr key={t.id}>
-                      <td className="mono">{t.id}</td>
+                    <tr key={t.ordinal}>
+                      <td className="mono">{t.ordinal}</td>
                       <td style={{ fontWeight: 500 }}>{t.name}</td>
-                      <td className="tabular">{t.num.toLocaleString()}</td>
+                      <td className="tabular" title={formatExactNumber(t.num)}>{formatCnNumber(t.num)}</td>
                       <td style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.desc || '—'}</td>
                     </tr>
                   ))}
-                  {farmToolsList.length === 0 && (
+                  {toolSort.rows.length === 0 && (
                     <tr>
                       <td colSpan={4} className="mac-empty-cell">
-                        <EmptyState icon={<IconBag size={18} />} title={farmTab === 'tools' ? '暂无农场工具/化肥' : '暂无鱼食库存'} desc="点击右上角「刷新」同步背包库存。" />
+                        <EmptyState icon={<IconBag size={18} />} title={farmTab === 'tools' ? '暂无化肥库存' : '暂无鱼食库存'} desc="点击右上角「刷新」同步背包库存。" />
                       </td>
                     </tr>
                   )}
@@ -332,31 +521,31 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
               value={ranchTab}
               onChange={setRanchTab}
               options={[
-                { value: 'cubs', label: '牧场幼崽', badge: cubs.length || undefined },
-                { value: 'mctools', label: '牧场道具', badge: mcTools.length || undefined },
+                { value: 'cubs', label: '我的幼崽', badge: cubs.length || undefined },
+                { value: 'mctools', label: '我的罐头', badge: mcTools.length || undefined },
               ]}
             />
             <div className="mac-subbar-group">
               {ranchTab === 'cubs' && (
                 <>
-                  <span className="mac-pill mac-pill--accent tabular">选中幼崽数：{totalCubs}</span>
+                  <span className="mac-pill mac-pill--accent tabular">当前选定动物总价：{totalCubs.toString()}</span>
                   <button type="button" className="mac-btn mac-btn--sm" onClick={toggleAllCubs}>全选</button>
                   <button type="button" className="mac-btn mac-btn--sm" onClick={invertCubs}>反选</button>
-                  <button type="button" className="mac-btn mac-btn--sm" onClick={() => void lockSelectedCubs(true)}>
-                    <IconLock size={12} /><span>锁定</span>
+                  <button type="button" className="mac-btn mac-btn--sm" disabled={loading || cubBusy} onClick={() => void lockSelectedCubs('raise')}>
+                    <IconLock size={12} /><span>锁（放养）</span>
                   </button>
-                  <button type="button" className="mac-btn mac-btn--sm" onClick={() => void lockSelectedCubs(false)}>
-                    解锁
+                  <button type="button" className="mac-btn mac-btn--sm" disabled={loading || cubBusy} onClick={() => void lockSelectedCubs('sell')}>
+                    <IconLock size={12} /><span>锁（出售）</span>
                   </button>
-                  <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" onClick={() => void sellSelectedCubs(false)}>
-                    卖出选中
+                  <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" disabled={loading || cubBusy} onClick={() => void sellSelectedCubs(false)}>
+                    卖出
                   </button>
-                  <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" onClick={() => void sellSelectedCubs(true)}>
-                    一键售未锁
+                  <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" disabled={loading || cubBusy} onClick={() => void sellSelectedCubs(true)}>
+                    全部卖出
                   </button>
                 </>
               )}
-              <button type="button" className="mac-btn mac-btn--sm" onClick={() => void loadRanch()} disabled={loading}>
+              <button type="button" className="mac-btn mac-btn--sm" onClick={() => void loadRanch(ranchTab)} disabled={loading || cubBusy}>
                 <IconRefresh size={12} />
                 <span>{loading ? '同步中…' : '刷新'}</span>
               </button>
@@ -373,67 +562,61 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
           {ranchTab === 'cubs' ? (
             <>
             <div className="mac-table-wrap">
-              <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
+              <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed', minWidth: 780 }}>
                 <thead>
                   <tr>
-                    <th style={{ width: '5%' }}>
-                      <input
-                        type="checkbox"
-                        aria-label="全选幼崽"
-                        checked={cubs.length > 0 && cubSel.size === cubs.length}
-                        onChange={(e) => (e.target.checked ? toggleAllCubs() : setCubSel(new Set()))}
-                        style={{ accentColor: 'var(--accent)' }}
-                      />
-                    </th>
-                    <th style={{ width: '10%' }}>编号</th>
-                    <th style={{ width: '26%' }}>幼崽名称</th>
-                    <th style={{ width: '11%' }}>窝 / 棚</th>
-                    <th style={{ width: '11%' }}>等级</th>
-                    <th style={{ width: '11%' }}>数量</th>
-                    <th style={{ width: '12%' }}>状态</th>
-                    <th style={{ width: '14%', textAlign: 'right' }}>操作</th>
+                    {cubColumns.map(({ key, label, width }) => (
+                      <th key={key} style={{ width }} aria-sort={cubSort?.key === key ? cubSort.direction === 1 ? 'ascending' : 'descending' : undefined}>
+                        {key === 'selected' && <input type="checkbox" aria-label="全选幼崽"
+                          checked={cubs.length > 0 && cubSel.size === cubs.length}
+                          onChange={(e) => (e.target.checked ? toggleAllCubs() : setCubSel(new Set()))}
+                          style={{ accentColor: 'var(--accent)', marginInlineEnd: 3 }} />}
+                        <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0, whiteSpace: 'nowrap' }}
+                          onClick={() => cubSort.toggle(key)}>
+                          {label}{cubSort?.key === key && <span aria-hidden="true"> {cubSort.direction === 1 ? '↑' : '↓'}</span>}
+                        </button>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {cubsPager.pageItems.map((c) => {
-                    const isSel = cubSel.has(c.id);
+                    const isSel = cubSel.has(c.ordinal);
                     return (
-                      <tr key={c.id} className={isSel ? 'is-selected' : ''}>
+                      <tr key={c.ordinal} className={isSel ? 'is-selected' : ''} title={c.desc || undefined}>
                         <td>
                           <input
                             type="checkbox"
                             checked={isSel}
+                            disabled={loading || cubBusy}
                             aria-label={`选择 ${c.name}`}
                             style={{ accentColor: 'var(--accent)' }}
                             onChange={(e) => {
                               const next = new Set(cubSel);
-                              if (e.target.checked) next.add(c.id);
-                              else next.delete(c.id);
+                              if (e.target.checked) next.add(c.ordinal);
+                              else next.delete(c.ordinal);
                               setCubSel(next);
                             }}
                           />
                         </td>
-                        <td className="mono">{c.id}</td>
-                        <td style={{ fontWeight: 500 }}>{c.name}</td>
-                        <td><span className="mac-pill"><IconPaw size={11} /><span>{c.house === 'pe' ? '棚' : '窝'}</span></span></td>
-                        <td className="tabular">Lv.{c.level}</td>
+                        <td style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }} title={`${c.name} · #${c.id}`}>{c.name}</td>
+                        <td><span className="mac-pill"><IconPaw size={11} /><span>{cubHouseLabel(c)}</span></span></td>
+                        <td>{c.saleLocked && <span title="已锁定出售">√</span>}</td>
+                        <td>{c.raiseLocked && <span title="已锁定放养">√</span>}</td>
+                        <td title={c.bookLit === null ? '图鉴未同步' : c.bookLit ? '已点亮' : '未点亮'}>
+                          {c.bookLit === null ? '—' : c.bookLit ? '√' : ''}
+                        </td>
+                        <td className="tabular">{c.level}</td>
                         <td className="tabular">{c.num}</td>
-                        <td>
-                          {c.lock ? (
-                            <span className="mac-pill mac-pill--resting"><IconLock size={11} /><span>已锁</span></span>
-                          ) : <span className="mac-pill mac-pill--working">可售</span>}
-                        </td>
-                        <td style={{ textAlign: 'right' }}>
-                          <button type="button" className="mac-btn mac-btn--sm mac-btn--primary" onClick={() => void raiseOneCub(c)}>
-                            放养
-                          </button>
-                        </td>
+                        <td className="tabular">{c.price}</td>
+                        <td style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.desc}</td>
+
                       </tr>
                     );
                   })}
                   {cubs.length === 0 && (
                     <tr>
-                      <td colSpan={8} className="mac-empty-cell">
+                      <td colSpan={cubColumns.length} className="mac-empty-cell">
                         <EmptyState icon={<IconPaw size={18} />} title="暂无牧场幼崽库存" desc="可在「牧场商店」购买幼崽，或点击「刷新」同步背包。" />
                       </td>
                     </tr>
@@ -449,19 +632,24 @@ export function BagView({ id, domain, embedded = false }: BagViewProps) {
               <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
                 <thead>
                   <tr>
-                    <th style={{ width: '12%' }}>编号</th>
-                    <th style={{ width: '32%' }}>名称</th>
-                    <th style={{ width: '16%' }}>数量</th>
-                    <th style={{ width: '40%' }}>说明</th>
+                    {farmToolColumns.map(({ key, label, width }) => (
+                      <th key={key} style={{ width }} aria-sort={ranchToolSort?.key === key ? ranchToolSort.direction === 1 ? 'ascending' : 'descending' : undefined}>
+                        <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0 }}
+                          onClick={() => ranchToolSort.toggle(key)}>
+                          {key === 'name' ? '罐头名称' : label}
+                          {ranchToolSort?.key === key && <span aria-hidden="true"> {ranchToolSort.direction === 1 ? '↑' : '↓'}</span>}
+                        </button>
+                      </th>
+                    ))}
                   </tr>
                 </thead>
                 <tbody>
                   {mcToolsPager.pageItems.map((t) => (
-                    <tr key={t.id}>
-                      <td className="mono">{t.id}</td>
+                    <tr key={t.ordinal}>
+                      <td className="mono">{t.ordinal}</td>
                       <td style={{ fontWeight: 500 }}>{t.name}</td>
-                      <td className="tabular">{t.num.toLocaleString()}</td>
-                      <td style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.desc || '—'}</td>
+                      <td className="tabular">{t.num}</td>
+                      <td style={{ color: 'var(--text-secondary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.desc}</td>
                     </tr>
                   ))}
                   {mcTools.length === 0 && (

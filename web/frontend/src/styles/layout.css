@@ -386,6 +386,19 @@
   flex-shrink: 0;
 }
 
+.mac-shell[data-workspace-hidden="true"] > :not(.mac-hidden-workspace) {
+  display: none;
+}
+
+.mac-hidden-workspace {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  flex: 1;
+  gap: 12px;
+  color: var(--text-secondary);
+}
+
 /* Stage Body */
 .mac-stage {
   flex: 1;

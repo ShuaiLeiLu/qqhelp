@@ -5,7 +5,7 @@
  *       <qq>/
  *         authdata.txt   ← OpenSSL/CryptoJS "Salted__" AES-256-CBC (MD5 EVP_BytesToKey, passphrase="dhsfphj1984014u2")
  *                          明文 JSON: {"appid":"101880988","openid":"...","token":"..."}
- *         account.json   ← {"account","uid","nickname","headsrc","platform","wxpusherid","pushkeys","logsave"}
+ *         account.json   ← {"account","uid","nickname","headsrc","platform","version","wxpusherid","pushkeys","logsave"}
  *         auto.run       ← "Y" | "N"
  *     .trash/
  *       <qq>-<ts>/       ← 删号回收目录（非破坏式隔离）
@@ -44,6 +44,7 @@ export interface SharkAccountJson {
   nickname: string;
   headsrc: string;
   platform: string;
+  version: string;
   wxpusherid: string;
   pushkeys: string;
   logsave: boolean;
@@ -206,6 +207,7 @@ export function writeAccountAuthFiles(
     nickname: meta.nickname ?? existing?.nickname ?? qq,
     headsrc: meta.headsrc ?? existing?.headsrc ?? '',
     platform: meta.platform ?? existing?.platform ?? 'qq',
+    version: meta.version ?? existing?.version ?? '',
     wxpusherid: meta.wxpusherid ?? existing?.wxpusherid ?? '',
     pushkeys: meta.pushkeys ?? existing?.pushkeys ?? '',
     logsave: meta.logsave ?? existing?.logsave ?? false,
@@ -231,6 +233,7 @@ export function readAccountJson(dataDir: string, qq: string): SharkAccountJson |
       nickname: String(raw.nickname ?? ''),
       headsrc: String(raw.headsrc ?? ''),
       platform: String(raw.platform ?? 'qq'),
+      version: typeof raw.version === 'string' ? raw.version : '',
       wxpusherid: String(raw.wxpusherid ?? ''),
       pushkeys: String(raw.pushkeys ?? ''),
       logsave: Boolean(raw.logsave),
@@ -313,6 +316,7 @@ export function scanDiskAccounts(dataDir: string): DiskAccountEntry[] {
       nickname: name,
       headsrc: '',
       platform: 'qq',
+      version: '',
       wxpusherid: '',
       pushkeys: '',
       logsave: false,

@@ -1,17 +1,19 @@
 import React from 'react';
-import type { Status } from '../api';
+import type { Status, WorkDomain } from '../api';
 import {
   IconMenu,
   IconMoon,
   IconPaw,
   IconPlay,
   IconRefresh,
+  IconSettings,
   IconSparkles,
   IconSprout,
   IconStop,
   IconSun,
 } from './Icons';
 import { SegmentedControl, StatusPill } from './MacControls';
+import { QuickActions } from './QuickActions';
 import type { NavView } from './Sidebar';
 
 export type MainTab = 'NC' | 'MC' | 'SYS20';
@@ -24,15 +26,18 @@ interface TitlebarProps {
   isDark: boolean;
   onChangeMainTab: (tab: MainTab) => void;
   onOpenMobileMenu: () => void;
-  onToggleWork: () => void;
+  onToggleWork: (domain?: WorkDomain) => void;
   onResume: () => void;
+  onOpenGlobalSettings: () => void;
   onToggleTheme: () => void;
+  onConfigureBossKey: () => void;
+  onHideWorkspace: () => void;
 }
 
 const VIEW_META: Record<NavView, { title: string; subtitle: string }> = {
   main: { title: '主面板', subtitle: '农场、牧场与 2.0 系统实时托管' },
+  activities: { title: '互动活动', subtitle: '农场活动(71项)与牧场活动(37项)独立自动托管' },
   friends: { title: '好友名单', subtitle: '双击查看好友农牧场 · 白名单、祝福与送礼' },
-  opts: { title: '偏好设置', subtitle: '农场、牧场与全局策略配置' },
 };
 
 export function Titlebar({
@@ -45,13 +50,23 @@ export function Titlebar({
   onOpenMobileMenu,
   onToggleWork,
   onResume,
+  onOpenGlobalSettings,
   onToggleTheme,
+  onConfigureBossKey,
+  onHideWorkspace,
 }: TitlebarProps) {
   const meta = hasAccount
     ? VIEW_META[currentView]
     : { title: '账号登录', subtitle: '普通密码、扫码或恢复会话' };
 
-  const isWorking = status?.state === 'working';
+  const domain = currentView === 'main' && mainTab !== 'SYS20' ? (mainTab === 'NC' ? 'farm' : 'ranch') : undefined;
+  const domainStatus = domain ? status?.workDomains?.[domain] : undefined;
+  const workState = domainStatus?.state ?? status?.state;
+  const isWorking = workState === 'working' || workState === 'resting' || Boolean(domainStatus?.reason);
+  const workLabel = domain === 'farm' ? '农场工作' : domain === 'ranch' ? '牧场工作' : '工作';
+  const domainText = domainStatus?.reason ?? (domainStatus?.state === 'resting' ? '休息中……'
+    : domainStatus?.state === 'working' ? '工作中……'
+    : domainStatus?.state === 'idle' ? '空闲中' : status?.stateText);
 
   return (
     <header className="mac-titlebar">
@@ -69,7 +84,7 @@ export function Titlebar({
             <h1 className="mac-view-title">{meta.title}</h1>
             {hasAccount && status && (
               <span className="mac-hide-xs">
-                <StatusPill state={status.state} text={status.stateText} />
+                <StatusPill state={domainStatus?.state ?? status.state} text={domainText ?? status.stateText} />
               </span>
             )}
           </div>
@@ -102,10 +117,10 @@ export function Titlebar({
             <button
               type="button"
               className={`mac-btn ${isWorking ? 'mac-btn--danger' : 'mac-btn--success'}`}
-              onClick={onToggleWork}
+              onClick={() => onToggleWork(domain)}
             >
               {isWorking ? <IconStop size={12} /> : <IconPlay size={12} />}
-              <span>{isWorking ? '停止工作' : '开始工作'}</span>
+              <span>{isWorking ? '停止' : '开始'}{workLabel}</span>
             </button>
             <button
               type="button"
@@ -115,6 +130,15 @@ export function Titlebar({
             >
               <IconRefresh size={13} />
               <span className="mac-hide-xs">刷新会话</span>
+            </button>
+            <button
+              type="button"
+              className="mac-btn mac-btn--ghost mac-btn--icon"
+              onClick={onOpenGlobalSettings}
+              title="全局系统配置"
+              aria-label="全局系统配置"
+            >
+              <IconSettings size={15} />
             </button>
           </>
         )}
@@ -128,6 +152,11 @@ export function Titlebar({
         >
           {isDark ? <IconSun size={15} /> : <IconMoon size={15} />}
         </button>
+        <QuickActions
+          hasAccount={hasAccount}
+          onConfigureBossKey={onConfigureBossKey}
+          onHideWorkspace={onHideWorkspace}
+        />
       </div>
     </header>
   );

@@ -1,0 +1,37 @@
+<Activity_Main_Info id="55" name="bingxuediaoyu">
+        <limit_info desc="兑换礼包1限制" name="limit1" value="8|8"/>
+        <limit_info desc="兑换礼包2限制" name="limit2" value="15|15"/>
+        <limit_info desc="兑换礼包3限制" name="limit3" value="26|26"/>
+        <limit_info desc="兑换礼包4限制" name="limit4" value="35|35"/>
+        <limit_info desc="兑换礼包5限制" name="limit5" value="5|5"/>
+        <limit_info desc="累计礼包1限制" name="limit6" value="8"/>
+        <limit_info desc="累计礼包2限制" name="limit7" value="12"/>
+        <limit_info desc="累计礼包3限制" name="limit8" value="24"/>
+        <limit_info desc="累计礼包4限制" name="limit9" value="32"/>
+        <limit_info desc="累计礼包5限制" name="limit10" value="50"/>
+        <limit_info desc="价格1" name="buy1" value="20"/>
+        <limit_info desc="价格2" name="buy2" value="60"/>
+        <limit_info desc="价格3" name="buy3" value="100"/>
+        <other_info desc="兑换礼包1个数" name="num1" value="5"/>
+        <other_info desc="兑换礼包2个数" name="num2" value="5"/>
+        <other_info desc="兑换礼包3个数" name="num3" value="5"/>
+        <other_info desc="兑换礼包4个数" name="num4" value="5"/>
+        <other_info desc="购买1" name="buy1" value="20"/>
+        <other_info desc="购买2" name="buy2" value="60"/>
+        <other_info desc="购买3" name="buy3" value="100"/>
+        <gift_info desc="小礼包" name="gift1" value="金币x28888\n点券x888\n高速有机罐头x10\n精灵升级药水（小）x20\n高速沙漏x10\n极速罐头x10\n一般福袋x3\n高级门票x2\n普通门票x4\n生肖令x2\n生肖牌x4"/>
+        <gift_info desc="中礼包" name="gift2" value="金币x68888\n金钻x888\n随机福袋x5\n挑战福袋x5\n极速罐头x10\n高级训练糖果x10\n精灵升级药水（中）x20\n高级门票x3\n普通门票x6\n生肖令x3\n生肖牌x6"/>
+        <gift_info desc="大礼包" name="gift3" value="饼干池鹭（幼崽）x8\n金币x88888\n点券x3888\n金钻x3888\n精灵中级技能书x1\n双倍经验卡x3\n简单福袋x5\n一般福袋x5\n花园雨露（中）x5\n极速有机罐头x10\n高级门票x4\n普通门票x8\n生肖令x4\n生肖牌x8"/>
+        <gift_info desc="冰雪礼包" name="gift4" value="雪饼松鼠（幼崽）x10\n金币x188888\n点券x6888\n金钻x6888\n精灵中级技能书x1\n精灵技能遗忘书x1\n飞鸟神羽x10\n精致精灵玩具x10\n极速有机罐头x10\n高级训练糖果x10\n精灵升级药水（大）x20\n高级门票x6\n普通门票x12\n生肖令x6\n生肖牌x12"/>
+        <gift_info desc="重复礼包" name="gift5" value="&lt;b&gt;概率获得：&lt;/b&gt;\n35%：生肖牌x6\n20%：生肖令x3\n10%：饼干池鹭（幼崽）x3\n10%：雪饼松鼠（幼崽）x3\n10%：高级训练糖果x8\n10%：精灵升级药水（大）x24\n3%：精灵技能遗忘书x1\n2%：精灵初级技能书x1"/>
+        <gift_info desc="累计8" name="gift6" value="点券x888\n魔力棒x10\n精灵升级药水（小）x20\n普通精灵玩具x10\n绿色玛瑙x5\n高级门票x3\n普通门票x6\n生肖令x3\n生肖牌x6"/>
+        <gift_info desc="累计12" name="gift7" value="金钻x888\n牧场经验x188\n普通训练糖果x10\n精灵升级药水（中）x20\n高速罐头x10\n飞鸟碎片x10\n高级门票x4\n普通门票x8\n生肖令x4\n生肖牌x8"/>
+        <gift_info desc="累计24" name="gift8" value="金币x38888\n点券x2888\n飞鸟精力x288\n中级精灵玩具x10\n高速有机罐头x10\n蓝松宝石x10\n蓝色玛瑙x10\n精灵升级药水（中）x20\n高级门票x5\n普通门票x10\n生肖令x5\n生肖牌x10"/>
+        <gift_info desc="累计32" name="gift9" value="金币x68888\n金钻x1888\n简单福袋x5\n高级训练糖果x10\n极速罐头x10\n红色玛瑙x10\n红松宝石x10\n精灵技能遗忘书x1\n精灵初级技能书x1\n高级门票x6\n普通门票x12\n生肖令x6\n生肖牌x12"/>
+        <gift_info desc="累计50" name="gift10" value="金币x88888\n点券x2888\n金钻x2888\n极速有机罐头x10\n随机福袋x5\n飞鸟神羽x10\n精灵升级药水（大）x20\n高级训练糖果x10\n精致精灵玩具x10\n双倍经验卡x3\n精灵中级技能书x2\n高级门票x8\n普通门票x16\n生肖令x8\n生肖牌x16"/>
+        <gift_info desc="活动时间" name="time" value="7月3日—7月9日24时"/>
+        <gift_info desc="入口tip" name="name" value="冰雪钓鱼"/>
+        <gift_info desc="主页规则" name="rule1" value="温馨提示：周活动持续时间为七天，请大家记得周三24时前兑换奖励哦~ \n牧场官方QQ群：564915052"/>
+        <gift_info desc="详细规则" name="rule2" value="1.活动期间，玩家每日可免费领取3个鱼饵，VIP用户每日可以额外领取1个鱼饵。 \n2.玩家可通过“冰雪钓鱼”获得不同的鱼苗和道具奖励，每次参与“冰雪钓鱼”消耗一个鱼饵； \n3.使用不同数量的鱼苗可兑换礼包，除重复礼包外，每种礼包限兑5次； \n4.累计钓鱼一定次数后，可以领取累计礼包，每个礼包只能领取1次"/>
+        <gift_info desc="购买时间" name="timeLimit " value="1720540799"/>
+    </Activity_Main_Info>

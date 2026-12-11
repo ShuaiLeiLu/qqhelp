@@ -1,0 +1,2096 @@
+{
+  "xingzuoxingyunzhu": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "累计礼包1限制",
+          "name": "limit1",
+          "value": "4"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包2限制",
+          "name": "limit2",
+          "value": "8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包3限制",
+          "name": "limit3",
+          "value": "12"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包4限制",
+          "name": "limit4",
+          "value": "16"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包5限制",
+          "name": "limit5",
+          "value": "25"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包1限制",
+          "name": "limit6",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包2限制",
+          "name": "limit7",
+          "value": "15"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包3限制",
+          "name": "limit8",
+          "value": "25"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包4限制",
+          "name": "limit9",
+          "value": "2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买1",
+          "name": "buy1",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买2",
+          "name": "buy2",
+          "value": "120"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买3",
+          "name": "buy3",
+          "value": "200"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包1个数",
+          "name": "num1",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包2个数",
+          "name": "num2",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包3个数",
+          "name": "num3",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "全部点亮奖励  ",
+          "name": "gift1",
+          "value": "幸运值x3\\n金币x18888\\n金钻x1888\\n点券x1888\\n高速有机罐头x10\\n精灵升级药水（大）x10\\n随机福袋x3\\n飞鸟神羽x3\\n高级门票x3\\n普通门票x6\\n生肖令x6\\n生肖牌x12"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "星珠1奖池",
+          "name": "gift2",
+          "value": "<b>概率获得：</b>\\n20%：普通精灵玩具x5\\n20%：牧场经验x50\\n20%：金钻x100\\n20%：飞鸟碎片x2\\n20%：普通罐头x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "星珠2奖池",
+          "name": "gift3",
+          "value": "<b>概率获得：</b>\\n15%：点券x200\\n15%：普通有机罐头x2\\n15%：高速有机罐头x2\\n15%：绿色玛瑙x2\\n10%：蓝松宝石x2\\n10%：红松宝石x2\\n10%：蓝色玛瑙x2\\n10%：红色玛瑙x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "星珠3奖池",
+          "name": "gift4",
+          "value": "<b>概率获得：</b>\\n15%：金钻x200\\n15%：牧场经验x100\\n15%：花园雨露（小）x2\\n15%：简单福袋x1\\n15%：飞鸟精力x50\\n15%：中级精灵玩具x2\\n10%：飞鸟神羽x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "星珠4奖池",
+          "name": "gift5",
+          "value": "<b>概率获得：</b>\\n15%：金钻x200\\n15%：牧场经验x100\\n15%：花园雨露（小）x2\\n15%：中级精灵玩具x3\\n15%：飞鸟精力x100\\n15%：普通训练糖果x5\\n10%：简单福袋x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "星珠5奖池",
+          "name": "gift6",
+          "value": "<b>概率获得：</b>\\n15%：中级精灵玩具x5\\n15%：精灵升级药水（小）x10\\n15%：极速有机罐头x3\\n15%：点券x666\\n15%：高速有机罐头x3\\n10%：一般福袋x1\\n10%：花园雨露（中）x1\\n5%：高级幼崽卡x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "星珠6奖池",
+          "name": "gift7",
+          "value": "<b>概率获得：</b>\\n15%：蓝松宝石x3\\n15%：红松宝石x3\\n15%：蓝色玛瑙x3\\n15%：红色玛瑙x3\\n10%：飞鸟神羽x2\\n10%：飞鸟碎片x10\\n10%：精致精灵玩具x3\\n5%：高级训练糖果x3\\n5%：挑战福袋x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "小礼包",
+          "name": "gift8",
+          "value": "金币x58888\\n点券x888\\n高速有机罐头x10\\n精灵升级药水（小）x10\\n飞鸟碎片x10\\n普通训练糖果x10\\n简单福袋x3\\n高级门票x3\\n普通门票x6\\n生肖令x4\\n生肖牌x8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "中礼包",
+          "name": "gift9",
+          "value": "丰收乌头驴（幼崽）x8\\n金币x68888\\n金钻x1888\\n精灵技能遗忘书x1\\n一般福袋x5\\n中级精灵玩具x5\\n极速罐头x10\\n精灵升级药水（中）x10\\n高级门票x4\\n普通门票x8\\n生肖令x6\\n生肖牌x12"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "大礼包",
+          "name": "gift10",
+          "value": "丰收白羽鸡（幼崽）x10\\n金币x88888\\n点券x3888\\n金钻x2888\\n精灵中级技能书x1\\n飞鸟神羽x5\\n精致精灵玩具x5\\n精灵升级药水（大）x10\\n高级训练糖果x10\\n极速有机罐头x10\\n高级门票x5\\n普通门票x10\\n生肖令x8\\n生肖牌x16"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "重复礼包",
+          "name": "gift11",
+          "value": "<b>概率获得：</b>\\n35%：生肖牌x6\\n20%：生肖令x3\\n10%：高级训练糖果x5\\n10%：精灵升级药水（大）x10\\n10%：丰收乌头驴（幼崽）x3\\n10%：丰收白羽鸡（幼崽）x3\\n3%：精灵技能遗忘书x1\\n2%：精灵初级技能书x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包4",
+          "name": "gift12",
+          "value": "点券x888\\n魔力棒x10\\n精灵升级药水（小）x10\\n普通精灵玩具x10\\n绿色玛瑙x10\\n高级门票x1\\n普通门票x2\\n生肖令x2\\n生肖牌x4"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包8",
+          "name": "gift13",
+          "value": "金钻x1888\\n牧场经验x188\\n普通训练糖果x10\\n精灵升级药水（中）x10\\n高速罐头x10\\n飞鸟碎片x10\\n高级门票x2\\n普通门票x4\\n生肖令x4\\n生肖牌x8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包12",
+          "name": "gift14",
+          "value": "金币x38888\\n点券x2888\\n飞鸟精力x288\\n中级精灵玩具x10\\n高速有机罐头x10\\n蓝松宝石x10\\n蓝色玛瑙x10\\n精灵升级药水（中）x10\\n飞鸟神羽x5\\n高级门票x3\\n普通门票x6\\n生肖令x6\\n生肖牌x12"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包16",
+          "name": "gift15",
+          "value": "金币x68888\\n金钻x2888\\n随机福袋x5\\n高级训练糖果x10\\n极速罐头x10\\n红色玛瑙x10\\n红松宝石x10\\n精灵技能遗忘书x1\\n精灵初级技能书x1\\n高级门票x4\\n普通门票x8\\n生肖令x8\\n生肖牌x16"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包25",
+          "name": "gift16",
+          "value": "金币x88888\\n点券x5888\\n金钻x5888\\n极速有机罐头x10\\n挑战福袋x5\\n飞鸟神羽x10\\n精灵升级药水（大）x10\\n高级训练糖果x10\\n精致精灵玩具x10\\n双倍经验卡x3\\n精灵中级技能书x2\\n精灵技能遗忘书x1\\n高级门票x5\\n普通门票x10\\n生肖令x10\\n生肖牌x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动入口tip",
+          "name": "name",
+          "value": "星座幸运珠"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买最后时间",
+          "name": "timeStamp",
+          "value": "1795622399"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动排序",
+          "name": "order",
+          "value": "213"
+        }
+      }
+    ]
+  },
+  "chunjiekuanghuanli": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "签到时间1（需要比实际减1个月）",
+          "name": "limit1",
+          "value": "2026,6,23"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间2",
+          "name": "limit2",
+          "value": "2026,6,24"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间3",
+          "name": "limit3",
+          "value": "2026,6,25"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间4",
+          "name": "limit4",
+          "value": "2026,6,26"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间5",
+          "name": "limit5",
+          "value": "2026,6,27"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间6",
+          "name": "limit6",
+          "value": "2026,6,28"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间7",
+          "name": "limit7",
+          "value": "2026,6,29"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间8",
+          "name": "limit8",
+          "value": "2026,6,30"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间9",
+          "name": "limit9",
+          "value": "2026,6,31"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间10",
+          "name": "limit10",
+          "value": "2026,7,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间11",
+          "name": "limit11",
+          "value": "2026,7,2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间12",
+          "name": "limit12",
+          "value": "2026,7,3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间13",
+          "name": "limit13",
+          "value": "2026,7,4"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到时间14",
+          "name": "limit14",
+          "value": "2026,7,5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包1限制",
+          "name": "limit15",
+          "value": "3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包2限制",
+          "name": "limit16",
+          "value": "9"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包3限制",
+          "name": "limit17",
+          "value": "14"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "补签卡价格",
+          "name": "buy1",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量1（名称，动画帧，数量）",
+          "name": "itemInfo1",
+          "value": "奇遇币,18,1000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量2",
+          "name": "itemInfo2",
+          "value": "学霸小熊（幼崽）,16,10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量3",
+          "name": "itemInfo3",
+          "value": "金钻,5,38888"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量4",
+          "name": "itemInfo4",
+          "value": "风琴小鹿（幼崽）,16,10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量5",
+          "name": "itemInfo5",
+          "value": "幸运礼券,4,20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量6",
+          "name": "itemInfo6",
+          "value": "中级幼崽卡,14,2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量7",
+          "name": "itemInfo7",
+          "value": "蓝松宝石,8,20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量8",
+          "name": "itemInfo8",
+          "value": "红松宝石,9,20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量9",
+          "name": "itemInfo9",
+          "value": "奇遇币,18,2000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量10",
+          "name": "itemInfo10",
+          "value": "高级训练糖果,2,50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量11",
+          "name": "itemInfo11",
+          "value": "应援棒,13,10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量12",
+          "name": "itemInfo12",
+          "value": "精灵升级药水（中）,17,50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量13",
+          "name": "itemInfo13",
+          "value": "精灵高级技能书,12,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品数量14",
+          "name": "itemInfo14",
+          "value": "霓虹小马,15,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包1 ",
+          "name": "gift1",
+          "value": "奇遇币x1000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包2",
+          "name": "gift2",
+          "value": "学霸小熊（幼崽）x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包3",
+          "name": "gift3",
+          "value": "金钻x38888"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包4",
+          "name": "gift4",
+          "value": "风琴小鹿（幼崽）x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包5",
+          "name": "gift5",
+          "value": "幸运礼券x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包6",
+          "name": "gift6",
+          "value": "中级幼崽卡x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包7",
+          "name": "gift7",
+          "value": "蓝松宝石x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包8",
+          "name": "gift8",
+          "value": "红松宝石x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包9",
+          "name": "gift9",
+          "value": "奇遇币x2000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包10",
+          "name": "gift10",
+          "value": "高级训练糖果x50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包11",
+          "name": "gift11",
+          "value": "应援棒x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包12",
+          "name": "gift12",
+          "value": "精灵升级药水（中）x50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包13",
+          "name": "gift13",
+          "value": "精灵高级技能书x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "签到礼包14",
+          "name": "gift14",
+          "value": "SS精灵 霓虹小马x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动名字 ",
+          "name": "name",
+          "value": "狂欢礼"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包1",
+          "name": "gift15",
+          "value": "奇遇币x1000\\n金币x18888\\n点券x1888\\n金钻x888\\n魔力棒x10\\n精灵升级药水（小）x10\\n普通精灵玩具x5\\n绿色玛瑙x5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包2",
+          "name": "gift16",
+          "value": "奇遇币x2000\\n金币x38888\\n点券x2888\\n金钻x2888\\n飞鸟精力x100\\n牧场经验x100\\n普通训练糖果x10\\n精灵升级药水（中）x10\\n高速有机罐头x10\\n飞鸟碎片x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包3",
+          "name": "gift17",
+          "value": "奇遇币x3000\\n金币x88888\\n点券x3888\\n金钻x3888\\n极速有机罐头x10\\n中级精灵玩具x10\\n蓝色玛瑙x10\\n高级训练糖果x10\\n飞鸟神羽x5\\n精灵技能遗忘书x1\\n精灵中级技能书x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动名字",
+          "name": "title",
+          "value": "狂欢礼"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动入口tips",
+          "name": "tips",
+          "value": "狂欢礼"
+        }
+      }
+    ]
+  },
+  "shenmidetaoguan": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "兑换礼包1限制",
+          "name": "limit1",
+          "value": "200"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包2限制",
+          "name": "limit2",
+          "value": "400"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包3限制",
+          "name": "limit3",
+          "value": "600"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包4限制",
+          "name": "limit4",
+          "value": "40"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包1限制",
+          "name": "limit5",
+          "value": "2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包2限制",
+          "name": "limit6",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包3限制",
+          "name": "limit7",
+          "value": "8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包4限制",
+          "name": "limit8",
+          "value": "12"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包5限制",
+          "name": "limit9",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买1",
+          "name": "buy1",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买2",
+          "name": "buy2",
+          "value": "60"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买3",
+          "name": "buy3",
+          "value": "100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包1个数",
+          "name": "num1",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包2个数",
+          "name": "num2",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包3个数",
+          "name": "num3",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "小礼包",
+          "name": "gift1",
+          "value": "金币x58888\\n点券x1888\\n高速有机罐头x10\\n精灵升级药水（小）x10\\n飞鸟碎片x10\\n普通训练糖果x10\\n简单福袋x3\\n生肖令x4\\n生肖牌x8\\n高级门票x2\\n普通门票x4"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "中礼包",
+          "name": "gift2",
+          "value": "萌萌奶牛（幼崽）x8\\n金币x68888\\n金钻x1888\\n精灵技能遗忘书x1\\n一般福袋x5\\n中级精灵玩具x5\\n极速罐头x10\\n精灵升级药水（中）x10\\n生肖令x6\\n生肖牌x12\\n高级门票x3\\n普通门票x6"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "大礼包",
+          "name": "gift3",
+          "value": "软软绵羊（幼崽）x10\\n金币x88888\\n点券x2888\\n金钻x2888\\n精灵中级技能书x1\\n飞鸟神羽x5\\n精致精灵玩具x5\\n精灵升级药水（大）x10\\n高级训练糖果x10\\n极速有机罐头x10\\n生肖令x8\\n生肖牌x16\\n高级门票x4\\n普通门票x8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "重复礼包",
+          "name": "gift4",
+          "value": "<b>概率获得：</b>\\n35%:生肖牌x8\\n20%:生肖令x4\\n10%:萌萌奶牛（幼崽）x3\\n10%:软软绵羊（幼崽）x3\\n10%:高级训练糖果x5\\n10%:精灵升级药水（大）x10\\n3%:精灵技能遗忘书x1\\n2%:精灵初级技能书x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计2",
+          "name": "gift5",
+          "value": "点券x1888\\n魔力棒x10\\n精灵升级药水（小）x10\\n普通精灵玩具x10\\n绿色玛瑙x10\\n生肖令x4\\n生肖牌x8\\n高级门票x2\\n普通门票x4"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计5",
+          "name": "gift6",
+          "value": "金钻x1888\\n牧场经验x188\\n普通训练糖果x10\\n精灵升级药水（中）x10\\n高速罐头x10\\n飞鸟碎片x10\\n生肖令x6\\n生肖牌x12\\n高级门票x3\\n普通门票x6"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计8",
+          "name": "gift7",
+          "value": "金币x28888\\n点券x2888\\n飞鸟精力x288\\n中级精灵玩具x10\\n高速有机罐头x10\\n蓝松宝石x10\\n蓝色玛瑙x10\\n精灵升级药水（中）x10\\n飞鸟神羽x5\\n生肖令x8\\n生肖牌x16\\n高级门票x4\\n普通门票x8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计12",
+          "name": "gift8",
+          "value": "金币x68888\\n金钻x2888\\n随机福袋x5\\n高级训练糖果x10\\n极速罐头x10\\n红色玛瑙x10\\n红松宝石x10\\n精灵技能遗忘书x1\\n精灵初级技能书x1\\n生肖令x10\\n生肖牌x20\\n高级门票x5\\n普通门票x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计20",
+          "name": "gift9",
+          "value": "金币x88888\\n点券x3888\\n金钻x3888\\n极速有机罐头x10\\n挑战福袋x5\\n飞鸟神羽x10\\n精灵升级药水（大）x10\\n高级训练糖果x10\\n精致精灵玩具x10\\n双倍经验卡x3\\n精灵中级技能书x2\\n精灵技能遗忘书x1\\n生肖令x12\\n生肖牌x24\\n高级门票x6\\n普通门票x12"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动入口tip",
+          "name": "name",
+          "value": "神秘的陶罐"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买结束时间",
+          "name": "exchangtime",
+          "value": "1788364799"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动排序",
+          "name": "order",
+          "value": "215"
+        }
+      }
+    ]
+  },
+  "jinglingmibao": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "兑换限制1",
+          "name": "limit1",
+          "value": "1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换限制2",
+          "name": "limit2",
+          "value": "1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换限制3",
+          "name": "limit3",
+          "value": "8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换限制4",
+          "name": "limit4",
+          "value": "8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换限制5",
+          "name": "limit5",
+          "value": "6"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换限制6",
+          "name": "limit6",
+          "value": "6"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动详情",
+          "name": "rule1",
+          "value": "1、玩家可以在活动中使用25粮票购买普通精灵玩具*1，每购买1次可以额外获得1个精灵魔法石，也可以使用120粮票一次购买5个； \\n2、使用精灵魔法石可以在活动中进行抽奖，每抽奖一次可以累积一点幸运值，幸运值越高，获得极品的奖励概率越高； \\n3、当幸运值达到120点时，解锁超级秘宝的获得，当幸运值达到150点时，下次必得超级秘宝，超级秘宝可以在兑换商店中兑换SS+级精灵，得到超级秘宝后幸运值归零； \\n4、活动中获得的高级秘宝和普通秘宝达到一定数量，可以在兑换商店中可以兑换其他精灵，除SS+级精灵外精灵兑换不限次数；"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "物品概率",
+          "name": "rule2",
+          "value": "中奖概率预览：\\n10%：金钻x888、花园雨露（大）x1、精致精灵玩具x2、普通秘宝x1\\n5%：飞鸟精力x50、牧场经验x100、简单福袋x1、挑战福袋x1\\n8%：极速有机罐头x3、高速有机罐头x5、高级训练糖果x3、精灵升级药水（大）x5\\n7.5%：高级秘宝x1\\n0.5%：超级秘宝x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "入口名字",
+          "name": "name",
+          "value": "精灵秘宝"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "时间戳",
+          "name": "timeLimit",
+          "value": "1797436799"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第一个SS+兑换上限",
+          "name": "num1",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第二个SS+兑换上限",
+          "name": "num2",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买1",
+          "name": "buy1",
+          "value": "25"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买2",
+          "name": "buy2",
+          "value": "120"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips1 ",
+          "name": "gift1",
+          "value": "极速有机罐头x3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips2",
+          "name": "gift2",
+          "value": "高速有机罐头x5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips3",
+          "name": "gift3",
+          "value": "花园雨露（大）x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips4",
+          "name": "gift4",
+          "value": "高级训练糖果x3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips5",
+          "name": "gift5",
+          "value": "普通秘宝x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips6",
+          "name": "gift6",
+          "value": "金钻x888"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips7",
+          "name": "gift7",
+          "value": "精致精灵玩具x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips8",
+          "name": "gift8",
+          "value": "飞鸟精力x50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips9",
+          "name": "gift9",
+          "value": "牧场经验x100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips10",
+          "name": "gift10",
+          "value": "简单福袋x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips11",
+          "name": "gift11",
+          "value": "挑战福袋x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips12",
+          "name": "gift12",
+          "value": "精灵升级药水（大）x5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips13",
+          "name": "gift13",
+          "value": "高级秘宝x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "奖励显示tips14",
+          "name": "gift14",
+          "value": "超级秘宝x1"
+        }
+      }
+    ]
+  },
+  "kouqindemoli": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "小礼包限制",
+          "name": "limit1",
+          "value": "30"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "中礼包限制",
+          "name": "limit2",
+          "value": "50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "大礼包限制",
+          "name": "limit3",
+          "value": "100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "重复礼包限制",
+          "name": "limit4",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包1限制",
+          "name": "limit5",
+          "value": "8"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包2限制",
+          "name": "limit6",
+          "value": "16"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包3限制",
+          "name": "limit7",
+          "value": "24"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包4限制",
+          "name": "limit8",
+          "value": "32"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包5限制",
+          "name": "limit9",
+          "value": "50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包1个数",
+          "name": "num1",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包2个数",
+          "name": "num2",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "兑换礼包3个数",
+          "name": "num3",
+          "value": "5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买1",
+          "name": "buy1",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买2",
+          "name": "buy2",
+          "value": "60"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "购买3",
+          "name": "buy3",
+          "value": "100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "额外奖励",
+          "name": "gift1",
+          "value": "<b>概率获得：</b>\\n25%：银口琴x1\\n15%：魔力棒x2\\n10%：普通精灵玩具x2\\n10%：绿色玛瑙x2\\n10%：飞鸟碎片x2\\n10%：精灵升级药水（小）x1\\n10%：普通训练糖果x1\\n10%：高速有机罐头x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "小礼包",
+          "name": "gift2",
+          "value": "金币x58888\\n点券x888\\n高速有机罐头x10\\n精灵升级药水（小）x10\\n飞鸟碎片x10\\n普通训练糖果x10\\n简单福袋x3\\n生肖令x4\\n生肖牌x8\\n精灵魔法石x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "中礼包",
+          "name": "gift3",
+          "value": "金币x68888\\n金钻x1888\\n绿宝石河马（幼崽）x8\\n精灵技能遗忘书x1\\n一般福袋x5\\n中级精灵玩具x5\\n极速罐头x10\\n精灵升级药水（中）x10\\n生肖令x6\\n生肖牌x12\\n精灵魔法石x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "大礼包",
+          "name": "gift4",
+          "value": "金币x88888\\n点券x3888\\n金钻x2888\\n蓝宝石黑脸羊（幼崽）x10\\n精灵中级技能书x1\\n飞鸟神羽x5\\n精致精灵玩具x5\\n精灵升级药水（大）x10\\n高级训练糖果x10\\n极速有机罐头x10\\n生肖令x8\\n生肖牌x16\\n精灵魔法石x3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "重复礼包",
+          "name": "gift5",
+          "value": "<b>概率获得：</b>\\n35%：生肖牌x6\\n20%：生肖令x3\\n10%：绿宝石河马（幼崽）x3\\n10%：蓝宝石黑脸羊（幼崽）x3\\n10%：高级训练糖果x5\\n10%：精灵升级药水（大）x10\\n3%：精灵技能遗忘书x1\\n2%：精灵初级技能书x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包8",
+          "name": "gift6",
+          "value": "点券x1888\\n魔力棒x10\\n精灵升级药水（小）x10\\n普通精灵玩具x10\\n绿色玛瑙x10\\n生肖令x4\\n生肖牌x8\\n精灵魔法石x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包16",
+          "name": "gift7",
+          "value": "金钻x1888\\n牧场经验x288\\n普通训练糖果x10\\n精灵升级药水（中）x10\\n高速罐头x10\\n飞鸟碎片x10\\n生肖令x6\\n生肖牌x12\\n精灵魔法石x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包24",
+          "name": "gift8",
+          "value": "金币x38888\\n点券x3888\\n飞鸟精力x288\\n中级精灵玩具x10\\n高速有机罐头x10\\n蓝松宝石x10\\n蓝色玛瑙x10\\n精灵升级药水（中）x10\\n飞鸟神羽x5\\n生肖令x8\\n生肖牌x16\\n精灵魔法石x3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包32",
+          "name": "gift9",
+          "value": "金币x68888\\n金钻x3888\\n随机福袋x5\\n高级训练糖果x10\\n极速罐头x10\\n红色玛瑙x10\\n红松宝石x10\\n精灵技能遗忘书x1\\n精灵初级技能书x1\\n生肖令x10\\n生肖牌x20\\n精灵魔法石x4"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累计礼包50",
+          "name": "gift10",
+          "value": "金币x88888\\n点券x5888\\n金钻x5888\\n极速有机罐头x10\\n挑战福袋x5\\n精灵升级药水（大）x10\\n高级训练糖果x10\\n精致精灵玩具x10\\n双倍经验卡x3\\n精灵技能遗忘书x2\\n精灵中级技能书x2\\n幸运礼券x5\\n生肖令x12\\n生肖牌x24\\n精灵魔法石x5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动入口tip",
+          "name": "name",
+          "value": "口琴的魔力"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "时间戳",
+          "name": "Timestamp",
+          "value": "1796831999"
+        }
+      }
+    ]
+  },
+  "MCWeekActiveGift": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g1",
+          "value": "点券x50000\\n奇遇币x1000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g2",
+          "value": "绿色玛瑙x50\\n简单福袋x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g3",
+          "value": "蓝色玛瑙x20\\n蓝松宝石x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g4",
+          "value": "红色玛瑙x20\\n红松宝石x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g5",
+          "value": "高级幼崽卡x1\\n双倍经验卡x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g6",
+          "value": "精灵升级药水（中）x30\\n普通精灵玩具x5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g7",
+          "value": "表演体力x10\\n加速沙漏x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g8",
+          "value": "幸运礼券x10\\n幸运礼盒x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g9",
+          "value": "普通天赋书x2\\n奇遇币x1000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g10",
+          "value": "遗忘天赋书x1\\n金钻x20000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g11",
+          "value": "精灵升级药水（中）x40\\n普通精灵玩具x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g12",
+          "value": "普通训练糖果x50\\n奇遇币x1000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g13",
+          "value": "高级进修辅导书x5\\n初级进修辅导书x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g14",
+          "value": "精灵技能遗忘书x2\\n绿色玛瑙x66"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g15",
+          "value": "精灵中级技能书x2\\n双倍经验卡x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g16",
+          "value": "金钻x50000\\n牧场经验x8888"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g17",
+          "value": "奇遇币x1000\\n鸡腿x100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g18",
+          "value": "奇遇币x1000\\n高粱酒x100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g19",
+          "value": "飞鸟碎片x200\\n飞鸟神羽x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包内容",
+          "name": "g20",
+          "value": "剑齿虎（S+精灵）x1\\n结义帖x5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l1",
+          "value": "15"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l2",
+          "value": "30"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l3",
+          "value": "60"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l4",
+          "value": "90"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l5",
+          "value": "120"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l6",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l7",
+          "value": "35"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l8",
+          "value": "70"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l9",
+          "value": "100"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l10",
+          "value": "140"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l11",
+          "value": "20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l12",
+          "value": "60"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l13",
+          "value": "90"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l14",
+          "value": "120"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l15",
+          "value": "150"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l16",
+          "value": "35"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l17",
+          "value": "70"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l18",
+          "value": "105"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l19",
+          "value": "140"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活跃度",
+          "name": "l20",
+          "value": "175"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动排序",
+          "name": "order",
+          "value": "301"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "入口tips",
+          "name": "tips",
+          "value": "牧场活跃礼包"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第一周文字",
+          "name": "week1",
+          "value": "玩家每天完成任务可以获得活跃度，活跃度达到要求可领取对应的礼包\\n活跃度每周四的0点重置，每个任务每天只能完成一次\\n每日收获动物          活跃度+10\\n每日精灵表演          活跃度+10\\n每日收获飞鸟          活跃度+5\\n每日参与精灵每日赛    活跃度+5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第2周文字",
+          "name": "week2",
+          "value": "玩家每天完成任务可以获得活跃度，活跃度达到要求可领取对应的礼包\\n活跃度每周四的0点重置，每个任务每天只能完成一次\\n每日签到              活跃度+5\\n每日收获动物          活跃度+10\\n每日精灵表演          活跃度+10\\n每日收获飞鸟          活跃度+5\\n每日参与精灵每日赛    活跃度+5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第3周文字",
+          "name": "week3",
+          "value": "玩家每天完成任务可以获得活跃度，活跃度达到要求可领取对应的礼包\\n活跃度每周四的0点重置，每个任务每天只能完成一次\\n每日签到              活跃度+5\\n每日收获动物          活跃度+10\\n每日精灵表演          活跃度+10\\n每日收获飞鸟          活跃度+5\\n每日参与精灵每日赛    活跃度+5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第4周文字",
+          "name": "week4",
+          "value": "玩家每天完成任务可以获得活跃度，活跃度达到要求可领取对应的礼包\\n活跃度每周四的0点重置，每个任务每天只能完成一次\\n每日签到              活跃度+5\\n每日收获动物          活跃度+10\\n每日精灵表演          活跃度+10\\n每日收获飞鸟          活跃度+5\\n每日参与精灵每日赛    活跃度+5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第一周开始时间",
+          "name": "weektime1",
+          "value": "1795656600"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第二周开始时间",
+          "name": "weektime2",
+          "value": "1796227200"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第三周开始时间",
+          "name": "weektime3",
+          "value": "1796832000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "第四周开始时间",
+          "name": "weektime4",
+          "value": "1797436800"
+        }
+      }
+    ]
+  },
+  "spritelianjuntiaozhan": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "开始，结束，TIPS（领奖时间）",
+          "name": "rankLimit",
+          "value": "1795536000,1795622399,暂未到排行榜领奖时间"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "排名，奖励；排名，奖励",
+          "name": "rankReward",
+          "value": "1,金钻x50000\\n精灵升级药水（大）x100\\n高级能力药水x20\\n精灵高级技能书x1;3,金钻x45000\\n精灵升级药水（大）x90\\n高级能力药水x18\\n精灵高级技能书x1;6,金钻x40000\\n精灵升级药水（大）x80\\n高级能力药水x16\\n精灵高级技能书x1;10,金钻x35000\\n精灵升级药水（大）x70\\n高级能力药水x14\\n精灵中级技能书x1;20,金钻x30000\\n精灵升级药水（大）x60\\n高级能力药水x12\\n精灵中级技能书x1;30,金钻x25000\\n精灵升级药水（大）x50\\n高级能力药水x10\\n精灵中级技能书x1;50,金钻x20000\\n精灵升级药水（大）x40\\n高级能力药水x8\\n精灵初级技能书x1;70,金钻x15000\\n精灵升级药水（大）x30\\n高级能力药水x6\\n精灵初级技能书x1;999,金钻x10000\\n精灵升级药水（大）x20\\n高级能力药水x4\\n精灵初级技能书x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "2",
+          "name": "info1",
+          "value": "1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动时间",
+          "name": "activityTime",
+          "value": "活动时间：11月12日-11月25日24时"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "领奖时间",
+          "name": "getGiftTime",
+          "value": "领奖时间：11月25日-11月25日24时"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务id，任务类型，任务数值，前端显示类型（1：累计登陆，2：屯兵日久，3：厉兵株马，4：决战首领），奖励1ID|奖励2ID，奖励1数量|奖励2数量,奖励1Tips|奖励2Tips，奖励1类型|奖励2类型，奖励1关键帧|奖励2关键帧",
+          "name": "task",
+          "value": "1,1,1,1,0|401|0,400000|1|1000,金币x400000|中级精灵玩具x1|金钻x1000,6|37|87,1|5|3;2,1,3,1,0|401|0,400000|2|2000,金币x400000|中级精灵玩具x2|金钻x2000,6|37|87,1|5|3;3,1,5,1,0|401|0,400000|3|3000,金币x400000|中级精灵玩具x3|金钻x3000,6|37|87,1|5|3;4,1,7,1,0|401|0,400000|4|4000,金币x400000|中级精灵玩具x4|金钻x4000,6|37|87,1|5|3;5,1,9,1,0|401|0,400000|5|5000,金币x400000|中级精灵玩具x5|金钻x5000,6|37|87,1|5|3;6,1,12,1,0|401|0,400000|6|8000,金币x400000|中级精灵玩具x6|金钻x8000,6|37|87,1|5|3;7,47,1,2,0|2|31,400000|5|1,金币x400000|高速罐头x5|普通有机罐头x1,6|7|7,1|22|23;8,47,3,2,0|2|31,400000|10|2,金币x400000|高速罐头x10|普通有机罐头x2,6|7|7,1|22|23;9,47,5,2,0|2|31,400000|15|3,金币x400000|高速罐头x15|普通有机罐头x3,6|7|7,1|22|23;10,47,8,2,0|2|31,400000|20|5,金币x400000|高速罐头x20|普通有机罐头x5,6|7|7,1|22|23;11,49,10,2,0|0|0,400000|20|1,金币x400000|羽毛碎片x20|飞鸟神羽x1,6|94|93,1|10|11;12,49,20,2,0|0|0,400000|30|2,金币x400000|羽毛碎片x30|飞鸟神羽x2,6|94|93,1|10|11;13,49,30,2,0|0|0,400000|50|3,金币x400000|羽毛碎片x50|飞鸟神羽x3,6|94|93,1|10|11;14,49,50,2,0|0|0,400000|80|4,金币x400000|羽毛碎片x80|飞鸟神羽x4,6|94|93,1|10|11;15,49,80,2,0|0|0,400000|100|5,金币x400000|羽毛碎片x100|飞鸟神羽x5,6|94|93,1|10|11;16,67,5,3,0|398|399,400000|10|5,金币x400000|普通训练糖果x10|高级训练糖果x5,6|37|37,1|6|7;17,67,10,3,0|398|399,400000|15|10,金币x400000|普通训练糖果x15|高级训练糖果x10,6|37|37,1|6|7;18,67,15,3,0|398|399,400000|20|15,金币x400000|普通训练糖果x20|高级训练糖果x15,6|37|37,1|6|7;19,67,20,3,0|398|399,400000|25|20,金币x400000|普通训练糖果x25|高级训练糖果x20,6|37|37,1|6|7;20,66,20,3,0|2271|2272,400000|2|1,金币x400000|普通能力药水x2|高级能力药水x1,6|37|37,1|15|16;21,66,40,3,0|2271|2272,400000|4|1,金币x400000|普通能力药水x4|高级能力药水x1,6|37|37,1|15|16;22,66,60,3,0|2271|2272,400000|6|2,金币x400000|普通能力药水x6|高级能力药水x2,6|37|37,1|15|16;23,66,80,3,0|2271|2272,400000|8|2,金币x400000|普通能力药水x8|高级能力药水x2,6|37|37,1|15|16;24,72,5,3,0|400|2274,400000|2|1,金币x400000|普通精灵玩具x2|普通天赋书x1,6|37|37,1|4|12;25,72,10,3,0|400|2274,400000|4|1,金币x400000|普通精灵玩具x4|普通天赋书x1,6|37|37,1|4|12;26,72,15,3,0|400|2274,400000|6|1,金币x400000|普通精灵玩具x6|普通天赋书x1,6|37|37,1|4|12;27,72,20,3,0|400|2274,400000|8|1,金币x400000|普通精灵玩具x8|普通天赋书x1,6|37|37,1|4|12;28,109,5,3,0|0|2280,400000|10000|1,金币x400000|金钻x10000|幸运礼盒x1,6|87|37,1|3|9;29,109,10,3,0|0|2280,400000|15000|2,金币x400000|金钻x15000|幸运礼盒x2,6|87|37,1|3|9;30,109,15,3,0|0|2280,400000|20000|3,金币x400000|金钻x20000|幸运礼盒x3,6|87|37,1|3|9;31,109,20,3,0|0|2280,400000|25000|4,金币x400000|金钻x25000|幸运礼盒x4,6|87|37,1|3|9;32,102,5,4,0|2276|2281,400000|2|1,金币x400000|应援棒x2|幸运礼券x1,6|37|37,1|27|8;33,102,10,4,0|2276|2281,400000|4|2,金币x400000|应援棒x4|幸运礼券x2,6|37|37,1|27|8;34,102,15,4,0|2276|2281,400000|6|3,金币x400000|应援棒x6|幸运礼券x3,6|37|37,1|27|8;35,102,20,4,0|2276|2281,400000|8|4,金币x400000|应援棒x8|幸运礼券x4,6|37|37,1|27|8;36,68,10,4,0|396|397,400000|10|5,金币x400000|精灵升级药水（中）x10|精灵升级药水（大）x5,6|37|37,1|18|19;37,68,20,4,0|396|397,400000|20|10,金币x400000|精灵升级药水（中）x20|精灵升级药水（大）x10,6|37|37,1|18|19;38,68,40,4,0|396|397,400000|30|15,金币x400000|精灵升级药水（中）x30|精灵升级药水（大）x15,6|37|37,1|18|19;39,68,60,4,0|396|397,400000|50|20,金币x400000|精灵升级药水（中）x50|精灵升级药水（大）x20,6|37|37,1|18|19;40,74,5,4,0|2031|0,400000|2|2000,金币x400000|初级进修辅导书x2|金钻x2000,6|37|87,1|13|3;41,74,10,4,0|2031|0,400000|4|4000,金币x400000|初级进修辅导书x4|金钻x4000,6|37|87,1|13|3;42,74,20,4,0|2031|0,400000|6|8000,金币x400000|初级进修辅导书x6|金钻x8000,6|37|87,1|13|3;43,74,30,4,0|2031|0,400000|8|10000,金币x400000|初级进修辅导书x8|金钻x10000,6|37|87,1|13|3;44,16,2000000,5,1|0|395,20000|1000|10,点券x20000|金钻x1000|精灵升级药水（小）x10,39|87|37,2|3|17;45,16,4000000,5,1|0|395,20000|1500|20,点券x20000|金钻x1500|精灵升级药水（小）x20,39|87|37,2|3|17;46,16,6000000,5,1|0|395,20000|2000|30,点券x20000|金钻x2000|精灵升级药水（小）x30,39|87|37,2|3|17;47,16,8000000,5,1|0|395,20000|2500|40,点券x20000|金钻x2500|精灵升级药水（小）x40,39|87|37,2|3|17;48,16,10000000,5,1|0|395,20000|3000|50,点券x20000|金钻x3000|精灵升级药水（小）x50,39|87|37,2|3|17;49,16,15000000,5,1|0|395,20000|3500|60,点券x20000|金钻x3500|精灵升级药水（小）x60,39|87|37,2|3|17;50,16,20000000,5,1|0|395,20000|5000|80,点券x20000|金钻x5000|精灵升级药水（小）x80,39|87|37,2|3|17;51,17,100,6,1|399|2032,20000|10|1,点券x20000|高级训练糖果x10|高级进修辅导书x1,39|37|37,2|7|14;52,17,200,6,1|399|2032,20000|15|2,点券x20000|高级训练糖果x15|高级进修辅导书x2,39|37|37,2|7|14;53,17,300,6,1|399|2032,20000|20|3,点券x20000|高级训练糖果x20|高级进修辅导书x3,39|37|37,2|7|14;54,17,400,6,1|399|2032,20000|25|4,点券x20000|高级训练糖果x25|高级进修辅导书x4,39|37|37,2|7|14;55,17,600,6,1|399|2032,20000|30|5,点券x20000|高级训练糖果x30|高级进修辅导书x5,39|37|37,2|7|14;56,18,200,7,1|2254|2255,20000|3|3,点券x20000|装饰品x3|建材x3,39|37|37,2|20|21;57,18,400,7,1|2254|2255,20000|6|6,点券x20000|装饰品x6|建材x6,39|37|37,2|20|21;58,18,600,7,1|2254|2255,20000|9|9,点券x20000|装饰品x9|建材x9,39|37|37,2|20|21;59,18,800,7,1|2254|2255,20000|12|12,点券x20000|装饰品x12|建材x12,39|37|37,2|20|21;60,18,1000,7,1|2254|2255,20000|15|15,点券x20000|装饰品x15|建材x15,39|37|37,2|20|21"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "进度积分数（数1；数2）",
+          "name": "score",
+          "value": "10;20;35;50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "进度宝箱TIPS（内容1；内容2）",
+          "name": "giftTips",
+          "value": "高速罐头x10\\n精灵升级药水（中）x10\\n普通训练糖果x10;高速罐头x15\\n精灵升级药水（中）x20\\n普通训练糖果x15;高速罐头x20\\n精灵升级药水（中）x30\\n普通训练糖果x20;高速罐头x30\\n精灵升级药水（中）x40\\n普通训练糖果x30"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "图标悬浮TIPS",
+          "name": "iconTips",
+          "value": "精灵联欢"
+        }
+      }
+    ]
+  },
+  "spritefengshouhaoli": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "商品道具4",
+          "name": "goods4",
+          "value": "金钻x10000\\n精灵升级药水（中）x10\\n中级精灵玩具x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具5",
+          "name": "goods5",
+          "value": "金钻x40000\\n精灵升级药水（大）x10\\n精致精灵玩具x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具6",
+          "name": "goods6",
+          "value": "机械蛇-流光x1\\n精灵升级药水（大）x50\\n普通训练糖果x50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具7",
+          "name": "goods7",
+          "value": "黄金动物卡x1\\n双倍经验卡x1\\n中级幼崽卡x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具8",
+          "name": "goods8",
+          "value": "高级训练糖果x10\\n普通训练糖果x20"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具9",
+          "name": "goods9",
+          "value": "精灵升级药水（大）x10\\n精灵升级药水（中）x20\\n精灵升级药水（小）x50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具10",
+          "name": "goods10",
+          "value": "挑战福袋x2\\n高速罐头x2\\n普通有机罐头x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具11",
+          "name": "goods11",
+          "value": "高级能力药水x1\\n普通能力药水x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具12",
+          "name": "goods12",
+          "value": "幸运礼券x5\\n幸运礼盒x5\\n普通精灵玩具x2"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具13",
+          "name": "goods13",
+          "value": "精灵升级药水（小）x50\\n点券x10000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购1",
+          "name": "price4",
+          "value": "60,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购2",
+          "name": "price5",
+          "value": "300,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购3",
+          "name": "price6",
+          "value": "1000,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购4",
+          "name": "price7",
+          "value": "30000,3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购5",
+          "name": "price8",
+          "value": "25000,5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购6",
+          "name": "price9",
+          "value": "20000,5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购7",
+          "name": "price10",
+          "value": "15000,5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购8",
+          "name": "price11",
+          "value": "10000,10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购9",
+          "name": "price12",
+          "value": "10000,10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购10",
+          "name": "price13",
+          "value": "6000,5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品总数",
+          "name": "total",
+          "value": "13"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具1",
+          "name": "goods1",
+          "value": "服饰硬币x10\\n彩虹染料瓶x10\\n精灵升级药水（中）x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具2",
+          "name": "goods2",
+          "value": "服饰硬币x20\\n彩虹染料瓶x10\\n精灵升级药水（大）x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "商品道具3",
+          "name": "goods3",
+          "value": "服饰硬币x30\\n彩虹染料瓶x30\\n精灵升级药水（大）x10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购1",
+          "name": "price1",
+          "value": "400,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购2",
+          "name": "price2",
+          "value": "1000,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "价格，限购3",
+          "name": "price3",
+          "value": "1500,1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励1",
+          "name": "task1",
+          "value": "高速有机罐头x1\\n金钻x1800"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励2",
+          "name": "task2",
+          "value": "羽毛碎片x20\\n金钻x1800"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励3",
+          "name": "task3",
+          "value": "中级精灵玩具x1\\n金钻x2400"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励4",
+          "name": "task4",
+          "value": "普通训练糖果x2\\n金钻x6000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励5",
+          "name": "task5",
+          "value": "精灵升级药水（小）x5\\n金钻x4200"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励6",
+          "name": "task6",
+          "value": "普通能力药水x1\\n金钻x3000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励7",
+          "name": "task7",
+          "value": "中级精灵玩具x1\\n金钻x2400"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励8",
+          "name": "task8",
+          "value": "精灵升级药水（小）x5\\n金钻x3000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励9",
+          "name": "task9",
+          "value": "普通训练糖果x2\\n金钻x2400"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务奖励10",
+          "name": "task10",
+          "value": "普通能力药水x1\\n金钻x3000"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述1",
+          "name": "des1",
+          "value": "累计收获5次动物"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述2",
+          "name": "des2",
+          "value": "累计收获1次飞鸟果实"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述3",
+          "name": "des3",
+          "value": "任意精灵玩耍5次"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述4",
+          "name": "des4",
+          "value": "任意精灵训练2次"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述5",
+          "name": "des5",
+          "value": "使用5次任意精灵升级药水"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述6",
+          "name": "des6",
+          "value": "使用1次任意能力药水"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述7",
+          "name": "des7",
+          "value": "精灵商店购买3次任意商品"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述8",
+          "name": "des8",
+          "value": "收取1次精灵表演成果"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述9",
+          "name": "des9",
+          "value": "参与5次精灵每日比赛"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务描述10",
+          "name": "des10",
+          "value": "参与3次精灵竞技排位赛"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务总数",
+          "name": "total",
+          "value": "10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励1 ",
+          "name": "reward1",
+          "value": "金钻x20000\\n普通精灵玩具x4\\n金币x200000\\n轻跃帽(高档)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励2",
+          "name": "reward2",
+          "value": "精灵升级药水（小）x100\\n普通精灵玩具x4\\n金币x400000\\n旋风卫衣(高档)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励3",
+          "name": "reward3",
+          "value": "高级训练糖果x60\\n普通精灵玩具x4\\n金币x600000\\n星芒耳机(轻奢)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励4",
+          "name": "reward4",
+          "value": "普通天赋书x2\\n普通精灵玩具x4\\n金币x800000\\n飞鱼泳裤(高档)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励5",
+          "name": "reward5",
+          "value": "精灵中级技能书x2\\n普通精灵玩具x4\\n金币x1000000\\n浮跃气球(高档)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励6",
+          "name": "reward6",
+          "value": "花园雨露（中）x2\\n普通精灵玩具x4\\n金币x1200000\\n疾风跑鞋(高档)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录奖励7",
+          "name": "reward7",
+          "value": "丛林鹿神x1\\n普通精灵玩具x4\\n金币x1600000\\n戏梦礼服(轻奢)x1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "悬浮TIPS",
+          "name": "tips",
+          "value": "收获时光"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "登录总数",
+          "name": "total",
+          "value": "7"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "活动最长周数",
+          "name": "week",
+          "value": "3"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "时间戳节点（没有默认0）",
+          "name": "timeNode",
+          "value": "1796227199"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务需求次数",
+          "name": "limit",
+          "value": "5,1,5,2,5,1,3,1,5,3"
+        }
+      }
+    ]
+  },
+  "jinglingqiyu": {
+    "elements": [
+      {
+        "attributes": {
+          "desc": "累抽奖励档位",
+          "name": "rewardNum",
+          "value": "10,20,30,40,60,80,100,120,140,160,180,200"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "累抽奖励TIPS",
+          "name": "rewardTips",
+          "value": "精灵升级药水（小）x10\\n普通训练糖果x5\\n小鱼苗x6,精灵升级药水（小）x12\\n普通训练糖果x10\\n萌宠时代x6,精灵升级药水（小）x14\\n普通训练糖果x15\\n小鱼苗x10,精灵升级药水（小）x16\\n普通训练糖果x20\\n萌宠时代x10,精灵升级药水（小）x18\\n普通训练糖果x25\\n小鱼苗x20,精灵升级药水（小）x20\\n普通训练糖果x30\\n萌宠时代x20,精灵升级药水（小）x25\\n普通训练糖果x35\\n小鱼苗x30,精灵升级药水（小）x30\\n普通训练糖果x40\\n萌宠时代x30,精灵升级药水（小）x35\\n普通训练糖果x45\\n小鱼苗x40,精灵升级药水（小）x40\\n普通训练糖果x50\\n萌宠时代x40,精灵升级药水（小）x45\\n普通训练糖果x55\\n小鱼苗x50,精灵升级药水（小）x50\\n普通训练糖果x60\\n萌宠时代x50"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "索引，消耗id，消耗id类型，消耗数，限购次数，商品id，商品id类型，商品名称，商品数，角标，商店页签，是否装备，关键帧",
+          "name": "goods",
+          "value": "1,112,118,75,20,169,95,树猴大亨,1,0,1,2,1|2,112,118,75,20,58,95,萨摩公主,1,0,1,2,2|3,112,118,75,20,68,95,智愚龟,1,0,1,2,3|4,112,118,4,200,397,37,精灵升级药水（大）,100,0,1,2,4|5,112,118,3,200,2997,37,魔法糖霜,100,0,1,2,5|6,112,118,1,200,2959,37,小鱼苗,10,0,1,2,6|7,112,118,1,200,2960,37,萌宠时代,10,0,1,2,7|8,113,118,2000,2,2963,37,星辉硬币,1,0,2,2,8|9,113,118,1000,15,2959,37,小鱼苗,10,0,2,2,6|10,113,118,1000,15,2960,37,萌宠时代,10,0,2,2,7|11,113,118,1200,20,397,37,精灵升级药水（大）,10,0,2,2,4|12,113,118,1000,20,399,37,高级训练糖果,5,0,2,2,9|13,113,118,800,40,402,37,精致精灵玩具,1,0,2,2,10|14,113,118,1200,40,2997,37,魔法糖霜,10,0,2,2,5"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "礼包id，返利描述，礼包类型，礼包价格，限购次数，礼包道具（id_type_num_isequip_key_tips;id_type_num_isequip_key_tips）",
+          "name": "gift",
+          "value": "1,返利礼包一,1,0,999,395_37_20_精灵升级药水（小）x20_2_11;398_37_5_普通训练糖果x5_2_13;400_37_2_普通精灵玩具x2_2_16,0|2,返利礼包二,3,500,1,2996_37_1_精灵奇遇券x1_2_12;396_37_10_精灵升级药水（中）x10_2_14;398_37_6_普通训练糖果x6_2_13,0|3,返利礼包三,4,5,10,2996_37_1_精灵奇遇券x1_2_12;397_37_5_精灵升级药水（大）x5_2_4,3002|4,返利礼包四,4,50,10,2996_37_10_精灵奇遇券x10_2_12;76_118_1000_奇遇币x1000_2_15;2960_37_10_萌宠时代x10_2_7;398_37_35_普通训练糖果x35_2_13,3003|5,返利礼包五,4,50,10,2996_37_10_精灵奇遇券x10_2_12;402_37_1_精致精灵玩具x1_2_10;2959_37_10_小鱼苗x10_2_6;400_37_5_普通精灵玩具x5_2_16,3004|6,返利礼包六,4,50,10,2996_37_10_精灵奇遇券x10_2_12;399_37_20_高级训练糖果x20_2_9;397_37_20_精灵升级药水（大）x20_2_4;396_37_80_精灵升级药水（中）x80_2_14,3005"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "任务id，目标数，任务描述，奖励（id_type_num_tips;id_type_num_tips），页签",
+          "name": "task",
+          "value": "1,1,累计登录1天,105_118_400_活跃积分x400;2996_37_1_精灵奇遇券x1,1,1|2,2,累计登录2天,105_118_800_活跃积分x800;396_37_10_精灵升级药水（中）x10,1,1|3,3,累计登录3天,105_118_1200_活跃积分x1200;396_37_10_精灵升级药水（中）x10,1,1|4,4,累计登录4天,105_118_1600_活跃积分x1600;396_37_15_精灵升级药水（中）x15,1,1|5,5,累计登录5天,105_118_2000_活跃积分x2000;396_37_20_精灵升级药水（中）x20,1,1|6,6,累计登录6天,105_118_2400_活跃积分x2400;396_37_25_精灵升级药水（中）x25,1,1|7,10,每日比赛累计参与10次,105_118_400_活跃积分x400;2996_37_1_精灵奇遇券x1,2,2|8,20,每日比赛累计参与20次,105_118_800_活跃积分x800;400_37_2_普通精灵玩具x2,2,2|9,30,每日比赛累计参与30次,105_118_1200_活跃积分x1200;400_37_4_普通精灵玩具x4,2,2|10,40,每日比赛累计参与40次,105_118_1600_活跃积分x1600;400_37_6_普通精灵玩具x6,2,2|11,50,每日比赛累计参与50次,105_118_2400_活跃积分x2400;400_37_8_普通精灵玩具x8,2,2|12,60,每日比赛累计参与60次,105_118_3000_活跃积分x3000;400_37_10_普通精灵玩具x10,2,2|13,5,竞技排位赛累计参与5次,105_118_400_活跃积分x400;2996_37_1_精灵奇遇券x1,2,3|14,10,竞技排位赛累计参与10次,105_118_800_活跃积分x800;398_37_20_普通训练糖果x20,2,3|15,15,竞技排位赛累计参与15次,105_118_1200_活跃积分x1200;398_37_30_普通训练糖果x30,2,3|16,20,竞技排位赛累计参与20次,105_118_1600_活跃积分x1600;398_37_40_普通训练糖果x40,2,3|17,25,竞技排位赛累计参与25次,105_118_2400_活跃积分x2400;398_37_50_普通训练糖果x50,2,3|18,30,竞技排位赛累计参与30次,105_118_3000_活跃积分x3000;398_37_60_普通训练糖果x60,2,3|19,2,表演场累计表演2次,105_118_400_活跃积分x400;2960_37_5_萌宠时代x5,3,4|20,4,表演场累计表演4次,105_118_800_活跃积分x800;2960_37_10_萌宠时代x10,3,4|21,6,表演场累计表演6次,105_118_1200_活跃积分x1200;2960_37_15_萌宠时代x15,3,4|22,8,表演场累计表演8次,105_118_1600_活跃积分x1600;2960_37_20_萌宠时代x20,3,4|23,10,表演场累计表演10次,105_118_2400_活跃积分x2400;2960_37_25_萌宠时代x25,3,4|24,1000,精灵花园金钻树累计收取1000金钻,105_118_400_活跃积分x400;2959_37_5_小鱼苗x5,4,5|25,3000,精灵花园金钻树累计收取3000金钻,105_118_600_活跃积分x600;2959_37_10_小鱼苗x10,4,5|26,5000,精灵花园金钻树累计收取5000金钻,105_118_1000_活跃积分x1000;2959_37_15_小鱼苗x15,4,5|27,7000,精灵花园金钻树累计收取7000金钻,105_118_1600_活跃积分x1600;2959_37_20_小鱼苗x20,4,5|28,10000,精灵花园金钻树累计收取1万金钻,105_118_2400_活跃积分x2400;2959_37_25_小鱼苗x25,4,5|29,5,在荣耀殿堂点赞5次,105_118_400_活跃积分x400;400_37_2_普通精灵玩具x2,4,6|30,10,在荣耀殿堂点赞10次,105_118_600_活跃积分x600;400_37_4_普通精灵玩具x4,4,6|31,15,在荣耀殿堂点赞15次,105_118_1000_活跃积分x1000;400_37_6_普通精灵玩具x6,4,6|32,20,在荣耀殿堂点赞20次,105_118_1600_活跃积分x1600;400_37_8_普通精灵玩具x8,4,6|33,30,在荣耀殿堂点赞30次,105_118_2400_活跃积分x2400;400_37_10_普通精灵玩具x10,4,6|34,5,使用任意精灵升级药水5次,105_118_600_活跃积分x600;396_37_5_精灵升级药水（中）x5,4,7|35,10,使用任意精灵升级药水10次,105_118_1000_活跃积分x1000;396_37_10_精灵升级药水（中）x10,4,7|36,15,使用任意精灵升级药水15次,105_118_1600_活跃积分x1600;396_37_15_精灵升级药水（中）x15,4,7|37,20,使用任意精灵升级药水20次,105_118_2400_活跃积分x2400;396_37_20_精灵升级药水（中）x20,4,7|38,30,使用任意精灵升级药水30次,105_118_3000_活跃积分x3000;396_37_30_精灵升级药水（中）x30,4,7|39,5,使用任意训练糖果5个,105_118_600_活跃积分x600;398_37_20_普通训练糖果x20,4,8|40,10,使用任意训练糖果10个,105_118_1000_活跃积分x1000;398_37_30_普通训练糖果x30,4,8|41,15,使用任意训练糖果15个,105_118_1600_活跃积分x1600;398_37_40_普通训练糖果x40,4,8|42,20,使用任意训练糖果20个,105_118_2400_活跃积分x2400;398_37_50_普通训练糖果x50,4,8|43,30,使用任意训练糖果30个,105_118_3000_活跃积分x3000;398_37_60_普通训练糖果x60,4,8|44,1,精灵宝库累计抽取1次,105_118_400_活跃积分x400;2963_37_1_星辉硬币x1,4,9|45,2,精灵宝库累计抽取2次,105_118_600_活跃积分x600;2960_37_5_萌宠时代x5,4,9|46,3,精灵宝库累计抽取3次,105_118_1000_活跃积分x1000;2960_37_10_萌宠时代x10,4,9|47,4,精灵宝库累计抽取4次,105_118_1600_活跃积分x1600;2960_37_15_萌宠时代x15,4,9|48,5,精灵宝库累计抽取5次,105_118_2400_活跃积分x2400;2960_37_20_萌宠时代x20,4,9|49,6,精灵宝库累计抽取6次,105_118_3000_活跃积分x3000;2960_37_30_萌宠时代x30,4,9|50,5000000,在每日比赛中获得500万分,105_118_400_活跃积分x400;2996_37_1_精灵奇遇券x1,5,10|51,10000000,在每日比赛中获得1000万分,105_118_600_活跃积分x600;2959_37_5_小鱼苗x5,5,10|52,20000000,在每日比赛中获得2000万分,105_118_1000_活跃积分x1000;2959_37_10_小鱼苗x10,5,10|53,40000000,在每日比赛中获得4000万分,105_118_1600_活跃积分x1600;2959_37_15_小鱼苗x15,5,10|54,80000000,在每日比赛中获得8000万分,105_118_2400_活跃积分x2400;2959_37_20_小鱼苗x20,5,10"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "1",
+          "name": "info1",
+          "value": "1"
+        }
+      },
+      {
+        "attributes": {
+          "desc": "类型id1_道具id1(抽卡关键帧配置)",
+          "name": "frame",
+          "value": "95_169_1_树猴大亨,95_58_5_萨摩公主,95_68_5_智愚龟,37_397_4_精灵升级药水（大）,37_2997_4_魔法糖霜,37_2959_4_小鱼苗,37_2960_4_萌宠时代,37_2963_4_星辉硬币,37_399_4_高级训练糖果,37_402_4_精致精灵玩具,37_395_4_精灵升级药水（小）,37_2996_4_精灵奇遇券,37_398_4_普通训练糖果,37_396_4_精灵升级药水（中）,118_76_4_奇遇币,37_400_4_普通精灵玩具"
+        }
+      }
+    ]
+  }
+}

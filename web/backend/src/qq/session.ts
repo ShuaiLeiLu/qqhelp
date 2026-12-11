@@ -20,6 +20,7 @@ import { httpReq, isAllowedHost, type HttpRes } from '../httpx.js';
 import {
   decryptSharkAuth,
   encryptSharkAuth,
+  readAccountJson,
   validateAuthData,
   type SharkAuthData,
 } from './authStore.js';
@@ -695,8 +696,23 @@ export class QqSession {
   authExpired = false;
   /** 服务器时间偏移（ms）—— 对应"自动校验服务器时间" */
   serverTimeOffset = 0;
+  private farmTimeOffset?: number;
+  private ranchTimeOffset?: number;
 
-  constructor(storedAuthOrJar: SharkAuthData | CookieJar | string | null = null) {
+  get farmClientVersion(): string {
+    return this.accountDataDir ? readAccountJson(this.accountDataDir, this.qq)?.version ?? '' : '';
+  }
+
+  get activityPlayerClient(): { platform: number; version: string } {
+    const account = this.qq && this.accountDataDir ? readAccountJson(this.accountDataDir, this.qq) : null;
+    // Older local files store the channel as text, including the placeholder "qq".
+    const raw = account?.platform ?? '';
+    const channel = /^-?\d+$/.test(raw) ? Number(raw) : NaN;
+    const platform = Number.isInteger(channel) && channel >= -2147483648 && channel <= 2147483647 ? channel : 14;
+    return { platform, version: account?.version ?? '' };
+  }
+
+  constructor(storedAuthOrJar: SharkAuthData | CookieJar | string | null = null, private readonly accountDataDir?: string) {
     if (storedAuthOrJar) this.loadStored(storedAuthOrJar);
   }
 
@@ -817,10 +833,15 @@ export class QqSession {
 
   now(): number { return Date.now() + this.serverTimeOffset; }
 
+  farmNow(): number { return Date.now() + (this.farmTimeOffset ?? this.serverTimeOffset); }
+  ranchNow(): number { return Date.now() + (this.ranchTimeOffset ?? this.serverTimeOffset); }
+
   /** 1:1 QQHelper (0x6ebda4 / 0x69a0c4)：按 CGI 回包 serverTime.time（秒）同步时钟偏移 */
-  syncServerUnixSec(sec: number): void {
-    if (Number.isFinite(sec) && sec > 1_000_000_000) {
+  syncServerUnixSec(sec: number, domain?: 'farm' | 'ranch'): void {
+    if (Number.isFinite(sec) && (domain === 'ranch' || sec > 1_000_000_000)) {
       this.serverTimeOffset = sec * 1000 - Date.now();
+      if (domain === 'farm') this.farmTimeOffset = this.serverTimeOffset;
+      if (domain === 'ranch') this.ranchTimeOffset = this.serverTimeOffset;
     }
   }
 

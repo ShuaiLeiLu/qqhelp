@@ -1,12 +1,14 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { IconPaw, IconRefresh, IconSprout, IconX } from './Icons';
 import { getLandStyle, LandBadge, LandSummaryBar } from './LandBadge';
 import { EmptyState, SegmentedControl, TablePager, usePagination } from './MacControls';
+import { formatCnNumber, formatExactNumber } from '../utils/format';
 
 export interface FriendTarget {
-  uid: number;
-  qq: number;
+  uid: string;
+  ranchUid?: string;
+  qq: string | number;
   nick: string;
 }
 
@@ -17,29 +19,43 @@ interface FriendInspectModalProps {
   onClose: () => void;
 }
 
-export function FriendInspectModal({
+export function FriendInspectModal(props: FriendInspectModalProps) {
+  const { friend } = props;
+  if (!friend) return null;
+  const key = JSON.stringify([props.accountId, friend.uid, friend.ranchUid, friend.qq]);
+  return <OpenFriendInspect key={key} {...props} friend={friend} />;
+}
+
+function OpenFriendInspect({
   accountId,
   friend,
   initialTab = 'farm',
   onClose,
-}: FriendInspectModalProps) {
+}: FriendInspectModalProps & { friend: FriendTarget }) {
   const [tab, setTab] = useState<'farm' | 'ranch'>(initialTab);
   const [loading, setLoading] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [pendingAction, setPendingAction] = useState<string | null>(null);
+  const busy = pendingAction !== null;
   const [notice, setNotice] = useState('');
-  const [data, setData] = useState<Awaited<ReturnType<typeof api.friendInspect>> | null>(null);
-
+  type Inspection = Awaited<ReturnType<typeof api.friendInspect>>;
+  const [data, setData] = useState<(Omit<Inspection, 'ranch'> & { ranch?: Inspection['ranch'] }) | null>(null);
+  const open = useRef(true);
   useEffect(() => {
-    setTab(initialTab);
-  }, [initialTab, friend]);
+    open.current = true;
+    return () => { open.current = false; };
+  }, []);
 
-  const load = useCallback(async () => {
-    if (!friend) return;
+  const load = useCallback(async (opening = false) => {
+    if (!open.current) return;
     setLoading(true);
     setNotice('');
     try {
-      const res = await api.friendInspect(accountId, friend.uid || friend.qq, friend.qq || friend.uid);
-      setData(res);
+      const res = await api.friendInspect(accountId, friend.uid || friend.qq, friend.qq || friend.uid, friend.ranchUid, opening);
+      setData(current => {
+        if (res.ok) return res;
+        const sameSession = res.ranchRevision !== undefined && current?.ranchRevision === res.ranchRevision;
+        return { ...res, ranch: sameSession ? current?.ranch : undefined };
+      });
       if (!res.ok && res.message) setNotice(res.message);
     } catch (e) {
       setNotice(`获取好友农牧场失败：${String(e)}`);
@@ -49,25 +65,29 @@ export function FriendInspectModal({
   }, [accountId, friend]);
 
   useEffect(() => {
-    if (friend) void load();
+    if (friend) void load(true);
   }, [friend, load]);
 
   const farmLandsPager = usePagination(data?.farm.lands ?? [], 15, `${friend?.uid ?? 0}|${friend?.qq ?? 0}|farm`);
-  const ranchAnimalsPager = usePagination(data?.ranch.animals ?? [], 15, `${friend?.uid ?? 0}|${friend?.qq ?? 0}|ranch`);
+  const ranchAnimalsPager = usePagination(data?.ranch?.animals ?? [], 15, `${friend?.uid ?? 0}|${friend?.qq ?? 0}|ranch`);
 
   if (!friend) return null;
 
   const doAct = async (kind: string, target = 0) => {
-    setBusy(true);
+    setPendingAction(kind);
     setNotice('');
     try {
-      const r = await api.friendAction(accountId, friend.uid || friend.qq, friend.qq || friend.uid, kind, target);
+      const r = await api.friendAction(accountId, (kind === 'mcFeed' ? friend.ranchUid || friend.uid : friend.uid) || friend.qq, friend.qq || friend.uid, kind, target);
+      if (!open.current) return;
+      if (r.ranch) {
+        const ranch = r.ranch;
+        setData(current => current ? { ...current, ranch } : current);
+      } else if (r.ok && kind !== 'mcFeed') await load();
       setNotice(r.message || (r.ok ? '操作成功' : '操作失败'));
-      await load();
     } catch (e) {
       setNotice(`执行失败：${String(e)}`);
     } finally {
-      setBusy(false);
+      setPendingAction(null);
     }
   };
 
@@ -107,7 +127,7 @@ export function FriendInspectModal({
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: '12px 16px',
-            borderBottom: '1px solid var(--border-subtle)',
+            borderBottom: '1px solid var(--border-hairline)',
             gap: 12,
           }}
         >
@@ -116,7 +136,7 @@ export function FriendInspectModal({
               好友农牧场实地查看 · {friend.nick || friend.qq}
             </div>
             <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-              QQ: {friend.qq || '—'} · UID: {friend.uid || '—'}
+              QQ: {friend.qq || '—'} · UID: {(tab === 'ranch' ? friend.ranchUid || friend.uid : friend.uid) || '—'}
             </div>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -129,7 +149,7 @@ export function FriendInspectModal({
                 { value: 'ranch', label: '对方牧场', icon: <IconPaw size={13} /> },
               ]}
             />
-            <button type="button" className="mac-btn mac-btn--sm" onClick={() => void load()} disabled={loading}>
+            <button type="button" className="mac-btn mac-btn--sm" onClick={() => void load()} disabled={loading || pendingAction === 'mcFeed'}>
               <IconRefresh size={12} />
               <span>{loading ? '加载中…' : '刷新'}</span>
             </button>
@@ -255,6 +275,8 @@ export function FriendInspectModal({
               </div>
               <TablePager pagination={farmLandsPager} compact />
             </>
+          ) : !data?.ranch ? (
+            <EmptyState icon={<IconPaw size={18} />} title={loading ? '正在读取好友牧场…' : '牧场资料暂不可用'} />
           ) : (
             <>
               <div className="mac-metric-ribbon" style={{ marginBottom: 12 }}>
@@ -264,7 +286,9 @@ export function FriendInspectModal({
                 </div>
                 <div className="mac-metric-cell">
                   <span className="mac-metric-label">牧草存量</span>
-                  <span className="mac-metric-value mac-metric-value--green">{data?.ranch.grass ?? 0}</span>
+                  <span className="mac-metric-value mac-metric-value--green" title={formatExactNumber(data?.ranch.grass)}>
+                    {formatCnNumber(data?.ranch.grass)}
+                  </span>
                 </div>
                 <div className="mac-metric-cell">
                   <span className="mac-metric-label">猎人状态</span>
@@ -278,14 +302,8 @@ export function FriendInspectModal({
 
               <div className="mac-subbar" style={{ marginBottom: 10 }}>
                 <div className="mac-subbar-group">
-                  <button type="button" className="mac-btn mac-btn--sm" disabled={busy} onClick={() => void doAct('mcMosquito')}>
-                    拍蚊子
-                  </button>
-                  <button type="button" className="mac-btn mac-btn--sm" disabled={busy} onClick={() => void doAct('mcPoop')}>
-                    收便便
-                  </button>
-                  <button type="button" className="mac-btn mac-btn--sm" disabled={busy} onClick={() => void doAct('mcFeed')}>
-                    加牧草 (+100)
+                  <button type="button" className="mac-btn mac-btn--sm" disabled={loading || busy || !(friend.ranchUid || friend.uid)} onClick={() => void doAct('mcFeed')}>
+                    给好友加满牧草
                   </button>
                 </div>
               </div>
@@ -294,40 +312,25 @@ export function FriendInspectModal({
                 <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
                   <thead>
                     <tr>
-                      <th style={{ width: '10%' }}>编号</th>
-                      <th style={{ width: '28%' }}>动物名称</th>
-                      <th style={{ width: '14%' }}>窝 / 棚</th>
-                      <th style={{ width: '22%' }}>当前状态</th>
-                      <th style={{ width: '26%', textAlign: 'right' }}>手动操作</th>
+                      <th style={{ width: '14%' }}>编号</th>
+                      <th style={{ width: '32%' }}>动物名称</th>
+                      <th style={{ width: '18%' }}>窝 / 棚</th>
+                      <th style={{ width: '36%' }}>当前状态</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {ranchAnimalsPager.pageItems.map((a) => (
-                      <tr key={a.serial}>
-                        <td className="mono">{a.serial}</td>
+                    {ranchAnimalsPager.pageItems.map((a, index) => (
+                      <tr key={ranchAnimalsPager.startIndex + index}>
+                        <td className="mono">{ranchAnimalsPager.startIndex + index}</td>
                         <td style={{ fontWeight: 500 }}>{a.name}</td>
                         <td><span className="mac-pill">{a.house === 'pe' ? '棚' : '窝'}</span></td>
                         <td>{a.state}</td>
-                        <td style={{ textAlign: 'right' }}>
-                          <div className="mac-table-actions">
-                            {a.canPost && (
-                              <button type="button" className="mac-btn mac-btn--sm" disabled={busy} onClick={() => void doAct('mcPost', a.serial)}>
-                                赶产
-                              </button>
-                            )}
-                            {a.canSteal && (
-                              <button type="button" className="mac-btn mac-btn--primary mac-btn--sm" disabled={busy} onClick={() => void doAct('mcSteal', a.serial)}>
-                                偷取
-                              </button>
-                            )}
-                          </div>
-                        </td>
                       </tr>
                     ))}
                     {!(data?.ranch.animals?.length) && (
                       <tr>
-                        <td colSpan={5} className="mac-empty-cell">
-                          <EmptyState icon={<IconPaw size={18} />} title={loading ? '正在读取好友牧场…' : '对方牧场暂无动物'} desc="可点击上方快捷按钮帮好友拍蚊子、收便便或加牧草。" />
+                        <td colSpan={4} className="mac-empty-cell">
+                          <EmptyState icon={<IconPaw size={18} />} title={loading ? '正在读取好友牧场…' : '对方牧场暂无动物'} />
                         </td>
                       </tr>
                     )}

@@ -1,131 +1,276 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { api } from '../api';
-import { IconArchive, IconLock, IconRefresh } from './Icons';
+import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { api, type StorageItem } from '../api';
+import { StorageLockRules } from './StorageLockRules';
+import { IconArchive, IconRefresh } from './Icons';
 import { EmptyState, SearchField, SegmentedControl, TablePager, usePagination } from './MacControls';
+import { compareDesktopListValues } from '../utils/desktopListSort';
+import { formatExactNumber } from '../utils/format';
 
 interface StorageViewProps {
   id: number;
-  domain?: 'NC' | 'MC';
+  domain: StorageDomain;
+  window: StorageWindow;
   embedded?: boolean;
 }
 
+type StorageDomain = 'NC' | 'MC';
 type StorageTab = 'crop' | 'fish' | 'made' | 'stone' | 'product';
-type SortKey = 'level' | 'num' | 'price' | 'id';
+type FruitUse = 'order' | 'work' | 'pasture';
+type SortKey = 'selected' | 'level' | 'num' | 'price' | 'name' | 'state' | 'depth' | 'area' | FruitUse;
+type StorageSort = { key?: SortKey; direction: 1 | -1 };
 
-interface StorageRow {
-  id: number;
-  name: string;
-  num: number;
-  price: number;
-  level?: number;
-  state: string;
-  depth?: string;
-  area?: string;
-  desc?: string;
+interface StoragePane {
+  rows: StorageItem[];
+  sort?: StorageSort;
+  selected: ReadonlySet<string>;
+  loading: boolean;
+  busy: boolean;
+  message: string;
 }
+
+const EMPTY_PANE: StoragePane = { rows: [], selected: new Set(), loading: false, busy: false, message: '' };
+const STORAGE_TABS: Record<StorageDomain, readonly StorageTab[]> = {
+  NC: ['crop', 'fish', 'made', 'stone'],
+  MC: ['product'],
+};
+
+function createStorageWindow(tab: StorageTab) {
+  let state: { tab: StorageTab; panes: Partial<Record<StorageTab, StoragePane>> } = { tab, panes: {} };
+  let current = true;
+  const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((listener) => listener());
+  return {
+    snapshot: () => state,
+    isCurrent: () => current,
+    expire() {
+      current = false;
+      state = { tab, panes: {} };
+    },
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      return () => { listeners.delete(listener); };
+    },
+    select(next: StorageTab) {
+      if (!current) return;
+      state = { ...state, tab: next };
+      notify();
+    },
+    update(target: StorageTab, updatePane: (pane: StoragePane) => StoragePane) {
+      if (!current) return;
+      state = { ...state, panes: { ...state.panes, [target]: updatePane(state.panes[target] ?? EMPTY_PANE) } };
+      notify();
+    },
+  };
+}
+
+type StorageWindow = ReturnType<typeof createStorageWindow>;
+
+export function createStorageWindows() {
+  const accounts = new Map<number, { revision: number; windows: Record<StorageDomain, StorageWindow> }>();
+  const discard = (id: number) => {
+    const account = accounts.get(id);
+    if (!account) return;
+    for (const storageWindow of Object.values(account.windows)) storageWindow.expire();
+    accounts.delete(id);
+  };
+  return {
+    get(id: number, revision: number, domain: StorageDomain): StorageWindow {
+      let account = accounts.get(id);
+      if (!account || account.revision !== revision) {
+        discard(id);
+        account = { revision, windows: { NC: createStorageWindow('crop'), MC: createStorageWindow('product') } };
+        accounts.set(id, account);
+      }
+      return account.windows[domain];
+    },
+    discard,
+    retain(loggedInIds: ReadonlySet<number>) {
+      for (const id of accounts.keys()) if (!loggedInIds.has(id)) discard(id);
+    },
+  };
+}
+
+export type StorageWindows = ReturnType<typeof createStorageWindows>;
 
 const TABS: Record<StorageTab, string> = {
   crop: '农场作物',
-  fish: '农场成鱼',
+  fish: '成鱼',
   made: '加工坊成品',
-  stone: '深海矿石',
+  stone: '深海探险矿石',
   product: '牧场副产品',
 };
 
-export function StorageView({ id, domain, embedded }: StorageViewProps) {
-  const defaultTab: StorageTab = domain === 'MC' ? 'product' : 'crop';
-  const [tab, setTab] = useState<StorageTab>(defaultTab);
-  const [rows, setRows] = useState<StorageRow[]>([]);
+const storageRowKey = ({ id, buyway, ranchRow, occurrence }: Pick<StorageItem, 'id' | 'buyway' | 'ranchRow' | 'occurrence'>) =>
+  (ranchRow ?? occurrence) === undefined ? `${buyway ?? 0}:${id}` : `${buyway ?? 0}:${id}:${ranchRow ?? occurrence}`;
+const SELECTION_LABELS = { crop: '果实', fish: '成鱼', made: '成品', product: '副产品' };
+const SALE_PROMPTS = {
+  crop: '您确定要出售仓库中的作物吗(锁定的无法卖出)？',
+  fish: '您确定要出售仓库中的成鱼吗？',
+  made: '您确定要出售仓库中的加工坊成品吗？',
+  product: '您确定要出售仓库中的副产品吗？',
+};
+type StorageColumn = { key: SortKey; label: string; width: string; title?: string };
+const SELECTED: StorageColumn = { key: 'selected', label: '选定', width: '8%' };
+const LEVEL: StorageColumn = { key: 'level', label: '等级', width: '11%' };
+const QUANTITY: StorageColumn = { key: 'num', label: '数量', width: '15%' };
+const PRICE: StorageColumn = { key: 'price', label: '售价', width: '15%' };
+const LOCK: StorageColumn = { key: 'state', label: '锁', width: '10%' };
+const COLUMNS: Record<StorageTab, StorageColumn[]> = {
+  crop: [SELECTED, { key: 'name', label: '果实名称', width: '23%' }, LOCK, LEVEL, PRICE, QUANTITY,
+    { key: 'order', label: '订', width: '6%', title: '订单原料' },
+    { key: 'work', label: '加', width: '6%', title: '加工原料' },
+    { key: 'pasture', label: '牧场', width: '6%', title: '牧场饲料' }],
+  product: [SELECTED, { key: 'name', label: '动物名称', width: '41%' }, LOCK, LEVEL, QUANTITY, PRICE],
+  fish: [SELECTED, { key: 'name', label: '鱼苗名称', width: '41%' }, LEVEL, LOCK, PRICE, QUANTITY],
+  made: [SELECTED, { key: 'name', label: '成品名称', width: '51%' }, LEVEL, QUANTITY, PRICE],
+  stone: [{ key: 'name', label: '矿石名称', width: '32%' }, { ...QUANTITY, width: '18%' },
+    { key: 'depth', label: '所需深度', width: '18%' }, { key: 'area', label: '产出海域', width: '32%' }],
+};
+
+export function StorageView({ id, domain, window: storageWindow, embedded }: StorageViewProps) {
+  const { tab, panes } = useSyncExternalStore(storageWindow.subscribe, storageWindow.snapshot);
+  const { rows, sort, selected, loading, busy: selectionBusy, message: msg } = panes[tab] ?? EMPTY_PANE;
   const [search, setSearch] = useState('');
-  const [sortKey, setSortKey] = useState<SortKey>('level');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
-  const [loading, setLoading] = useState(false);
-  const [msg, setMsg] = useState('');
-  const reqSeqRef = useRef(0);
+  const selectionTab = tab === 'stone' ? undefined : tab;
+  const columns = COLUMNS[tab];
 
-  useEffect(() => {
-    setTab(domain === 'MC' ? 'product' : 'crop');
-  }, [domain]);
-
-  const load = useCallback(async (targetTab: StorageTab) => {
-    const seq = ++reqSeqRef.current;
-    setLoading(true);
+  const load = useCallback(async (target: StorageTab, refresh = false, notice = '') => {
+    if (!storageWindow.isCurrent() || storageWindow.snapshot().panes[target]?.loading) return;
+    storageWindow.update(target, (pane) => ({ ...pane, loading: true }));
     try {
-      const r = await api.storage(id, targetTab);
-      if (seq !== reqSeqRef.current) return;
-      setRows(Array.isArray(r.items) ? r.items : []);
-      if (r.error) setMsg(r.error);
-      else setMsg('');
+      const result = await api.storage(id, target, refresh);
+      storageWindow.update(target, (pane) => ({
+        ...pane,
+        rows: result.items,
+        selected: EMPTY_PANE.selected,
+        sort: pane.sort && { direction: pane.sort.direction },
+        loading: false,
+        message: [notice, result.error].filter(Boolean).join('。'),
+      }));
     } catch (e) {
-      if (seq !== reqSeqRef.current) return;
-      setMsg(String(e));
-    } finally {
-      if (seq === reqSeqRef.current) setLoading(false);
+      storageWindow.update(target, (pane) => ({ ...pane, loading: false, message: [notice, String(e)].filter(Boolean).join('。') }));
     }
-  }, [id]);
+  }, [id, storageWindow]);
 
   useEffect(() => {
-    void load(tab);
-  }, [load, tab]);
-
-  const toggleSort = (k: SortKey) => {
-    if (sortKey === k) {
-      setSortDir((d) => (d === 'asc' ? 'desc' : 'asc'));
-    } else {
-      setSortKey(k);
-      setSortDir(k === 'level' || k === 'id' ? 'asc' : 'desc');
+    for (const target of STORAGE_TABS[domain]) {
+      const pane = storageWindow.snapshot().panes[target];
+      if (!pane?.rows.length && !pane?.busy) void load(target);
     }
-  };
+  }, [domain, load, storageWindow]);
 
-  const sortArrow = (k: SortKey) => (sortKey === k ? (sortDir === 'asc' ? ' ↑' : ' ↓') : '');
+  const toggleSort = (key: SortKey) => {
+    storageWindow.update(tab, (pane) => {
+      const direction = pane.sort?.direction === -1 ? 1 : -1;
+      // The first column compares the list item's empty caption. Its checkbox is a separate state.
+      if (key === 'selected') return { ...pane, sort: { key, direction } };
+      const sorted = [...pane.rows].sort((a, b) => {
+        if (key === 'name' || key === 'area') return direction * compareDesktopListValues(a[key] ?? '', b[key] ?? '');
+        if (key === 'state') return (Number(a.state === '已锁定') - Number(b.state === '已锁定')) * direction;
+        return (Number(a[key] ?? 0) - Number(b[key] ?? 0)) * direction;
+      });
+      return { ...pane, rows: sorted, sort: { key, direction } };
+    });
+  };
 
   const filtered = useMemo(() => {
     const q = search.trim();
-    const list = q
+    return q
       ? rows.filter(
           (r) =>
             r.name.includes(q) ||
             String(r.id).includes(q) ||
             String(r.level ?? '').includes(q) ||
+            r.depth?.includes(q) || r.area?.includes(q) ||
             (r.desc ?? '').includes(q),
         )
-      : [...rows];
-    const mul = sortDir === 'asc' ? 1 : -1;
-    list.sort((a, b) => {
-      const av = sortKey === 'level' ? (a.level ?? 0) : a[sortKey];
-      const bv = sortKey === 'level' ? (b.level ?? 0) : b[sortKey];
-      if (av !== bv) return (av - bv) * mul;
-      return (a.id - b.id) * mul;
-    });
-    return list;
-  }, [rows, search, sortKey, sortDir]);
+      : rows;
+  }, [rows, search]);
 
-  const pager = usePagination(filtered, 20, `${id}|${domain ?? 'all'}|${tab}|${search}|${sortKey}|${sortDir}`);
+  const selectedRows = selectionTab ? rows.filter((row) => selected.has(storageRowKey(row))) : [];
+  // Each warehouse sign-extends the low 32 bits of each price × quantity before summing.
+  const selectionTotal = selectedRows.reduce((total, row) => total + BigInt(Math.imul(row.price, row.num)), 0n).toString();
+  const rowLabel = (row: StorageItem) => `${row.name}${row.buyway ? '（购入）' : ''}`;
 
-  const tabOptions =
-    domain === 'NC'
-      ? [
-          { value: 'crop' as const, label: '农场作物', badge: tab === 'crop' && rows.length ? rows.length : undefined },
-          { value: 'fish' as const, label: '农场成鱼', badge: tab === 'fish' && rows.length ? rows.length : undefined },
-          { value: 'made' as const, label: '加工成品', badge: tab === 'made' && rows.length ? rows.length : undefined },
-          { value: 'stone' as const, label: '深海矿石', badge: tab === 'stone' && rows.length ? rows.length : undefined },
-        ]
-      : domain === 'MC'
-        ? [{ value: 'product' as const, label: '牧场副产品', badge: rows.length ? rows.length : undefined }]
-        : [
-            { value: 'crop' as const, label: '农场作物', badge: tab === 'crop' && rows.length ? rows.length : undefined },
-            { value: 'fish' as const, label: '农场成鱼', badge: tab === 'fish' && rows.length ? rows.length : undefined },
-            { value: 'made' as const, label: '加工成品', badge: tab === 'made' && rows.length ? rows.length : undefined },
-            { value: 'stone' as const, label: '深海矿石', badge: tab === 'stone' && rows.length ? rows.length : undefined },
-            { value: 'product' as const, label: '牧场副产品', badge: tab === 'product' && rows.length ? rows.length : undefined },
-          ];
+  const setSelected = (selection: (current: ReadonlySet<string>) => ReadonlySet<string>) => {
+    storageWindow.update(tab, (pane) => ({ ...pane, selected: selection(pane.selected) }));
+  };
+  const chooseRow = (key: string, checked: boolean) => setSelected((current) => {
+    const next = new Set(current);
+    if (checked) next.add(key);
+    else next.delete(key);
+    return next;
+  });
+  const renderCell = (item: StorageItem, { key, title }: StorageColumn) => {
+    switch (key) {
+      case 'selected': return <input type="checkbox" aria-label={`选择 ${rowLabel(item)}`}
+        disabled={loading || selectionBusy} checked={selected.has(storageRowKey(item))}
+        onChange={(event) => chooseRow(storageRowKey(item), event.target.checked)} />;
+      case 'name': return <span style={{ fontWeight: 500 }} title={`${rowLabel(item)} · #${item.id}${item.desc ? ` · ${item.desc}` : ''}`}>
+        {rowLabel(item)}
+      </span>;
+      case 'level': return <span className="tabular">{item.level ?? 0}</span>;
+      case 'num':
+      case 'price': return <span className="tabular">{tab === 'product' ? item[key] : formatExactNumber(item[key])}</span>;
+      case 'state': return <><span aria-hidden="true">{item.state === '已锁定' ? '√' : ''}</span><span className="sr-only">{item.state}</span></>;
+      case 'depth': return <span className="tabular">{item.depth}</span>;
+      case 'area': return <span className="tabular" style={{ whiteSpace: 'pre' }}>{item.area}</span>;
+      default: return item[key] && <span aria-label={title}>✓</span>;
+    }
+  };
+  const canSellSelection = !!selectionTab && (selectionTab !== 'product' || selectedRows.length > 0);
+  const runSelectionAction = async (action: 'lock' | 'sell' | 'all') => {
+    if (!storageWindow.isCurrent() || !selectionTab || selectionBusy || loading) return;
+    if ((action === 'sell' && !canSellSelection) || (action === 'lock' && !selectedRows.length)) return;
+    if (action === 'lock' && selectionTab === 'made') return;
+    if (action === 'sell' && !window.confirm(SALE_PROMPTS[selectionTab])) return;
+    const fullRanchSelection = action === 'sell' && selectionTab === 'product' && selectedRows.length > 1 && selectedRows.length === rows.length;
+    if ((action === 'all' || fullRanchSelection) && !window.confirm('您确定要出售仓库中的全部副产品吗？')) return;
+    storageWindow.update(selectionTab, (pane) => ({ ...pane, busy: true }));
+    try {
+      const items = action === 'all' ? undefined : selectedRows.map(({ id, num, buyway, ranchRow, occurrence, state }) => ({
+        id, num, buyway, ranchRow, occurrence,
+        ...(action === 'lock' && selectionTab === 'product' && { displayLocked: state === '已锁定' }),
+      }));
+      if (action === 'lock' && selectionTab !== 'made') {
+        const result = await api.toggleStorageSelection(id, selectionTab, items ?? []);
+        const changes = new Map(result.changes?.map((row) => [storageRowKey(row), row.locked]));
+        storageWindow.update(selectionTab, (pane) => ({
+          ...pane,
+          rows: pane.rows.map((row) => {
+            const locked = changes.get(storageRowKey(row));
+            return locked === undefined ? row : { ...row, state: locked ? '已锁定' : '可出售' };
+          }),
+          message: result.message,
+        }));
+      } else {
+        const result = await api.sellStorage(id, selectionTab, items, fullRanchSelection);
+        storageWindow.update(selectionTab, (pane) => ({
+          ...pane,
+          rows: result.items ?? pane.rows,
+          selected: result.items || selectionTab === 'made' ? EMPTY_PANE.selected : pane.selected,
+          sort: result.items && pane.sort ? { direction: pane.sort.direction } : pane.sort,
+          message: result.message,
+        }));
+      }
+    } catch (e) {
+      storageWindow.update(selectionTab, (pane) => ({ ...pane, message: String(e) }));
+    } finally {
+      storageWindow.update(selectionTab, (pane) => ({ ...pane, busy: false }));
+    }
+  };
+
+  const pager = usePagination(filtered, 20, `${id}|${domain}|${tab}|${search}|${sort?.key}|${sort?.direction}`);
+
+  const tabOptions = STORAGE_TABS[domain]
+    .map((value) => ({ value, label: TABS[value], badge: value === tab && rows.length ? rows.length : undefined }));
 
   return (
     <div className={embedded ? 'mac-embedded-stack' : 'mac-stage-scroll'}>
       <div className="mac-subbar">
         <SegmentedControl
           value={tab}
-          onChange={setTab}
+          onChange={storageWindow.select}
           options={tabOptions}
         />
 
@@ -139,8 +284,8 @@ export function StorageView({ id, domain, embedded }: StorageViewProps) {
           <button
             type="button"
             className="mac-btn mac-btn--sm"
-            onClick={() => void load(tab)}
-            disabled={loading}
+            onClick={() => void load(tab, true)}
+            disabled={loading || selectionBusy}
           >
             <IconRefresh size={12} />
             <span>{loading ? '同步中…' : '刷新'}</span>
@@ -149,142 +294,84 @@ export function StorageView({ id, domain, embedded }: StorageViewProps) {
             <button
               type="button"
               className="mac-btn mac-btn--sm"
-              disabled={loading}
+              disabled={loading || selectionBusy}
               onClick={async () => {
-                setLoading(true);
+                if (!storageWindow.isCurrent()) return;
+                storageWindow.update(tab, (pane) => ({ ...pane, busy: true }));
                 try {
                   const res = await api.nativeAction(id, 'storage_lock', 'lock_jieqi');
-                  setMsg(`批量锁定：${res.result.message}`);
-                  await load(tab);
+                  await load(tab, true, `批量锁定：${res.result.message}`);
                 } catch (e) {
-                  setMsg(`批量锁定失败：${String(e)}`);
+                  storageWindow.update(tab, (pane) => ({ ...pane, message: `批量锁定失败：${String(e)}` }));
                 } finally {
-                  setLoading(false);
+                  storageWindow.update(tab, (pane) => ({ ...pane, busy: false }));
                 }
               }}
             >
               一键锁定节气/规则项
             </button>
           )}
-          {tab !== 'stone' && (
-            <button
-              type="button"
-              className="mac-btn mac-btn--sm mac-btn--danger"
-              onClick={async () => {
-                if (!window.confirm(`确定要出售仓库中所有未锁定的${TABS[tab]}吗？(锁定的无法卖出)`)) return;
-                try {
-                  const res = await api.sellStorage(id, tab);
-                  setMsg(res.message);
-                  await load(tab);
-                } catch (e) {
-                  setMsg(`出售失败：${String(e)}`);
-                }
-              }}
-            >
-              出售当前分类
-            </button>
-          )}
         </div>
       </div>
+
+      {(tab === 'crop' || tab === 'fish') && <StorageLockRules key={id} id={id} />}
+
+      {selectionTab && (
+        <div className="mac-subbar">
+          <span className="tabular" title={`已选 ${selectedRows.length} 项`}>选中的{SELECTION_LABELS[selectionTab]}总价：{selectionTotal}</span>
+          <div className="mac-subbar-group">
+            <button type="button" className="mac-btn mac-btn--sm" disabled={loading || selectionBusy || !rows.length}
+              onClick={() => setSelected(() => new Set(rows.map(storageRowKey)))}>全选</button>
+            <button type="button" className="mac-btn mac-btn--sm" disabled={loading || selectionBusy || !rows.length}
+              onClick={() => setSelected((current) => new Set(rows.map(storageRowKey).filter((key) => !current.has(key))))}>反选</button>
+            {selectionTab !== 'made' && <button type="button" className="mac-btn mac-btn--sm" disabled={loading || selectionBusy || !selectedRows.length}
+              onClick={() => void runSelectionAction('lock')}>锁定/解锁</button>}
+            <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" disabled={loading || selectionBusy || !canSellSelection}
+              onClick={() => void runSelectionAction('sell')}>卖出</button>
+            {selectionTab === 'product' && <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" disabled={loading || selectionBusy}
+              onClick={() => void runSelectionAction('all')}>全部卖出</button>}
+          </div>
+        </div>
+      )}
 
       {msg && (
         <div className="mac-notice mac-notice--warn">
           <span>{msg}</span>
-          <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setMsg('')}>
+          <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm"
+            onClick={() => storageWindow.update(tab, (pane) => ({ ...pane, message: '' }))}>
             知道了
           </button>
         </div>
       )}
 
       <div className="mac-table-wrap">
-        <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
+        <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed', minWidth: tab === 'crop' ? 640 : 480 }}>
           <thead>
             <tr>
-              <th style={{ width: '10%', cursor: 'pointer' }} onClick={() => toggleSort('id')} title="点击按编号排序">
-                编号{sortArrow('id')}
-              </th>
-              <th style={{ width: tab === 'stone' ? '28%' : '30%' }}>名称</th>
-              <th style={{ width: '11%', cursor: 'pointer' }} onClick={() => toggleSort('level')} title="点击按等级排序">
-                等级{sortArrow('level')}
-              </th>
-              <th style={{ width: '14%', cursor: 'pointer' }} onClick={() => toggleSort('num')} title="点击按数量排序">
-                数量{sortArrow('num')}
-              </th>
-              {tab === 'stone' ? (
-                <>
-                  <th style={{ width: '17%' }}>深度 / 海域</th>
-                  <th style={{ width: '20%' }}>说明</th>
-                </>
-              ) : (
-                <>
-                  <th style={{ width: '12%', cursor: 'pointer' }} onClick={() => toggleSort('price')} title="点击按单价排序">
-                    单价{sortArrow('price')}
-                  </th>
-                  <th style={{ width: '12%' }}>状态</th>
-                  <th style={{ width: '11%', textAlign: 'right' }}>锁定</th>
-                </>
-              )}
+              {columns.map(({ key, label, title, width }) => (
+                <th key={key} style={{ width }} title={title}
+                  aria-sort={sort?.key === key ? (sort.direction === 1 ? 'ascending' : 'descending') : undefined}>
+                  <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0 }} onClick={() => toggleSort(key)}>
+                    {label}{sort?.key === key && <span aria-hidden="true"> {sort.direction === 1 ? '↑' : '↓'}</span>}
+                  </button>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
-            {pager.pageItems.map((item) => {
-              const isLocked = item.state === '已锁定';
-              return (
-                <tr key={`${tab}-${item.id}`} title={item.desc || undefined}>
-                  <td className="mono">{item.id}</td>
-                  <td style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {item.name}
-                    {tab === 'made' && item.desc && (
-                      <span style={{ marginLeft: 8, fontSize: 11.5, fontWeight: 400, color: 'var(--text-tertiary)' }}>
-                        {item.desc}
-                      </span>
-                    )}
-                  </td>
-                  <td className="tabular">Lv.{item.level ?? 0}</td>
-                  <td className="tabular">{item.num.toLocaleString()}</td>
-                  {tab === 'stone' ? (
-                    <>
-                      <td style={{ color: 'var(--text-secondary)' }}>{item.depth || '—'} · {item.area || '深海'}</td>
-                      <td style={{ color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis' }}>{item.desc || '—'}</td>
-                    </>
-                  ) : (
-                    <>
-                      <td className="tabular">{item.price > 0 ? item.price.toLocaleString() : '—'}</td>
-                      <td>
-                        <span className={`mac-pill ${isLocked ? 'mac-pill--resting' : 'mac-pill--working'}`}>
-                          {item.state}
-                        </span>
-                      </td>
-                      <td style={{ textAlign: 'right' }}>
-                        <button
-                          type="button"
-                          className="mac-btn mac-btn--sm"
-                          onClick={async () => {
-                            try {
-                              const r = await api.toggleStorageLock(id, tab, item.id, !isLocked);
-                              setMsg(r.message);
-                              await load(tab);
-                            } catch (e) {
-                              setMsg(`操作失败：${String(e)}`);
-                            }
-                          }}
-                        >
-                          <IconLock size={11} />
-                          <span>{isLocked ? '解锁' : '锁定'}</span>
-                        </button>
-                      </td>
-                    </>
-                  )}
-                </tr>
-              );
-            })}
+            {pager.pageItems.map((item) => (
+              <tr key={`${tab}-${storageRowKey(item)}`} title={item.desc || undefined}>
+                {columns.map((column) => <td key={column.key} style={column.key === 'name'
+                  ? { overflow: 'hidden', textOverflow: 'ellipsis' } : undefined}>{renderCell(item, column)}</td>)}
+              </tr>
+            ))}
             {filtered.length === 0 && (
               <tr>
-                <td colSpan={tab === 'stone' ? 6 : 7} className="mac-empty-cell">
+                <td colSpan={columns.length} className="mac-empty-cell">
                   <EmptyState
                     icon={<IconArchive size={18} />}
                     title={loading ? `正在同步${TABS[tab]}库存…` : `暂无${TABS[tab]}库存`}
-                    desc={`登录后由原版 CGI 实时拉取您的仓库「${TABS[tab]}」列表。`}
+                    desc={loading ? undefined : '点击刷新可重新读取仓库库存。'}
                   />
                 </td>
               </tr>

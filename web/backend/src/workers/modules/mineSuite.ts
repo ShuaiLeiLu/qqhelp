@@ -417,3 +417,255 @@ export async function runMineFurnaceAndTasksRound(ctx: NativeModuleContext): Pro
 
   return { actions, summary: notes.length ? notes.join(' / ') : '熔炉与任务巡检完成' };
 }
+
+/** 5. 矿山商店兑换 + 矿山竞技场（mineshop_index/ex + 合作社商店 + 矿山竞技场领奖） */
+export async function runMineShopAndArenaRound(ctx: NativeModuleContext): Promise<MineSuiteResult> {
+  let actions = 0;
+  let authExpired = false;
+  const notes: string[] = [];
+
+  // 矿山商店自动兑换（cgi_common_activity mineshop_index / mineshop_ex）
+  if (ctx.farm.mineShopEnable && ctx.farm.mineShopBuyIds.trim()) {
+    const ids = ctx.farm.mineShopBuyIds
+      .split(/[,，;；\s]+/)
+      .map((s) => parseInt(s.trim(), 10))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const shopQ = await callNc(ctx, 'cgi_common_activity', { act: 'mineshop_index' });
+    if (shopQ.authExpired) return { actions: 0, summary: '登录态失效', authExpired: true };
+    if (num((shopQ.data as any)?.ecode, -1) === 0 || num((shopQ.data as any)?.code) === 1) {
+      let bought = 0;
+      for (const id of ids) {
+        const br = await callNc(ctx, 'cgi_common_activity', { act: 'mineshop_ex', id });
+        if (num((br.data as any)?.ecode, -1) === 0 || num((br.data as any)?.code) === 1) {
+          bought++;
+          actions++;
+        }
+      }
+      if (bought) notes.push(`矿山商店兑x${bought}`);
+    }
+  }
+
+  // 合作社商店兑换
+  if (ctx.farm.mineAutoCooperation && ctx.farm.mineCoopShopItems.trim()) {
+    const ids = ctx.farm.mineCoopShopItems
+      .split(/[,，;；\s]+/)
+      .map((s) => parseInt(s.trim(), 10))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    const cs = await callNc(ctx, 'cgi_mine_cooperation', { act: 'shop', appid: '353' });
+    if (cs.authExpired) authExpired = true;
+    if (num((cs.data as any)?.ecode, -1) === 0 || num((cs.data as any)?.code) === 1) {
+      let bought = 0;
+      for (const id of ids) {
+        const br = await callNc(ctx, 'cgi_mine_cooperation', { act: 'buy', id, appid: '353' });
+        if (num((br.data as any)?.ecode, -1) === 0 || num((br.data as any)?.code) === 1) {
+          bought++;
+          actions++;
+        }
+      }
+      if (bought) notes.push(`合作社商店兑x${bought}`);
+    }
+  }
+
+  // 支援位技能升级（upsup）
+  if (ctx.farm.mineZywjnEnable) {
+    const up = await callNc(ctx, 'cgi_distant_mine', { act: 'upsup', appid: '353' });
+    if (num((up.data as any)?.code) === 1 || num((up.data as any)?.ecode, -1) === 0) {
+      actions++;
+      notes.push('支援位升级');
+    }
+  }
+
+  return { actions, summary: notes.length ? notes.join(' / ') : '商店与竞技场巡检完成', authExpired };
+}
+
+/** 6. 矿山三大细分实时快照（梦幻与赤晶 / 装备与熔炉 / 合作社与商店） */
+export async function fetchMineSubSnapshot(
+  sub: 'mine_dream' | 'mine_furnace' | 'mine_coop_shop',
+  ctx: NativeModuleContext,
+): Promise<{
+  ok: boolean;
+  message?: string;
+  metrics: Array<{ label: string; value: string; tone?: 'green' | 'orange' | 'accent' }>;
+  rows: Array<{ id: string; name: string; col1: string; col2: string; status: string; action?: { label: string; actionId: string } }>;
+}> {
+  const uIdx = ctx.uId || ctx.qq;
+
+  if (sub === 'mine_dream') {
+    const [rDist, rCj] = await Promise.all([
+      callNc(ctx, 'cgi_distant_mine', { act: 'index', appid: '353' }),
+      callNc(ctx, 'cgi_distant_mine', { act: 'cj_rank', appid: '353' }),
+    ]);
+    if (rDist.authExpired || rCj.authExpired) return { ok: false, message: '授权已过期', metrics: [], rows: [] };
+    const dd = (rDist.data ?? {}) as Record<string, any>;
+    const dc = (rCj.data ?? {}) as Record<string, any>;
+    const mines = arr<any>(dd.mineList ?? dd.mines ?? dd.list);
+    const dispatches = arr<any>(dd.dispatch ?? dd.dispatchList ?? dd.workList);
+    const cjScore = num(dc.score ?? dd.cj_score);
+    const freeSearch = num(dd.freeSearch ?? dd.free_search);
+    const rows: Array<{ id: string; name: string; col1: string; col2: string; status: string; action?: { label: string; actionId: string } }> = [
+      {
+        id: 'md-chijing',
+        name: '赤晶积分与排行奖励',
+        col1: `赤晶积分 ${cjScore}`,
+        col2: `可领榜奖：${num(dc.canAward) === 1 ? '可领取' : '暂无'} · 6 档积分自动领取`,
+        status: ctx.farm.mineChijingReward ? '自动领奖中' : '已同步',
+        action: { label: '领赤晶奖', actionId: 'dispatch' },
+      },
+      {
+        id: 'md-zywjn',
+        name: '梦幻矿山支援位技能',
+        col1: `保留宝石下限 ${ctx.farm.mineZywjnMinBaoshi}`,
+        col2: '自动升级支援位技能（upsup）',
+        status: ctx.farm.mineZywjnEnable ? '自动升级中' : '手动模式',
+        action: { label: '升级支援位', actionId: 'shop_arena' },
+      },
+    ];
+    for (const dp of dispatches.slice(0, 30)) {
+      rows.push({
+        id: `md-dp-${dp.mineId ?? dp.mineid ?? rows.length}`,
+        name: `梦幻派遣 #${dp.mineId ?? dp.mineid ?? rows.length}`,
+        col1: `目标 ${dp.destUin ?? dp.fuin ?? ctx.qq}`,
+        col2: `结束时间 ${dp.end_t ?? dp.endTime ?? 0}`,
+        status: '开采中',
+        action: { label: '巡检收矿', actionId: 'dispatch' },
+      });
+    }
+    for (const m of mines.slice(0, 30)) {
+      rows.push({
+        id: `md-m-${m.mineId ?? m.id ?? rows.length}`,
+        name: `梦幻矿洞 #${m.mineId ?? m.id ?? rows.length}`,
+        col1: `Lv.${num(m.lv ?? m.level)}`,
+        col2: `深度 ${num(m.mineDepth ?? m.depth)}`,
+        status: num(m.mineOverTime) > 0 ? '开采中' : '可派遣',
+      });
+    }
+    return {
+      ok: true,
+      metrics: [
+        { label: '梦幻矿洞数', value: `${mines.length} 座`, tone: 'orange' },
+        { label: '当前派遣', value: `${dispatches.length} 支`, tone: 'green' },
+        { label: '免费搜索次数', value: `${freeSearch} 次`, tone: 'accent' },
+        { label: '赤晶积分', value: String(cjScore) },
+      ],
+      rows,
+    };
+  }
+
+  if (sub === 'mine_furnace') {
+    const [rMineIdx, rEq, rMiner, rTask] = await Promise.all([
+      callNc(ctx, 'cgi_ios_mine', { act: 'index', uIdx, appid: '353' }),
+      callNc(ctx, 'cgi_equip_mine', { act: 'index', uIdx, appid: '353' }),
+      callNc(ctx, 'cgi_ios_mine', { act: 'miner', uIdx, appid: '353' }),
+      callNc(ctx, 'cgi_common_activity', { act: 'minedaytask_index' }),
+    ]);
+    if ([rMineIdx, rEq, rMiner, rTask].some((x) => x.authExpired)) return { ok: false, message: '授权已过期', metrics: [], rows: [] };
+    const di = (rMineIdx.data ?? {}) as Record<string, any>;
+    const de = (rEq.data ?? {}) as Record<string, any>;
+    const dm = (rMiner.data ?? {}) as Record<string, any>;
+    const dt = (rTask.data ?? {}) as Record<string, any>;
+    const rawEquips = di.equipList ?? de.equipList ?? dm.equipList ?? dm.equips;
+    const equips = Array.isArray(rawEquips)
+      ? rawEquips.filter((x): x is Record<string, any> => Boolean(x && typeof x === 'object'))
+      : rawEquips && typeof rawEquips === 'object'
+        ? Object.entries(rawEquips as Record<string, any>)
+            .filter(([, v]) => Boolean(v && typeof v === 'object'))
+            .map(([k, v]) => ({ idx: k, ...v }))
+        : [];
+    const tasks = arr<any>(dt.task ?? dt.tasks ?? dt.list);
+    const rows: Array<{ id: string; name: string; col1: string; col2: string; status: string; action?: { label: string; actionId: string } }> = [
+      {
+        id: 'mf-furnace',
+        name: '装备熔炉（青铜 / 秘银 / 金鼎）',
+        col1: ctx.farm.mineFurnaceHighTier ? '青铜+秘银+金鼎' : '仅青铜免费',
+        col2: `自动分解：绿装${ctx.farm.mineEquipDecomposeLv ? '开' : '关'} · 蓝装${ctx.farm.mineEquipDecomposeLan ? '开' : '关'}`,
+        status: ctx.farm.mineAutoFurnace ? '自动开启中' : '手动模式',
+        action: { label: '开熔炉', actionId: 'furnace' },
+      },
+      {
+        id: 'mf-tasks',
+        name: '矿山月卡 / 每日任务 / 勤劳矿工 / 免费矿工',
+        col1: `日常任务 ${tasks.length} 项`,
+        col2: '自动领取矿山月卡、日常积分档位、勤劳小矿工宝箱与免费矿工',
+        status: ctx.farm.mineAutoTasks ? '自动领奖中' : '手动模式',
+        action: { label: '领任务奖', actionId: 'furnace' },
+      },
+    ];
+    for (const eq of equips.slice(0, 60)) {
+      rows.push({
+        id: `mf-eq-${eq.idx ?? eq.id ?? rows.length}`,
+        name: `${eq.name || `矿工装备#${eq.id ?? eq.idx}`} (#${eq.idx ?? eq.id ?? 0})`,
+        col1: `Lv.${num(eq.lv ?? eq.level)} · ${num(eq.star)}★ · 阶${num(eq.stage ?? eq.step)}`,
+        col2: `品质 ${eq.quality ?? eq.qua ?? '—'} · 战力 ${num(eq.power ?? eq.pk)}`,
+        status: num(eq.minerId ?? eq.wear) > 0 ? `矿工#${num(eq.minerId ?? eq.wear)}` : '空闲',
+      });
+    }
+    return {
+      ok: true,
+      metrics: [
+        { label: '矿工装备总数', value: `${equips.length} 件`, tone: 'accent' },
+        { label: '熔炉档位', value: ctx.farm.mineFurnaceHighTier ? '全档位' : '青铜免费', tone: 'orange' },
+        { label: '矿山日常任务', value: `${tasks.length} 项`, tone: 'green' },
+        { label: '自动组套套数', value: ctx.farm.mineEquipSuitCount > 0 ? `${ctx.farm.mineEquipSuitCount} 套` : '全量最优' },
+      ],
+      rows,
+    };
+  }
+
+  // mine_coop_shop
+  const [rCoop, rTeam, rShop] = await Promise.all([
+    callNc(ctx, 'cgi_mine_cooperation', { act: 'mine_index', appid: '353' }),
+    callNc(ctx, 'cgi_mine_cooperation', { act: 'selfTeam', appid: '353' }),
+    callNc(ctx, 'cgi_common_activity', { act: 'mineshop_index' }),
+  ]);
+  if ([rCoop, rTeam, rShop].some((x) => x.authExpired)) return { ok: false, message: '授权已过期', metrics: [], rows: [] };
+  const dc = (rCoop.data ?? {}) as Record<string, any>;
+  const dt = (rTeam.data ?? {}) as Record<string, any>;
+  const ds = (rShop.data ?? {}) as Record<string, any>;
+  const teamName = String(dt.teamName ?? dt.name ?? '矿山合作社');
+  const shopList = arr<any>(ds.list ?? ds.shop ?? ds.items);
+  const rows: Array<{ id: string; name: string; col1: string; col2: string; status: string; action?: { label: string; actionId: string } }> = [
+    {
+      id: 'mc-team',
+      name: `合作社矿山 · ${teamName}`,
+      col1: `状态 ${num(dc.status)} · 发车 ${ctx.farm.mineCoopAutoWork ? '开' : '关'}`,
+      col2: `自动售社员仓库：${ctx.farm.mineCoopAutoSale ? '开启' : '关闭'}`,
+      status: ctx.farm.mineAutoCooperation ? '自动托管中' : '手动模式',
+      action: { label: '同步合作社', actionId: 'cooperation' },
+    },
+    {
+      id: 'mc-arena',
+      name: '矿山梦幻竞技场',
+      col1: `自动PK ${ctx.farm.mineDreamArenaEnable ? '开' : '关'}`,
+      col2: `自动领奖：${ctx.farm.mineDreamArenaAutoReward ? '开启' : '关闭'}`,
+      status: ctx.farm.mineDreamArenaEnable ? '自动托管中' : '手动模式',
+      action: { label: '执行巡检', actionId: 'shop_arena' },
+    },
+    {
+      id: 'mc-shop',
+      name: '矿山商店限购兑换',
+      col1: `商品 ${shopList.length} 项`,
+      col2: ctx.farm.mineShopBuyIds ? `目标编号：${ctx.farm.mineShopBuyIds}` : '请在右上角齿轮填写兑换商品编号',
+      status: ctx.farm.mineShopEnable ? '自动兑换中' : '待配置',
+      action: { label: '执行兑换', actionId: 'shop_arena' },
+    },
+  ];
+  for (const it of shopList.slice(0, 30)) {
+    rows.push({
+      id: `mc-sh-${it.id ?? rows.length}`,
+      name: `矿山商品 #${it.id ?? rows.length} · ${it.name || '限购道具'}`,
+      col1: `消耗 ${num(it.daibi ?? it.price ?? it.cost)}`,
+      col2: `限购 ${num(it.bought ?? it.buy)}/${num(it.max ?? it.limit, 1)}`,
+      status: '可兑换',
+    });
+  }
+  return {
+    ok: true,
+    metrics: [
+      { label: '矿山合作社', value: teamName, tone: 'green' },
+      { label: '矿山商店商品', value: `${shopList.length} 项`, tone: 'accent' },
+      { label: '矿山竞技场', value: ctx.farm.mineDreamArenaEnable ? '自动托管中' : '关闭', tone: 'orange' },
+      { label: '合作社商店配置', value: ctx.farm.mineCoopShopItems ? '已配置' : '未配置' },
+    ],
+    rows,
+  };
+}

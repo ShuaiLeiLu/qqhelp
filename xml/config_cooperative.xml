@@ -1,0 +1,2502 @@
+<data>
+  <cooperation_shoplist>
+    <cooperation_shop id="1" startLv="1">
+      <itemList apid="353" cost="260" itemId="276" name="白色营养液" type="37" />
+      <itemList apid="353" cost="120" itemId="274" name="红色营养液" type="37" />
+      <itemList apid="353" cost="400" itemId="275" name="黄色营养液" type="37" />
+      <itemList apid="353" cost="1320" itemId="2" name="高速化肥" type="3" />
+      <itemList apid="353" cost="2660" itemId="3" name="极速化肥" type="3" />
+      <itemList apid="353" cost="3200" itemId="32" name="极速有机化肥" type="3" />
+      <itemList apid="353" cost="800" itemId="1575" name="深海红晶石" type="37" />
+      <itemList apid="353" cost="1320" itemId="1576" name="深海蓝晶石" type="37" />
+    </cooperation_shop>
+    <cooperation_shop id="2" startLv="2">
+      <itemList apid="353" cost="400" itemId="2173" name="三色精华" type="37" />
+      <itemList apid="353" cost="660" itemId="2174" name="七彩精华" type="37" />
+      <itemList apid="353" cost="1860" itemId="1577" name="深海绿晶石" type="37" />
+      <itemList apid="353" cost="2660" itemId="1578" name="深海黄晶石" type="37" />
+      <itemList apid="353" cost="4660" itemId="106" name="小勇气瓶" type="111" />
+    </cooperation_shop>
+    <cooperation_shop id="3" startLv="4">
+      <itemList apid="353" cost="2000" itemId="101" name="钉锤" type="111" />
+      <itemList apid="353" cost="2000" itemId="102" name="钉子" type="111" />
+      <itemList apid="353" cost="1320" itemId="211" name="一星职级书" type="111" />
+      <itemList apid="353" cost="1320" itemId="206" name="一星寻宝书" type="111" />
+      <itemList apid="353" cost="1320" itemId="216" name="一星体力书" type="111" />
+      <itemList apid="353" cost="1320" itemId="221" name="一星效率书" type="111" />
+      <itemList apid="353" cost="1320" itemId="201" name="一星负重书" type="111" />
+    </cooperation_shop>
+    <cooperation_shop id="4" startLv="7">
+      <itemList apid="353" cost="10660" itemId="107" name="大勇气瓶" type="111" />
+      <itemList apid="353" cost="660" itemId="3" name="红色招聘券" type="110" />
+      <itemList apid="353" cost="4000" itemId="103" name="木板" type="111" />
+      <itemList apid="353" cost="4000" itemId="104" name="铁铲" type="111" />
+      <itemList apid="353" cost="4000" itemId="105" name="油漆" type="111" />
+      <itemList apid="353" cost="4000" itemId="109" name="化石蛋" type="111" />
+    </cooperation_shop>
+    <cooperation_shop id="5" startLv="10">
+      <itemList apid="353" cost="4000" itemId="212" name="二星职级书" type="111" />
+      <itemList apid="353" cost="4000" itemId="207" name="二星寻宝书" type="111" />
+      <itemList apid="353" cost="4000" itemId="217" name="二星体力书" type="111" />
+      <itemList apid="353" cost="4000" itemId="222" name="二星效率书" type="111" />
+      <itemList apid="353" cost="4000" itemId="202" name="二星负重书" type="111" />
+    </cooperation_shop>
+    <cooperation_shop id="6" startLv="13">
+      <itemList apid="353" cost="12000" itemId="213" name="三星职级书" type="111" />
+      <itemList apid="353" cost="12000" itemId="208" name="三星寻宝书" type="111" />
+      <itemList apid="353" cost="12000" itemId="218" name="三星体力书" type="111" />
+      <itemList apid="353" cost="12000" itemId="223" name="三星效率书" type="111" />
+      <itemList apid="353" cost="12000" itemId="203" name="三星负重书" type="111" />
+    </cooperation_shop>
+    <cooperation_shop id="7" startLv="16">
+      <itemList apid="353" cost="36000" itemId="224" name="四星效率书" type="111" />
+      <itemList apid="353" cost="36000" itemId="214" name="四星职级书" type="111" />
+      <itemList apid="353" cost="36000" itemId="209" name="四星寻宝书" type="111" />
+      <itemList apid="353" cost="36000" itemId="219" name="四星体力书" type="111" />
+    </cooperation_shop>
+    <cooperation_shop id="8" startLv="18">
+      <itemList apid="353" cost="36000" itemId="204" name="四星负重书" type="111" />
+      <itemList apid="353" cost="36000" itemId="214" name="四星职级书" type="111" />
+      <itemList apid="353" cost="36000" itemId="209" name="四星寻宝书" type="111" />
+      <itemList apid="353" cost="36000" itemId="219" name="四星体力书" type="111" />
+      <itemList apid="353" cost="36000" itemId="224" name="四星效率书" type="111" />
+    </cooperation_shop>
+  </cooperation_shoplist>
+  <cooperation_equipment_upLv_costlist>
+    <cooperation_equipment_upLv_cost eqAttr="1000" id="1" intenAttr="0" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="10000" type="111" />
+      <intensifyLvList apid="353" itemId="50" name="红色化石" num="20" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="1500" id="2" intenAttr="2" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="20000" type="111" />
+      <intensifyLvList apid="353" itemId="50" name="红色化石" num="40" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="2500" id="3" intenAttr="4" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="30000" type="111" />
+      <intensifyLvList apid="353" itemId="51" name="橙色化石" num="60" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="4000" id="4" intenAttr="6" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="40000" type="111" />
+      <intensifyLvList apid="353" itemId="51" name="橙色化石" num="80" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="6000" id="5" intenAttr="8" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="50000" type="111" />
+      <intensifyLvList apid="353" itemId="52" name="黄色化石" num="100" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="8500" id="6" intenAttr="10" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="60000" type="111" />
+      <intensifyLvList apid="353" itemId="52" name="橙色化石" num="120" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="11500" id="7" intenAttr="12" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="70000" type="111" />
+      <intensifyLvList apid="353" itemId="53" name="绿色化石" num="140" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="15000" id="8" intenAttr="14" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="80000" type="111" />
+      <intensifyLvList apid="353" itemId="53" name="绿色化石" num="160" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="19000" id="9" intenAttr="17" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="90000" type="111" />
+      <intensifyLvList apid="353" itemId="54" name="青色化石" num="180" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="23500" id="10" intenAttr="20" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="100000" type="111" />
+      <intensifyLvList apid="353" itemId="54" name="青色化石" num="200" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="28500" id="11" intenAttr="23" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="110000" type="111" />
+      <intensifyLvList apid="353" itemId="55" name="蓝色化石" num="220" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="34000" id="12" intenAttr="26" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="120000" type="111" />
+      <intensifyLvList apid="353" itemId="55" name="蓝色化石" num="240" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="40000" id="13" intenAttr="29" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="130000" type="111" />
+      <intensifyLvList apid="353" itemId="56" name="紫色化石" num="260" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="46500" id="14" intenAttr="32" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="140000" type="111" />
+      <intensifyLvList apid="353" itemId="56" name="紫色化石" num="280" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="53500" id="15" intenAttr="35" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="150000" type="111" />
+      <intensifyLvList apid="353" itemId="57" name="白色化石" num="300" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="61000" id="16" intenAttr="38" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="160000" type="111" />
+      <intensifyLvList apid="353" itemId="57" name="白色化石" num="320" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="69000" id="17" intenAttr="41" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="170000" type="111" />
+      <intensifyLvList apid="353" itemId="58" name="黑色化石" num="340" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="77500" id="18" intenAttr="44" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="180000" type="111" />
+      <intensifyLvList apid="353" itemId="58" name="黑色化石" num="360" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="86500" id="19" intenAttr="47" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="190000" type="111" />
+      <intensifyLvList apid="353" itemId="59" name="多彩化石" num="380" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="96000" id="20" intenAttr="50" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="200000" type="111" />
+      <intensifyLvList apid="353" itemId="59" name="多彩化石" num="400" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="10" id="21" intenAttr="0" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="100000" type="111" />
+      <intensifyLvList apid="353" itemId="50" name="红色化石" num="20" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="20" id="22" intenAttr="2" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="20000" type="111" />
+      <intensifyLvList apid="353" itemId="50" name="红色化石" num="40" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="30" id="23" intenAttr="4" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="30000" type="111" />
+      <intensifyLvList apid="353" itemId="51" name="橙色化石" num="60" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="40" id="24" intenAttr="6" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="40000" type="111" />
+      <intensifyLvList apid="353" itemId="51" name="橙色化石" num="80" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="50" id="25" intenAttr="8" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="50000" type="111" />
+      <intensifyLvList apid="353" itemId="52" name="黄色化石" num="100" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="60" id="26" intenAttr="10" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="60000" type="111" />
+      <intensifyLvList apid="353" itemId="52" name="黄色化石" num="120" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="70" id="27" intenAttr="12" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="70000" type="111" />
+      <intensifyLvList apid="353" itemId="53" name="绿色化石" num="140" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="80" id="28" intenAttr="14" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="80000" type="111" />
+      <intensifyLvList apid="353" itemId="53" name="绿色化石" num="160" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="90" id="29" intenAttr="17" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="90000" type="111" />
+      <intensifyLvList apid="353" itemId="54" name="青色化石" num="180" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="100" id="30" intenAttr="20" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="100000" type="111" />
+      <intensifyLvList apid="353" itemId="54" name="青色化石" num="200" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="110" id="31" intenAttr="23" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="110000" type="111" />
+      <intensifyLvList apid="353" itemId="55" name="蓝色化石" num="220" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="120" id="32" intenAttr="26" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="120000" type="111" />
+      <intensifyLvList apid="353" itemId="55" name="蓝色化石" num="240" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="130" id="33" intenAttr="29" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="130000" type="111" />
+      <intensifyLvList apid="353" itemId="56" name="紫色化石" num="260" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="140" id="34" intenAttr="32" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="140000" type="111" />
+      <intensifyLvList apid="353" itemId="56" name="紫色化石" num="280" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="150" id="35" intenAttr="35" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="150000" type="111" />
+      <intensifyLvList apid="353" itemId="57" name="白色化石" num="300" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="160" id="36" intenAttr="38" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="160000" type="111" />
+      <intensifyLvList apid="353" itemId="57" name="白色化石" num="320" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="170" id="37" intenAttr="41" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="170000" type="111" />
+      <intensifyLvList apid="353" itemId="58" name="黑色化石" num="340" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="180" id="38" intenAttr="44" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="180000" type="111" />
+      <intensifyLvList apid="353" itemId="58" name="黑色化石" num="360" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="190" id="39" intenAttr="47" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="190000" type="111" />
+      <intensifyLvList apid="353" itemId="59" name="多彩化石" num="380" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="200" id="40" intenAttr="50" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="200000" type="111" />
+      <intensifyLvList apid="353" itemId="59" name="多彩化石" num="400" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="10" id="41" intenAttr="0" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="10000" type="111" />
+      <intensifyLvList apid="353" itemId="50" name="红色化石" num="20" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="20" id="42" intenAttr="2" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="20000" type="111" />
+      <intensifyLvList apid="353" itemId="50" name="红色化石" num="40" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="30" id="43" intenAttr="4" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="30000" type="111" />
+      <intensifyLvList apid="353" itemId="51" name="橙色化石" num="60" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="40" id="44" intenAttr="6" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="40000" type="111" />
+      <intensifyLvList apid="353" itemId="51" name="橙色化石" num="80" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="50" id="45" intenAttr="8" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="50000" type="111" />
+      <intensifyLvList apid="353" itemId="52" name="黄色化石" num="100" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="60" id="46" intenAttr="10" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="60000" type="111" />
+      <intensifyLvList apid="353" itemId="52" name="黄色化石" num="120" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="70" id="47" intenAttr="12" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="70000" type="111" />
+      <intensifyLvList apid="353" itemId="53" name="绿色化石" num="140" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="80" id="48" intenAttr="14" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="80000" type="111" />
+      <intensifyLvList apid="353" itemId="53" name="绿色化石" num="160" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="90" id="49" intenAttr="17" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="90000" type="111" />
+      <intensifyLvList apid="353" itemId="54" name="青色化石" num="180" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="100" id="50" intenAttr="20" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="100000" type="111" />
+      <intensifyLvList apid="353" itemId="54" name="青色化石" num="200" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="110" id="51" intenAttr="23" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="110000" type="111" />
+      <intensifyLvList apid="353" itemId="55" name="蓝色化石" num="220" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="120" id="52" intenAttr="26" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="120000" type="111" />
+      <intensifyLvList apid="353" itemId="55" name="蓝色化石" num="240" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="130" id="53" intenAttr="29" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="130000" type="111" />
+      <intensifyLvList apid="353" itemId="56" name="紫色化石" num="260" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="140" id="54" intenAttr="32" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="140000" type="111" />
+      <intensifyLvList apid="353" itemId="56" name="紫色化石" num="280" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="150" id="55" intenAttr="35" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="150000" type="111" />
+      <intensifyLvList apid="353" itemId="57" name="白色化石" num="300" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="160" id="56" intenAttr="38" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="160000" type="111" />
+      <intensifyLvList apid="353" itemId="57" name="白色化石" num="320" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="170" id="57" intenAttr="41" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="170000" type="111" />
+      <intensifyLvList apid="353" itemId="58" name="黑色化石" num="340" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="180" id="58" intenAttr="44" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="180000" type="111" />
+      <intensifyLvList apid="353" itemId="58" name="黑色化石" num="360" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="190" id="59" intenAttr="47" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="190000" type="111" />
+      <intensifyLvList apid="353" itemId="59" name="多彩化石" num="380" type="111" />
+    </cooperation_equipment_upLv_cost>
+    <cooperation_equipment_upLv_cost eqAttr="200" id="60" intenAttr="50" intenRate="100">
+      <equipmentLvList apid="353" itemId="2000" name="社团金币" num="200000" type="111" />
+      <intensifyLvList apid="353" itemId="59" name="多彩化石" num="400" type="111" />
+    </cooperation_equipment_upLv_cost>
+  </cooperation_equipment_upLv_costlist>
+  <self_warehouse_salelist>
+    <self_warehouse_sale id="1">
+      <itemlist apid="353" itemId="1" name="石矿" num="1" type="111" />
+      <itemlist apid="353" itemId="2" name="铁矿" num="2" type="111" />
+      <itemlist apid="353" itemId="3" name="铜矿" num="3" type="111" />
+      <itemlist apid="353" itemId="4" name="银矿" num="4" type="111" />
+      <itemlist apid="353" itemId="5" name="金矿" num="5" type="111" />
+      <itemlist apid="353" itemId="50" name="红色化石" num="10" type="112" />
+      <itemlist apid="353" itemId="51" name="橙色化石" num="20" type="112" />
+      <itemlist apid="353" itemId="52" name="黄色化石" num="30" type="112" />
+      <itemlist apid="353" itemId="53" name="绿色化石" num="40" type="112" />
+      <itemlist apid="353" itemId="54" name="青色化石" num="50" type="112" />
+      <itemlist apid="353" itemId="55" name="蓝色化石" num="60" type="112" />
+      <itemlist apid="353" itemId="56" name="紫色化石" num="70" type="112" />
+      <itemlist apid="353" itemId="57" name="白色化石" num="80" type="112" />
+      <itemlist apid="353" itemId="58" name="黑色化石" num="90" type="112" />
+      <itemlist apid="353" itemId="59" name="多彩化石" num="100" type="112" />
+    </self_warehouse_sale>
+  </self_warehouse_salelist>
+  <cooperation_tool_salelist>
+    <cooperation_tool_sale id="1">
+      <itemlist apid="353" itemId="1" name="石矿" num="1" type="111" />
+      <itemlist apid="353" itemId="2" name="铁矿" num="2" type="111" />
+      <itemlist apid="353" itemId="3" name="铜矿" num="3" type="111" />
+      <itemlist apid="353" itemId="4" name="银矿" num="4" type="111" />
+      <itemlist apid="353" itemId="5" name="金矿" num="5" type="111" />
+      <itemlist apid="353" itemId="50" name="红色化石" num="10" type="112" />
+      <itemlist apid="353" itemId="51" name="橙色化石" num="20" type="112" />
+      <itemlist apid="353" itemId="52" name="黄色化石" num="30" type="112" />
+      <itemlist apid="353" itemId="53" name="绿色化石" num="40" type="112" />
+      <itemlist apid="353" itemId="54" name="青色化石" num="50" type="112" />
+      <itemlist apid="353" itemId="55" name="蓝色化石" num="60" type="112" />
+      <itemlist apid="353" itemId="56" name="紫色化石" num="70" type="112" />
+      <itemlist apid="353" itemId="57" name="白色化石" num="80" type="112" />
+      <itemlist apid="353" itemId="58" name="黑色化石" num="90" type="112" />
+      <itemlist apid="353" itemId="59" name="多彩化石" num="100" type="112" />
+    </cooperation_tool_sale>
+  </cooperation_tool_salelist>
+  <contribution_limitlist>
+    <contribution_limit id="1" num="500" />
+    <contribution_limit id="2" num="1000" />
+    <contribution_limit id="3" num="1500" />
+    <contribution_limit id="4" num="2000" />
+    <contribution_limit id="5" num="2500" />
+    <contribution_limit id="6" num="3000" />
+    <contribution_limit id="7" num="3500" />
+    <contribution_limit id="8" num="4000" />
+    <contribution_limit id="9" num="4500" />
+    <contribution_limit id="10" num="5000" />
+    <contribution_limit id="11" num="5500" />
+    <contribution_limit id="12" num="6000" />
+    <contribution_limit id="13" num="6500" />
+    <contribution_limit id="14" num="7000" />
+    <contribution_limit id="15" num="7500" />
+    <contribution_limit id="16" num="8000" />
+    <contribution_limit id="17" num="8500" />
+    <contribution_limit id="18" num="9000" />
+    <contribution_limit id="19" num="9500" />
+    <contribution_limit id="20" num="10000" />
+  </contribution_limitlist>
+  <cooperation_upLvlist>
+    <cooperation_upLv costNum="20000" id="1" />
+    <cooperation_upLv costNum="40000" id="2" />
+    <cooperation_upLv costNum="60000" id="3" />
+    <cooperation_upLv costNum="80000" id="4" />
+    <cooperation_upLv costNum="100000" id="5" />
+    <cooperation_upLv costNum="130000" id="6" />
+    <cooperation_upLv costNum="160000" id="7" />
+    <cooperation_upLv costNum="190000" id="8" />
+    <cooperation_upLv costNum="220000" id="9" />
+    <cooperation_upLv costNum="250000" id="10" />
+    <cooperation_upLv costNum="290000" id="11" />
+    <cooperation_upLv costNum="330000" id="12" />
+    <cooperation_upLv costNum="370000" id="13" />
+    <cooperation_upLv costNum="410000" id="14" />
+    <cooperation_upLv costNum="450000" id="15" />
+    <cooperation_upLv costNum="500000" id="16" />
+    <cooperation_upLv costNum="550000" id="17" />
+    <cooperation_upLv costNum="600000" id="18" />
+    <cooperation_upLv costNum="650000" id="19" />
+    <cooperation_upLv costNum="700000" id="20" />
+  </cooperation_upLvlist>
+  <distant_mine_configlist>
+    <distant_mine_config coast="100" hideTime="1" id="1" mineIngot="1" name="铜矿山1级 " toolId="1300" totalTime="86400" uplvId="1301">
+      <holeEff holeId="1" rate="100" />
+      <holeEff holeId="2" rate="100" />
+      <holeEff holeId="3" rate="100" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="2" mineIngot="2" name="铜矿山2级" toolId="1301" totalTime="86400" uplvId="1302">
+      <holeEff holeId="1" rate="105" />
+      <holeEff holeId="2" rate="105" />
+      <holeEff holeId="3" rate="105" />
+      <holeEff holeId="4" rate="105" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="3" mineIngot="3" name="铜矿山3级" toolId="1302" totalTime="86400" uplvId="1303">
+      <holeEff holeId="1" rate="110" />
+      <holeEff holeId="2" rate="110" />
+      <holeEff holeId="3" rate="110" />
+      <holeEff holeId="4" rate="110" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="4" mineIngot="0" name="铜矿山4级" toolId="1303" totalTime="86400" uplvId="0">
+      <holeEff holeId="1" rate="115" />
+      <holeEff holeId="2" rate="115" />
+      <holeEff holeId="3" rate="115" />
+      <holeEff holeId="4" rate="115" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="5" mineIngot="1" name="银矿山1级" toolId="1304" totalTime="86400" uplvId="1305">
+      <holeEff holeId="1" rate="100" />
+      <holeEff holeId="2" rate="100" />
+      <holeEff holeId="3" rate="100" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="6" mineIngot="2" name="银矿山2级" toolId="1305" totalTime="86400" uplvId="1306">
+      <holeEff holeId="1" rate="105" />
+      <holeEff holeId="2" rate="105" />
+      <holeEff holeId="3" rate="105" />
+      <holeEff holeId="4" rate="105" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="7" mineIngot="3" name="银矿山3级" toolId="1306" totalTime="86400" uplvId="1307">
+      <holeEff holeId="1" rate="115" />
+      <holeEff holeId="2" rate="115" />
+      <holeEff holeId="3" rate="115" />
+      <holeEff holeId="4" rate="115" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="8" mineIngot="0" name="银矿山4级" toolId="1307" totalTime="86400" uplvId="0">
+      <holeEff holeId="1" rate="115" />
+      <holeEff holeId="2" rate="115" />
+      <holeEff holeId="3" rate="115" />
+      <holeEff holeId="4" rate="115" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="9" mineIngot="1" name="金矿山1级" toolId="1308" totalTime="86400" uplvId="1309">
+      <holeEff holeId="1" rate="100" />
+      <holeEff holeId="2" rate="100" />
+      <holeEff holeId="3" rate="100" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="10" mineIngot="2" name="金矿山2级" toolId="1309" totalTime="86400" uplvId="1310">
+      <holeEff holeId="1" rate="105" />
+      <holeEff holeId="2" rate="105" />
+      <holeEff holeId="3" rate="105" />
+      <holeEff holeId="4" rate="105" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="11" mineIngot="3" name="金矿山3级" toolId="1310" totalTime="86400" uplvId="1311">
+      <holeEff holeId="1" rate="110" />
+      <holeEff holeId="2" rate="110" />
+      <holeEff holeId="3" rate="110" />
+      <holeEff holeId="4" rate="110" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="12" mineIngot="0" name="金矿山4级" toolId="1311" totalTime="86400" uplvId="0">
+      <holeEff holeId="1" rate="115" />
+      <holeEff holeId="2" rate="115" />
+      <holeEff holeId="3" rate="115" />
+      <holeEff holeId="4" rate="115" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="13" mineIngot="2" name="钛矿山1级" toolId="1312" totalTime="86400" uplvId="1313">
+      <holeEff holeId="1" rate="100" />
+      <holeEff holeId="2" rate="100" />
+      <holeEff holeId="3" rate="100" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="14" mineIngot="4" name="钛矿山2级" toolId="1313" totalTime="86400" uplvId="1314">
+      <holeEff holeId="1" rate="105" />
+      <holeEff holeId="2" rate="105" />
+      <holeEff holeId="3" rate="105" />
+      <holeEff holeId="4" rate="105" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="15" mineIngot="6" name="钛矿山3级" toolId="1314" totalTime="86400" uplvId="1315">
+      <holeEff holeId="1" rate="110" />
+      <holeEff holeId="2" rate="110" />
+      <holeEff holeId="3" rate="110" />
+      <holeEff holeId="4" rate="110" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="16" mineIngot="0" name="钛矿山4级" toolId="1315" totalTime="86400" uplvId="0">
+      <holeEff holeId="1" rate="115" />
+      <holeEff holeId="2" rate="115" />
+      <holeEff holeId="3" rate="115" />
+      <holeEff holeId="4" rate="115" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="17" mineIngot="2" name="财宝山1级" toolId="1316" totalTime="86400" uplvId="1317">
+      <holeEff holeId="1" rate="100" />
+      <holeEff holeId="2" rate="100" />
+      <holeEff holeId="3" rate="100" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="18" mineIngot="4" name="财宝山2级" toolId="1317" totalTime="86400" uplvId="1318">
+      <holeEff holeId="1" rate="105" />
+      <holeEff holeId="2" rate="105" />
+      <holeEff holeId="3" rate="105" />
+      <holeEff holeId="4" rate="105" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="19" mineIngot="6" name="财宝山3级" toolId="1318" totalTime="86400" uplvId="1319">
+      <holeEff holeId="1" rate="110" />
+      <holeEff holeId="2" rate="110" />
+      <holeEff holeId="3" rate="110" />
+      <holeEff holeId="4" rate="110" />
+    </distant_mine_config>
+    <distant_mine_config coast="100" hideTime="1" id="20" mineIngot="0" name="财宝山4级" toolId="1319" totalTime="86400" uplvId="0">
+      <holeEff holeId="1" rate="115" />
+      <holeEff holeId="2" rate="115" />
+      <holeEff holeId="3" rate="115" />
+      <holeEff holeId="4" rate="115" />
+    </distant_mine_config>
+  </distant_mine_configlist>
+  <distant_skilllist>
+    <distant_skill attrType="1" id="1" skillInfo="增加矿工$$%职级" skillName="职级 " specSkillId="1" toolId="1401" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="2" id="2" skillInfo="增加矿工$$%寻宝" skillName="寻宝" specSkillId="2" toolId="1402" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="3" id="3" skillInfo="增加矿工$$%体力" skillName="体力" specSkillId="3" toolId="1403" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="4" id="4" skillInfo="增加矿工$$%效率" skillName="效率" specSkillId="4" toolId="1404" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="5" id="5" skillInfo="增加矿工$$%负重" skillName="负重" specSkillId="5" toolId="1405" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="6" id="6" skillInfo="增加全队$$%暴击率（相同技能仅生效加成最高者）" skillName="队伍暴击" specSkillId="6" toolId="1406" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="8" id="7" skillInfo="增加全队$$%闪避率（相同技能仅生效加成最高者）" skillName="队伍闪避" specSkillId="7" toolId="1407" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="7" id="8" skillInfo="增加全队$$%命中率（相同技能仅生效加成最高者）" skillName="队伍命中" specSkillId="8" toolId="1408" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="9" id="9" skillInfo="增加全队$$%韧性率（相同技能仅生效加成最高者）" skillName="队伍韧性" specSkillId="9" toolId="1409" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="6" id="10" skillInfo="攻击时有$$%几率对敌方造成200%的伤害" skillName="暴击" specSkillId="10" toolId="1411" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="150" />
+      <skillNumList skillLv="4" skillValue="200" />
+      <skillNumList skillLv="5" skillValue="250" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="8" id="11" skillInfo="被攻击时，有$$%几率闪避敌方攻击" skillName="闪避" specSkillId="11" toolId="1412" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="150" />
+      <skillNumList skillLv="4" skillValue="200" />
+      <skillNumList skillLv="5" skillValue="250" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="7" id="12" skillInfo="忽略敌方$$%闪避几率，对敌方闪避做减法。" skillName="命中" specSkillId="12" toolId="1419" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="150" />
+      <skillNumList skillLv="4" skillValue="200" />
+      <skillNumList skillLv="5" skillValue="250" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="9" id="13" skillInfo="忽略敌方$$%暴击几率，对敌方暴击做减法。" skillName="韧性" specSkillId="13" toolId="1420" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="150" />
+      <skillNumList skillLv="4" skillValue="200" />
+      <skillNumList skillLv="5" skillValue="250" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="14" skillInfo="每场小战斗，都会获得一个基于生命值$$%护盾值。相当于额外血量。护盾为0后开始扣血。" skillName="护盾 " specSkillId="14" toolId="1418" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="300" />
+      <skillNumList skillLv="3" skillValue="500" />
+      <skillNumList skillLv="4" skillValue="700" />
+      <skillNumList skillLv="5" skillValue="901" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="15" skillInfo="该矿工死亡时，$$%几率避免死亡并改为生命值为1.（一场大战斗触发一次）" skillName="坚强不屈" specSkillId="100" toolId="1410" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="400" />
+      <skillNumList skillLv="2" skillValue="500" />
+      <skillNumList skillLv="3" skillValue="600" />
+      <skillNumList skillLv="4" skillValue="800" />
+      <skillNumList skillLv="5" skillValue="1000" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="16" skillInfo="死亡时，对当前敌人造成1次职级$$%的伤害。（一场大战斗触发一次）" skillName="地精炸弹" specSkillId="101" toolId="1413" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="250" />
+      <skillNumList skillLv="2" skillValue="500" />
+      <skillNumList skillLv="3" skillValue="750" />
+      <skillNumList skillLv="4" skillValue="1000" />
+      <skillNumList skillLv="5" skillValue="1250" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="10" id="17" skillInfo="战斗胜利时，对自己治疗$$%生命值" skillName="治疗" specSkillId="102" toolId="1414" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="150" />
+      <skillNumList skillLv="4" skillValue="200" />
+      <skillNumList skillLv="5" skillValue="250" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="18" skillInfo="第一次出战的战斗中，职级提高$$%" skillName="刺杀" specSkillId="103" toolId="1415" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="200" />
+      <skillNumList skillLv="3" skillValue="300" />
+      <skillNumList skillLv="4" skillValue="400" />
+      <skillNumList skillLv="5" skillValue="500" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="19" skillInfo="攻击时，有$$%几率提高职级50%攻击一次。该效果在暴击前，可以与暴击叠加。" skillName="战斗技艺" specSkillId="104" toolId="1416" type="1">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="150" />
+      <skillNumList skillLv="3" skillValue="200" />
+      <skillNumList skillLv="4" skillValue="300" />
+      <skillNumList skillLv="5" skillValue="400" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="20" skillInfo="每次胜利，本次大战斗，增加职级$点。（大战斗结束后清0）" skillName="越战越勇" specSkillId="105" toolId="1417" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="15" />
+      <skillNumList skillLv="2" skillValue="30" />
+      <skillNumList skillLv="3" skillValue="45" />
+      <skillNumList skillLv="4" skillValue="60" />
+      <skillNumList skillLv="5" skillValue="75" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="21" skillInfo="掠夺时增加$$%，队伍求和" skillName="增加掠夺" specSkillId="107" toolId="1421" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="1" />
+      <skillNumList skillLv="2" skillValue="2" />
+      <skillNumList skillLv="3" skillValue="3" />
+      <skillNumList skillLv="4" skillValue="4" />
+      <skillNumList skillLv="5" skillValue="5" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="22" skillInfo="被掠夺时，减少$$%被掠夺量，队伍求和，与增加掠夺做减法(至少掠夺10%）" skillName="保护资源" specSkillId="108" toolId="1422" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="1" />
+      <skillNumList skillLv="2" skillValue="2" />
+      <skillNumList skillLv="3" skillValue="3" />
+      <skillNumList skillLv="4" skillValue="4" />
+      <skillNumList skillLv="5" skillValue="5" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="23" skillInfo="触发寻宝所需要的矿石采集量减少$$个（仅生效1次最高等级）" skillName="寻宝者" specSkillId="109" toolId="1423" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="10" />
+      <skillNumList skillLv="2" skillValue="20" />
+      <skillNumList skillLv="3" skillValue="30" />
+      <skillNumList skillLv="4" skillValue="40" />
+      <skillNumList skillLv="5" skillValue="50" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="24" skillInfo="触发地精炸弹时，再增加$$%职级效果(原效果累计)如果该矿工没有地精炸弹技能，则技能无效。" skillName="炸弹精通" specSkillId="1000" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="200" />
+      <skillNumList skillLv="2" skillValue="500" />
+      <skillNumList skillLv="3" skillValue="800" />
+      <skillNumList skillLv="4" skillValue="1100" />
+      <skillNumList skillLv="5" skillValue="1400" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="1" id="25" skillInfo="吃下力量之果，增加$$点职级。" skillName="职级精通" specSkillId="1001" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="5" />
+      <skillNumList skillLv="2" skillValue="10" />
+      <skillNumList skillLv="3" skillValue="15" />
+      <skillNumList skillLv="4" skillValue="20" />
+      <skillNumList skillLv="5" skillValue="25" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="26" skillInfo="触发护盾时，再增加$$%职级效果(原效果累计)的护盾，如果该矿工没有护盾技能，则技能无效。" skillName="护盾精通" specSkillId="1002" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="30" />
+      <skillNumList skillLv="2" skillValue="60" />
+      <skillNumList skillLv="3" skillValue="90" />
+      <skillNumList skillLv="4" skillValue="120" />
+      <skillNumList skillLv="5" skillValue="150" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="6" id="27" skillInfo="矿工在梦幻玩法中增加$$%基础暴击率" skillName="暴击精通" specSkillId="1003" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="130" />
+      <skillNumList skillLv="3" skillValue="160" />
+      <skillNumList skillLv="4" skillValue="190" />
+      <skillNumList skillLv="5" skillValue="220" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="8" id="28" skillInfo="矿工在梦幻玩法中增加$$%基础闪避率" skillName="闪避精通" specSkillId="1004" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="130" />
+      <skillNumList skillLv="3" skillValue="160" />
+      <skillNumList skillLv="4" skillValue="190" />
+      <skillNumList skillLv="5" skillValue="220" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="7" id="29" skillInfo="矿工在梦幻玩法中增加$$%基础命中率" skillName="命中精通" specSkillId="1005" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="130" />
+      <skillNumList skillLv="3" skillValue="160" />
+      <skillNumList skillLv="4" skillValue="190" />
+      <skillNumList skillLv="5" skillValue="220" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="6" id="30" skillInfo="矿工在梦幻玩法中增加$$%基础队伍暴击概率" skillName="队伍暴击精通" specSkillId="1006" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="1" id="31" skillInfo="矿工在梦幻玩法中为所有同队矿工提供$$%职级加成" skillName="队伍职级精通" specSkillId="1007" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="30" />
+      <skillNumList skillLv="2" skillValue="60" />
+      <skillNumList skillLv="3" skillValue="90" />
+      <skillNumList skillLv="4" skillValue="120" />
+      <skillNumList skillLv="5" skillValue="150" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="32" skillInfo="矿工在梦幻玩法中增加$$%基础队伍护盾" skillName="队伍护盾精通" specSkillId="1008" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="33" skillInfo="矿工在梦幻玩法中增加$$%队伍命中，并增加自己的职级（每技能等级提高2%）" skillName="队伍命中精通改" specSkillId="1009" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="30" />
+      <skillNumList skillLv="2" skillValue="60" />
+      <skillNumList skillLv="3" skillValue="90" />
+      <skillNumList skillLv="4" skillValue="120" />
+      <skillNumList skillLv="5" skillValue="150" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="34" skillInfo="所有生效的护盾抵消值提高20%，并反射抵消的$$%伤害" skillName="护盾反射" specSkillId="1010" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="150" />
+      <skillNumList skillLv="3" skillValue="200" />
+      <skillNumList skillLv="4" skillValue="250" />
+      <skillNumList skillLv="5" skillValue="300" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="35" skillInfo="队伍中自己以外的矿工提高$$点的基础职级和体力" skillName="队伍领袖" specSkillId="1011" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="10" />
+      <skillNumList skillLv="2" skillValue="15" />
+      <skillNumList skillLv="3" skillValue="20" />
+      <skillNumList skillLv="4" skillValue="25" />
+      <skillNumList skillLv="5" skillValue="35" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="36" skillInfo="战斗中额外造成额外$$%的效率的伤害" skillName="极速攻击" specSkillId="1012" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="200" />
+      <skillNumList skillLv="2" skillValue="400" />
+      <skillNumList skillLv="3" skillValue="600" />
+      <skillNumList skillLv="4" skillValue="800" />
+      <skillNumList skillLv="5" skillValue="1000" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="37" skillInfo="经典矿山采矿必得随机1-$$个金矿山或更高级的碎片" skillName="勘探" specSkillId="1013" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="2" />
+      <skillNumList skillLv="2" skillValue="3" />
+      <skillNumList skillLv="3" skillValue="4" />
+      <skillNumList skillLv="4" skillValue="5" />
+      <skillNumList skillLv="5" skillValue="6" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="38" skillInfo="提高所有属性的培养上限$$点" skillName="潜力" specSkillId="1014" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="39" skillInfo="登场后第一次伤害暴击率提高$$%，整局游戏只生效一次" skillName="螺旋突破" specSkillId="1018" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="250" />
+      <skillNumList skillLv="2" skillValue="500" />
+      <skillNumList skillLv="3" skillValue="750" />
+      <skillNumList skillLv="4" skillValue="1000" />
+      <skillNumList skillLv="5" skillValue="1250" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="40" skillInfo="计算职级和寻宝属性时提高$$%" skillName="战力强化" specSkillId="1015" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="41" skillInfo="计算体力和负重属性时提高$$%" skillName="体能强化" specSkillId="1016" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="42" skillInfo="队伍里所有矿工暴击时额外提高$$%的基础伤害" skillName="突击指挥" specSkillId="1017" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="150" />
+      <skillNumList skillLv="3" skillValue="200" />
+      <skillNumList skillLv="4" skillValue="300" />
+      <skillNumList skillLv="5" skillValue="400" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="43" skillInfo="自身提高8%暴击率，并且暴击时额外增加$$%的基础伤害" skillName="粉碎暴击" specSkillId="1019" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="150" />
+      <skillNumList skillLv="4" skillValue="200" />
+      <skillNumList skillLv="5" skillValue="250" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="44" skillInfo="梦幻矿山队伍中每有一个矿工，总负重增加$$" skillName="女王激励" specSkillId="1020" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="10" />
+      <skillNumList skillLv="2" skillValue="20" />
+      <skillNumList skillLv="3" skillValue="30" />
+      <skillNumList skillLv="4" skillValue="40" />
+      <skillNumList skillLv="5" skillValue="50" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="45" skillInfo="对拥有护盾的目标额外造成$$点额外伤害，并且破坏护盾时有50%概率额外造成一次职级伤害" skillName="护盾破坏者" specSkillId="1021" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="50" />
+      <skillNumList skillLv="2" skillValue="100" />
+      <skillNumList skillLv="3" skillValue="200" />
+      <skillNumList skillLv="4" skillValue="300" />
+      <skillNumList skillLv="5" skillValue="400" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="46" skillInfo="在梦幻矿山中采矿额外获得$$块梦幻碎片（主动撤回时技能不生效）" skillName="碎片收集" specSkillId="1022" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="1" />
+      <skillNumList skillLv="2" skillValue="2" />
+      <skillNumList skillLv="3" skillValue="3" />
+      <skillNumList skillLv="4" skillValue="4" />
+      <skillNumList skillLv="5" skillValue="5" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="47" skillInfo="当自身生命值剩余50%及以下时，攻击伤害增加$$0点，并增加$$%暴击。" skillName="狮心之怒" specSkillId="1023" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="48" skillInfo="增加自身$$0的职级，并且每次战斗后有$$%的概率额外进行一次单方面的攻击" skillName="迅捷连击" specSkillId="1024" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="60" />
+      <skillNumList skillLv="2" skillValue="90" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="150" />
+      <skillNumList skillLv="5" skillValue="180" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="49" skillInfo="在梦幻常驻矿山采矿时，额外获得矿石数量$$%的财宝币" skillName="财宝探索" specSkillId="1025" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="200" />
+      <skillNumList skillLv="3" skillValue="300" />
+      <skillNumList skillLv="4" skillValue="400" />
+      <skillNumList skillLv="5" skillValue="500" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="50" skillInfo="队伍职级提高$$%，自身学习的通用队伍技能加成提高50%" skillName="辉光力场" specSkillId="1026" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="10" />
+      <skillNumList skillLv="2" skillValue="20" />
+      <skillNumList skillLv="3" skillValue="30" />
+      <skillNumList skillLv="4" skillValue="40" />
+      <skillNumList skillLv="5" skillValue="50" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="51" skillInfo="经典矿山采集别人家矿山时额外获得$$%的钛矿石" skillName="深度开采" specSkillId="1027" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="200" />
+      <skillNumList skillLv="2" skillValue="300" />
+      <skillNumList skillLv="3" skillValue="400" />
+      <skillNumList skillLv="4" skillValue="600" />
+      <skillNumList skillLv="5" skillValue="800" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="52" skillInfo="队伍中的矿工每次受到攻击时降低$$点伤害" skillName="守护之墙" specSkillId="1028" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="30" />
+      <skillNumList skillLv="2" skillValue="60" />
+      <skillNumList skillLv="3" skillValue="90" />
+      <skillNumList skillLv="4" skillValue="120" />
+      <skillNumList skillLv="5" skillValue="150" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="53" skillInfo="队伍中的矿工每次攻击额外造成$$点伤害" skillName="强化光谱" specSkillId="1029" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="15" />
+      <skillNumList skillLv="2" skillValue="30" />
+      <skillNumList skillLv="3" skillValue="45" />
+      <skillNumList skillLv="4" skillValue="60" />
+      <skillNumList skillLv="5" skillValue="75" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="54" skillInfo="经典矿山在别人家采矿时，额外获得采集数量$$%的随机矿石（可获得的矿石种类根据自家矿山等级变化）" skillName="灵蛇恩惠" specSkillId="1030" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="200" />
+      <skillNumList skillLv="2" skillValue="300" />
+      <skillNumList skillLv="3" skillValue="400" />
+      <skillNumList skillLv="4" skillValue="500" />
+      <skillNumList skillLv="5" skillValue="600" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="55" skillInfo="梦幻矿山中，每次采集自己合成的限时矿山时，额外获得$$个银矿山碎片1级" skillName="无中生有" specSkillId="1031" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="3" />
+      <skillNumList skillLv="2" skillValue="6" />
+      <skillNumList skillLv="3" skillValue="9" />
+      <skillNumList skillLv="4" skillValue="12" />
+      <skillNumList skillLv="5" skillValue="15" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="56" skillInfo="参与梦幻限时矿山时，采集速度提高$$0%，并额外获得$$个蓝晶碎片" skillName="加速魔法" specSkillId="1032" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="2" />
+      <skillNumList skillLv="2" skillValue="4" />
+      <skillNumList skillLv="3" skillValue="6" />
+      <skillNumList skillLv="4" skillValue="8" />
+      <skillNumList skillLv="5" skillValue="10" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="57" skillInfo="队伍成员战斗时,有$$%的概率额外进行一次攻击" skillName="队伍连击精通" specSkillId="1033" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="30" />
+      <skillNumList skillLv="2" skillValue="60" />
+      <skillNumList skillLv="3" skillValue="90" />
+      <skillNumList skillLv="4" skillValue="120" />
+      <skillNumList skillLv="5" skillValue="150" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="58" skillInfo="每次攻击时,额外造成负重值$$%的伤害" skillName="重力打击" specSkillId="1034" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="200" />
+      <skillNumList skillLv="2" skillValue="400" />
+      <skillNumList skillLv="3" skillValue="600" />
+      <skillNumList skillLv="4" skillValue="800" />
+      <skillNumList skillLv="5" skillValue="1000" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="59" skillInfo="自身连击率提高$$%，并且攻击时额外造成【自己队伍人数x职级x技能等级x0.4%】的固定伤害" skillName="羁绊之力" specSkillId="1035" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="4" />
+      <skillNumList skillLv="2" skillValue="8" />
+      <skillNumList skillLv="3" skillValue="12" />
+      <skillNumList skillLv="4" skillValue="16" />
+      <skillNumList skillLv="5" skillValue="20" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="60" skillInfo="提高自身$$的晶化值与贯通值（每25点提高1%的增伤与减伤）" skillName="神话之力" specSkillId="1036" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="150" />
+      <skillNumList skillLv="3" skillValue="200" />
+      <skillNumList skillLv="4" skillValue="250" />
+      <skillNumList skillLv="5" skillValue="300" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="61" skillInfo="探晶等级增加$$（每级增加梦幻限时矿山的赤晶掉落）" skillName="梦幻探宝" specSkillId="1037" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="1" />
+      <skillNumList skillLv="2" skillValue="2" />
+      <skillNumList skillLv="3" skillValue="3" />
+      <skillNumList skillLv="4" skillValue="4" />
+      <skillNumList skillLv="5" skillValue="5" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="62" skillInfo="梦幻矿山采集时，前$$次判定稀有掉落时必定触发掉落。" skillName="专业采集" specSkillId="1038" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="1" />
+      <skillNumList skillLv="2" skillValue="2" />
+      <skillNumList skillLv="3" skillValue="3" />
+      <skillNumList skillLv="4" skillValue="4" />
+      <skillNumList skillLv="5" skillValue="5" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="63" skillInfo="自身晶化值增加$$" skillName="晶化" specSkillId="110" toolId="1424" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="200" />
+      <skillNumList skillLv="3" skillValue="300" />
+      <skillNumList skillLv="4" skillValue="400" />
+      <skillNumList skillLv="5" skillValue="500" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="64" skillInfo="队伍晶化值增加$$" skillName="队伍晶化" specSkillId="111" toolId="1425" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="65" skillInfo="自身贯通值增加$$" skillName="贯通" specSkillId="112" toolId="1426" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="200" />
+      <skillNumList skillLv="3" skillValue="300" />
+      <skillNumList skillLv="4" skillValue="400" />
+      <skillNumList skillLv="5" skillValue="500" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="66" skillInfo="队伍中所有矿工贯通值增加$$" skillName="队伍贯通" specSkillId="113" toolId="1427" type="0">
+      <coastList lv="1" num="10" />
+      <coastList lv="2" num="20" />
+      <coastList lv="3" num="40" />
+      <coastList lv="4" num="60" />
+      <coastList lv="5" num="80" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="5" />
+      <debrisList level="2" nums="10" />
+      <debrisList level="3" nums="15" />
+      <debrisList level="4" nums="20" />
+    </distant_skill>
+    <distant_skill attrType="0" id="67" skillInfo="每次暴击前，自身整场战斗提高$$的贯通值,最多可叠加4次" skillName="破晓之枪" specSkillId="1039" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="160" />
+      <skillNumList skillLv="3" skillValue="240" />
+      <skillNumList skillLv="4" skillValue="300" />
+      <skillNumList skillLv="5" skillValue="400" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="68" skillInfo="敌方所有矿工的晶化下降$$" skillName="虚弱叹息" specSkillId="1040" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="150" />
+      <skillNumList skillLv="3" skillValue="200" />
+      <skillNumList skillLv="4" skillValue="250" />
+      <skillNumList skillLv="5" skillValue="300" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="69" skillInfo="梦幻限时矿山每次采矿额外获得随机1~$$个稀有掉落" skillName="好运相随" specSkillId="1041" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="1" />
+      <skillNumList skillLv="2" skillValue="2" />
+      <skillNumList skillLv="3" skillValue="3" />
+      <skillNumList skillLv="4" skillValue="4" />
+      <skillNumList skillLv="5" skillValue="5" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="70" skillInfo="体力额外提升$$,生命值剩余一半以下时，职级提升$$" skillName="坚毅怒火" specSkillId="1043" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="10" />
+      <skillNumList skillLv="2" skillValue="20" />
+      <skillNumList skillLv="3" skillValue="30" />
+      <skillNumList skillLv="4" skillValue="40" />
+      <skillNumList skillLv="5" skillValue="50" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="71" skillInfo="经典矿山去别人家采集或梦幻限时矿山采集时，$$%概率获得巡游小礼包，开启小礼包可随机获得(各种矿石、财宝币)" skillName="灵境巡游" specSkillId="1042" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="150" />
+      <skillNumList skillLv="2" skillValue="300" />
+      <skillNumList skillLv="3" skillValue="450" />
+      <skillNumList skillLv="4" skillValue="600" />
+      <skillNumList skillLv="5" skillValue="750" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="72" skillInfo="受击时$$%概率进行50%伤害的反击，闪避时必定反击。依据自身效率*50%降低自身承受伤害(减伤效果最高300)" skillName="凌波返焰" specSkillId="1044" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="120" />
+      <skillNumList skillLv="2" skillValue="240" />
+      <skillNumList skillLv="3" skillValue="360" />
+      <skillNumList skillLv="4" skillValue="480" />
+      <skillNumList skillLv="5" skillValue="600" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="73" skillInfo="参与梦幻矿山限时采集时，基础矿石或财宝币采集量提升$$%，同时全队总效率提升$$%(同类效果不叠加)" skillName="绚烂开采" specSkillId="1045" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="4" />
+      <skillNumList skillLv="2" skillValue="8" />
+      <skillNumList skillLv="3" skillValue="12" />
+      <skillNumList skillLv="4" skillValue="16" />
+      <skillNumList skillLv="5" skillValue="20" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="74" skillInfo="攻击时$$%概率连击，暴击必连击；战斗中暴击率提升技能等级*2%，韧性额外转化暴击率（上限为技能等级*2%）。" skillName="流光连斩" specSkillId="1046" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="4" />
+      <skillNumList skillLv="2" skillValue="8" />
+      <skillNumList skillLv="3" skillValue="12" />
+      <skillNumList skillLv="4" skillValue="16" />
+      <skillNumList skillLv="5" skillValue="20" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="75" skillInfo="梦幻矿山中，队伍中的所有矿工，寻宝提升$$" skillName="聚力扫描" specSkillId="1047" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="5" />
+      <skillNumList skillLv="2" skillValue="10" />
+      <skillNumList skillLv="3" skillValue="15" />
+      <skillNumList skillLv="4" skillValue="20" />
+      <skillNumList skillLv="5" skillValue="25" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="76" skillInfo="战斗中首位登场的矿工，晶化提升$$。战斗中自身贯通提高$$。" skillName="晶化能量" specSkillId="1048" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="60" />
+      <skillNumList skillLv="2" skillValue="120" />
+      <skillNumList skillLv="3" skillValue="180" />
+      <skillNumList skillLv="4" skillValue="240" />
+      <skillNumList skillLv="5" skillValue="300" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="77" skillInfo="参与梦幻矿山采集时，自身寻宝、效率、负重 额外增加$$" skillName="朝露恩泽" specSkillId="1050" toolId="0" type="0">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="7" />
+      <skillNumList skillLv="2" skillValue="14" />
+      <skillNumList skillLv="3" skillValue="21" />
+      <skillNumList skillLv="4" skillValue="28" />
+      <skillNumList skillLv="5" skillValue="35" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="78" skillInfo="首次攻击伤害提升150%。对方无护盾时，伤害提升$$%。依据自身职级的25%降低自身受到的伤害，最高减少300" skillName="蔷薇绽放" specSkillId="1049" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="200" />
+      <skillNumList skillLv="3" skillValue="300" />
+      <skillNumList skillLv="4" skillValue="400" />
+      <skillNumList skillLv="5" skillValue="500" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="79" skillInfo="自身每260负重可免费派遣1次(每日最多3次)。限时矿山中，队伍采集速度提升$$%(不可叠加)" skillName="过载驱进" specSkillId="1051" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="100" />
+      <skillNumList skillLv="2" skillValue="200" />
+      <skillNumList skillLv="3" skillValue="300" />
+      <skillNumList skillLv="4" skillValue="400" />
+      <skillNumList skillLv="5" skillValue="500" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="80" skillInfo="计算属性时，额外增加职级、寻宝、体力、效率、负重$$%" skillName="全能强化" specSkillId="1052" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="20" />
+      <skillNumList skillLv="2" skillValue="40" />
+      <skillNumList skillLv="3" skillValue="60" />
+      <skillNumList skillLv="4" skillValue="80" />
+      <skillNumList skillLv="5" skillValue="100" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="81" skillInfo="在梦幻限时矿山中，每次采集$$%概率获得随机的梦幻矿山碎片(金、钛、财宝山碎片1~2级)(每天最多3个)" skillName="开心发掘" specSkillId="1053" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="200" />
+      <skillNumList skillLv="2" skillValue="400" />
+      <skillNumList skillLv="3" skillValue="600" />
+      <skillNumList skillLv="4" skillValue="800" />
+      <skillNumList skillLv="5" skillValue="1000" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="82" skillInfo="自身暴击率增加$$%，暴击伤害增加50%。每次攻击，暴击额外提升5%，暴击伤害额外提升$$%，最多3次" skillName="冰晶凝结" specSkillId="1054" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="40" />
+      <skillNumList skillLv="2" skillValue="80" />
+      <skillNumList skillLv="3" skillValue="120" />
+      <skillNumList skillLv="4" skillValue="160" />
+      <skillNumList skillLv="5" skillValue="200" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+    <distant_skill attrType="0" id="83" skillInfo="参与梦幻限时钛矿山、财宝山矿洞采集时，采集量提升$$%，并概率获得额外稀有掉落(上限与技能等级一致)" skillName="裂岩撷英" specSkillId="1055" toolId="0" type="1">
+      <coastList lv="1" num="0" />
+      <coastList lv="2" num="0" />
+      <coastList lv="3" num="0" />
+      <coastList lv="4" num="0" />
+      <coastList lv="5" num="0" />
+      <skillNumList skillLv="1" skillValue="60" />
+      <skillNumList skillLv="2" skillValue="120" />
+      <skillNumList skillLv="3" skillValue="180" />
+      <skillNumList skillLv="4" skillValue="240" />
+      <skillNumList skillLv="5" skillValue="300" />
+      <debrisList level="1" nums="10" />
+      <debrisList level="2" nums="20" />
+      <debrisList level="3" nums="30" />
+      <debrisList level="4" nums="40" />
+    </distant_skill>
+  </distant_skilllist>
+  <mine_debries_configlist>
+    <mine_debries_config id="1">
+      <debriesList debrisId="1001" mineId="1" />
+      <debriesList debrisId="1002" mineId="2" />
+      <debriesList debrisId="1003" mineId="3" />
+      <debriesList debrisId="1004" mineId="4" />
+      <debriesList debrisId="1005" mineId="5" />
+      <debriesList debrisId="1006" mineId="6" />
+      <debriesList debrisId="1007" mineId="7" />
+      <debriesList debrisId="1008" mineId="8" />
+      <debriesList debrisId="1009" mineId="9" />
+      <debriesList debrisId="1010" mineId="10" />
+      <debriesList debrisId="1011" mineId="11" />
+      <debriesList debrisId="1012" mineId="12" />
+      <debriesList debrisId="1013" mineId="13" />
+      <debriesList debrisId="1014" mineId="14" />
+      <debriesList debrisId="1015" mineId="15" />
+      <debriesList debrisId="1016" mineId="16" />
+      <debriesList debrisId="1017" mineId="17" />
+      <debriesList debrisId="1018" mineId="18" />
+      <debriesList debrisId="1019" mineId="19" />
+      <debriesList debrisId="1020" mineId="20" />
+      <debriesList debrisId="1021" mineId="21" />
+      <debriesList debrisId="1022" mineId="22" />
+      <debriesList debrisId="1023" mineId="23" />
+      <debriesList debrisId="1024" mineId="24" />
+      <debriesList debrisId="1025" mineId="25" />
+      <debriesList debrisId="1026" mineId="26" />
+      <debriesList debrisId="1027" mineId="27" />
+      <debriesList debrisId="1028" mineId="28" />
+      <debriesList debrisId="1029" mineId="29" />
+      <debriesList debrisId="1030" mineId="30" />
+      <debriesList debrisId="1031" mineId="31" />
+      <debriesList debrisId="1032" mineId="32" />
+      <debriesList debrisId="1033" mineId="33" />
+      <debriesList debrisId="1034" mineId="34" />
+      <debriesList debrisId="1035" mineId="35" />
+      <debriesList debrisId="1036" mineId="36" />
+      <debriesList debrisId="1037" mineId="37" />
+      <debriesList debrisId="1038" mineId="38" />
+      <debriesList debrisId="1039" mineId="39" />
+      <debriesList debrisId="1040" mineId="40" />
+      <debriesList debrisId="1041" mineId="41" />
+      <debriesList debrisId="1042" mineId="42" />
+      <debriesList debrisId="1043" mineId="43" />
+      <debriesList debrisId="1044" mineId="44" />
+      <debriesList debrisId="1045" mineId="45" />
+      <debriesList debrisId="1046" mineId="46" />
+      <debriesList debrisId="1047" mineId="47" />
+      <debriesList debrisId="1048" mineId="48" />
+      <debriesList debrisId="1051" mineId="51" />
+      <debriesList debrisId="1049" mineId="49" />
+      <debriesList debrisId="1050" mineId="50" />
+      <debriesList debrisId="1053" mineId="53" />
+      <debriesList debrisId="1054" mineId="54" />
+      <debriesList debrisId="1055" mineId="55" />
+      <debriesList debrisId="1056" mineId="56" />
+      <debriesList debrisId="1057" mineId="57" />
+      <debriesList debrisId="1058" mineId="58" />
+      <debriesList debrisId="1059" mineId="59" />
+      <debriesList debrisId="1060" mineId="60" />
+      <debriesList debrisId="1061" mineId="61" />
+      <debriesList debrisId="1062" mineId="62" />
+      <debriesList debrisId="1063" mineId="63" />
+      <debriesList debrisId="1064" mineId="64" />
+      <debriesList debrisId="1065" mineId="65" />
+      <debriesList debrisId="1066" mineId="66" />
+      <debriesList debrisId="1067" mineId="67" />
+      <debriesList debrisId="1068" mineId="68" />
+      <debriesList debrisId="1069" mineId="69" />
+      <debriesList debrisId="1070" mineId="70" />
+      <debriesList debrisId="1071" mineId="71" />
+      <debriesList debrisId="1072" mineId="72" />
+      <debriesList debrisId="1073" mineId="73" />
+      <debriesList debrisId="1074" mineId="74" />
+      <debriesList debrisId="1075" mineId="75" />
+      <debriesList debrisId="1076" mineId="76" />
+      <debriesList debrisId="1077" mineId="77" />
+      <debriesList debrisId="1078" mineId="78" />
+      <debriesList debrisId="1079" mineId="79" />
+      <debriesList debrisId="1080" mineId="80" />
+      <debriesList debrisId="1081" mineId="81" />
+      <debriesList debrisId="1082" mineId="82" />
+      <debriesList debrisId="1083" mineId="83" />
+      <debriesList debrisId="1084" mineId="84" />
+      <debriesList debrisId="1085" mineId="85" />
+      <debriesList debrisId="1086" mineId="86" />
+      <debriesList debrisId="1087" mineId="87" />
+      <debriesList debrisId="1088" mineId="88" />
+      <debriesList debrisId="1052" mineId="52" />
+      <debriesList debrisId="1089" mineId="89" />
+      <debriesList debrisId="1090" mineId="90" />
+      <debriesList debrisId="1091" mineId="91" />
+      <debriesList debrisId="1092" mineId="92" />
+      <debriesList debrisId="1093" mineId="93" />
+      <debriesList debrisId="1094" mineId="94" />
+      <debriesList debrisId="1095" mineId="95" />
+      <debriesList debrisId="1096" mineId="96" />
+      <debriesList debrisId="1097" mineId="97" />
+      <debriesList debrisId="1098" mineId="98" />
+      <debriesList debrisId="1099" mineId="99" />
+      <debriesList debrisId="1100" mineId="100" />
+      <debriesList debrisId="1101" mineId="101" />
+      <debriesList debrisId="1102" mineId="102" />
+      <debriesList debrisId="1103" mineId="103" />
+      <debriesList debrisId="1104" mineId="104" />
+      <debriesList debrisId="1105" mineId="105" />
+      <debriesList debrisId="1106" mineId="106" />
+      <debriesList debrisId="1107" mineId="107" />
+      <debriesList debrisId="1108" mineId="108" />
+      <debriesList debrisId="1109" mineId="109" />
+      <debriesList debrisId="1110" mineId="110" />
+      <debriesList debrisId="1113" mineId="113" />
+      <debriesList debrisId="1112" mineId="112" />
+      <debriesList debrisId="1114" mineId="114" />
+      <debriesList debrisId="1115" mineId="115" />
+      <debriesList debrisId="1116" mineId="116" />
+      <debriesList debrisId="1117" mineId="117" />
+      <debriesList debrisId="1118" mineId="118" />
+      <debriesList debrisId="1119" mineId="119" />
+      <debriesList debrisId="1120" mineId="120" />
+      <debriesList debrisId="1121" mineId="121" />
+      <debriesList debrisId="1122" mineId="122" />
+      <debriesList debrisId="1123" mineId="123" />
+      <debriesList debrisId="1124" mineId="124" />
+      <debriesList debrisId="1125" mineId="125" />
+    </mine_debries_config>
+  </mine_debries_configlist>
+  <genius_and_minerlist>
+    <genius_and_miner id="1">
+      <matchList minerId="47" skill="1000" />
+      <matchList minerId="48" skill="1001" />
+      <matchList minerId="51" skill="1002" />
+      <matchList minerId="55" skill="1003" />
+      <matchList minerId="59" skill="1004" />
+      <matchList minerId="60" skill="1005" />
+      <matchList minerId="61" skill="1006" />
+      <matchList minerId="62" skill="1007" />
+      <matchList minerId="73" skill="1008" />
+      <matchList minerId="74" skill="1009" />
+      <matchList minerId="76" skill="1010" />
+      <matchList minerId="78" skill="1011" />
+      <matchList minerId="79" skill="1012" />
+      <matchList minerId="80" skill="1013" />
+      <matchList minerId="81" skill="1014" />
+      <matchList minerId="82" skill="1015" />
+      <matchList minerId="83" skill="1016" />
+      <matchList minerId="85" skill="1018" />
+      <matchList minerId="87" skill="1017" />
+      <matchList minerId="88" skill="1019" />
+      <matchList minerId="52" skill="1020" />
+      <matchList minerId="89" skill="1021" />
+      <matchList minerId="90" skill="1022" />
+      <matchList minerId="91" skill="1023" />
+      <matchList minerId="92" skill="1024" />
+      <matchList minerId="93" skill="1025" />
+      <matchList minerId="94" skill="1026" />
+      <matchList minerId="95" skill="1027" />
+      <matchList minerId="96" skill="1028" />
+      <matchList minerId="97" skill="1029" />
+      <matchList minerId="98" skill="1030" />
+      <matchList minerId="99" skill="1031" />
+      <matchList minerId="100" skill="1032" />
+      <matchList minerId="101" skill="1033" />
+      <matchList minerId="102" skill="1034" />
+      <matchList minerId="103" skill="1035" />
+      <matchList minerId="104" skill="1036" />
+      <matchList minerId="105" skill="1037" />
+      <matchList minerId="106" skill="1038" />
+      <matchList minerId="107" skill="1039" />
+      <matchList minerId="108" skill="1040" />
+      <matchList minerId="109" skill="1041" />
+      <matchList minerId="110" skill="1042" />
+      <matchList minerId="113" skill="1043" />
+      <matchList minerId="112" skill="1044" />
+      <matchList minerId="114" skill="1045" />
+      <matchList minerId="115" skill="1046" />
+      <matchList minerId="116" skill="1047" />
+      <matchList minerId="117" skill="1048" />
+      <matchList minerId="119" skill="1049" />
+      <matchList minerId="120" skill="1050" />
+      <matchList minerId="121" skill="1051" />
+      <matchList minerId="122" skill="1052" />
+      <matchList minerId="123" skill="1053" />
+      <matchList minerId="124" skill="1054" />
+      <matchList minerId="125" skill="1055" />
+    </genius_and_miner>
+  </genius_and_minerlist>
+  <miner_attribute_configlist>
+    <miner_attribute_config id="1">
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="1" unLockCost="100,1000" unLockIdx="0" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="3" gridIdx="2" unLockCost="100,10000" unLockIdx="0" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="3" unLockCost="200,2000" unLockIdx="1" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="3" gridIdx="4" unLockCost="200,20000" unLockIdx="2" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="5" unLockCost="300,3000" unLockIdx="3" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="6" unLockCost="300,30000" unLockIdx="4" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="5" attrName="受伤降低（1合并）" attrValue="6" gridIdx="7" unLockCost="5" unLockIdx="5|6" unLockToolList="0" valueType="2" showName="\n受伤降低\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级" attrValue="3" gridIdx="8" unLockCost="400,40000" unLockIdx="7" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="9" unLockCost="400,4000" unLockIdx="7" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="3" gridIdx="10" unLockCost="500,50000" unLockIdx="8" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="11" unLockCost="500,5000" unLockIdx="9" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="12" unLockCost="600,60000" unLockIdx="10" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="13" unLockCost="600,6000" unLockIdx="11" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="8" attrName="闪避概率（2合并）" attrValue="15" gridIdx="14" unLockCost="10" unLockIdx="12|13" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="15" unLockCost="700,7000" unLockIdx="14" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="16" unLockCost="700,70000" unLockIdx="14" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="17" unLockCost="800,8000" unLockIdx="15" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="3" gridIdx="18" unLockCost="800,80000" unLockIdx="16" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="19" unLockCost="900,9000" unLockIdx="17" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="3" gridIdx="20" unLockCost="900,90000" unLockIdx="18" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="4" attrName="体力百（3合并）" attrValue="15" gridIdx="21" unLockCost="15" unLockIdx="19|20" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="22" unLockCost="1000,100000" unLockIdx="21" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="23" unLockCost="1000,10000" unLockIdx="21" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="24" unLockCost="1100,110000" unLockIdx="22" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="25" unLockCost="1100,11000" unLockIdx="23" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="26" unLockCost="1200,120000" unLockIdx="24" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="27" unLockCost="1200,12000" unLockIdx="25" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="3" attrName="职级百（4合并）" attrValue="15" gridIdx="28" unLockCost="20" unLockIdx="26|27" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="29" unLockCost="1300,13000" unLockIdx="28" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="3" gridIdx="30" unLockCost="1300,130000" unLockIdx="28" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="31" unLockCost="1400,14000" unLockIdx="29" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="3" gridIdx="32" unLockCost="1400,140000" unLockIdx="30" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="33" unLockCost="1500,15000" unLockIdx="31" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="34" unLockCost="1500,150000" unLockIdx="32" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（5合并）" attrValue="90" gridIdx="35" unLockCost="25" unLockIdx="33|34" unLockToolList="0" valueType="2" showName="\n回复生命\n" attributeType="3" />
+      <fiveStar attrId="2" attrName="体力" attrValue="3" gridIdx="36" unLockCost="1600,160000" unLockIdx="35" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="37" unLockCost="1600,16000" unLockIdx="35" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="3" gridIdx="38" unLockCost="1700,170000" unLockIdx="36" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="39" unLockCost="1700,17000" unLockIdx="37" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="40" unLockCost="1800,180000" unLockIdx="38" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="41" unLockCost="1800,18000" unLockIdx="39" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率（6合并）" attrValue="30" gridIdx="42" unLockCost="30" unLockIdx="40|41" unLockToolList="0" valueType="1" showName="\n命中概率\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="43" unLockCost="1900,19000" unLockIdx="42" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="3" gridIdx="44" unLockCost="1900,190000" unLockIdx="42" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="45" unLockCost="2000,20000" unLockIdx="43" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="3" gridIdx="46" unLockCost="2000,200000" unLockIdx="44" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="47" unLockCost="2100,21000" unLockIdx="45" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="48" unLockCost="2100,210000" unLockIdx="46" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="5" attrName="受伤降低（7合并）" attrValue="6" gridIdx="49" unLockCost="35" unLockIdx="47|48" unLockToolList="0" valueType="2" showName="\n受伤降低\n" attributeType="3" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="50" unLockCost="2300,230000" unLockIdx="49" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="51" unLockCost="2300,23000" unLockIdx="49" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="52" unLockCost="2500,250000" unLockIdx="50" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="53" unLockCost="2500,25000" unLockIdx="51" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="54" unLockCost="2700,270000" unLockIdx="52" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="55" unLockCost="2700,27000" unLockIdx="53" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="6" attrName="暴击概率（8合并）" attrValue="30" gridIdx="56" unLockCost="40" unLockIdx="54|55" unLockToolList="0" valueType="1" showName="\n暴击概率\n" attributeType="3" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="57" unLockCost="2900,29000" unLockIdx="56" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="5" gridIdx="58" unLockCost="2900,290000" unLockIdx="56" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="59" unLockCost="3100,31000" unLockIdx="57" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="5" gridIdx="60" unLockCost="3100,310000" unLockIdx="58" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="7" attrName="命中概率(金)" attrValue="10" gridIdx="61" unLockCost="3300,33000" unLockIdx="59" unLockToolList="1,3" valueType="1" showName="\n命中概率\n" attributeType="1" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="62" unLockCost="3300,330000" unLockIdx="60" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="3" attrName="职级百（9合并）" attrValue="25" gridIdx="63" unLockCost="45" unLockIdx="61|62" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级" attrValue="5" gridIdx="64" unLockCost="3500,350000" unLockIdx="63" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="65" unLockCost="3500,35000" unLockIdx="63" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="5" gridIdx="66" unLockCost="3700,370000" unLockIdx="64" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="67" unLockCost="3700,37000" unLockIdx="65" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="68" unLockCost="3900,390000" unLockIdx="66" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="69" unLockCost="3900,39000" unLockIdx="67" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="4" attrName="体力百（10合并）" attrValue="25" gridIdx="70" unLockCost="50" unLockIdx="68|69" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="71" unLockCost="4100,41000" unLockIdx="70" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="5" gridIdx="72" unLockCost="4100,410000" unLockIdx="70" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="73" unLockCost="4300,43000" unLockIdx="71" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="5" gridIdx="74" unLockCost="4300,430000" unLockIdx="72" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="75" unLockCost="4500,45000" unLockIdx="73" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="76" unLockCost="4500,450000" unLockIdx="74" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="5" attrName="受伤降低（11合并）" attrValue="10" gridIdx="77" unLockCost="55" unLockIdx="75|76" unLockToolList="0" valueType="2" showName="\n受伤降低\n" attributeType="3" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="78" unLockCost="4700,470000" unLockIdx="77" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="79" unLockCost="4700,47000" unLockIdx="77" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="80" unLockCost="4900,490000" unLockIdx="78" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="81" unLockCost="4900,49000" unLockIdx="79" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="82" unLockCost="5100,510000" unLockIdx="80" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="83" unLockCost="5100,51000" unLockIdx="81" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="6" attrName="暴击概率（12合并）" attrValue="25" gridIdx="84" unLockCost="60" unLockIdx="82|83" unLockToolList="0" valueType="1" showName="\n暴击概率\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="85" unLockCost="5300,53000" unLockIdx="84" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="5" gridIdx="86" unLockCost="5300,530000" unLockIdx="84" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="87" unLockCost="5500,55000" unLockIdx="85" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="5" gridIdx="88" unLockCost="5500,550000" unLockIdx="86" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="89" unLockCost="5700,57000" unLockIdx="87" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="90" unLockCost="5700,570000" unLockIdx="88" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="3" attrName="职级百（13合并）" attrValue="25" gridIdx="91" unLockCost="65" unLockIdx="89|90" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="92" unLockCost="5900,590000" unLockIdx="91" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="7" attrName="命中概率（金）" attrValue="10" gridIdx="93" unLockCost="5900,59000" unLockIdx="91" unLockToolList="1,3" valueType="1" showName="\n命中概率\n" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="5" gridIdx="94" unLockCost="6100,610000" unLockIdx="92" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="95" unLockCost="6100,61000" unLockIdx="93" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="96" unLockCost="6300,630000" unLockIdx="94" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="97" unLockCost="6300,63000" unLockIdx="95" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="4" attrName="体力百（14合并）" attrValue="25" gridIdx="98" unLockCost="70" unLockIdx="96|97" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="7" gridIdx="99" unLockCost="6600,66000" unLockIdx="98" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="7" gridIdx="100" unLockCost="6600,660000" unLockIdx="98" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="7" gridIdx="101" unLockCost="6900,69000" unLockIdx="99" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="7" gridIdx="102" unLockCost="6900,690000" unLockIdx="100" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="70" gridIdx="103" unLockCost="7200,72000" unLockIdx="101" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="70" gridIdx="104" unLockCost="7200,720000" unLockIdx="102" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="5" attrName="受伤降低（15合并）" attrValue="14" gridIdx="105" unLockCost="75" unLockIdx="103|104" unLockToolList="0" valueType="2" showName="\n受伤降低\n" attributeType="3" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="106" unLockCost="7500,750000" unLockIdx="105" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="107" unLockCost="7500,75000" unLockIdx="105" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="108" unLockCost="7800,780000" unLockIdx="106" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="109" unLockCost="7800,78000" unLockIdx="107" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="6" gridIdx="110" unLockCost="8100,810000" unLockIdx="108" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="6" gridIdx="111" unLockCost="8100,81000" unLockIdx="109" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="8" attrName="闪避概率（16合并）" attrValue="30" gridIdx="112" unLockCost="80" unLockIdx="110|111" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="7" gridIdx="113" unLockCost="8400,84000" unLockIdx="112" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="7" gridIdx="114" unLockCost="8400,840000" unLockIdx="112" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="7" gridIdx="115" unLockCost="8700,87000" unLockIdx="113" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="7" gridIdx="116" unLockCost="8700,870000" unLockIdx="114" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="7" gridIdx="117" unLockCost="9000,90000" unLockIdx="115" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="1" attrName="职级" attrValue="7" gridIdx="118" unLockCost="9000,900000" unLockIdx="116" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="3" attrName="职级百（17合并）" attrValue="30" gridIdx="119" unLockCost="85" unLockIdx="117|118" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级" attrValue="10" gridIdx="120" unLockCost="9300,930000" unLockIdx="119" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="10" gridIdx="121" unLockCost="9300,93000" unLockIdx="119" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="10" gridIdx="122" unLockCost="9600,960000" unLockIdx="120" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="10" gridIdx="123" unLockCost="9600,96000" unLockIdx="121" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="124" unLockCost="9900,990000" unLockIdx="122" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fiveStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="125" unLockCost="9900,99000" unLockIdx="123" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fiveStar attrId="4" attrName="体力百（18合并）" attrValue="30" gridIdx="126" unLockCost="90" unLockIdx="124|125" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="10" gridIdx="127" unLockCost="10200,102000" unLockIdx="126" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="10" gridIdx="128" unLockCost="10200,1020000" unLockIdx="126" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="10" attrName="回复生命（金）" attrValue="70" gridIdx="129" unLockCost="10500,105000" unLockIdx="127" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fiveStar attrId="10" attrName="回复生命" attrValue="70" gridIdx="130" unLockCost="10500,1050000" unLockIdx="128" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fiveStar attrId="9" attrName="韧性概率（金）" attrValue="10" gridIdx="131" unLockCost="10800,108000" unLockIdx="129" unLockToolList="1,3" valueType="1" showName="\n韧性概率\n" attributeType="1" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="132" unLockCost="10800,1080000" unLockIdx="130" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（19合并）" attrValue="30" gridIdx="133" unLockCost="95" unLockIdx="131|132" unLockToolList="0" valueType="1" showName="\n暴击概率\n" attributeType="3" />
+      <fiveStar attrId="1" attrName="职级" attrValue="10" gridIdx="134" unLockCost="11100,1110000" unLockIdx="133" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fiveStar attrId="1" attrName="职级（金）" attrValue="10" gridIdx="135" unLockCost="11100,111000" unLockIdx="133" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fiveStar attrId="2" attrName="体力" attrValue="10" gridIdx="136" unLockCost="11400,1140000" unLockIdx="134" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fiveStar attrId="2" attrName="体力（金）" attrValue="10" gridIdx="137" unLockCost="11400,114000" unLockIdx="135" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fiveStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="138" unLockCost="11700,1170000" unLockIdx="136" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fiveStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="139" unLockCost="11700,117000" unLockIdx="137" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fiveStar attrId="8" attrName="闪避概率（20合并）" attrValue="30" gridIdx="140" unLockCost="100" unLockIdx="138|139" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="1" unLockCost="100,1000" unLockIdx="0" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="1" attrName="职级" attrValue="3" gridIdx="2" unLockCost="100,10000" unLockIdx="0" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="3" unLockCost="200,2000" unLockIdx="1" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="4" unLockCost="200,20000" unLockIdx="2" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="5" unLockCost="300,3000" unLockIdx="3" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <threeStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="6" unLockCost="300,30000" unLockIdx="4" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <threeStar attrId="3" attrName="职级百（1合并）" attrValue="15" gridIdx="7" unLockCost="5" unLockIdx="3|4" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <threeStar attrId="1" attrName="职级" attrValue="3" gridIdx="8" unLockCost="400,40000" unLockIdx="7" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="9" unLockCost="400,4000" unLockIdx="7" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="10" unLockCost="500,50000" unLockIdx="8" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="11" unLockCost="500,5000" unLockIdx="9" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="12" unLockCost="600,60000" unLockIdx="10" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <threeStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="13" unLockCost="600,6000" unLockIdx="11" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <threeStar attrId="8" attrName="闪避概率（2合并）" attrValue="15" gridIdx="14" unLockCost="10" unLockIdx="10|11" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <threeStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="15" unLockCost="700,7000" unLockIdx="14" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <threeStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="16" unLockCost="700,70000" unLockIdx="14" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="17" unLockCost="800,8000" unLockIdx="15" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="18" unLockCost="800,80000" unLockIdx="16" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="19" unLockCost="900,9000" unLockIdx="17" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="1" attrName="职级" attrValue="3" gridIdx="20" unLockCost="900,90000" unLockIdx="18" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="4" attrName="体力百（3合并）" attrValue="15" gridIdx="21" unLockCost="15" unLockIdx="17|18" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <threeStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="22" unLockCost="1000,100000" unLockIdx="21" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <threeStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="23" unLockCost="1000,10000" unLockIdx="21" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <threeStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="24" unLockCost="1100,110000" unLockIdx="22" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <threeStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="25" unLockCost="1100,11000" unLockIdx="23" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <threeStar attrId="2" attrName=" 体力" attrValue="3" gridIdx="26" unLockCost="1200,120000" unLockIdx="24" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="27" unLockCost="1200,12000" unLockIdx="25" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="3" attrName="职级百（4合并点）" attrValue="15" gridIdx="28" unLockCost="20" unLockIdx="24|25" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="29" unLockCost="1300,13000" unLockIdx="28" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="1" attrName="职级" attrValue="3" gridIdx="30" unLockCost="1300,130000" unLockIdx="28" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="31" unLockCost="1400,14000" unLockIdx="29" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <threeStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="32" unLockCost="1400,140000" unLockIdx="30" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <threeStar attrId="6" attrName=" 暴击概率（金）" attrValue="5" gridIdx="33" unLockCost="1500,15000" unLockIdx="31" unLockToolList="1,3" valueType="1" showName=" \n暴击概率\n" attributeType="1" />
+      <threeStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="34" unLockCost="1500,150000" unLockIdx="32" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <threeStar attrId="10" attrName="回复生命（5合并）" attrValue="90" gridIdx="35" unLockCost="25" unLockIdx="31|32" unLockToolList="0" valueType="2" showName="\n回复生命\n" attributeType="3" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="36" unLockCost="1600,160000" unLockIdx="35" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="37" unLockCost="1600,16000" unLockIdx="35" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="1" attrName="职级" attrValue="3" gridIdx="38" unLockCost="1700,170000" unLockIdx="36" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="39" unLockCost="1700,17000" unLockIdx="37" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="40" unLockCost="1800,180000" unLockIdx="38" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <threeStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="41" unLockCost="1800,18000" unLockIdx="39" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <threeStar attrId="8" attrName="闪避概率（6合并）" attrValue="15" gridIdx="42" unLockCost="30" unLockIdx="38|39" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="43" unLockCost="1900,19000" unLockIdx="42" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="1" attrName="职级" attrValue="3" gridIdx="44" unLockCost="1900,190000" unLockIdx="42" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="45" unLockCost="2000,20000" unLockIdx="43" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="46" unLockCost="2000,200000" unLockIdx="44" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="47" unLockCost="2100,21000" unLockIdx="45" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <threeStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="48" unLockCost="2100,210000" unLockIdx="46" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <threeStar attrId="10" attrName="回复生命（7合并）" attrValue="90" gridIdx="49" unLockCost="35" unLockIdx="45|46" unLockToolList="0" valueType="2" showName="\n回复生命\n" attributeType="3" />
+      <threeStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="50" unLockCost="2200,220000" unLockIdx="49" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <threeStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="51" unLockCost="2200,22000" unLockIdx="49" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <threeStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="52" unLockCost="2300,230000" unLockIdx="50" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <threeStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="53" unLockCost="2300,23000" unLockIdx="51" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <threeStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="54" unLockCost="2400,240000" unLockIdx="52" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <threeStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="55" unLockCost="2400,24000" unLockIdx="53" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <threeStar attrId="6" attrName="暴击概率（8合并）" attrValue="15" gridIdx="56" unLockCost="40" unLockIdx="52|53" unLockToolList="0" valueType="1" showName="\n暴击概率\n" attributeType="3" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="57" unLockCost="2500,25000" unLockIdx="56" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="58" unLockCost="2500,250000" unLockIdx="56" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="59" unLockCost="2600,26000" unLockIdx="57" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="3" gridIdx="60" unLockCost="2600,260000" unLockIdx="58" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="7" attrName="命中概率(金)" attrValue="5" gridIdx="61" unLockCost="2700,27000" unLockIdx="59" unLockToolList="1,3" valueType="1" showName="\n命中概率\n" attributeType="1" />
+      <threeStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="62" unLockCost="2700,270000" unLockIdx="60" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <threeStar attrId="3" attrName="职级百（9合并）" attrValue="15" gridIdx="63" unLockCost="45" unLockIdx="61|62" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <threeStar attrId="1" attrName="职级" attrValue="5" gridIdx="64" unLockCost="2900,290000" unLockIdx="63" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <threeStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="65" unLockCost="2900,29000" unLockIdx="63" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <threeStar attrId="2" attrName="体力" attrValue="5" gridIdx="66" unLockCost="3100,310000" unLockIdx="64" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <threeStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="67" unLockCost="3100,31000" unLockIdx="65" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <threeStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="68" unLockCost="3300,330000" unLockIdx="66" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <threeStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="69" unLockCost="3300,33000" unLockIdx="67" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <threeStar attrId="10" attrName="回复生命（10合并）" attrValue="150" gridIdx="70" unLockCost="50" unLockIdx="68|69" unLockToolList="0" valueType="2" showName="\n回复生命\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="1" unLockCost="100,1000" unLockIdx="0" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="3" gridIdx="2" unLockCost="100,10000" unLockIdx="0" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="3" unLockCost="200,2000" unLockIdx="1" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="4" unLockCost="200,20000" unLockIdx="2" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="5" unLockCost="300,3000" unLockIdx="3" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="6" unLockCost="300,30000" unLockIdx="4" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="5" attrName="受伤降低（1合并）" attrValue="6" gridIdx="7" unLockCost="5" unLockIdx="5|6" unLockToolList="0" valueType="2" showName="\n受伤降低\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级" attrValue="3" gridIdx="8" unLockCost="400,40000" unLockIdx="7" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="9" unLockCost="400,4000" unLockIdx="7" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="10" unLockCost="500,50000" unLockIdx="8" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="11" unLockCost="500,5000" unLockIdx="9" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="12" unLockCost="600,60000" unLockIdx="10" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="13" unLockCost="600,6000" unLockIdx="11" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fourStar attrId="8" attrName="闪避概率（2合并）" attrValue="15" gridIdx="14" unLockCost="10" unLockIdx="12|13" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <fourStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="15" unLockCost="700,7000" unLockIdx="14" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fourStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="16" unLockCost="700,70000" unLockIdx="14" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="17" unLockCost="800,8000" unLockIdx="15" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="18" unLockCost="800,80000" unLockIdx="16" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="19" unLockCost="900,9000" unLockIdx="17" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="3" gridIdx="20" unLockCost="900,90000" unLockIdx="18" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="4" attrName="体力百（3合并）" attrValue="15" gridIdx="21" unLockCost="15" unLockIdx="19|20" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="22" unLockCost="1000,100000" unLockIdx="21" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="23" unLockCost="1000,10000" unLockIdx="21" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="24" unLockCost="1100,110000" unLockIdx="22" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="25" unLockCost="1100,11000" unLockIdx="23" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="26" unLockCost="1200,120000" unLockIdx="24" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="27" unLockCost="1200,12000" unLockIdx="25" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="3" attrName="职级百（4合并）" attrValue="15" gridIdx="28" unLockCost="20" unLockIdx="26|27" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="29" unLockCost="1300,13000" unLockIdx="28" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="3" gridIdx="30" unLockCost="1300,130000" unLockIdx="28" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="31" unLockCost="1400,14000" unLockIdx="29" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="32" unLockCost="1400,140000" unLockIdx="30" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="6" attrName="暴击概率（金）" attrValue="5" gridIdx="33" unLockCost="1500,15000" unLockIdx="31" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="5" gridIdx="34" unLockCost="1500,150000" unLockIdx="32" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（5合并）" attrValue="90" gridIdx="35" unLockCost="25" unLockIdx="33|34" unLockToolList="0" valueType="2" showName="\n回复生命\n" attributeType="3" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="36" unLockCost="1600,160000" unLockIdx="35" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="37" unLockCost="1600,16000" unLockIdx="35" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="3" gridIdx="38" unLockCost="1700,170000" unLockIdx="36" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="39" unLockCost="1700,17000" unLockIdx="37" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="5" gridIdx="40" unLockCost="1800,180000" unLockIdx="38" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="5" gridIdx="41" unLockCost="1800,18000" unLockIdx="39" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="8" attrName="闪避概率（6合并）" attrValue="30" gridIdx="42" unLockCost="30" unLockIdx="40|41" unLockToolList="0" valueType="1" showName="\n闪避概率\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="3" gridIdx="43" unLockCost="1900,19000" unLockIdx="42" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="3" gridIdx="44" unLockCost="1900,190000" unLockIdx="42" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="3" gridIdx="45" unLockCost="2000,20000" unLockIdx="43" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="3" gridIdx="46" unLockCost="2000,200000" unLockIdx="44" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（金）" attrValue="30" gridIdx="47" unLockCost="2100,21000" unLockIdx="45" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fourStar attrId="10" attrName="回复生命" attrValue="30" gridIdx="48" unLockCost="2100,210000" unLockIdx="46" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（7合并）" attrValue="90" gridIdx="49" unLockCost="35" unLockIdx="47|48" unLockToolList="0" valueType="2" showName="\n回复生命\n" attributeType="3" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="50" unLockCost="2300,230000" unLockIdx="49" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="51" unLockCost="2300,23000" unLockIdx="49" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="52" unLockCost="2500,250000" unLockIdx="50" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="53" unLockCost="2500,25000" unLockIdx="51" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fourStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="54" unLockCost="2700,270000" unLockIdx="52" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="55" unLockCost="2700,27000" unLockIdx="53" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fourStar attrId="6" attrName="暴击概率（8合并）" attrValue="30" gridIdx="56" unLockCost="40" unLockIdx="54|55" unLockToolList="0" valueType="1" showName="\n暴击概率\n" attributeType="3" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="57" unLockCost="2900,29000" unLockIdx="56" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="5" gridIdx="58" unLockCost="2900,290000" unLockIdx="56" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="59" unLockCost="3100,31000" unLockIdx="57" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="5" gridIdx="60" unLockCost="3100,310000" unLockIdx="58" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="7" attrName="命中概率(金)" attrValue="10" gridIdx="61" unLockCost="3300,33000" unLockIdx="59" unLockToolList="1,3" valueType="1" showName="\n命中概率\n" attributeType="1" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="62" unLockCost="3300,330000" unLockIdx="60" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="3" attrName="职级百（9合并）" attrValue="25" gridIdx="63" unLockCost="45" unLockIdx="61|62" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级" attrValue="5" gridIdx="64" unLockCost="3500,350000" unLockIdx="63" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="65" unLockCost="3500,35000" unLockIdx="63" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="5" gridIdx="66" unLockCost="3700,370000" unLockIdx="64" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="67" unLockCost="3700,37000" unLockIdx="65" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="68" unLockCost="3900,390000" unLockIdx="66" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="69" unLockCost="3900,39000" unLockIdx="67" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="4" attrName="体力百（10合并）" attrValue="25" gridIdx="70" unLockCost="50" unLockIdx="68|69" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="71" unLockCost="4100,41000" unLockIdx="70" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="5" gridIdx="72" unLockCost="4100,410000" unLockIdx="70" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="73" unLockCost="4300,43000" unLockIdx="71" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="5" gridIdx="74" unLockCost="4300,430000" unLockIdx="72" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="75" unLockCost="4500,45000" unLockIdx="73" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="76" unLockCost="4500,450000" unLockIdx="74" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fourStar attrId="5" attrName="受伤降低（11合并）" attrValue="10" gridIdx="77" unLockCost="55" unLockIdx="75|76" unLockToolList="0" valueType="2" showName="\n受伤降低\n" attributeType="3" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="78" unLockCost="4700,470000" unLockIdx="77" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="6" attrName="暴击概率（金）" attrValue="10" gridIdx="79" unLockCost="4700,47000" unLockIdx="77" unLockToolList="1,3" valueType="1" showName="\n暴击概率\n" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="80" unLockCost="4900,490000" unLockIdx="78" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="81" unLockCost="4900,49000" unLockIdx="79" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fourStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="82" unLockCost="5100,510000" unLockIdx="80" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="83" unLockCost="5100,51000" unLockIdx="81" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fourStar attrId="6" attrName="暴击概率（12合并）" attrValue="25" gridIdx="84" unLockCost="60" unLockIdx="82|83" unLockToolList="0" valueType="1" showName="\n暴击概率\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="85" unLockCost="5300,53000" unLockIdx="84" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="5" gridIdx="86" unLockCost="5300,530000" unLockIdx="84" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="2" attrName="体力（金）" attrValue="5" gridIdx="87" unLockCost="5500,55000" unLockIdx="85" unLockToolList="1,3" valueType="2" showName="\n体力" attributeType="1" />
+      <fourStar attrId="2" attrName="体力" attrValue="5" gridIdx="88" unLockCost="5500,550000" unLockIdx="86" unLockToolList="1,2" valueType="2" showName="\n体力" attributeType="2" />
+      <fourStar attrId="8" attrName="闪避概率（金）" attrValue="10" gridIdx="89" unLockCost="5700,57000" unLockIdx="87" unLockToolList="1,3" valueType="1" showName="\n闪避概率\n" attributeType="1" />
+      <fourStar attrId="7" attrName="命中概率" attrValue="10" gridIdx="90" unLockCost="5700,570000" unLockIdx="88" unLockToolList="1,2" valueType="1" showName="\n命中概率\n" attributeType="2" />
+      <fourStar attrId="3" attrName="职级百（13合并）" attrValue="25" gridIdx="91" unLockCost="65" unLockIdx="89|90" unLockToolList="0" valueType="1" showName="\n职级\n" attributeType="3" />
+      <fourStar attrId="9" attrName="韧性概率" attrValue="10" gridIdx="92" unLockCost="5900,590000" unLockIdx="91" unLockToolList="1,2" valueType="1" showName="\n韧性概率\n" attributeType="2" />
+      <fourStar attrId="7" attrName="命中概率（金）" attrValue="10" gridIdx="93" unLockCost="5900,59000" unLockIdx="91" unLockToolList="1,3" valueType="1" showName="\n命中概率\n" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="5" gridIdx="94" unLockCost="6100,610000" unLockIdx="92" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="5" gridIdx="95" unLockCost="6100,61000" unLockIdx="93" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="10" attrName="回复生命" attrValue="50" gridIdx="96" unLockCost="6300,630000" unLockIdx="94" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（金）" attrValue="50" gridIdx="97" unLockCost="6300,63000" unLockIdx="95" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fourStar attrId="4" attrName="体力百（14合并）" attrValue="25" gridIdx="98" unLockCost="70" unLockIdx="96|97" unLockToolList="0" valueType="1" showName="\n体力\n" attributeType="3" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="7" gridIdx="99" unLockCost="6600,66000" unLockIdx="98" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="7" gridIdx="100" unLockCost="6600,660000" unLockIdx="98" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（金）" attrValue="7" gridIdx="101" unLockCost="6900,69000" unLockIdx="99" unLockToolList="1,3" valueType="2" showName="\n职级" attributeType="1" />
+      <fourStar attrId="1" attrName="职级" attrValue="7" gridIdx="102" unLockCost="6900,690000" unLockIdx="100" unLockToolList="1,2" valueType="2" showName="\n职级" attributeType="2" />
+      <fourStar attrId="10" attrName="回复生命（金）" attrValue="70" gridIdx="103" unLockCost="7200,72000" unLockIdx="101" unLockToolList="1,3" valueType="2" showName="\n回复生命\n" attributeType="1" />
+      <fourStar attrId="10" attrName="回复生命" attrValue="70" gridIdx="104" unLockCost="7200,720000" unLockIdx="102" unLockToolList="1,2" valueType="2" showName="\n回复生命\n" attributeType="2" />
+      <fourStar attrId="1" attrName="职级（15合并）" attrValue="21" gridIdx="105" unLockCost="75" unLockIdx="103|104" unLockToolList="0" valueType="2" showName="\n职级" attributeType="3" />
+    </miner_attribute_config>
+  </miner_attribute_configlist>
+  <dreamyArenaCfg type="json"><![CDATA[
+		{
+			"refreshGroupDiamond":5,
+			"buyChallengeCfg":
+			{
+				"maxChallengeLimit":12,
+				"buyChallenge1":20,
+				"buyChallenge2":20,
+				"buyChallenge3":20,
+				"buyChallenge4":40,
+				"buyChallenge5":40,
+				"buyChallenge6":40,
+				"buyChallenge7":70,
+				"buyChallenge8":70,
+				"buyChallenge9":70,
+				"buyChallenge10":100,
+				"buyChallenge11":100,
+				"buyChallenge12":100
+			}
+		}
+	  ]]></dreamyArenaCfg>
+  <mine_backup_config>
+    <mine_backup id="1">
+      <itemList lv="1" item1num="30" item2num="15000" item3num="1500" />
+      <itemList lv="2" item1num="40" item2num="20000" item3num="2000" />
+      <itemList lv="3" item1num="50" item2num="25000" item3num="2500" />
+      <itemList lv="4" item1num="60" item2num="30000" item3num="3000" />
+      <itemList lv="5" item1num="80" item2num="40000" item3num="4000" />
+      <backup_add index="1" target="职级" addDsc="职级合计加成">
+        <addList lv="0" addValue="10" />
+        <addList lv="1" addValue="12" />
+        <addList lv="2" addValue="14" />
+        <addList lv="3" addValue="16" />
+        <addList lv="4" addValue="18" />
+        <addList lv="5" addValue="20" />
+      </backup_add>
+      <backup_add index="2" target="体力" addDsc="体力合计加成">
+        <addList lv="0" addValue="10" />
+        <addList lv="1" addValue="12" />
+        <addList lv="2" addValue="14" />
+        <addList lv="3" addValue="16" />
+        <addList lv="4" addValue="18" />
+        <addList lv="5" addValue="20" />
+      </backup_add>
+      <backup_add index="3" target="技能" addDsc="技能生效">
+        <addList lv="0" addValue="50" />
+        <addList lv="1" addValue="60" />
+        <addList lv="2" addValue="70" />
+        <addList lv="3" addValue="80" />
+        <addList lv="4" addValue="90" />
+        <addList lv="5" addValue="100" />
+      </backup_add>
+      <backup_add index="4" target="梦幻矿山" addDsc="采集属性加成">
+        <addList lv="0" addValue="0" />
+        <addList lv="1" addValue="20" />
+        <addList lv="2" addValue="40" />
+        <addList lv="3" addValue="60" />
+        <addList lv="4" addValue="80" />
+        <addList lv="5" addValue="100" />
+      </backup_add>
+    </mine_backup>
+    <mine_backup id="2">
+      <itemList lv="1" item1num="30" item2num="15000" item3num="1500" />
+      <itemList lv="2" item1num="40" item2num="20000" item3num="2000" />
+      <itemList lv="3" item1num="50" item2num="25000" item3num="2500" />
+      <itemList lv="4" item1num="60" item2num="30000" item3num="3000" />
+      <itemList lv="5" item1num="80" item2num="40000" item3num="4000" />
+      <backup_add index="1" target="职级" addDsc="职级合计加成">
+        <addList lv="0" addValue="10" />
+        <addList lv="1" addValue="12" />
+        <addList lv="2" addValue="14" />
+        <addList lv="3" addValue="16" />
+        <addList lv="4" addValue="18" />
+        <addList lv="5" addValue="20" />
+      </backup_add>
+      <backup_add index="2" target="体力" addDsc="体力合计加成">
+        <addList lv="0" addValue="10" />
+        <addList lv="1" addValue="12" />
+        <addList lv="2" addValue="14" />
+        <addList lv="3" addValue="16" />
+        <addList lv="4" addValue="18" />
+        <addList lv="5" addValue="20" />
+      </backup_add>
+      <backup_add index="3" target="技能" addDsc="技能生效">
+        <addList lv="0" addValue="50" />
+        <addList lv="1" addValue="60" />
+        <addList lv="2" addValue="70" />
+        <addList lv="3" addValue="80" />
+        <addList lv="4" addValue="90" />
+        <addList lv="5" addValue="100" />
+      </backup_add>
+      <backup_add index="4" target="梦幻矿山" addDsc="采集属性加成">
+        <addList lv="0" addValue="0" />
+        <addList lv="1" addValue="20" />
+        <addList lv="2" addValue="40" />
+        <addList lv="3" addValue="60" />
+        <addList lv="4" addValue="80" />
+        <addList lv="5" addValue="100" />
+      </backup_add>
+    </mine_backup>
+    <mine_backup id="3">
+      <itemList lv="1" item1num="30" item2num="15000" item3num="1500" />
+      <itemList lv="2" item1num="40" item2num="20000" item3num="2000" />
+      <itemList lv="3" item1num="50" item2num="25000" item3num="2500" />
+      <itemList lv="4" item1num="60" item2num="30000" item3num="3000" />
+      <itemList lv="5" item1num="80" item2num="40000" item3num="4000" />
+      <backup_add index="1" target="职级" addDsc="职级合计加成">
+        <addList lv="0" addValue="10" />
+        <addList lv="1" addValue="12" />
+        <addList lv="2" addValue="14" />
+        <addList lv="3" addValue="16" />
+        <addList lv="4" addValue="18" />
+        <addList lv="5" addValue="20" />
+      </backup_add>
+      <backup_add index="2" target="体力" addDsc="体力合计加成">
+        <addList lv="0" addValue="10" />
+        <addList lv="1" addValue="12" />
+        <addList lv="2" addValue="14" />
+        <addList lv="3" addValue="16" />
+        <addList lv="4" addValue="18" />
+        <addList lv="5" addValue="20" />
+      </backup_add>
+      <backup_add index="3" target="技能" addDsc="技能生效">
+        <addList lv="0" addValue="50" />
+        <addList lv="1" addValue="60" />
+        <addList lv="2" addValue="70" />
+        <addList lv="3" addValue="80" />
+        <addList lv="4" addValue="90" />
+        <addList lv="5" addValue="100" />
+      </backup_add>
+      <backup_add index="4" target="梦幻矿山" addDsc="采集属性加成">
+        <addList lv="0" addValue="0" />
+        <addList lv="1" addValue="20" />
+        <addList lv="2" addValue="40" />
+        <addList lv="3" addValue="60" />
+        <addList lv="4" addValue="80" />
+        <addList lv="5" addValue="100" />
+      </backup_add>
+    </mine_backup>
+  </mine_backup_config>
+  <miner_jiban_config type="xml">
+    <jiban_config id="1" describe="阿尔斯与莉莉娅同时出场时，双方伤害各增加5%" miner_list="54,55" />
+    <jiban_config id="2" describe="卡特与波波同时出场时，双方体力各增加10%" miner_list="58,59" />
+    <jiban_config id="3" describe="合金猎人和帕克同时出场时，双方伤害各增加5%" miner_list="53,60" />
+    <jiban_config id="7" describe="杨宗保和穆桂英同时出场时，双方伤害各增加5%" miner_list="62,63" />
+    <jiban_config id="8" describe="伊娃和克里斯同时出场时，双方伤害各增加5%" miner_list="64,65" />
+    <jiban_config id="9" describe="海盗船长和海盗水手同时出场时，双方伤害各增加5%" miner_list="33,31" />
+    <jiban_config id="10" describe="卡琳娜和里昂同时出场时，双方伤害各增加5%" miner_list="61,72" />
+    <jiban_config id="11" describe="琼恩和克莱尔同时出场时，双方生命值各增加10%" miner_list="73,74" />
+    <jiban_config id="12" describe="图拉克和塔拉同时出场时，双方获得生命值10%的护盾" miner_list="76,77" />
+    <jiban_config id="13" describe="肯特和尤娜同时出场时，肯特战斗中会获得自己天生技能一半的加成。\n尤娜会再额外提高10%效率的伤害" miner_list="78,79" />
+    <jiban_config id="14" describe="哈里斯和索菲亚同时出场时，双方伤害各增加5%" miner_list="82,83" />
+    <jiban_config id="15" describe="卡鲁斯和维鲁同时出场时，双方伤害各增加5%" miner_list="85,87" />
+    <jiban_config id="16" describe="妮露和艾科同时出场时，妮露给对方矿工增加50点护盾。拥有妮露时艾科会额外获得一个梦幻碎片" miner_list="89,90" />
+    <jiban_config id="17" describe="莱昂特和幽绫同时出场时，莱昂特技能触发条件变为80%生命以下。幽绫连击的触发概率会提高5%" miner_list="91,92" />
+    <jiban_config id="18" describe="火凤和瑞克同时出场时，火凤有30%概率获得一个基于自身生命值10%的护盾,瑞克暴击伤害增加20%" miner_list="71,69" />
+    <jiban_config id="19" describe="奥拉与星绮同时出场时，双方技能的加成数值提高30点" miner_list="96,97" />
+    <jiban_config id="20" describe="维克森与薇薇安同时登场时，连击概率+3%。负重伤害加成额外提高10%" miner_list="101,102" />
+  </miner_jiban_config>
+</data>

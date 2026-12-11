@@ -35,23 +35,29 @@ export async function fetchSpriteSuiteSnapshot(ctx: NativeModuleContext): Promis
   rows: NativeRow[];
 }> {
   const uIdx = ctx.qq;
-  const [rGar, rPerf, rSched, rFb] = await Promise.all([
+  const [rGar, rPerf, rSched, rFb, rWh, rShop] = await Promise.all([
     ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'index', uIdx }),
     ctx.cgi.callShark('mc', 'cgi_pasture_performe', { act: 'index', fuin: uIdx, uIdx, appid: 358 }),
     ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'performanceSchedule', uIdx, appid: 358 }),
     ctx.cgi.callShark('mc', 'cgi_pasture_sprite', { act: 'fbindex', uIdx, appid: 358 }),
+    ctx.cgi.callShark('mc', 'cgi_pasture_performe', { act: 'queryWarehouse', uIdx, appid: 358 }),
+    ctx.cgi.callShark('mc', 'cgi_pasture_sprite_shop', { act: 'modshop', shopid: 5, opt: 1, uIdx, appid: 358 }),
   ]);
-  if ([rGar, rPerf, rSched, rFb].some((x) => x.authExpired)) {
+  if ([rGar, rPerf, rSched, rFb, rWh, rShop].some((x) => x.authExpired)) {
     ctx.onAuthExpired('授权已过期');
     return { ok: false, authExpired: true, message: '授权已过期', metrics: [], rows: [] };
   }
   const dg = rec(rGar.data);
   const dp = rec(rPerf.data);
   const ds = rec(rSched.data);
+  const dw = rec(rWh.data);
+  const dsh = rec(rShop.data);
   const treeLv = num(dg.goldTreeLv ?? rec(dg.goldtree).lv ?? rec(arr(dg.goldfield)[0]).lv);
   const stageLv = num(dp.lv ?? dp.level ?? dp.stageLv);
   const tili = num(dp.tili ?? dp.freeTili ?? dp.energy);
   const schedList = arr(ds.list ?? ds.schedule ?? ds.performList);
+  const whItems = arr(dw.list ?? dw.items ?? dw.warehouse);
+  const shopItems = arr(dsh.list ?? dsh.shop ?? dsh.items);
 
   const rows: NativeRow[] = [
     {
@@ -102,7 +108,32 @@ export async function fetchSpriteSuiteSnapshot(ctx: NativeModuleContext): Promis
       status: rFb.ok ? '已同步' : rFb.message,
       action: { label: '家族战处理', actionId: 'family_battle' },
     },
+    {
+      id: 'sp-wh',
+      name: '表演场仓库实时管理 & 富余道具出售',
+      col1: `仓库物品 ${whItems.length} 项`,
+      col2: `自动扩容目标 Lv.${ctx.ranch.spriteWarehouseUpLv} · 富余出售：${ctx.ranch.spriteAutoSellWarehouse ? '开启' : '关闭'}`,
+      status: rWh.ok ? '已同步' : '同步中',
+      action: { label: '整理仓库', actionId: 'perform_home' },
+    },
+    {
+      id: 'sp-nurture-shop',
+      name: '精灵养成（升级 / 升星 / 资质）& 精灵商店兑换',
+      col1: `商店 ${shopItems.length} 项`,
+      col2: `养成：${ctx.ranch.spriteNurtureEnable ? '开启' : '关'} · 商店目标：${ctx.ranch.spriteShopBuyIds || '未配置'}`,
+      status: ctx.ranch.spriteNurtureEnable || ctx.ranch.spriteShopEnable ? '自动托管中' : '手动触发',
+      action: { label: '养成/兑换', actionId: 'nurture_shop' },
+    },
   ];
+  for (const wi of whItems.slice(0, 15)) {
+    rows.push({
+      id: `sp-wh-item-${wi.id ?? rows.length}`,
+      name: `表演场仓库 · ${wi.name || `道具#${wi.id ?? 0}`}`,
+      col1: `数量 ${num(wi.num ?? wi.count)}`,
+      col2: `品质/类别 ${wi.type ?? wi.quality ?? '—'}`,
+      status: '库存中',
+    });
+  }
 
   return {
     ok: rGar.ok || rPerf.ok,
@@ -503,5 +534,56 @@ export async function runSpriteFamilyBattle(ctx: NativeModuleContext): Promise<S
   ctx.noteAction('精灵家族战');
   const summary = notes.length ? notes.join(' · ') : '精灵家族战已巡检';
   ctx.log('ranch', `[精灵家族战] ${summary}`);
+  return { ok: true, actions, summary };
+}
+
+/** 7. 精灵养成（升级/升星/资质）+ 精灵商店兑换（modshop shopid=5） */
+export async function runSpriteNurtureAndShop(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+  const uIdx = ctx.qq;
+  let actions = 0;
+  const notes: string[] = [];
+
+  if (ctx.ranch.spriteNurtureEnable) {
+    const rList = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite', { act: 'index', uIdx, appid: 358 });
+    actions++;
+    if (rList.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    const sprites = arr(rec(rList.data).list ?? rec(rList.data).sprites ?? rec(rList.data).spriteList);
+    let upCnt = 0;
+    let starCnt = 0;
+    for (const sp of sprites.slice(0, 10)) {
+      const sid = num(sp.id ?? sp.sid);
+      if (!sid) continue;
+      if (ctx.ranch.spriteNurtureUpgrade) {
+        const ur = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite', { act: 'upgrade', id: sid, uIdx, appid: 358 });
+        actions++;
+        if (num(rec(ur.data).ecode, 1) === 0) upCnt++;
+      }
+      if (ctx.ranch.spriteNurtureUpstar) {
+        const sr = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite', { act: 'upstar', id: sid, uIdx, appid: 358 });
+        actions++;
+        if (num(rec(sr.data).ecode, 1) === 0) starCnt++;
+      }
+    }
+    if (upCnt) notes.push(`升级x${upCnt}`);
+    if (starCnt) notes.push(`升星x${starCnt}`);
+  }
+
+  if (ctx.ranch.spriteShopEnable && ctx.ranch.spriteShopBuyIds.trim()) {
+    const ids = ctx.ranch.spriteShopBuyIds
+      .split(/[,，;；\s]+/)
+      .map((s) => parseInt(s.trim(), 10))
+      .filter((n) => Number.isFinite(n) && n > 0);
+    let bought = 0;
+    for (const id of ids) {
+      const br = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_shop', { act: 'modshop', shopid: 5, opt: 2, id, num: 1, uIdx, appid: 358 });
+      actions++;
+      if (num(rec(br.data).ecode, 1) === 0) bought++;
+    }
+    if (bought) notes.push(`商店兑x${bought}`);
+  }
+
+  ctx.noteAction('精灵养成与商店');
+  const summary = notes.length ? notes.join(' · ') : '精灵养成与商店巡检完成';
+  ctx.log('ranch', `[精灵养成/商店] ${summary}`);
   return { ok: true, actions, summary };
 }

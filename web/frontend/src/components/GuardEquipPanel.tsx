@@ -1,0 +1,190 @@
+import { GuardEquipRules } from './GuardEquipRules';
+import { useEffect, useRef, useState } from 'react';
+import { api, type GuardEquipItem, type NativeModuleSnapshot, type Status } from '../api';
+
+type PackagedItem = Omit<GuardEquipItem, 'heroIndex'>;
+type Snapshot = NonNullable<NativeModuleSnapshot['guard']> & {
+  pluginLoaded?: boolean;
+  safeMode?: boolean;
+  heroCount?: number;
+  equipCount?: number;
+  wornGroups?: { heroIndex: number; name: string; level: number; count: number; equips: PackagedItem[] }[];
+  freeEquips?: PackagedItem[];
+};
+type Order = 'quality' | 'star' | 'lv';
+const empty: Snapshot = { status: 'idle', wornCount: 0, freeCount: 0, heroes: [], equips: [] };
+
+export function guardEquipmentRows(data: Snapshot, search: string, slot: number, quality: number, order: Order) {
+  const matches = (e: GuardEquipItem) => (!slot || e.type === slot) && (!quality || e.quality === quality);
+  const qualityRank: Record<number, number> = { 3: 0, 2: 1, 1: 2 };
+  const compare = (a: GuardEquipItem, b: GuardEquipItem) => {
+    if (a.quality !== b.quality) return qualityRank[a.quality] - qualityRank[b.quality];
+    if (a.star !== b.star) return b.star - a.star;
+    return b.lv - a.lv;
+  };
+  const worn = new Map<number, GuardEquipItem[]>();
+  const heroes = new Map(data.heroes.map(hero => [hero.heroIndex, hero]));
+  if (data.pluginLoaded && data.wornGroups) {
+    for (const g of data.wornGroups) {
+      worn.set(g.heroIndex, g.equips.map(e => ({ ...e, heroIndex: g.heroIndex })));
+      heroes.set(g.heroIndex, g);
+    }
+  } else {
+    for (const eq of data.equips) {
+      if (!(eq.heroIndex > 0)) continue;
+      const group = worn.get(eq.heroIndex) ?? [];
+      group.push(eq);
+      worn.set(eq.heroIndex, group);
+    }
+  }
+  const keyword = search.trim().toLowerCase();
+  const owners = [...worn];
+  if (!data.pluginLoaded) owners.sort(([a], [b]) => a - b);
+  const groups = owners.map(([id, items]) => {
+    const hero = heroes.get(id);
+    const name = hero?.name || (data.pluginLoaded ? '守卫' : '未知守卫') + id;
+    const list = items.filter(matches).sort((a, b) => {
+      if (order === 'lv') return b.lv - a.lv;
+      if (order === 'star' && a.star !== b.star) return b.star - a.star;
+      return compare(a, b);
+    });
+    return { id, name, level: hero?.level, count: items.length, list };
+  }).filter(g => g.name.toLowerCase().includes(keyword) || String(g.id).includes(keyword));
+  const bag = data.pluginLoaded && data.freeEquips
+    ? data.freeEquips.map(eq => ({ ...eq, heroIndex: 0 }))
+    : data.equips.filter(eq => !eq.heroIndex);
+  const free = bag.filter(matches).sort(compare);
+  return { groups, free };
+}
+
+export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUpdate?: (s: Status) => void }) {
+  const [data, setData] = useState<Snapshot>(empty);
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(true);
+  const [search, setSearch] = useState('');
+  const [slot, setSlot] = useState(0);
+  const [quality, setQuality] = useState(0);
+  const [order, setOrder] = useState<Order>('quality');
+  const [toWear,setToWear]=useState<GuardEquipItem>();
+  const [targetText,setTargetText]=useState('');
+  const [invalidTarget,setInvalidTarget]=useState(false);
+  const wearDialog=useRef<HTMLDialogElement>(null);
+  useEffect(()=>{
+    const dialog=wearDialog.current;
+    if(!toWear || !dialog)return;
+    dialog.showModal();
+    return ()=>dialog.close();
+  },[toWear]);
+  const active = useRef(false);
+  const pending = useRef(false);
+  const noticeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  function notify(text: string, duration?: number) {
+    clearTimeout(noticeTimer.current);
+    setNotice(text);
+    if (duration !== undefined) noticeTimer.current = setTimeout(() => setNotice(''), duration);
+  }
+  useEffect(() => {
+    active.current = true;
+    let current = true;
+    api.nativeModule(id, 'mp_equip').then(r => {
+      if (current) { setData(r.guard ?? empty); setNotice(r.message ?? ''); }
+    }).catch(error => { if (current) setNotice(String(error)); })
+      .finally(() => { if (current) setBusy(false); });
+    return () => { current = false; active.current = false; clearTimeout(noticeTimer.current); };
+  }, [id]);
+
+  async function run(action: string, successMessage: string, payload?: Record<string, unknown>) {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      const r = await api.nativeAction(id, 'mp_equip', action, payload, data.pluginLoaded === true);
+      if (!active.current) return;
+      if (data.pluginLoaded) notify(r.result.ok ? successMessage : r.result.message, r.result.ok ? 1500 : 2500);
+      else notify(r.result.message);
+      onStatusUpdate?.(r.status);
+      if (r.snapshot?.guard) setData(r.snapshot.guard);
+      else {
+        const read = api.nativeModule(id, 'mp_equip').then(refreshed => {
+          if (active.current && refreshed.guard) setData(refreshed.guard);
+        }).catch(() => { /* Keep the action result and preceding snapshot. */ });
+        if (!data.pluginLoaded) await read;
+      }
+    } catch (error) {
+      if (active.current) {
+        if (!data.pluginLoaded) notify(String(error));
+        else if (action === 'guard_equip') notify('插件未运行或请求失败',2000);
+        else notify('操作失败: '+String(error),2500);
+      }
+    }
+    finally { pending.current = false; if (active.current) setBusy(false); }
+  }
+  const { groups, free } = guardEquipmentRows(data, search, slot, quality, order);
+  const totalWorn = data.pluginLoaded && data.wornGroups
+    ? data.wornGroups.reduce((sum,g)=>sum+(g.count || 0),0) : data.wornCount;
+  const disabled = busy || (data.pluginLoaded && data.status === 'operating');
+  function single(eq: GuardEquipItem) {
+    if (eq.heroIndex) {
+      if (window.confirm(`卸下 ${eq.name} (#${eq.equipIndex})？`)) void run('guard_unequip_one', '✅ 已卸下 '+eq.name, { equipIndex: eq.equipIndex, heroIndex: eq.heroIndex });
+    } else {
+      if(data.pluginLoaded){
+        setTargetText(''); setInvalidTarget(false); setToWear(eq);
+        return;
+      }
+      const target = window.prompt(`将 ${eq.name} 穿戴到哪名守卫？请输入守卫编号`);
+      if (target === null) return;
+      if (!/^\d+$/.test(target) || (!data.pluginLoaded && (!Number.isSafeInteger(Number(target)) || Number(target) < 1))) {
+        notify('请输入有效的守卫编号'); return;
+      }
+      void run('guard_equip_one', '✅ 已穿戴到守卫#'+Number(target), { equipIndex: eq.equipIndex, heroIndex: Number(target) });
+    }
+  }
+  function table(items: GuardEquipItem[], worn: boolean) {
+    if (!items.length) return <p>{worn ? '该守卫无符合条件的装备' : '无未穿戴装备'}</p>;
+    return <table className="mac-table"><thead><tr>{['编号', '名称', '品质', '部位', '星级', '等级', '聚灵', ...(worn ? ['宝石'] : []), '操作'].map(c => <th key={c}>{c}</th>)}</tr></thead>
+      <tbody>{items.map(eq => <tr key={eq.equipIndex}>
+        <td>{eq.equipIndex}</td><td>{eq.name}</td><td>{eq.qualityName}</td><td>{eq.typeName}</td>
+        <td>{eq.star}/{eq.maxStar}</td><td>{eq.lv}</td><td>{eq.juling}</td>
+        {worn && <td>{eq.gems.filter(g => g > 0).length}/3</td>}
+        <td><button className="mac-btn mac-btn--sm" disabled={disabled} onClick={() => single(eq)}>{worn ? '卸下' : '穿戴'}</button></td>
+      </tr>)}</tbody></table>;
+  }
+  return <section aria-label="守卫装备管理">
+    <div className="mac-subbar"><strong>守卫装备管理</strong><span>{busy ? '读取或操作中' : ({ idle: '待命', operating: '操作中', done: '完成', error: '出错' })[data.status]}</span>
+      {data.safeMode && <span>🔒安全模式</span>}
+      <span>守卫 {data.heroCount ?? data.heroes.length} · 装备 {data.equipCount ?? data.equips.length} · 未穿戴 {data.freeCount}</span>
+      <button className="mac-btn" disabled={disabled} onClick={() => void run('guard_equip','装备数据已同步')}>同步数据</button>
+      <button className="mac-btn" disabled={disabled || !totalWorn} onClick={() => {
+        if (window.confirm(`确认卸下【所有守卫】的全部 ${totalWorn} 件装备？此操作不可撤销！`)) void run('guard_unequip_all','✅ 所有装备已卸下');
+      }}>一键卸下所有装备({totalWorn})</button></div>
+    {notice && <p role="status">{notice}</p>}
+    {toWear && <dialog ref={wearDialog} aria-label="穿戴装备" onCancel={()=>setToWear(undefined)}>
+      <form onSubmit={e=>{
+        e.preventDefault();
+        if(!/^\d+$/.test(targetText)){setInvalidTarget(true);return;}
+        const heroIndex=Number(targetText);
+        setToWear(undefined);
+        void run('guard_equip_one','✅ 已穿戴到守卫#'+heroIndex,{equipIndex:toWear.equipIndex,heroIndex});
+      }}>
+        <label>将【{toWear.name}】穿戴到哪个守卫？ <input autoFocus inputMode="numeric" aria-label="守卫编号"
+          value={targetText} onChange={e=>{setTargetText(e.target.value);setInvalidTarget(false);}}/></label>
+        {invalidTarget && <p role="alert">请输入数字编号</p>}
+        <button type="button" onClick={()=>setToWear(undefined)}>取消</button>
+        <button type="submit">穿戴</button>
+      </form>
+    </dialog>}
+    <div className="mac-subbar"><input aria-label="搜索守卫" placeholder="搜索守卫名称或编号" value={search} onChange={e => setSearch(e.target.value)} />
+      {search && <button type="button" className="mac-btn mac-btn--sm" onClick={() => setSearch('')}>清空搜索</button>}
+      <select aria-label="部位" value={slot} onChange={e => setSlot(Number(e.target.value))}>{['全部部位','武器','护甲','戒指','饰品'].map((x,i) => <option key={x} value={i}>{x}</option>)}</select>
+      <select aria-label="品质" value={quality} onChange={e => setQuality(Number(e.target.value))}>{['全部品质','普通','精良','史诗'].map((x,i) => <option key={x} value={i}>{x}</option>)}</select>
+      <select aria-label="穿戴装备排序" value={order} onChange={e => setOrder(e.target.value as Order)}><option value="quality">品质优先</option><option value="star">星级优先</option><option value="lv">等级优先</option></select></div>
+    {groups.map(g => <section key={g.id}><div className="mac-subbar"><strong>#{g.id} {g.name}</strong><span>{g.level ? 'Lv.' + g.level : ''} 穿戴 {g.count} 件</span>
+      <button className="mac-btn" disabled={disabled || !g.count} onClick={() => {
+        if (window.confirm(`卸下 ${g.name} 的全部 ${g.count} 件装备？`)) void run('guard_unequip_hero', `✅ 守卫【${g.name}】装备已全部卸下`, { heroIndex: g.id });
+      }}>一键卸下</button></div>{table(g.list, true)}</section>)}
+    {!groups.length && <p>{data.equips.length ? '没有匹配的守卫' : '暂无装备数据，可点击同步数据'}</p>}
+    <h4>未穿戴装备（{free.length}）</h4>
+    <div style={{maxHeight:300,overflow:'auto'}}>{table(free, false)}</div>
+    <GuardEquipRules id={id} />
+  </section>;
+}

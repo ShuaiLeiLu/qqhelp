@@ -1,27 +1,48 @@
 /**
- * 22/25 魔法池L[王叔]@1.7.6 — 1:1 逆向原生融合模块（彻底剥离第三方授权域名）
+ * 22/25 魔法池L[王叔]@1.7.6 原生融合模块。
  *
- * 完整覆盖全部官方 *.qq.com CGI 子模块：
+ * 子模块入口与原插件对照见 QQHelper_1547_Function_Parity.md。
  * 1. 通天塔（tttHandle）：magicquery(2010030/2010022) + magicexchange(2010034扫荡/2010035重置/2010032领奖/2010024兑换)
  * 2. 魔法池竞技场（jjcHandle）：magicquery(2010026) + magicexchange(2010025日周领奖/2010019/2010020挑战)
  * 3. 试炼塔（sltHandle）：query(2249001) + exchange(2249007领奖/2249006选Buff/2249005挑战)
- * 4. 寻宝阁（xbgHandle）：query(2259001) + exchange(2259002寻宝/2259003领奖)
- * 5. 精进/星海对决/仙府魔阵/大荒长留山/云游灵脉/至臻之路：
+ * 4. 寻宝阁（xbgHandle）：query(2259001) + exchange(2259002重置/2259003晶钻抽奖)
+ * 5. 精进/仙皇点将/仙府魔阵/大荒长留山/云游灵脉/至臻之路：
  *    query/exchange(2101001..2101010, 2054001..2054003, 2255001..2255006, 2231001..2231013, 2302001..2302005)
  *    magicquery/magicexchange(2010114/2010113)
  * 6. 魔法池日常福利与活动（otherHandle / blxjHandle / dfwHandle）：
- *    magicexchange(2010023), query/exchange(2242001..2242003, 2106001..2106003, 2245001..2245003, 2313001..2313003, __gact 1014001/1014002),
+ *    magicquery/magicexchange(2010022/2010023), query/exchange(2313001..2313003, __gact 1014001/1014002),
  *    cgi_common_activity(ncslqy_*, dfwnc_*)
- * 7. 家族日常/家族战/诛仙阵（familyHandle / jzzHandle / zxzHandle）：
- *    cgi_farm_family(sign/shaketree/task), cgi_farm_family_battle(index/getgift), cgi_farm_family_xianzhen(index/open/getgift)
+ * 7. 家族日常/家族战（familyHandle / jzzHandle）：
+ *    cgi_farm_family(sign/shaketree/task), cgi_farm_family_battle(index/getgift)
  */
 
 import type { NativeModuleContext } from '../nativeSubsystems.js';
+import { setTimeout as delay } from 'node:timers/promises';
+import { isRetryableError } from '../../qq/cgi.js';
+import { experienceDay, experienceInteger as integer, experienceReply } from '../experience.js';
+import { claimYanlingSevenDay } from './magicPoolFull.js';
+import { buyAndReleaseSealShopGuards } from './magicPoolSealShop.js';
+import { runMagicGoldActivity } from './magicPoolGold.js';
+import { runMagicGemVault, withMagicEquipment } from './magicPoolGemVault.js';
+import { runMagicFarmBoard } from './magicPoolFarmBoard.js';
+import { runMagicXingju } from './magicPoolXingju.js';
+import { runMagicDragonGate } from './magicPoolDragonGate.js';
 
 export interface MagicPoolLResult {
   actions: number;
   summary: string;
   authExpired?: boolean;
+  unresolved?: boolean;
+}
+
+export interface MagicTreasurePending {
+  draws: number;
+  resets?: number;
+}
+
+export interface MagicTreasureRound extends MagicPoolLResult {
+  nextAt: number;
+  pending?: MagicTreasurePending;
 }
 
 function callNc(
@@ -133,106 +154,225 @@ export async function runMagicPoolTowersAndArena(ctx: NativeModuleContext): Prom
   return { actions, summary: notes.length ? notes.join(' / ') : '塔与竞技场巡检完成', authExpired };
 }
 
-/** 2. 寻宝阁 / 精进 / 大荒长留山 / 星海对决 / 仙府魔阵 / 云游灵脉 / 至臻之路 / 魔法池杂项日常 */
-export async function runMagicPoolDailyModules(ctx: NativeModuleContext): Promise<MagicPoolLResult> {
-  if (!ctx.farm.mpAutoDailyModules) return { actions: 0, summary: '魔法池日常子模块未开启' };
-  let actions = 0;
+const accountsBuyingSaleOffer = new Set<string>();
+
+function magicDailyRequests(ctx: NativeModuleContext, first?: MagicPoolLResult) {
+  let actions = first?.actions ?? 0;
   let authExpired = false;
-  const notes: string[] = [];
+  let stopped = false;
+  let unresolved = false;
+  const notes: string[] = first?.actions && first.summary ? [first.summary] : [];
 
-  // 1) 寻宝阁（2259001 / 2259002 / 2259003）
-  const xbg = await callNc(ctx, 'query', { act: 2259001 });
-  if (xbg.authExpired) return { actions: 0, summary: '登录态失效', authExpired: true };
-  if (num((xbg.data as any)?.ecode, -1) === 0) {
-    const r2 = await callNc(ctx, 'exchange', { act: 2259002 });
-    if (num((r2.data as any)?.ecode, -1) === 0) { actions++; notes.push('寻宝阁探索'); }
-    const r3 = await callNc(ctx, 'exchange', { act: 2259003 });
-    if (num((r3.data as any)?.ecode, -1) === 0) { actions++; notes.push('寻宝阁领奖'); }
-  }
-
-  // 2) 魔法池每日免费召唤/福利（2010023）
-  const freeSum = await callNc(ctx, 'magicexchange', { act: 2010023 });
-  if (num((freeSum.data as any)?.ecode, -1) === 0) { actions++; notes.push('魔法池日礼'); }
-
-  // 3) 2242 魔法池日常福利（2242001 / 2242002 / 2242003）
-  const q2242 = await callNc(ctx, 'query', { act: 2242001 });
-  if (num((q2242.data as any)?.ecode, -1) === 0) {
-    const e2 = await callNc(ctx, 'exchange', { act: 2242002 });
-    if (num((e2.data as any)?.ecode, -1) === 0) { actions++; notes.push('日常2242领'); }
-    const e3 = await callNc(ctx, 'exchange', { act: 2242003 });
-    if (num((e3.data as any)?.ecode, -1) === 0) { actions++; notes.push('日常2242奖'); }
-  }
-
-  // 4) 2313 任务线（2313001 / 2313002 / 2313003）
-  const q2313 = await callNc(ctx, 'query', { act: 2313001 });
-  const d2313 = (q2313.data ?? {}) as Record<string, any>;
-  if (num(d2313.ecode, -1) === 0) {
-    let mDone = 0;
-    for (const m of arr<any>(d2313.mission ?? d2313.missions)) {
-      if (num(m.status) === 1 || num(m.canGet) === 1) {
-        const r = await callNc(ctx, 'exchange', { act: 2313002, id: m.id });
-        if (num((r.data as any)?.ecode, -1) === 0) { mDone++; actions++; }
-      }
+  const active = () => !stopped && (ctx.magicRewardsActive?.() ?? true);
+  const request = async (path: string, params: Record<string, string | number | undefined> = {}, label?: string) => {
+    if (!active()) return;
+    const reply = await callNc(ctx, path, params);
+    authExpired ||= Boolean(reply.authExpired);
+    stopped ||= authExpired || Boolean(reply.banUntil || reply.freqCooldownUntil);
+    if (!active()) return;
+    const code = integer((reply.data as Record<string, unknown> | null)?.ecode);
+    const data = experienceReply(reply);
+    if (path === 'cgi_farm_index') return data;
+    if (code === undefined || isRetryableError(reply.data) || (code === 0 && !data)) {
+      if (label) stopped = unresolved = true;
+      return;
     }
-    for (const tm of arr<any>(d2313.topmission ?? d2313.topMissions)) {
-      if (num(tm.status) === 1 || num(tm.canGet) === 1) {
-        const r = await callNc(ctx, 'exchange', { act: 2313003, id: tm.id });
-        if (num((r.data as any)?.ecode, -1) === 0) { mDone++; actions++; }
-      }
+    if (code !== 0 || !data) return;
+    if (label) {
+      actions++;
+      notes.push(label);
+      const gifts = arr<Record<string, unknown>>(data.pkg).flatMap((item) => {
+        const name = typeof item?.name === 'string' && item.name ? item.name : integer(item?.itemid ?? item?.id);
+        const count = integer(item?.num);
+        return name !== undefined && count && count > 0 ? [`${name}×${count}`] : [];
+      }).join('、');
+      ctx.log('farm', gifts ? `${label}：${gifts}` : label);
     }
-    if (mDone) notes.push(`魔法任务2313x${mDone}`);
-  }
-
-  // 5) 至臻之路（2302001 / 2302002）
-  const q2302 = await callNc(ctx, 'query', { act: 2302001 });
-  if (num((q2302.data as any)?.ecode, -1) === 0) {
-    const r = await callNc(ctx, 'exchange', { act: 2302002, id: 1 });
-    if (num((r.data as any)?.ecode, -1) === 0) { actions++; notes.push('至臻之路领奖'); }
-  }
-
-  // 6) 精进（2101001 / 2101008）& 星海对决（2054001 / 2054002）& 仙府魔阵（2255001 / 2255002）
-  for (const [qAct, eAct, label] of [
-    [2101001, 2101008, '精进'],
-    [2054001, 2054002, '星海对决'],
-    [2255001, 2255002, '仙府魔阵'],
-    [2231001, 2231002, '云游灵脉'],
-  ] as const) {
-    const qr = await callNc(ctx, 'query', { act: qAct });
-    if (qr.authExpired) { authExpired = true; break; }
-    if (num((qr.data as any)?.ecode, -1) === 0) {
-      const er = await callNc(ctx, 'exchange', { act: eAct });
-      if (num((er.data as any)?.ecode, -1) === 0) {
-        actions++;
-        notes.push(label);
-      }
-    }
-  }
-
-  // 7) 1014 礼包（__gact 1014001 / 1014002）
-  const q1014 = await callNc(ctx, 'query', { __gact: 1014001 });
-  if (num((q1014.data as any)?.ecode, -1) === 0) {
-    for (let idx = 1; idx <= 3; idx++) {
-      const r = await callNc(ctx, 'exchange', { __gact: 1014002, pack_id: idx });
-      if (num((r.data as any)?.ecode, -1) === 0) { actions++; notes.push(`魔法礼#${idx}`); }
-    }
-  }
-
-  // 8) 碧落仙境 & 大富翁农场（cgi_common_activity）
-  const bl = await callNc(ctx, 'cgi_common_activity', { act: 'ncslqy_index' });
-  if (num((bl.data as any)?.ecode, -1) === 0) {
-    const dr = await callNc(ctx, 'cgi_common_activity', { act: 'ncslqy_draw' });
-    if (num((dr.data as any)?.ecode, -1) === 0) { actions++; notes.push('碧落仙境'); }
-  }
-  const dfw = await callNc(ctx, 'cgi_common_activity', { act: 'dfwnc_index' });
-  if (num((dfw.data as any)?.ecode, -1) === 0 && num((dfw.data as any)?.dice ?? (dfw.data as any)?.free) > 0) {
-    const pl = await callNc(ctx, 'cgi_common_activity', { act: 'dfwnc_play' });
-    if (num((pl.data as any)?.ecode, -1) === 0) { actions++; notes.push('大富翁投骰'); }
-  }
-
-  return { actions, summary: notes.length ? notes.join(' / ') : '魔法池日常子模块巡检完成', authExpired };
+    return data;
+  };
+  const readWallet = async () => {
+    const farm = await request('cgi_farm_index', { mod: 'user', act: 'run', v_client: 1 });
+    const account = (farm?.user as Record<string, unknown> | undefined)?.uinLogin;
+    if (ctx.qq && String(account) === ctx.qq) return integer(farm?.jingzuan);
+  };
+  const result = (summary: string): MagicPoolLResult => {
+    const messages = unresolved ? [...notes, '有操作结果待确认，已结束本轮日常'] : notes;
+    return { actions, summary: messages.length ? messages.join(' / ') : summary, authExpired, unresolved };
+  };
+  return { active, request, readWallet, result, unresolved: () => unresolved };
 }
 
-/** 3. 家族日常（签到/摇钱树/任务）+ 家族战领奖 + 诛仙阵领奖（还原 familyHandle / jzzHandle / zxzHandle） */
+export async function runMagicPoolTreasureRound(ctx: NativeModuleContext, pending?: MagicTreasurePending): Promise<MagicTreasureRound> {
+  const { active, request, readWallet, result, unresolved } = magicDailyRequests(ctx);
+  const now = ctx.farmNowSeconds ?? (() => Math.floor(Date.now() / 1000));
+  const regular = Math.min(9999, Math.max(1, integer(ctx.farm.mpXbgMinutes) ?? 120)) * 60;
+  const finish = (summary: string, nextAt: number, waiting?: MagicTreasurePending) => ({ ...result(summary), nextAt, pending: waiting });
+  const stamp = now();
+  const treasure = ctx.magicPoolRewards?.treasure;
+  if (!ctx.farm.mpAutoDailyModules || !ctx.farm.mpXbgEnable || !treasure || stamp < treasure.start || stamp > treasure.end || !active()) {
+    return finish('寻宝阁未在活动时段运行', stamp + regular, pending);
+  }
+  const home = await request('query?act=2259001');
+  const draws = integer(home?.curLotteryCount);
+  const resets = integer(home?.curResetCount);
+  if (draws === undefined || draws < 0) return finish('寻宝阁首页未确认', now() + 60, pending);
+  if (pending && pending.draws === draws && (pending.resets === undefined || resets === undefined || pending.resets === resets)) {
+    return finish('寻宝阁等待上次操作状态更新', now() + 60, pending);
+  }
+
+  const tomorrow = Math.floor((now() + 28_800) / 86_400 + 1) * 86_400 - 28_800 + 1;
+  if (draws < ctx.farm.mpXbgDraws) {
+    const cost = integer(treasure.costs[draws]);
+    if (cost === undefined || cost < 0) return finish('寻宝阁当前档位无有效价格', tomorrow);
+    const balance = await readWallet();
+    if (balance === undefined) return finish('寻宝阁晶钻余额未确认', now() + 60);
+    if (balance < cost) return finish('寻宝阁晶钻不足', tomorrow);
+    if (!active()) return finish('寻宝阁巡检已停止', now() + 2);
+    const drawn = await request('exchange?act=2259003', {}, '寻宝阁抽奖');
+    if (unresolved() || !active()) return finish('寻宝阁抽奖待确认', now() + 2, { draws, resets });
+    if (!drawn) await readWallet();
+    return finish('寻宝阁抽奖未确认', now() + 2);
+  }
+  if (resets === undefined || resets < 0) return finish('寻宝阁重置次数未确认', now() + 60);
+  if (resets >= Math.min(ctx.farm.mpXbgResets, treasure.resetCount)) return finish('寻宝阁已达重置上限', tomorrow);
+  if (!active()) return finish('寻宝阁巡检已停止', now() + 2);
+  await request('exchange?act=2259002', {}, '寻宝阁重置');
+  return finish('寻宝阁重置未确认', now() + 2, unresolved() || !active() ? { draws, resets } : undefined);
+}
+
+/** 2. 寻宝阁、仙皇点将、贵族礼包及魔法池日常。 */
+export async function runMagicPoolDailyModules(
+  ctx: NativeModuleContext, includeYanling = true, wait: (ms: number) => Promise<unknown> = delay,
+): Promise<MagicPoolLResult> {
+  if (!ctx.farm.mpAutoDailyModules) return { actions: 0, summary: '魔法池日常子模块未开启' };
+  const treasure = ctx.farm.mpXbgEnable
+    ? await (ctx.runMagicTreasure ? ctx.runMagicTreasure() : runMagicPoolTreasureRound(ctx)) : undefined;
+  if (treasure?.authExpired || treasure?.unresolved) return treasure;
+  const gold = ctx.farm.mpGoldEnable ? await (ctx.runMagicGold ? ctx.runMagicGold() : runMagicGoldActivity(ctx)) : undefined;
+  const vault = !gold?.authExpired && !gold?.unresolved && ctx.farm.mpGemVaultEnable
+    ? await (ctx.runMagicGemVault ? ctx.runMagicGemVault() : withMagicEquipment(ctx.cgi, () => runMagicGemVault(ctx))) : undefined;
+  const board = !gold?.authExpired && !gold?.unresolved && !vault?.authExpired && !vault?.unresolved && ctx.farm.mpFarmBoardEnable
+    ? await (ctx.runMagicFarmBoard ? ctx.runMagicFarmBoard() : runMagicFarmBoard(ctx)) : undefined;
+  const rounds = [treasure, gold, vault, board];
+  if (ctx.farm.mpXingjuEnable && !rounds.some(entry => entry?.authExpired || entry?.unresolved)) {
+    rounds.push(await (ctx.runMagicXingju ? ctx.runMagicXingju() : runMagicXingju(ctx)));
+  }
+  if (ctx.farm.mpDragonEnable && !rounds.some(entry => entry?.authExpired || entry?.unresolved)) {
+    rounds.push(await (ctx.runMagicDragonGate ? ctx.runMagicDragonGate() : runMagicDragonGate(ctx)));
+  }
+  const prior = {
+    actions: rounds.reduce((total, entry) => total + (entry?.actions ?? 0), 0),
+    summary: rounds.filter(entry => entry && (entry.actions || entry.unresolved || entry.authExpired)).map(entry => entry?.summary).join(' / '),
+    authExpired: rounds.some(entry => entry?.authExpired),
+    unresolved: rounds.some(entry => entry?.unresolved),
+  };
+  if (prior.authExpired || prior.unresolved) return prior;
+  const { active, request, readWallet, result } = magicDailyRequests(ctx, prior);
+  const now = ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
+  const within = (window?: { start: number; end: number }) => window && now >= window.start && now <= window.end;
+
+  const summon = ctx.magicPoolRewards?.summon;
+  const chinaHour = new Date((now + 28_800) * 1000).getUTCHours();
+  const redeemSummon = ctx.farm.mpXhdjExchange && (ctx.farm.mpXhdjExchangeItems?.length ?? 0) > 0 && summon
+    && (ctx.farm.mpXhdjExchangeTime === '1' || (chinaHour >= 12 && experienceDay(now) === experienceDay(summon.end)));
+  if (ctx.farm.mpXhdjEnable && summon && within(summon) && (ctx.farm.mpXhdjFive || ctx.farm.mpXhdjSingle || redeemSummon)) {
+    const home = await request('query', { act: 2054001 });
+    if (home) {
+      // getshdj selects the largest vt suffix above 2000 with a positive count.
+      const tickets = Object.keys(home).filter((key) => /^vt\d+$/.test(key) && Number(key.slice(2)) > 2000)
+        .sort((a, b) => Number(b.slice(2)) - Number(a.slice(2)))
+        .map((key) => integer(home[key])).find((count) => count !== undefined && count > 0);
+      let left = tickets ?? 0;
+      const batches = [ctx.farm.mpXhdjFive ? 5 : 0, ctx.farm.mpXhdjSingle ? 1 : 0];
+      for (const count of batches) {
+        if (!count) continue;
+        while (left >= count) {
+          const drawn = await request('exchange', { act: 2054002, ci: count }, `仙皇点将抽奖 ${count} 次`);
+          if (!drawn) {
+            left = 0;
+            break;
+          }
+          left -= count;
+          for (const key of ['vt1868', 'vt1869']) {
+            if (Object.hasOwn(home, key) && Object.hasOwn(drawn, key)) home[key] = drawn[key];
+          }
+        }
+      }
+      if (redeemSummon) {
+        for (const selected of ctx.farm.mpXhdjExchangeItems) {
+          const gift = summon.gifts.find(({ id }) => `g${id}` === selected);
+          if (!gift) continue;
+          const walletKey = gift.id <= 3 ? 'vt1868' : 'vt1869';
+          const limitKey = `l_limit${gift.id}`;
+          let balance = integer(home[walletKey]) ?? 0;
+          let used = integer(home[limitKey]) ?? Infinity;
+          while (balance >= gift.price && (gift.limit === undefined || used < gift.limit)) {
+            if (!await request('exchange', { act: 2054003, id: gift.id }, `仙皇点将兑换 ${gift.name}`)) break;
+            balance -= gift.price;
+            home[walletKey] = balance;
+            if (gift.limit !== undefined) home[limitKey] = ++used;
+          }
+        }
+      }
+    }
+  }
+
+  const canRefresh = ctx.farm.mpDailyCrystalRefresh && chinaHour >= 16;
+  if (ctx.farm.mpDailyNobleGift || canRefresh) {
+    const noble = await request('query', { act: 2302001 });
+    if (ctx.farm.mpDailyNobleGift && integer(noble?.drawday) === 0) {
+      await request('exchange', { act: 2302002, id: 1 }, '贵族每日礼包');
+    }
+    if (canRefresh && (integer(noble?.lv) ?? 0) >= 3) {
+      const shop = await request('magicquery', { act: 2010022 });
+      if ((integer(shop?.free) ?? 0) > 0) await request('magicexchange', { act: 2010023 }, '免费刷新晶石商店');
+    }
+  }
+
+  if (includeYanling && ctx.farm.mpDailyYanlingGift) {
+    await claimYanlingSevenDay(ctx.magicPoolRewards?.yanlingTasks ?? {}, (path, act, label, id) => request(path, { act, id }, label));
+  }
+
+  if (ctx.farm.mpDailyRechargeGift) {
+    const recharge = await request('query', { __gact: 1014001 });
+    const spent = integer(recharge?.cost_qb);
+    if (spent !== undefined && spent > 0) {
+      for (const gift of arr<Record<string, unknown>>(recharge?.package_status)) {
+        const condition = gift?.package_condition as Record<string, unknown> | undefined;
+        const threshold = integer(condition?.costqb);
+        const id = integer(gift?.tid);
+        if (id !== undefined && id > 0 && threshold !== undefined && threshold >= 0 && spent >= threshold && integer(gift?.get_time) === 0) {
+          await request('exchange', { __gact: 1014002, pack_id: id }, `充晶钻好礼 #${id}`);
+        }
+      }
+    }
+  }
+
+  const sale = ctx.magicPoolRewards?.saleOffer;
+  const saleOptionActive = () => ctx.magicSaleOfferActive?.() ?? true;
+  if (ctx.farm.mpDailySaleOffer && sale && within(sale) && ctx.qq && saleOptionActive() && !accountsBuyingSaleOffer.has(ctx.qq)) {
+    accountsBuyingSaleOffer.add(ctx.qq);
+    try {
+      const page = await request('query', { act: 2106001 });
+      const last = integer(page?.l_limit_ts);
+      const midnight = Math.floor((now + 28_800) / 86_400) * 86_400 - 28_800;
+      if (last !== undefined && last >= 0 && last < midnight && saleOptionActive() && (await readWallet() ?? 0) >= 10 && saleOptionActive()) {
+        await request('exchange', { act: 2106003, vid: 0, id: sale.id, num: 1 }, '购买 10 晶钻每日限购物品');
+      }
+    } finally {
+      accountsBuyingSaleOffer.delete(ctx.qq);
+    }
+  }
+
+  if (ctx.farm.mpDailySealShop) {
+    await buyAndReleaseSealShopGuards(ctx.qq, request, () => active() && (ctx.magicSealShopActive?.() ?? true), wait,
+      (message) => ctx.log('farm', message));
+  }
+
+  return result('魔法池日常子模块巡检完成');
+}
+
+/** 3. 家族日常（签到/摇钱树/任务）+ 家族战领奖（familyHandle / jzzHandle） */
 export async function runMagicPoolFamilyBattles(ctx: NativeModuleContext): Promise<MagicPoolLResult> {
   let actions = 0;
   let authExpired = false;
@@ -278,16 +418,6 @@ export async function runMagicPoolFamilyBattles(ctx: NativeModuleContext): Promi
     if (num((fg.data as any)?.code) === 1 || num((fg.data as any)?.ecode, -1) === 0) {
       actions++;
       notes.push('家族战领奖');
-    }
-  }
-
-  // 诛仙阵领奖
-  const zxz = await callNc(ctx, 'cgi_farm_family_xianzhen', { act: 'index' });
-  if (num((zxz.data as any)?.code) === 1 || num((zxz.data as any)?.ecode, -1) === 0) {
-    const zg = await callNc(ctx, 'cgi_farm_family_xianzhen', { act: 'getgift' });
-    if (num((zg.data as any)?.code) === 1 || num((zg.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push('诛仙阵领奖');
     }
   }
 

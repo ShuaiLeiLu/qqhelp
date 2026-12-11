@@ -1,5 +1,7 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { SubmarineSkills } from './SubmarineSkills';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, type NativeModuleId, type NativeModuleSnapshot, type Status } from '../api';
+import { GemPanel, type GemPanelReader } from './GemPanel';
 import { IconRefresh, IconSettings, IconSparkles } from './Icons';
 import { EmptyState, TablePager, usePagination } from './MacControls';
 
@@ -9,67 +11,131 @@ export interface NativeQuickAction {
   primary?: boolean;
 }
 
+export interface NativeAutoToggle {
+  enabled: boolean;
+  label?: string;
+  onToggle: (next: boolean) => Promise<void> | void;
+}
+
 interface NativeModulePanelProps {
   id: number;
   module: NativeModuleId;
   title: string;
   subtitle?: string;
   quickActions: NativeQuickAction[];
+  autoToggle?: NativeAutoToggle;
   onOpenSettings?: () => void;
   onStatusUpdate?: (s: Status) => void;
   compactHeader?: boolean;
 }
 
-export function NativeModulePanel({
+export function NativeModulePanel(props: NativeModulePanelProps) {
+  return <NativeModuleSession key={props.id + '/' + props.module} {...props} />;
+}
+
+function NativeModuleSession({
   id,
   module,
   title,
   subtitle,
   quickActions,
+  autoToggle,
   onOpenSettings,
   onStatusUpdate,
   compactHeader = false,
 }: NativeModulePanelProps) {
   const [snap, setSnap] = useState<NativeModuleSnapshot | null>(null);
+  const [installShips, setInstallShips] = useState<NativeModuleSnapshot['rows']>([]);
+
   const [loading, setLoading] = useState(false);
-  const [running, setRunning] = useState<string | null>(null);
+  const [toggling, setToggling] = useState(false);
+  const [pending, setPending] = useState<{ actionId: string }[]>([]);
+  const running = pending.at(-1)?.actionId ?? null;
+  const gemReader = useRef<GemPanelReader | null>(null);
+  const skillInFlight = useRef(false);
+  const mounted = useRef(false);
+  useLayoutEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
   const [notice, setNotice] = useState('');
+  const [submarineReadError, setSubmarineReadError] = useState('');
+
+  const showSnapshot = useCallback((snapshot: NativeModuleSnapshot) => {
+    setSnap(snapshot);
+    if (module === 'deepsea') {
+      if (snapshot.explorationErrorRow) {
+        setInstallShips([]);
+        setSubmarineReadError('');
+      } else if (!snapshot.ok) setSubmarineReadError(snapshot.message || '获取深海探险面板信息失败!');
+      else {
+        const hasBaseRows = (snapshot.exploration?.length ?? snapshot.metrics.length) > 0;
+        setInstallShips(hasBaseRows ? snapshot.rows.filter(row => row.id.startsWith('sub-')) : []);
+        setSubmarineReadError(hasBaseRows ? '' : '还未同步数据, 稍后再刷新试试!');
+      }
+    }
+  }, [module]);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const r = await api.nativeModule(id, module);
-      setSnap(r);
-      if (!r.ok && r.message) setNotice(r.message);
+      showSnapshot(r);
+      if (module !== 'deepsea' && !r.ok && r.message) setNotice(r.message);
     } catch (e) {
-      setNotice(`同步${title}失败：${String(e)}`);
+      if (module === 'deepsea') {
+        const detail = typeof e === 'object' && e && 'errmsg' in e ? e.errmsg : undefined;
+        setSubmarineReadError(typeof e === 'string' ? e : String(detail || '面板数据加载失败'));
+      } else setNotice(`同步${title}失败：${String(e)}`);
     } finally {
       setLoading(false);
     }
-  }, [id, module, title]);
+  }, [id, module, title, showSnapshot]);
 
   useEffect(() => {
     void load();
   }, [load]);
 
   const runAct = async (actionId: string, label: string, payload?: Record<string, unknown>) => {
-    setRunning(actionId);
+    const submarineSkill = module === 'deepsea' && actionId.startsWith('skill_');
+    let refreshAfterAction = submarineSkill;
+    if (submarineSkill && skillInFlight.current) return;
+    if (submarineSkill) skillInFlight.current = true;
+    const reader = actionId.startsWith('gem_') ? gemReader.current : null;
+    const request = { actionId };
+    setPending(previous => [...previous, request]);
     setNotice('');
     try {
-      const r = await api.nativeAction(id, module, actionId, payload);
-      if (r.snapshot) setSnap(r.snapshot);
-      if (r.status) onStatusUpdate?.(r.status);
-      setNotice(`${label}：${r.result.message}`);
+      const r = await api.nativeAction(id, module, actionId, payload, submarineSkill);
+      if (!mounted.current) return;
+      reader?.showResult(actionId,payload,r.result.ok,r.result.message);
+      reader?.refresh();
+      if (r.snapshot) {
+        showSnapshot(r.snapshot);
+        refreshAfterAction = false;
+      }
+      if (r.status && mounted.current) onStatusUpdate?.(r.status);
+      if (!reader) setNotice(submarineSkill ? r.result.message || (r.result.ok ? '操作成功' : '操作失败') : `${label}：${r.result.message}`);
     } catch (e) {
-      setNotice(`${label}失败：${String(e)}`);
+      if (!mounted.current) return;
+      reader?.disconnected();
+      if (submarineSkill) {
+        setNotice('操作失败: ' + (typeof e === 'string' ? e : e instanceof Error ? e.message : '未知错误'));
+      } else if (!reader) setNotice(`${label}失败：${String(e)}`);
     } finally {
-      setRunning(null);
+      if (submarineSkill) skillInFlight.current = false;
+      setPending(previous => previous.filter(item => item !== request));
     }
+    if (refreshAfterAction && mounted.current) void load();
   };
 
-  const rows = snap?.rows ?? [];
+  const visible = module === 'deepsea' && (loading || submarineReadError) ? undefined : snap;
+  const rows = (visible?.rows ?? []).filter(row => module !== 'mp_gem_yanling' || !row.id.startsWith('gem-'));
+  const metrics = (visible?.metrics ?? []).filter(item => module !== 'mp_gem_yanling' || !item.label.includes('宝石'));
   const cols = snap?.columns ?? ['项目', '数据', '详情', '状态'];
-  const pager = usePagination(rows, 20, `${module}|${id}`);
+  const tableRows = module === 'deepsea' ? rows.filter(row => row.id.startsWith('sub-')) : rows;
+  const pager = usePagination(tableRows, 20, `${module}|${id}`);
+  const voyageTable = module === 'deepsea' && tableRows.length > 0 && tableRows.every(row => row.voyage);
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: compactHeader ? 12 : 0 }}>
@@ -79,12 +145,40 @@ export function NativeModulePanel({
           {subtitle && <span style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>{subtitle}</span>}
         </div>
         <div className="mac-subbar-group" style={{ flexWrap: 'wrap' }}>
+          {autoToggle && (
+            <span
+              className="mac-pill"
+              style={{
+                background: autoToggle.enabled ? 'rgba(52, 199, 89, 0.14)' : 'rgba(142, 142, 147, 0.15)',
+                color: autoToggle.enabled ? 'var(--green)' : 'var(--text-secondary)',
+                fontWeight: 600,
+                padding: '4px 10px',
+                cursor: 'pointer',
+              }}
+              title={autoToggle.enabled ? '后台已自动定时托管，点击可暂停' : '已暂停，点击恢复自动托管'}
+              onClick={() => {
+                if (toggling) return;
+                setToggling(true);
+                Promise.resolve(autoToggle.onToggle(!autoToggle.enabled))
+                  .then(() => {
+                    setNotice(
+                      !autoToggle.enabled
+                        ? `${autoToggle.label ?? '自动托管'}已恢复自动运行`
+                        : `${autoToggle.label ?? '自动托管'}已暂停`,
+                    );
+                  })
+                  .finally(() => setToggling(false));
+              }}
+            >
+              ● {autoToggle.enabled ? '后台自动托管中' : '自动托管已暂停（点此恢复）'}
+            </span>
+          )}
           {quickActions.map((qa) => (
             <button
               key={qa.actionId}
               type="button"
               className={`mac-btn mac-btn--sm ${qa.primary ? 'mac-btn--primary' : ''}`}
-              disabled={running !== null || loading}
+              disabled={qa.actionId !== 'gem_sync' && (running !== null || loading)}
               onClick={() => void runAct(qa.actionId, qa.label)}
             >
               <span>{running === qa.actionId ? '执行中…' : qa.label}</span>
@@ -93,8 +187,11 @@ export function NativeModulePanel({
           <button
             type="button"
             className="mac-btn mac-btn--sm"
-            disabled={loading || running !== null}
-            onClick={() => void load()}
+            disabled={module !== 'deepsea' && (loading || running !== null)}
+            onClick={() => {
+              const reader = gemReader.current;
+              void load().then(() => reader?.refresh());
+            }}
           >
             <IconRefresh size={12} />
             <span>{loading ? '同步中…' : '刷新'}</span>
@@ -108,6 +205,7 @@ export function NativeModulePanel({
         </div>
       </div>
 
+      {module === 'mp_gem_yanling' && <GemPanel key={id} id={id} reader={gemReader} run={runAct} />}
       {notice && (
         <div className="mac-notice mac-notice--info">
           <span>{notice}</span>
@@ -117,9 +215,19 @@ export function NativeModulePanel({
         </div>
       )}
 
-      {snap && snap.metrics.length > 0 && (
+      {module === 'deepsea' && visible?.explorationErrorRow ? (
+        <table className="mac-table mac-table--compact"><caption>深海探险</caption>
+          <tbody><tr><td>{visible.explorationErrorRow}</td></tr></tbody>
+        </table>
+      ) : module === 'deepsea' && visible?.exploration ? (
+        <table className="mac-table mac-table--compact"><caption>深海探险</caption>
+          <tbody>{visible.exploration.map(([label,value,secondLabel,secondValue]) => <tr key={label}>
+            <td>{label}</td><td>{value}</td><td>{secondLabel}</td><td>{secondValue}</td>
+          </tr>)}</tbody>
+        </table>
+      ) : metrics.length > 0 && (
         <div className="mac-metric-ribbon">
-          {snap.metrics.map((m) => (
+          {metrics.map((m) => (
             <div key={m.label} className="mac-metric-cell">
               <span className="mac-metric-label">{m.label}</span>
               <span
@@ -140,7 +248,18 @@ export function NativeModulePanel({
         </div>
       )}
 
-      <div className="mac-table-wrap">
+      {module === 'deepsea' && (loading || submarineReadError) && <div role="status">{loading ? '正在同步深海数据…' : submarineReadError}</div>}
+      {voyageTable ? <div className="mac-table-wrap">
+        <table className="mac-table mac-table--compact">
+          <caption>我的潜艇</caption>
+          <thead><tr>{['编号','潜艇','经验等级','状态','剩余工作时间','信息','技能'].map(label => <th key={label}>{label}</th>)}</tr></thead>
+          <tbody>{tableRows.map(row => {
+            const voyage = row.voyage!;
+            return <tr key={row.id}><td>{voyage.index}</td><td>{row.shipName}</td><td>{voyage.level}</td>
+              <td>{voyage.status}</td><td>{voyage.remaining}</td><td>{voyage.info}</td><td>{voyage.skills}</td></tr>;
+          })}</tbody>
+        </table>
+      </div> : (module !== 'deepsea' || tableRows.length > 0) && <div className="mac-table-wrap">
         <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
           <thead>
             <tr>
@@ -162,21 +281,26 @@ export function NativeModulePanel({
                 </td>
                 <td style={{ textAlign: 'right' }}>
                   {row.action ? (
-                    <button
-                      type="button"
-                      className="mac-btn mac-btn--sm"
-                      disabled={running !== null}
-                      onClick={() => void runAct(row.action!.actionId, row.action!.label, row.action!.payload)}
-                    >
-                      {running === row.action.actionId ? '…' : row.action.label}
-                    </button>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 4, justifyContent: 'flex-end' }}>
+                      {[row.action, row.secondaryAction].map(act => act && (
+                        <button
+                          key={act.actionId}
+                          type="button"
+                          className="mac-btn mac-btn--sm"
+                          disabled={running !== null || act.disabled}
+                          onClick={() => void runAct(act.actionId, act.label, act.payload)}
+                        >
+                          {running === act.actionId ? '…' : act.label}
+                        </button>
+                      ))}
+                    </div>
                   ) : (
                     <span style={{ color: 'var(--text-quaternary)', fontSize: 12 }}>—</span>
                   )}
                 </td>
               </tr>
             ))}
-            {rows.length === 0 && (
+            {tableRows.length === 0 && (
               <tr>
                 <td colSpan={5} className="mac-empty-cell">
                   <EmptyState
@@ -189,8 +313,9 @@ export function NativeModulePanel({
             )}
           </tbody>
         </table>
-      </div>
-      <TablePager pagination={pager} />
+      </div>}
+      {!voyageTable && <TablePager pagination={pager} />}
+      {module === 'deepsea' && <SubmarineSkills key={id} rows={rows} ships={installShips} busy={running !== null} run={runAct} />}
     </div>
   );
 }

@@ -16,6 +16,7 @@ services:
       - ./backend/tsconfig.json:/app/tsconfig.json:ro
       - ./data:/data
       - ../xml:/xml:ro
+      - ../_shark/梦幻竞技场[戒]@1.3.2:/_shark/梦幻竞技场[戒]@1.3.2:ro
     develop:
       watch:
         - path: ./backend/package.json

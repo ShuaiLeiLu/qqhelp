@@ -1,0 +1,483 @@
+✖ 牧场登录按原版目录顺序逐系列提交，只给完整且未领取的系列增加金币 (454.0087ms)
+✔ 窝棚各自在报价返回时读取牧场等级和本地余额，图鉴奖励可用于等价升级 (111.859ms)
+✔ 系列检查使用带一般业务负码的已领名单，传输失败的名单不触发领奖 (316.8698ms)
+✔ 同编号报价写入 XML 首行，历史点亮排序后首行；两个系列独立累计 (215.083ms)
+✔ 图鉴按已返回的正数奖励更新牧场余额，超时和 HTTP 错误不入账 (241.7248ms)
+✔ 购崽比较读取最近的有效农牧首页金币，零余额有效，好友和失效首页跳过 (243.112ms)
+✔ 生产目录按图鉴活动顺序读取，当前商品和旧品种按各自阈值点星 (4183.9275ms)
+✔ 同一授权累加系列缺口，重新授权后按新历史计数并领取零星已点亮系列 (170.1043ms)
+✔ 同一批历史后续空值保留星级，后续正数仍更新图鉴和幼崽出售名单 (105.1885ms)
+✔ 幼崽商店按首次装载时的牧场时钟定上架资格，后续购买仍须取得当前报价 (33.1782ms)
+✔ 背包回包按库存顺序改写商店等级门槛，退出登录后恢复目录值 (34.4921ms)
+✔ 商店刷新购价，成品售价随仓库逐行更新，重新授权后按新目录重算 (59.1584ms)
+✔ 商店保留窝棚已有星形文本，缺行和非正数不清除，下一笔正数可降星 (32.7962ms)
+✔ 金钻章节按历次历史的累计星数领奖，商店仍显示最后一次正数行的星形文本 (75.1539ms)
+✔ 图鉴星级按首次目录的截止时刻，后续商店回包及历史回读不改门槛 (60.5232ms)
+✔ 切换授权期间迟到的幼崽名单查询不会覆盖新会话的图鉴 (75.234ms)
+✔ 已确认领取的系列在后续名单暂缺时仍保持已领取状态 (73.7812ms)
+✔ 图鉴登录最多四次读取未解码历史，第四次有效结果仍按目录领取 (65.8046ms)
+✔ 收获历史读到解码对象或授权失效即停，反复无法解码也有四次上限 (20.6701ms)
+✔ 成熟动物回包只分享优先事件，新系列先用已有历史检查奖励 (28.2865ms)
+✔ 自家成熟收获先处理新系列事件，随后读取最新历史再检查系列奖励 (53.2281ms)
+✔ 大树按状态从 work_t 和 ftime 计算二小时或四小时，VIP 缩短栖息 (4.5598ms)
+✔ 自动飞鸟按材料买缺口，按状态收获，按大树新容量和原版奖励顺序评估整轮派遣 (11.4022ms)
+✔ 代管和 VIP 蓝岚限制按原版分支生效，果实逐项使用 rep 的库存出售 (54.286ms)
+✔ 好友求助用 QQ、UID 清单选择最高品阶和等级，已协助飞鸟到期只走自家 fget (36.9819ms)
+✔ 助阵槽以返回的 id 判断，同分候选按原版无符号哈希顺序选择 (29.4255ms)
+✔ 助阵收取覆盖本轮旧回读标记，后续派遣确认可重新置位 (134.5312ms)
+✔ 重复首页按原版重新派遣，超过八次后仍由实际回包结束同轮 (36.4737ms)
+✔ 确认派遣先记入四小时倒计时，拒绝或缺字段的首页保留缓存 (155.4724ms)
+✔ 同轮重读重新核对好友助阵和飞鸟果实袋 (98.9565ms)
+✔ 首次开通按重新读取的 reg 决定下一次登记 (38.3191ms)
+✔ 大树单独升级更新工作器快照，不额外刷新首页 (43.472ms)
+✔ 代管自家飞鸟到点读首页，继续代管时跳过自家收取和派遣 (130.3508ms)
+✔ 首次开通、手动升级报价、到期刷新与金钻快照通过账号工作器 (205.4038ms)
+✔ 买碎片成功但升级拒绝时保留原版库存，升级确认才扣材料并回读 (25.8077ms)
+✔ 手动升级后同轮处理到期飞鸟，停工或授权变化时结束回读 (115.0473ms)
+✔ 四个飞鸟动作的不足原文会暂停到期检查，当前批次仍处理下一只飞鸟 (70.2193ms)
+✔ 成功大树首页恢复被阻塞的飞鸟到期检查，失败首页和排队定时请求无法恢复 (51.6934ms)
+✔ 同一大树快照保留占槽数，后续候选由服务器判定是否有空位 (18.0855ms)
+✔ 第一次牧场资金恢复串行派发牧场和农场出售，第二次才暂停牧场 (101.1446ms)
+✔ 派遣先识别金币原文并只暂停牧场，手动刷新、定时刷新和仓库出售可以恢复 (126.5524ms)
+✔ 金币停工后本轮按顺序继续派遣，并按后续确认回读大树 (13.4459ms)
+✔ 手动停工会取消等待中的同批派遣，其他任务不能使用该批的许可 (107.5173ms)
+✔ 飞鸟产物、品阶、大树容量和冷却缩短读取本地原版 XML (2087.8105ms)
+✔ 金钻幼崽背包保留目录的窝棚文字 (341.0577ms)
+✔ 幼崽放养锁与出售锁按账号保存，出售锁才同步服务器，手动放养挡住本机锁 (350.2011ms)
+✔ 出售解锁被拒后按本机目标更新行，重新读取库存时恢复服务器锁 (54.2879ms)
+✔ 幼崽出售锁逐行保存，不可读回包后保留未处理行的原状态 (15.6226ms)
+✔ 出售锁通过游戏回包解析区分缺码对象和截断的 JSON (3085.5377ms)
+✔ 幼崽出售锁在第四次取得确认时继续下一行 (3069.1234ms)
+✔ 锁定重试期间更换授权时，旧批次及等待队列的旧请求均停止 (1015.9238ms)
+✔ 幼崽名单设置只显示已确认三星，背包罐头与幼崽各按原版类型读取 (22.5051ms)
+✔ 幼崽背包按原版交换排序，收获一次即点亮，罐头名称和备注来自目录 (7.2103ms)
+✔ 牧场背包的两个刷新按钮分别读取当前表所需资料 (6.4708ms)
+✔ 打开牧场背包按授权复用最近的成功回包，显式刷新覆盖缓存，空库存也能复用 (16.0436ms)
+✔ 牧场首页先预读背包再读仓库，开窗等待预读且不重复取库存 (15.8507ms)
+✔ 幼崽等级只取 lv 的低 32 位，按转换后的值排序 (0.7234ms)
+✔ 背包按原字段和 64 位门槛识别幼崽，自动出售只处理可用库存 (9.7972ms)
+✔ 幼崽卖价先按有符号 64 位除二，再取低 32 位 (0.1933ms)
+✔ 手动幼崽出售跳过本机和服务器出售锁，提交实际数量及原版全部卖出表单 (10.8525ms)
+✔ 半价全部回收只以正数金币为成功，保留拒绝的服务器说明 (7.2023ms)
+✔ 逐项出售途中授权切换时，旧批次结束且不再提交其他幼崽 (8.3626ms)
+✔ 自动售崽只按名单卖超额库存，空名单和未知结果都不会造成额外出售 (4.4047ms)
+✔ 幼崽背包按 lock 布尔值显示出售锁，自动出售逐只应用相同状态 (10.1038ms)
+✔ 命令行导入后，正在运行的牧场工作器读取新名单并保留其他幼崽的锁 (425.4644ms)
+✔ 自动喂罐头取库存中最小正减时，同减时保留背包顺序 (1.0611ms)
+✔ 开启智能喂罐头后登录先取工具目录，首页成功后读背包；重复初始化沿用会话 (257.7901ms)
+✔ 原版牧场动作按回包和目录价格分项记账，金钻和只记日志的售价不混入金币 (96.5335ms)
+✔ 成熟收获逐项匹配首只占栏动物，同栏重复回执分别计价，经验只计一次 (20.8584ms)
+✔ 牧场清理从异常业务回包读取实际奖励并计入今日收益 (6.6936ms)
+✔ 本地收获回执跳过首页中未知的栏位，前后已知栏位按目录价入账 (48.9278ms)
+✔ 牧场原生回包即时跨等级，同时保持钱包和今日收益分开 (27.1773ms)
+✔ 与已确认经验增量交错返回的旧首页不会回退等级，后续首页仍可校准余额和经验 (46.5009ms)
+✔ 重新授权后，前一授权中未完成的回复不写入经验进度或今日统计 (16.8803ms)
+✔ 状态栏重置保留牧场今日统计，同日恢复并按牧场服务端北京时间换日 (132.2609ms)
+✔ 原版牧场统计从 temp.dat 的 Delphi 游戏日期和四项指标读取，主文件损坏时按 QQ 找临时副本 (321.3867ms)
+✔ 原版当日牧场快照用于现有账号和首次注册，继续累计并保留网页同日结果 (125.3634ms)
+✔ 牧场统计导入命令只读取指定账号的原版文件并保留同日数据 (2752.2129ms)
+✔ 原版牧场帮忙标记与同 QQ 的游戏日配对，手动复位后保留网页状态 (87.94ms)
+✔ 目录缺少成品价格时从仓库补读一次，后续回包使用已知价格 (35.6241ms)
+✔ 物种目录取首个相同编号，服务器报价和仓库逐行覆盖，零库存也更新售价 (32.1256ms)
+✔ 排序后查到另一条同编号物种时，收获从仓库取得该记录售价 (26.585ms)
+✔ 成熟回执遇到金钻零价仍逐行查仓库，每行只采用当时的价格 (26.7322ms)
+✔ 成品和副产品价格按有符号低 32 位逐行计价，今日累计保留高位 (65.1811ms)
+✔ 新授权可独立向仓库补价，旧授权迟到的成品售价和收获收益不串入新授权 (141.1132ms)
+✔ 凌晨重置检测由农场服务器小时和 QQ 尾号决定，同小时重复计时不再次清除 (7.1663ms)
+✔ 凌晨分时按黄钻资格发送原版奖励表单，旧好友礼物手动入口无请求 (111.119ms)
+✖ 有效牧场 VIP 在登录初始化和凌晨分时领取，第一笔失败仍提交第二笔 (135.0759ms)
+✖ 牧场 VIP 在到期等于服务器时钟时失效，未确认的自家回包保留已读取的等级 (25.1604ms)
+✔ 牧场候选升级旧库后恢复，读回和缓存补草都在派发前原子消耗 (1126.7633ms)
+✔ 牧场名册按 pf 过滤，从 pastrueExp 算等级并交换排序，保留长 UID 和 QQ (142.7531ms)
+✔ 牧场好友连续四次 limit 或繁忙后暂停，其他好友、恢复入口及账号各自计数 (1432.4568ms)
+✔ 同一牧场好友读取尚未完成时不重复发包，旧会话回包不会暂停当前会话 (48.4075ms)
+✔ 牧场工作轮不会重复派发登录与分时签到、敲罐子及奖励 (0.7221ms)
+✔ 开启飞鸟求助时普通好友巡检只读牧场小手和好友首页 (1042.6214ms)
+✔ 按 UID 比较 b/p/t 更新时间，g 按原版日期数值和赶产开关判断 (0.6803ms)
+✔ 周期小手只补读带未来赶产时点的未读好友，牧场可独立完成首次遍历 (41.1988ms)
+✔ 牧场定时进场在途时独立读取一次周期小手，随后串行应用好友状态 (31.059ms)
+✔ 牧场周期到点消费时钟，安全档绕过两项帮助上限，手动查询不改周期 (16.3218ms)
+✔ 好友牧场工作按精确 UID 和旧 QQ 排除白名单，只操作相邻的未保护 UID (1027.927ms)
+✔ 原版设置导入的牧场小手分钟与等级门槛独立生效 (1107.3129ms)
+✔ 牧场首次翻阅独立应用批次休息，而且低于等级门槛的好友留给后续定时器 (7.9028ms)
+✔ 牧场首次翻阅保留低等级、已读取与末尾无作业行的休息位置 (1.1551ms)
+✔ 关闭周期小手的牧场登录仍请求一次，先处理小手所标记的好友再翻阅其余名单 (7.5441ms)
+✔ 牧场同一 UID 换授权时，晚到的登录小手回包不进入新任务队列 (0.9639ms)
+✔ 牧场小手在首位之前等一秒，停工后取消后续访问且不进入批次休息 (10.8983ms)
+✔ 好友牧场按原版阶段计算单只候选，短时点不延后，未来组以首项为基准且不足 15 秒才合并 (0.8649ms)
+✔ 好友牧场全过期时允许挑中下一阶段为终态的产物动物，存在未来时点时跳过该项 (0.2517ms)
+✔ 终态动物不触发普通赶产、偷取或补草，活动期内只按 UID 时点迟到回访 (1017.5193ms)
+✔ 白名单不帮时定时直接赶产，重选缓存候选并从同一快照继续 (1034.6829ms)
+✔ 迟到回访按精确长 UID 的小时和分钟偏移，超过 30 个整日的旧动物有独立边界 (0.5626ms)
+✔ 未来购买时间与过期阶段之间有不活跃区间，31 个整日边界在下一秒才进入 (5.9835ms)
+✔ 恢复旧快照后活跃人数和已排队的迟到回访共同等待未来购买窗口 (11.3152ms)
+✔ Animals 未来读取时刻照常恢复，迟到回访按选中行的绝对整分钟差派发并消费 (1.1689ms)
+✔ 好友牧场在小手周期内独立到期，赶产确认后 15 秒回读，安全档只暂停计时派发 (2029.5717ms)
+✔ 普通赶产返回后固定回访所提交的首只动物，业务拒绝仍排 15 秒且继续清理 (3029.9539ms)
+✔ 距成熟不足二十秒才为下一拍设好回访，首次看到已到期的阶段只设标记 (2030.5984ms)
+✔ 已置位的候选受猎人门槛保护，冷启动首次检查仍可提交已到点的迟到回访 (0.3484ms)
+✔ 到期回访未获新快照时当次候选不重派，关闭授权许可后不处理迟到的读取 (2012.9394ms)
+✔ 阶段读回失败后保留按 UID 排定的迟到回访，到点只读该好友并用确认的新首页重置间隔 (1004.5158ms)
+✔ 好友偷取受限期间保留阶段回访候选，360 秒后的读取继续经过当前选项 (2023.4782ms)
+✔ 农场在两整小时后置位休眠牧场好友，牧场复工后独立派发一次 (0.6929ms)
+✔ 农场休眠标记只抑制启动补读，按长 UID 匹配且保留后续唤醒 (1006.8612ms)
+✔ 农场传播休眠时以当前服务器时间重选缓存动物，饥饿或终态超过 30 个整日才保留标记 (1004.2786ms)
+✔ 牧场小手发送全名单，冷启动访问合格的第十一位之后，已有快照只选更新的好友 (17158.5359ms)
+✔ 四名好友的打蚊回包在零经验时计入上限，收便便独立且满产选项控制赶产 (2.3675ms)
+✔ 清理回包的好友列表异常保留已读记录并发完当批槽位，跨日可重新读取 (3019.8675ms)
+✔ badinfo 按数组位置计数，蚊子 1 到 6 分槽，便便从 0 开始逐份提交 (0.5315ms)
+✔ 自家按相同槽位先打蚊再收便便，并按 addExp 与 repNum 记奖励 (614.4055ms)
+✔ 收便便得到 repNum 奖励或回包 num 为零时清空已累计的好友 (9106.404ms)
+✔ 两种清理 CGI 共用 cgi_help_pasture 并编码独立的操作账号和目标 UID (8.3702ms)
+✔ 牧场清理重试无法读取的回包，英文错误串只作为普通业务数据 (3024.7529ms)
+✔ 多槽位同一好友只计一次，第四位当批发完，同日重建工作器后自家也受限且换日恢复 (5646.2177ms)
+✔ 首次注册恢复原版帮忙限额后，自家牧场仍可执行另一类清理，次日恢复两类 (923.095ms)
+✔ 小手授权过期停止读好友牧场，畸形回包保留已有快照 (1003.0625ms)
+✔ stealflag 只允许标记为 3 且有剩余产量的物种，猎人和金钻规则按原版字段 (1.653ms)
+✔ 好友首页中缺少购买时间的空栏不会触发赶产、偷取或回读 (0.4624ms)
+✔ 好友牧场先偷产物再赶产，零产量也在一秒后重读且首页处理不直接补草 (2014.8962ms)
+✔ 定时任务按已选动物和草量补草，自家剩 4 棵与猎人门槛生效，提交后按新首页继续 (1016.245ms)
+✔ 好友草量恰好五棵时无饥饿按五棵补，业务拒绝也回读，同一首页不会立刻重放 (1003.2888ms)
+✔ 经验已满时按满经验赶产设置决定补草，授权过期回包终止后续读回 (1014.1072ms)
+✔ 非零 ecode 原地重发一次，后续首页仍有候选就继续重入，超时只触发重读 (4049.6469ms)
+✔ 牧场在一秒重入等待期间停工，不再读取或处理该好友 (2027.5031ms)
+✔ 原版偷取错误保留好友等待时间，满六个整分钟才恢复这一好友的批量请求 (5042.6636ms)
+✔ 同批罐头先用最短减时，耗尽后按背包顺序换用，不重复读取目录 (1.1476ms)
+✔ 罐头目录按低位类型匹配，背包按完整类型准入，数量回绕后只使用正库存 (0.6171ms)
+✔ 罐头仅按 ecode=0 记成功，批次回读背包后刷新牧场 (0.689ms)
+✔ 罐头业务拒绝后下个栏位可用同一份库存，超时则先回读 (0.4743ms)
+✔ 自家只发一次赶产，并要求存在未饿的可赶产动物 (152.6699ms)
+✔ 实际牧场批量 CGI 保留长 UID、目标参数和原版 serial，非超时赶产拒绝只提交一次 (2.6968ms)
+✔ 赶产保留同一表单，无法解析、timeOut 或 -10000 后最多尝试四次 (3026.3712ms)
+✔ 手动加满牧草逐个处理选中的长 UID，两个入口共用 1000 棵的请求与服务端回执 (4.2929ms)
+✔ 工作中的手动补草按好友设置重入并返回最新首页，安全档可读写，休息时只提交补草 (1015.4872ms)
+✔ 多选补草回包尚未到达时换登录 UID，旧读回和下一笔补草都停止 (0.7347ms)
+✔ 手动查看好友牧场读取准确的目标 UID 并保存读取记录，独立写入入口不发包 (3.6398ms)
+✔ 农牧好友名单从 JSON 和 JSONP 保留相邻的未加引号长 UID (0.6523ms)
+✔ 从原版 hbookCfgJSON 读取 45 个卷章及 C/B/A/S 顺序、兑换档和材料 (13.3765ms)
+✔ 按实时余额补绿币缺口，只兑换缺少且可兑换的幼崽，确认有免费次数才翻牌 (10.2781ms)
+✔ 当前卷章的档位和奖励位控制逐项领奖，十种奖励成功后点亮当前章 (2.4864ms)
+✔ 目录缺一个物种只跳过该项，其余物种仍能达到种数和累计星数奖励 (1.0771ms)
+✔ 确定拒绝兑换时用章号减一的原版点亮分支，结果不明时暂停金钻图鉴写入 (1.6572ms)
+✔ 金钻图鉴已有 4、7、9 种时才分别进入 B、A、S 档，颜色不足时留给下一轮 (136.0956ms)
+✔ 保留原版未完成卷章的遍历次序，切换金钻窝棚后独立检查同卷章节 (2.148ms)
+✔ 普通窝棚按八级封顶计算空位，九级以上科研场地不额外开放普通栏 (43.2621ms)
+✔ 自家补草在阈值等号先读背包，只添原版牧草库存，并用 added 和 total 更新结果 (149.2983ms)
+✔ 有效 VIP 按容量补草，参数拒绝后买一千棵，重新读包并添加到容量 (27.9013ms)
+✔ 补草回包未知时先回读，金币不足时交给牧场资金恢复 (94.2875ms)
+✔ 关闭买草时明确添加失败锁住旧快照，新首页恢复时钟 (52.247ms)
+✔ 自家计时器科研连续缺钱时共用首次出售标记，暂停后仍完成本批到期槽回读 (641.1259ms)
+✔ 自家到期计时器读新首页，按一秒回读处理部分产物余量，合并并发检查 (354.5211ms)
+✔ 自家赶产业务拒绝仍预测已派发栏位，15 秒到期才重读 (624.922ms)
+✔ 独立罐头巡检用牧场时钟进入减时窗口，开工且同栏只派发一次 (336.0115ms)
+✔ 自家时钟检查牧草门槛、服务器时刻、科研和普通栏位 (20.6073ms)
+✔ 导入原版副产品延时后从首次可收计时，剩余正产量保持计时，清空后重新开始 (72.3469ms)
+✔ 副产品先发一笔批量请求，再收成熟动物，重读实际空栏后逐窝棚放养 (297.2329ms)
+✔ 自动补窝棚读取 type 9 的 tId，本机放养锁跳过对应幼崽，出售锁不影响放养 (36.7413ms)
+✔ 未知成熟回包仍检查图鉴和重读自家，未确认空栏时不放养 (18.7496ms)
+✔ 收获后重入自家任务，第二批成熟和新增副产品先收完再补栏 (102.5776ms)
+✔ 图鉴为两栏分别挑缺口最小的系列，保留原版候选数组的尾段 (50.1ms)
+✔ 图鉴补栏按历次累加的系列缺口比较同栏仍未点亮的候选 (0.4187ms)
+✔ 没有任何系列候选时允许目录外未点亮品种，三星仅作为该栏的后备 (0.353ms)
+✔ 图鉴先按窝棚放养和购买，回读后才处理被顺延的金钻栏 (219.5991ms)
+✔ 图鉴先用候选库存，再按同一选种名单购买，跳过在养和不满足购买条件的物种 (45.3991ms)
+✔ 关闭点亮图鉴或无适用图鉴候选时继续走普通选种 (12.3795ms)
+✔ 图鉴先按实际空位规划两栏，关闭窝的放养时普通棚策略仍生效 (15.0313ms)
+✔ 金钻窝棚按徽章、有效 VIP 等级和在养动物计算独立空位，先窝再棚再普通栏 (10.2997ms)
+✔ 金钻会员空位在首页读取时确定，到期前取得的首页与到期时重新读取的首页分别计算 (0.7915ms)
+✔ 金钻栏会员空位按级别和到期时间开放，无动物列表或关闭策略时不写入 (25.6587ms)
+✔ 金钻栏有库存先用库存，下一次回读才为同栏采购，且普通栏不会重复写 (27.7843ms)
+✔ 金钻采购跳过放养锁、等级、黄钻、点券和余额不合格项，独立选购窝棚动物 (16.8965ms)
+✔ 普通窝棚采用原版低级容量，按背包 lv 降序逐只放养并回读确认 (25.2804ms)
+✔ 指定动物先用该物种库存，耗尽后按原版 cType 直接买入剩余空位 (49.4779ms)
+✔ 补栏使用首次目录的小时收益，刷新报价反转排名后仍按原候选购买 (26.9641ms)
+✔ 每小时金币与经验分别按商店数据排名，共用目录并跳过黄钻和金钻门槛 (34.0596ms)
+✔ 不同成熟秒数得到相同原版小时收益时，金币和经验排行都保留目录靠前的物种 (33.3338ms)
+✔ 还原设置后窝棚先放养背包，耗尽后分别按旧金币和经验策略购入余下空位 (20.4962ms)
+✔ 最高等级策略排除点券动物，缺指定物种时先扫背包再买每小时最多金币的幼崽 (47.7423ms)
+✔ 自动补栏只从已登记在售的幼崽中按等级选购，过截止后仍沿用装载时标记 (28.6053ms)
+✔ 放养回包未确认时停止继续占用同栏空位 (20.1481ms)
+✔ 候选同等级时保留原版交换顺序，整栏购入明确失败后只重发一只 (20.8187ms)
+✔ 自动补栏在整单超时时不补购，明确拒绝则在单只回执后检查金币 (47.715ms)
+✔ 补栏改单按回执到达时的钱包比较，未知余额不会按零处理 (18.686ms)
+✔ 购买和放养按各自的 -11015 字段补收一笔，不重发原写入 (17.9406ms)
+✔ 自家按实际槽序、饲料库存及确认回包处理，首条有效槽才用魔力棒 (23.4604ms)
+✔ 点券补料使用 type=1，失败时跳过喂食，代管期间跳过自家写入 (2.8198ms)
+✔ 双币种购料只在金币明确拒绝后改用点券，无法确认时回读并停止当前槽的写入 (4.0359ms)
+✔ 定时大厅的金币不足回包暂停牧场，保留本批点券回退、喂食与回读的许可 (28.8664ms)
+✔ 金币请求在途时更改购料设置，旧回包不暂停牧场也不再提交点券 (8.0337ms)
+✔ 有效 VIP 免费加速允许新喂首槽直接使用，普通魔力棒需要足量库存 (0.7784ms)
+✔ 大厅好友按原版 QQ 键哈希顺序读取完整名册候选，详情之后才检查白名单 (8.9359ms)
+✔ 代管期间仍读大厅好友候选及详情，抚摸提交受代管到期点控制 (2.2137ms)
+✔ 大厅候选按原版哈希排序，同哈希按字符串排序，兼容字符串载荷 (0.3396ms)
+✔ 登录和凌晨购买一个金钻罐头包后刷新普通牧场背包 (61.8551ms)
+✔ 从原版牧场 XML 读取高级动物名和 VIP 的两种额度 (1073.3929ms)
+✔ 大厅到期由独立计时器收货一次，并读取白名单详情后抚摸其他好友 (10.99ms)
+✔ 牧场配置的操作次数排除七项动作，训练及捐赠按上一次经验上限标记决定 (2.8164ms)
+✔ 首次定时刷新只记基准，按活跃好友每百人调整门槛并在六十秒后发布 (117.6258ms)
+✔ 窝棚按数组顺序发送数字指令，首个到期位收取后按新 Enter 继续 (58.901ms)
+✔ 已占科研槽的明确零时间按已到期处理，同一槽缺少结束时间则等待 (31.4675ms)
+✔ 两边关闭自动科研仍收取，回读槽位未变时不重复写入或越过该槽 (6.4953ms)
+✔ 候选按 XML 的窝棚、建筑等级与科研资格筛选，随机遵从两套图鉴规则 (13.4714ms)
+✔ 科研列表先交换整个目录再筛选，同级候选受其他窝棚的高等级记录影响 (1.7093ms)
+✔ 科研余额错误进入共用恢复，首次排出售，随后暂停开新槽并保留同轮到期收取 (2.2748ms)
+✔ HTTP 失败夹带科研余额码时不会派发资金恢复 (1.7317ms)
+✔ 科研扩槽通过建筑报价及升级，普通升级在 8 级停，报价门槛逐项验证 (2.4569ms)
+✔ 窝升级成功回执的 2.lv 决定本批棚报价，八级跳过普通升级，科研升级仍查询新等级 (2.2982ms)
+✔ 窝棚升级仅按成功回执的 money 记录金币，首笔回执金额不扣减棚的报价余额 (2.0292ms)
+✔ 普通动物的小时收益先以 32 位整数计算，金钻物种跳过计算 (32.2467ms)
+✔ 原目录四种金钻动物登记带前缀的名称，均不进入智能罐头候选 (15.4194ms)
+✔ 同编号的高等级记录排到首位后只取得历史，商店只显示有报价的原始行 (0.9928ms)
+✔ 原版窝棚使用精确 XML 名称，按可买商品、有效期、等级及黄钻资格过滤 (132.2905ms)
+✔ 牧场经验边界和牧场自己的黄钻状态与原版相同 (0.4303ms)
+✔ 幼崽小时收益、售价、图鉴星级取原版公式及历史记录 (69.3204ms)
+✔ 购崽失败后只在改购一只的分支比较单价，并独立检查最后回包的原文 (1.9925ms)
+✔ 新购买单需要明确报价，兼容旧客户端的幼崽和装饰购买单 (0.4274ms)
+✔ 手动批量购崽明确拒绝后仅补发一只，并按原始订单报告实得数量 (32.073ms)
+✔ 幼崽购买使用原版商品 cType 和 1–99 限制，报价上涨及未知回执均停止 (54.0523ms)
+✔ 装饰有效期用 itemValidTime，商城过滤零价，选购总价及已生效状态变化时暂停 (1.1142ms)
+✔ 牧场装饰按牧场校时认定过期，第三笔明确拒绝后执行配置的出售并继续本批 (279.3514ms)
+✔ 牧场登录与签到和自动工作独立，先领免费精灵，再依次用两种币买同一玩具 (3382.7052ms)
+✔ 免费精灵按原版 JSON 真值判断领取标记，首页或领取失败不会记成功 (18217.1624ms)
+✔ 跨日后十分钟只调度玩具，QQ 分时在空闲登录时同时检查免费精灵 (3036.6598ms)
+✔ 确认牧场设置仅按最新币种补玩具，授权失效中止剩余购买和背包读取 (3036.318ms)
+✔ 北京时间中午后按心情和库存选择玩具，使用 opt_id 且剩余低心情精灵时暂缓比赛 (109.5713ms)
+✔ 比赛按当天规则和天赋技能组队，按剩余场次数提交原版队伍及赛场 (60.4594ms)
+✔ 过期玩耍或赛场回包立即回读，比赛服务器限额保持五分钟 (9.9875ms)
+✔ 普通花园刷新按已领位数和累计星数选择比赛里程碑奖励 (67.0822ms)
+✔ 玩具和比赛结果未确认时先刷新，当前轮停止继续使用旧库存或次数 (37.6258ms)
+✔ 比赛一级属性映射由原版精灵 XML 的 yiji 装载 (4703.7653ms)
+✖ 登录分两步开通花园，登记内层跳过读首页，由下一次常规刷新读取精灵 (221.4385ms)
+✖ 首页未确认时跳过开通，登记第一步遇授权失效时停止当前流程 (37.9532ms)
+✔ 药水菜单按实例选用最高足量类型，旧中档标签对应原版实际用量 200 (72.8497ms)
+✔ 并发点击依次复核库存，药水不足、实例不存在和拒绝回包各走不同结果 (43.0435ms)
+✔ 首页拒绝保留精灵与已扣库存，背包拒绝清零，日常查包恢复实际数量 (85.8668ms)
+✔ 旧授权的延迟用药确认不会修改新会话库存或精灵 (40.2223ms)
+✔ 牧场仓库读取原版 2、3、8 类，按回包售价，批量锁及幼崽出售锁使用各自表单 (24.9731ms)
+✔ 成品始终以 cId 减 10000 查目录，不能套用同号副产品的物种 (1.8403ms)
+✔ 仓库缺少整数或显式 null 时读零，等级按低 32 位排序 (2.6256ms)
+✔ 牧场锁方向取自窗口记号，业务拒绝后仅窗口反转，确认数及库存缓存保持服务端结果 (3.6126ms)
+✔ 牧场三类库存均按 JSON 布尔访问器读取 lock，非空字符串反转为解锁请求 (13.9734ms)
+✔ 牧场同号库存按勾选行锁定、出售及判定全选，回读换序保留原行 (15.5023ms)
+✔ 牧场锁定返回已解析但缺 code 的对象，逐行更新窗口记号且继续下一行 (35.8549ms)
+✔ 牧场窗口按显示行操作，锁定不读仓库，逐项出售及二次确认的全部出售仅在写后回读 (60.78ms)
+✔ 牧场按选中库存出售，二次确认后的全选和直接全部出售都只提交 saleAll (128.5148ms)
+✔ 全部选中确认后新增的库存仍按已选逐项出售，未知回包阻断其余副产品 (25.2054ms)
+✔ 全部卖出只认正数金币，逐项出售接受金钻成交 (114.6349ms)
+✔ 单项副产品被锁定时持久移出本账号名单，其他条目、设置与账号保留 (500.9201ms)
+✔ 切换牧场授权期间旧的逐项出售不会继续发送 (40.8479ms)
+✔ 牧场自动出售处理名单中超过保留数的条目，按服务器确认锁定，空名单无请求 (24.9363ms)
+✔ 原版幼崽售出名单入库后按超量提交，更换配置后旧批次不继续 (880.9992ms)
+✖ 暂停时登录按自家任务标志推进，关闭签到时仍发送原版表单并按回包续接 (96.4333ms)
+✔ 自家刷新中标志 0 和 2 先接取，任务字段任一大于零时推进 (37.5274ms)
+✔ 无已知任务状态、标志不匹配、任务号到界或无有效自家回包时跳过 (52.1883ms)
+✔ 推进失败和网络未确认时当前任务不续接，下次由自家回包决定 (14.6845ms)
+✔ 并发回读共用任务链，重复的成功接取快照停止继续推进 (246.0116ms)
+✖ 任务回包授权失效时当前登录停止，后继任务和登录奖励不发出 (58.2568ms)
+✔ 牧场自动训练先选第一只肉鸡，再按原版下次阶段时间选窝动物，最后回退到首只动物 (47.2288ms)
+✔ 训练续轮的罐头巡检：手动训练 (71.6338ms)
+✔ 训练续轮的罐头巡检：自动训练 (43.9585ms)
+✔ 训练续轮的罐头巡检：关闭喂食 (4.0202ms)
+✔ 训练续轮的罐头巡检：工作阶段更换 (4.4819ms)
+✔ 牧场每天训练等待普通棚补栏，鲜读主页后独立续刷，并且同日只执行一次 (29.3269ms)
+✔ 牧场普通窝迟迟没补齐时超过 60 秒启动，放养回包未确认时当天停止续派 (1.6382ms)
+✔ 牧场收获后模式由窝最后一空位排任务，补到肉鸡后刷满并清理相同序号 (2177.2769ms)
+✔ 牧场棚从选中序号开始刷羊，补 30 只，放养后以确认的序号继续 (147.1245ms)
+✔ 牧场窝肉鸡按原版设置保留训练动物，换号时也不再次捐赠旧序号 (109.7123ms)
+✔ 牧场整批购崽被明确拒绝后买一只，购买确认到限时重读库存并结束 (24.8995ms)
+✔ 牧场手动训练复核等级、所选动物和放养锁，手动普通捐赠只执行一次 (169.5882ms)
+✔ 棚捐赠训练改购一只后用已读目录的羊价检查余额 (76.3731ms)
+✔ 牧场手动训练不重放超时购买，也不把没有确认序号的回包用于捐赠 (116.3174ms)
+✔ 牧场训练在账号动物队列内执行，跨日时不再捐赠已放养个体 (52.0709ms)
+✔ 可达宝箱选择高级档，按实际地块 ID 打开和收取，601 秒边界必须严格超过 (16.8202ms)
+✔ 回读在途宝箱用服务端 stamp，初级与中级分别等待 61 和 151 秒，零镐头仍可收取 (2.4735ms)
+✔ 不可达宝箱选择附近可挖地块，挖掘增量更新可达区，耗尽镐头后不再挖 (2.0041ms)
+✔ 普通候选受等级和可达标记约束，同曝光按原版网格遍历顺序处理 (0.8765ms)
+✔ 开关关闭无写入，结果未知只回读，回读失败时等待新的自家状态 (0.9203ms)
+✔ 农场铜银金按道具编号开袋，逐笔按回包确认，按鱼苗目录记录碎片 (194.012ms)
+✔ 牧场保留 type=0 并循环至耗尽，授权失效终止后续福袋 (40.6736ms)
+✔ 半途关闭福袋后，不再打开当前类或剩余类别 (16.8941ms)
+✔ 农场连续成功的空奖品回包仍遵循原版开袋条件，同时允许异步停工生效 (11.2836ms)
+✔ 农场登录先派福袋，评估和月签在福袋回包前完成，并合并并发登录派发 (628.7772ms)
+✔ 牧场登录和凌晨先派发福袋，玩具、建筑和出售可在福袋回包前继续 (69.9272ms)
+ℹ tests 302
+ℹ suites 0
+ℹ pass 295
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 88004.1162
+
+✖ failing tests:
+
+test at test\ranch-atlas.test.mjs:87:1
+✖ 牧场登录按原版目录顺序逐系列提交，只给完整且未领取的系列增加金币 (454.0087ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '/cgi-bin/cgi_get_toollist',
+      '/cgi-bin/cgi_enter',
+      '/cgi-bin/cgi_pasture_high_animal_index',
+      '/cgi-bin/cgi_bird_index',
+      '/cgi-bin/cgi_pasture_sprite_garden',
+      '/cgi-bin/cgi_get_animals',
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-atlas.test.mjs:99:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/cgi_get_animals', '/cgi-bin/cgi_get_rep_history', '/cgi-bin/cgi_pasture_bookgift_list', '/cgi-bin/cgi_pasture_bookgift_accept', '/cgi-bin/cgi_pasture_bookgift_accept', '/cgi-bin/cgi_pasture_bookgift_accept', '/cgi-bin/query', '/cgi-bin/gift/gift_info', '/cgi-bin/cgi_pasture_login_click', '/cgi-bin/cgi_pasture_signin_new', '/cgi-bin/cgi_pasture_month_signin_home', '/cgi-bin/query', '/cgi-bin/exchange', '/cgi-bin/cgi_pasture_kingdoms_activity', '/cgi-bin/cgi_farm_get_virtualtools', '/cgi-bin/cgi_farm_getFriendList', '/cgi-bin/cgi_get_Exp' ],
+    expected: [ '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/cgi_get_animals', '/cgi-bin/cgi_get_rep_history', '/cgi-bin/cgi_pasture_bookgift_list', '/cgi-bin/cgi_pasture_bookgift_accept', '/cgi-bin/cgi_pasture_bookgift_accept', '/cgi-bin/cgi_pasture_bookgift_accept', '/cgi-bin/query', '/cgi-bin/gift/gift_info', '/cgi-bin/cgi_pasture_login_click', '/cgi-bin/cgi_pasture_signin_new', '/cgi-bin/cgi_pasture_month_signin_home', '/cgi-bin/query', '/cgi-bin/exchange', '/cgi-bin/cgi_pasture_kingdoms_activity', '/cgi-bin/cgi_farm_get_virtualtools', '/cgi-bin/cgi_farm_getFriendList', '/cgi-bin/cgi_get_Exp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\ranch-daily.test.mjs:496:1
+✖ 有效牧场 VIP 在登录初始化和凌晨分时领取，第一笔失败仍提交第二笔 (135.0759ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '/cgi-bin/cgi_get_toollist',
+      '/cgi-bin/cgi_enter',
+      '/cgi-bin/cgi_pasture_high_animal_index',
+      '/cgi-bin/cgi_bird_index',
+      '/cgi-bin/cgi_pasture_sprite_garden',
+      '/cgi-bin/query',
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-daily.test.mjs:506:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query', '/cgi-bin/cgi_pasture_vip', '/cgi-bin/cgi_pasture_vip', '/cgi-bin/gift/gift_info', '/cgi-bin/cgi_pasture_login_click', '/cgi-bin/cgi_pasture_signin_new', '/cgi-bin/cgi_pasture_month_signin_home', '/cgi-bin/query', '/cgi-bin/exchange', '/cgi-bin/cgi_pasture_kingdoms_activity', '/cgi-bin/cgi_farm_get_virtualtools', '/cgi-bin/cgi_farm_getFriendList', '/cgi-bin/cgi_get_Exp' ],
+    expected: [ '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query', '/cgi-bin/cgi_pasture_vip', '/cgi-bin/cgi_pasture_vip', '/cgi-bin/gift/gift_info', '/cgi-bin/cgi_pasture_login_click', '/cgi-bin/cgi_pasture_signin_new', '/cgi-bin/cgi_pasture_month_signin_home', '/cgi-bin/query', '/cgi-bin/exchange', '/cgi-bin/cgi_pasture_kingdoms_activity', '/cgi-bin/cgi_farm_get_virtualtools', '/cgi-bin/cgi_farm_getFriendList', '/cgi-bin/cgi_get_Exp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\ranch-daily.test.mjs:523:1
+✖ 牧场 VIP 在到期等于服务器时钟时失效，未确认的自家回包保留已读取的等级 (25.1604ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   '/cgi-bin/cgi_get_toollist',
+      '/cgi-bin/cgi_enter',
+      '/cgi-bin/cgi_pasture_high_animal_index',
+      '/cgi-bin/cgi_bird_index',
+      '/cgi-bin/cgi_pasture_sprite_garden',
+      '/cgi-bin/query',
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-daily.test.mjs:538:12)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ '/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query', '/cgi-bin/gift/gift_info', '/cgi-bin/cgi_pasture_login_click', '/cgi-bin/cgi_pasture_signin_new', '/cgi-bin/cgi_pasture_month_signin_home', '/cgi-bin/query', '/cgi-bin/exchange', '/cgi-bin/cgi_pasture_kingdoms_activity', '/cgi-bin/cgi_farm_get_virtualtools', '/cgi-bin/cgi_farm_getFriendList', '/cgi-bin/cgi_get_Exp' ],
+    expected: [ '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query', '/cgi-bin/gift/gift_info', '/cgi-bin/cgi_pasture_login_click', '/cgi-bin/cgi_pasture_signin_new', '/cgi-bin/cgi_pasture_month_signin_home', '/cgi-bin/query', '/cgi-bin/exchange', '/cgi-bin/cgi_pasture_kingdoms_activity', '/cgi-bin/cgi_farm_get_virtualtools', '/cgi-bin/cgi_farm_getFriendList', '/cgi-bin/cgi_get_Exp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\ranch-sprite-garden.test.mjs:168:1
+✖ 登录分两步开通花园，登记内层跳过读首页，由下一次常规刷新读取精灵 (221.4385ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist',
+      'GetMyPasture',
+      'GetMyHigh',
+      'GetTreeHome',
+      'MCGetSprite',
+      'MCGetSprite',
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-sprite-garden.test.mjs:176:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist', 'GetMyPasture', 'GetMyHigh', 'GetTreeHome', 'MCGetSprite', 'MCGetSprite', 'MCGetSprite', 'GetMCXunBaoHome', 'https://hydra.qzone.qq.com/cgi-bin/gift/gift_info', 'MCHitCanHome', 'MCHitCan', 'MCFreeSPHome', 'MCSpriteBag', 'GetMCFriend', 'GetMCHelp' ],
+    expected: [ 'GetMyPasture', 'GetMyHigh', 'GetTreeHome', 'MCGetSprite', 'MCGetSprite', 'MCGetSprite', 'GetMCXunBaoHome', 'https://hydra.qzone.qq.com/cgi-bin/gift/gift_info', 'MCHitCanHome', 'MCHitCan', 'MCFreeSPHome', 'MCSpriteBag', 'GetMCFriend', 'GetMCHelp' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\ranch-sprite-garden.test.mjs:193:1
+✖ 首页未确认时跳过开通，登记第一步遇授权失效时停止当前流程 (37.9532ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+  +     'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist',
+  +     undefined
+  +   ],
+  +   [
+        'GetMyPasture',
+        undefined
+      ],
+      [
+        'GetMyHigh',
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-sprite-garden.test.mjs:202:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ 'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist', undefined ], [ 'GetMyPasture', undefined ], [ 'GetMyHigh', undefined ], [ 'GetTreeHome', undefined ], [ 'MCGetSprite', undefined ], [ 'MCGetSprite', '1' ] ],
+    expected: [ [ 'GetMyPasture', undefined ], [ 'GetMyHigh', undefined ], [ 'GetTreeHome', undefined ], [ 'MCGetSprite', undefined ], [ 'MCGetSprite', '1' ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\ranch-tasks.test.mjs:42:1
+✖ 暂停时登录按自家任务标志推进，关闭签到时仍发送原版表单并按回包续接 (96.4333ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist',
+      'https://mc.qzone.qq.com/cgi-bin/cgi_enter',
+      'https://mc.qzone.qq.com/cgi-bin/cgi_up_task',
+      'https://mc.qzone.qq.com/cgi-bin/cgi_up_task',
+      'https://mc.qzone.qq.com/cgi-bin/cgi_up_task',
+  -   'https://mc.qzone.qq.com/cgi-bin/cgi_up_task'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-tasks.test.mjs:48:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist', 'https://mc.qzone.qq.com/cgi-bin/cgi_enter', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task' ],
+    expected: [ 'https://mc.qzone.qq.com/cgi-bin/cgi_enter', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
+
+test at test\ranch-tasks.test.mjs:96:1
+✖ 任务回包授权失效时当前登录停止，后继任务和登录奖励不发出 (58.2568ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+  +   'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist',
+      'https://mc.qzone.qq.com/cgi-bin/cgi_enter',
+      'https://mc.qzone.qq.com/cgi-bin/cgi_up_task'
+    ]
+  
+      at TestContext.<anonymous> (file:///C:/workspace/qqhelper/web/backend/test/ranch-tasks.test.mjs:102:10)
+      at async Test.run (node:internal/test_runner/test:1439:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1004:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'https://mc.qzone.qq.com/cgi-bin/cgi_get_toollist', 'https://mc.qzone.qq.com/cgi-bin/cgi_enter', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task' ],
+    expected: [ 'https://mc.qzone.qq.com/cgi-bin/cgi_enter', 'https://mc.qzone.qq.com/cgi-bin/cgi_up_task' ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

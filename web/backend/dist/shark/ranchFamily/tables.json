@@ -1,0 +1,4387 @@
+{
+    "jlshopdata": {
+        "523": {
+            "id": 1,
+            "item_id": 400,
+            "price": 50,
+            "type": 2,
+            "unit": "1",
+            "buy_time": 3,
+            "name": "普通精灵玩具",
+            "des": "精灵玩耍，提升10点心情值，提升1点亲密度",
+            "vip": 0,
+            "index": 523
+        },
+        "524": {
+            "id": 2,
+            "item_id": 2031,
+            "price": 100,
+            "type": 2,
+            "unit": "1",
+            "buy_time": 1,
+            "name": "初级进修辅导书",
+            "des": "在精灵学堂功能中使用，缩短进修时间3小时",
+            "vip": 1,
+            "index": 524
+        },
+        "525": {
+            "id": 3,
+            "item_id": 395,
+            "price": 2500,
+            "type": 2,
+            "unit": "5",
+            "buy_time": 1,
+            "name": "精灵升级药水(小)",
+            "des": "增加100点精灵经验",
+            "vip": 0,
+            "index": 525
+        },
+        "526": {
+            "id": 27,
+            "item_id": 2959,
+            "price": 5000,
+            "type": 2,
+            "unit": "1",
+            "buy_time": 5,
+            "name": "小鱼苗",
+            "des": "精灵气质和培养升级所需道具",
+            "vip": 0,
+            "index": 526
+        },
+        "527": {
+            "id": 29,
+            "item_id": 2960,
+            "price": 5000,
+            "type": 2,
+            "unit": "1",
+            "buy_time": 5,
+            "name": "萌宠时代",
+            "des": "精灵气质升级所需道具",
+            "vip": 0,
+            "index": 527
+        },
+        "528": {
+            "id": 24,
+            "item_id": 2820,
+            "price": 10000,
+            "type": 2,
+            "unit": "1",
+            "buy_time": 3,
+            "name": "花园精华",
+            "des": "花园进阶所需道具",
+            "vip": 0,
+            "index": 528
+        },
+        "529": {
+            "id": 31,
+            "item_id": 2963,
+            "price": 2400,
+            "type": 5,
+            "unit": "1",
+            "buy_time": 1,
+            "name": "星辉硬币",
+            "des": "在精灵宝库中使用，可进行一次抽奖",
+            "vip": 0,
+            "index": 529
+        },
+        "530": {
+            "id": 32,
+            "item_id": 2959,
+            "price": 300,
+            "type": 5,
+            "unit": "1",
+            "buy_time": 5,
+            "name": "小鱼苗",
+            "des": "精灵的培训升级所需道具",
+            "vip": 0,
+            "index": 530
+        },
+        "531": {
+            "id": 33,
+            "item_id": 2960,
+            "price": 300,
+            "type": 5,
+            "unit": "1",
+            "buy_time": 5,
+            "name": "萌宠时代",
+            "des": "精灵的气质和培训升级所需道具",
+            "vip": 0,
+            "index": 531
+        },
+        "532": {
+            "id": 34,
+            "item_id": 395,
+            "price": 250,
+            "type": 5,
+            "unit": "10",
+            "buy_time": 1,
+            "name": "精灵升级药水(小)",
+            "des": "增加100点精灵经验",
+            "vip": 0,
+            "index": 532
+        },
+        "533": {
+            "id": 35,
+            "item_id": 400,
+            "price": 250,
+            "type": 5,
+            "unit": "1",
+            "buy_time": 5,
+            "name": "普通精灵玩具",
+            "des": "精灵玩耍，可提升10点活力值",
+            "vip": 0,
+            "index": 533
+        },
+        "534": {
+            "id": 36,
+            "item_id": 2820,
+            "price": 200,
+            "type": 5,
+            "unit": "1",
+            "buy_time": 5,
+            "name": "花园精华",
+            "des": "花园进阶所需道具",
+            "vip": 0,
+            "index": 534
+        },
+        "535": {
+            "id": 4,
+            "item_id": 2031,
+            "price": 300,
+            "type": 4,
+            "unit": "1",
+            "buy_time": 3,
+            "name": "初级进修辅导书",
+            "des": "在精灵学堂功能中使用，缩短进修时间3小时",
+            "vip": 0,
+            "index": 535
+        },
+        "536": {
+            "id": 23,
+            "item_id": 2820,
+            "price": 100000,
+            "type": 1,
+            "unit": "1",
+            "buy_time": 3,
+            "name": "花园精华",
+            "des": "花园进阶所需道具",
+            "vip": 0,
+            "index": 536
+        }
+    },
+    "dayCfdata": {
+        "1": {
+            "id": 1,
+            "num": 1,
+            "des": "挑战1次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "4;1"
+        },
+        "2": {
+            "id": 2,
+            "num": 2,
+            "des": "挑战2次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "10;3"
+        },
+        "3": {
+            "id": 3,
+            "num": 3,
+            "des": "挑战3次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "4;1"
+        },
+        "4": {
+            "id": 4,
+            "num": 4,
+            "des": "挑战4次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "11;2"
+        },
+        "5": {
+            "id": 5,
+            "num": 5,
+            "des": "挑战5次",
+            "reward1": "2;1",
+            "reward2": "3;1000",
+            "reward3": "4;1"
+        },
+        "6": {
+            "id": 6,
+            "num": 6,
+            "des": "挑战6次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "12;3"
+        },
+        "7": {
+            "id": 7,
+            "num": 7,
+            "des": "挑战7次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "4;1"
+        },
+        "8": {
+            "id": 8,
+            "num": 8,
+            "des": "挑战8次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "13;2"
+        },
+        "9": {
+            "id": 9,
+            "num": 9,
+            "des": "挑战9次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "4;1"
+        },
+        "10": {
+            "id": 10,
+            "num": 10,
+            "des": "挑战10次",
+            "reward1": "2;1",
+            "reward2": "3;1800",
+            "reward3": "4;1"
+        }
+    },
+    "duanCfdata": {
+        "1": {
+            "id": 1,
+            "score": 800,
+            "des": "首次达到<英勇青铜>1颗星",
+            "reward1": "2;2",
+            "reward2": "3;4000",
+            "reward3": "4;3",
+            "reward4": "5;3"
+        },
+        "2": {
+            "id": 2,
+            "score": 900,
+            "des": "首次达到<英勇青铜>2颗星",
+            "reward1": "1;20",
+            "reward2": "3;4000",
+            "reward3": "4;3",
+            "reward4": "5;3"
+        },
+        "3": {
+            "id": 3,
+            "score": 1000,
+            "des": "首次达到<英勇青铜>3颗星",
+            "reward1": "1;20",
+            "reward2": "3;4000",
+            "reward3": "4;3",
+            "reward4": "5;3"
+        },
+        "4": {
+            "id": 4,
+            "score": 1200,
+            "des": "首次达到<不屈白银>1颗星",
+            "reward1": "2;3",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        "5": {
+            "id": 5,
+            "score": 1400,
+            "des": "首次达到<不屈白银>2颗星",
+            "reward1": "1;30",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        "6": {
+            "id": 6,
+            "score": 1600,
+            "des": "首次达到<不屈白银>3颗星",
+            "reward1": "1;30",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        "7": {
+            "id": 7,
+            "score": 1800,
+            "des": "首次达到<不屈白银>4颗星",
+            "reward1": "1;30",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        "8": {
+            "id": 8,
+            "score": 2100,
+            "des": "首次达到<荣耀黄金>1颗星",
+            "reward1": "2;4",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        "9": {
+            "id": 9,
+            "score": 2400,
+            "des": "首次达到<荣耀黄金>2颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        "10": {
+            "id": 10,
+            "score": 2700,
+            "des": "首次达到<荣耀黄金>3颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        "11": {
+            "id": 11,
+            "score": 3000,
+            "des": "首次达到<荣耀黄金>4颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        "12": {
+            "id": 12,
+            "score": 3300,
+            "des": "首次达到<荣耀黄金>5颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        "13": {
+            "id": 13,
+            "score": 3700,
+            "des": "首次达到<流光翡翠>1颗星",
+            "reward1": "2;5",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        "14": {
+            "id": 14,
+            "score": 4100,
+            "des": "首次达到<流光翡翠>2颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        "15": {
+            "id": 15,
+            "score": 4500,
+            "des": "首次达到<流光翡翠>3颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        "16": {
+            "id": 16,
+            "score": 4900,
+            "des": "首次达到<流光翡翠>4颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        "17": {
+            "id": 17,
+            "score": 5300,
+            "des": "首次达到<流光翡翠>5颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        "18": {
+            "id": 18,
+            "score": 5800,
+            "des": "首次达到<璀璨钻石>1颗星",
+            "reward1": "2;6",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        "19": {
+            "id": 19,
+            "score": 6300,
+            "des": "首次达到<璀璨钻石>2颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        "20": {
+            "id": 20,
+            "score": 6800,
+            "des": "首次达到<璀璨钻石>3颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        "21": {
+            "id": 21,
+            "score": 7300,
+            "des": "首次达到<璀璨钻石>4颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        "22": {
+            "id": 22,
+            "score": 7800,
+            "des": "首次达到<璀璨钻石>5颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        "23": {
+            "id": 23,
+            "score": 8400,
+            "des": "首次达到<超凡大师>1颗星",
+            "reward1": "2;8",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        "24": {
+            "id": 24,
+            "score": 9000,
+            "des": "首次达到<超凡大师>2颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        "25": {
+            "id": 25,
+            "score": 9600,
+            "des": "首次达到<超凡大师>3颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        "26": {
+            "id": 26,
+            "score": 10200,
+            "des": "首次达到<超凡大师>4颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        "27": {
+            "id": 27,
+            "score": 10800,
+            "des": "首次达到<超凡大师>5颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        "28": {
+            "id": 28,
+            "score": 11600,
+            "des": "首次达到<最强王者>1颗星",
+            "reward1": "2;10",
+            "reward2": "3;30000",
+            "reward3": "4;20",
+            "reward4": "5;20"
+        }
+    },
+    "dayConfrontJSON": [
+        {
+            "id": 1,
+            "num": 1,
+            "des": "挑战1次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "4;1"
+        },
+        {
+            "id": 2,
+            "num": 2,
+            "des": "挑战2次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "10;3"
+        },
+        {
+            "id": 3,
+            "num": 3,
+            "des": "挑战3次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "4;1"
+        },
+        {
+            "id": 4,
+            "num": 4,
+            "des": "挑战4次",
+            "reward1": "1;10",
+            "reward2": "3;500",
+            "reward3": "11;2"
+        },
+        {
+            "id": 5,
+            "num": 5,
+            "des": "挑战5次",
+            "reward1": "2;1",
+            "reward2": "3;1000",
+            "reward3": "4;1"
+        },
+        {
+            "id": 6,
+            "num": 6,
+            "des": "挑战6次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "12;3"
+        },
+        {
+            "id": 7,
+            "num": 7,
+            "des": "挑战7次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "4;1"
+        },
+        {
+            "id": 8,
+            "num": 8,
+            "des": "挑战8次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "13;2"
+        },
+        {
+            "id": 9,
+            "num": 9,
+            "des": "挑战9次",
+            "reward1": "1;10",
+            "reward2": "3;800",
+            "reward3": "4;1"
+        },
+        {
+            "id": 10,
+            "num": 10,
+            "des": "挑战10次",
+            "reward1": "2;1",
+            "reward2": "3;1800",
+            "reward3": "4;1"
+        }
+    ],
+    "duanConfrontJSON": [
+        {
+            "id": 1,
+            "score": 800,
+            "des": "首次达到<英勇青铜>1颗星",
+            "reward1": "2;2",
+            "reward2": "3;4000",
+            "reward3": "4;3",
+            "reward4": "5;3"
+        },
+        {
+            "id": 2,
+            "score": 900,
+            "des": "首次达到<英勇青铜>2颗星",
+            "reward1": "1;20",
+            "reward2": "3;4000",
+            "reward3": "4;3",
+            "reward4": "5;3"
+        },
+        {
+            "id": 3,
+            "score": 1000,
+            "des": "首次达到<英勇青铜>3颗星",
+            "reward1": "1;20",
+            "reward2": "3;4000",
+            "reward3": "4;3",
+            "reward4": "5;3"
+        },
+        {
+            "id": 4,
+            "score": 1200,
+            "des": "首次达到<不屈白银>1颗星",
+            "reward1": "2;3",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        {
+            "id": 5,
+            "score": 1400,
+            "des": "首次达到<不屈白银>2颗星",
+            "reward1": "1;30",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        {
+            "id": 6,
+            "score": 1600,
+            "des": "首次达到<不屈白银>3颗星",
+            "reward1": "1;30",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        {
+            "id": 7,
+            "score": 1800,
+            "des": "首次达到<不屈白银>4颗星",
+            "reward1": "1;30",
+            "reward2": "3;6000",
+            "reward3": "4;4",
+            "reward4": "5;4"
+        },
+        {
+            "id": 8,
+            "score": 2100,
+            "des": "首次达到<荣耀黄金>1颗星",
+            "reward1": "2;4",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        {
+            "id": 9,
+            "score": 2400,
+            "des": "首次达到<荣耀黄金>2颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        {
+            "id": 10,
+            "score": 2700,
+            "des": "首次达到<荣耀黄金>3颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        {
+            "id": 11,
+            "score": 3000,
+            "des": "首次达到<荣耀黄金>4颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        {
+            "id": 12,
+            "score": 3300,
+            "des": "首次达到<荣耀黄金>5颗星",
+            "reward1": "1;40",
+            "reward2": "3;8000",
+            "reward3": "4;5",
+            "reward4": "5;5"
+        },
+        {
+            "id": 13,
+            "score": 3700,
+            "des": "首次达到<流光翡翠>1颗星",
+            "reward1": "2;5",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        {
+            "id": 14,
+            "score": 4100,
+            "des": "首次达到<流光翡翠>2颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        {
+            "id": 15,
+            "score": 4500,
+            "des": "首次达到<流光翡翠>3颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        {
+            "id": 16,
+            "score": 4900,
+            "des": "首次达到<流光翡翠>4颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        {
+            "id": 17,
+            "score": 5300,
+            "des": "首次达到<流光翡翠>5颗星",
+            "reward1": "1;50",
+            "reward2": "3;10000",
+            "reward3": "4;7",
+            "reward4": "5;7"
+        },
+        {
+            "id": 18,
+            "score": 5800,
+            "des": "首次达到<璀璨钻石>1颗星",
+            "reward1": "2;6",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        {
+            "id": 19,
+            "score": 6300,
+            "des": "首次达到<璀璨钻石>2颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        {
+            "id": 20,
+            "score": 6800,
+            "des": "首次达到<璀璨钻石>3颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        {
+            "id": 21,
+            "score": 7300,
+            "des": "首次达到<璀璨钻石>4颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        {
+            "id": 22,
+            "score": 7800,
+            "des": "首次达到<璀璨钻石>5颗星",
+            "reward1": "1;60",
+            "reward2": "3;12000",
+            "reward3": "4;8",
+            "reward4": "5;8"
+        },
+        {
+            "id": 23,
+            "score": 8400,
+            "des": "首次达到<超凡大师>1颗星",
+            "reward1": "2;8",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        {
+            "id": 24,
+            "score": 9000,
+            "des": "首次达到<超凡大师>2颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        {
+            "id": 25,
+            "score": 9600,
+            "des": "首次达到<超凡大师>3颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        {
+            "id": 26,
+            "score": 10200,
+            "des": "首次达到<超凡大师>4颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        {
+            "id": 27,
+            "score": 10800,
+            "des": "首次达到<超凡大师>5颗星",
+            "reward1": "1;80",
+            "reward2": "3;16000",
+            "reward3": "4;11",
+            "reward4": "5;11"
+        },
+        {
+            "id": 28,
+            "score": 11600,
+            "des": "首次达到<最强王者>1颗星",
+            "reward1": "2;10",
+            "reward2": "3;30000",
+            "reward3": "4;20",
+            "reward4": "5;20"
+        }
+    ],
+    "rankConfrontJSON": [
+        {
+            "level": 1,
+            "duan": 1,
+            "duanDes": "英勇青铜",
+            "star": 1,
+            "score": 800,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 2,
+            "duan": 1,
+            "duanDes": "英勇青铜",
+            "star": 2,
+            "score": 900,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 3,
+            "duan": 1,
+            "duanDes": "英勇青铜",
+            "star": 3,
+            "score": 1000,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 4,
+            "duan": 2,
+            "duanDes": "不屈白银",
+            "star": 1,
+            "score": 1200,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 5,
+            "duan": 2,
+            "duanDes": "不屈白银",
+            "star": 2,
+            "score": 1400,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 6,
+            "duan": 2,
+            "duanDes": "不屈白银",
+            "star": 3,
+            "score": 1600,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 7,
+            "duan": 2,
+            "duanDes": "不屈白银",
+            "star": 4,
+            "score": 1800,
+            "winScore": 20,
+            "loseScore": 10
+        },
+        {
+            "level": 8,
+            "duan": 3,
+            "duanDes": "荣耀黄金",
+            "star": 1,
+            "score": 2100,
+            "winScore": 19,
+            "loseScore": 10
+        },
+        {
+            "level": 9,
+            "duan": 3,
+            "duanDes": "荣耀黄金",
+            "star": 2,
+            "score": 2400,
+            "winScore": 19,
+            "loseScore": 10
+        },
+        {
+            "level": 10,
+            "duan": 3,
+            "duanDes": "荣耀黄金",
+            "star": 3,
+            "score": 2700,
+            "winScore": 19,
+            "loseScore": 10
+        },
+        {
+            "level": 11,
+            "duan": 3,
+            "duanDes": "荣耀黄金",
+            "star": 4,
+            "score": 3000,
+            "winScore": 19,
+            "loseScore": 10
+        },
+        {
+            "level": 12,
+            "duan": 3,
+            "duanDes": "荣耀黄金",
+            "star": 5,
+            "score": 3300,
+            "winScore": 19,
+            "loseScore": 10
+        },
+        {
+            "level": 13,
+            "duan": 4,
+            "duanDes": "流光翡翠",
+            "star": 1,
+            "score": 3700,
+            "winScore": 18,
+            "loseScore": 10
+        },
+        {
+            "level": 14,
+            "duan": 4,
+            "duanDes": "流光翡翠",
+            "star": 2,
+            "score": 4100,
+            "winScore": 18,
+            "loseScore": 10
+        },
+        {
+            "level": 15,
+            "duan": 4,
+            "duanDes": "流光翡翠",
+            "star": 3,
+            "score": 4500,
+            "winScore": 18,
+            "loseScore": 10
+        },
+        {
+            "level": 16,
+            "duan": 4,
+            "duanDes": "流光翡翠",
+            "star": 4,
+            "score": 4900,
+            "winScore": 18,
+            "loseScore": 10
+        },
+        {
+            "level": 17,
+            "duan": 4,
+            "duanDes": "流光翡翠",
+            "star": 5,
+            "score": 5300,
+            "winScore": 18,
+            "loseScore": 10
+        },
+        {
+            "level": 18,
+            "duan": 5,
+            "duanDes": "璀璨钻石",
+            "star": 1,
+            "score": 5800,
+            "winScore": 17,
+            "loseScore": 10
+        },
+        {
+            "level": 19,
+            "duan": 5,
+            "duanDes": "璀璨钻石",
+            "star": 2,
+            "score": 6300,
+            "winScore": 17,
+            "loseScore": 10
+        },
+        {
+            "level": 20,
+            "duan": 5,
+            "duanDes": "璀璨钻石",
+            "star": 3,
+            "score": 6800,
+            "winScore": 17,
+            "loseScore": 10
+        },
+        {
+            "level": 21,
+            "duan": 5,
+            "duanDes": "璀璨钻石",
+            "star": 4,
+            "score": 7300,
+            "winScore": 17,
+            "loseScore": 10
+        },
+        {
+            "level": 22,
+            "duan": 5,
+            "duanDes": "璀璨钻石",
+            "star": 5,
+            "score": 7800,
+            "winScore": 17,
+            "loseScore": 10
+        },
+        {
+            "level": 23,
+            "duan": 6,
+            "duanDes": "超凡大师",
+            "star": 1,
+            "score": 8400,
+            "winScore": 16,
+            "loseScore": 10
+        },
+        {
+            "level": 24,
+            "duan": 6,
+            "duanDes": "超凡大师",
+            "star": 2,
+            "score": 9000,
+            "winScore": 16,
+            "loseScore": 10
+        },
+        {
+            "level": 25,
+            "duan": 6,
+            "duanDes": "超凡大师",
+            "star": 3,
+            "score": 9600,
+            "winScore": 16,
+            "loseScore": 10
+        },
+        {
+            "level": 26,
+            "duan": 6,
+            "duanDes": "超凡大师",
+            "star": 4,
+            "score": 10200,
+            "winScore": 16,
+            "loseScore": 10
+        },
+        {
+            "level": 27,
+            "duan": 6,
+            "duanDes": "超凡大师",
+            "star": 5,
+            "score": 10800,
+            "winScore": 16,
+            "loseScore": 10
+        },
+        {
+            "level": 28,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 1,
+            "score": 11600,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 29,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 2,
+            "score": 12400,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 30,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 3,
+            "score": 13200,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 31,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 4,
+            "score": 14000,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 32,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 5,
+            "score": 14800,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 33,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 6,
+            "score": 15600,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 34,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 7,
+            "score": 16400,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 35,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 8,
+            "score": 17200,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 36,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 9,
+            "score": 18000,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 37,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 10,
+            "score": 18800,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 38,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 11,
+            "score": 19600,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 39,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 12,
+            "score": 20400,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 40,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 13,
+            "score": 21200,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 41,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 14,
+            "score": 22000,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 42,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 15,
+            "score": 22800,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 43,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 16,
+            "score": 23600,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 44,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 17,
+            "score": 24400,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 45,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 18,
+            "score": 25200,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 46,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 19,
+            "score": 26000,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 47,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 20,
+            "score": 26800,
+            "winScore": 13,
+            "loseScore": 10
+        },
+        {
+            "level": 48,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 21,
+            "score": 27800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 49,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 22,
+            "score": 28800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 50,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 23,
+            "score": 29800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 51,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 24,
+            "score": 30800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 52,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 25,
+            "score": 31800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 53,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 26,
+            "score": 32800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 54,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 27,
+            "score": 33800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 55,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 28,
+            "score": 34800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 56,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 29,
+            "score": 35800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 57,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 30,
+            "score": 36800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 58,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 31,
+            "score": 37800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 59,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 32,
+            "score": 38800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 60,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 33,
+            "score": 39800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 61,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 34,
+            "score": 40800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 62,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 35,
+            "score": 41800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 63,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 36,
+            "score": 42800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 64,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 37,
+            "score": 43800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 65,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 38,
+            "score": 44800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 66,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 39,
+            "score": 45800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 67,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 40,
+            "score": 46800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 68,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 41,
+            "score": 47800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 69,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 42,
+            "score": 48800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 70,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 43,
+            "score": 49800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 71,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 44,
+            "score": 50800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 72,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 45,
+            "score": 51800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 73,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 46,
+            "score": 52800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 74,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 47,
+            "score": 53800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 75,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 48,
+            "score": 54800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 76,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 49,
+            "score": 55800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 77,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 50,
+            "score": 56800,
+            "winScore": 12,
+            "loseScore": 10
+        },
+        {
+            "level": 78,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 51,
+            "score": 58000,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 79,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 52,
+            "score": 59200,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 80,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 53,
+            "score": 60400,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 81,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 54,
+            "score": 61600,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 82,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 55,
+            "score": 62800,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 83,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 56,
+            "score": 64000,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 84,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 57,
+            "score": 65200,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 85,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 58,
+            "score": 66400,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 86,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 59,
+            "score": 67600,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 87,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 60,
+            "score": 68800,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 88,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 61,
+            "score": 70000,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 89,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 62,
+            "score": 71200,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 90,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 63,
+            "score": 72400,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 91,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 64,
+            "score": 73600,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 92,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 65,
+            "score": 74800,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 93,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 66,
+            "score": 76000,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 94,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 67,
+            "score": 77200,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 95,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 68,
+            "score": 78400,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 96,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 69,
+            "score": 79600,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 97,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 70,
+            "score": 80800,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 98,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 71,
+            "score": 82000,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 99,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 72,
+            "score": 83200,
+            "winScore": 11,
+            "loseScore": 10
+        },
+        {
+            "level": 100,
+            "duan": 7,
+            "duanDes": "最强王者",
+            "star": 73,
+            "score": 84400,
+            "winScore": 11,
+            "loseScore": 10
+        }
+    ],
+    "goldtreeConfig": [
+        {
+            "lv": 1,
+            "costItem": "9,0;10,0",
+            "costTime": 0,
+            "yield": 10
+        },
+        {
+            "lv": 2,
+            "costItem": "9,688;10,0",
+            "costTime": 6912,
+            "yield": 11
+        },
+        {
+            "lv": 3,
+            "costItem": "9,1352;10,0",
+            "costTime": 7997,
+            "yield": 12
+        },
+        {
+            "lv": 4,
+            "costItem": "9,2016;10,0",
+            "costTime": 9331,
+            "yield": 13
+        },
+        {
+            "lv": 5,
+            "costItem": "9,2680;10,0",
+            "costTime": 10800,
+            "yield": 14
+        },
+        {
+            "lv": 6,
+            "costItem": "9,3344;10,0",
+            "costTime": 12528,
+            "yield": 15
+        },
+        {
+            "lv": 7,
+            "costItem": "9,4008;10,0",
+            "costTime": 14515,
+            "yield": 16
+        },
+        {
+            "lv": 8,
+            "costItem": "9,4672;10,0",
+            "costTime": 16929,
+            "yield": 17
+        },
+        {
+            "lv": 9,
+            "costItem": "9,5336;10,0",
+            "costTime": 19771,
+            "yield": 18
+        },
+        {
+            "lv": 10,
+            "costItem": "9,6000;10,0",
+            "costTime": 23169,
+            "yield": 19
+        },
+        {
+            "lv": 11,
+            "costItem": "9,6664;10,0",
+            "costTime": 27180,
+            "yield": 20
+        },
+        {
+            "lv": 12,
+            "costItem": "9,7328;10,0",
+            "costTime": 31854,
+            "yield": 21
+        },
+        {
+            "lv": 13,
+            "costItem": "9,7992;10,0",
+            "costTime": 37290,
+            "yield": 22
+        },
+        {
+            "lv": 14,
+            "costItem": "9,8656;10,0",
+            "costTime": 43640,
+            "yield": 23
+        },
+        {
+            "lv": 15,
+            "costItem": "9,9320;10,0",
+            "costTime": 51019,
+            "yield": 24
+        },
+        {
+            "lv": 16,
+            "costItem": "9,9984;10,0",
+            "costTime": 59561,
+            "yield": 25
+        },
+        {
+            "lv": 17,
+            "costItem": "9,10648;10,0",
+            "costTime": 69420,
+            "yield": 26
+        },
+        {
+            "lv": 18,
+            "costItem": "9,11312;10,0",
+            "costTime": 81754,
+            "yield": 27
+        },
+        {
+            "lv": 19,
+            "costItem": "9,11976;10,0",
+            "costTime": 96913,
+            "yield": 28
+        },
+        {
+            "lv": 20,
+            "costItem": "9,12640;10,0",
+            "costTime": 115992,
+            "yield": 29
+        },
+        {
+            "lv": 21,
+            "costItem": "9,13304;10,0",
+            "costTime": 138288,
+            "yield": 30
+        },
+        {
+            "lv": 22,
+            "costItem": "9,13968;10,0",
+            "costTime": 165269,
+            "yield": 31
+        },
+        {
+            "lv": 23,
+            "costItem": "9,14632;10,0",
+            "costTime": 197575,
+            "yield": 32
+        },
+        {
+            "lv": 24,
+            "costItem": "9,15296;10,0",
+            "costTime": 236883,
+            "yield": 33
+        },
+        {
+            "lv": 25,
+            "costItem": "9,15960;10,0",
+            "costTime": 283470,
+            "yield": 34
+        },
+        {
+            "lv": 26,
+            "costItem": "9,16624;10,0",
+            "costTime": 340950,
+            "yield": 35
+        },
+        {
+            "lv": 27,
+            "costItem": "9,17288;10,0",
+            "costTime": 412755,
+            "yield": 36
+        },
+        {
+            "lv": 28,
+            "costItem": "9,17952;10,0",
+            "costTime": 503370,
+            "yield": 37
+        },
+        {
+            "lv": 29,
+            "costItem": "9,18616;10,0",
+            "costTime": 619725,
+            "yield": 38
+        },
+        {
+            "lv": 30,
+            "costItem": "9,19280;10,0",
+            "costTime": 770390,
+            "yield": 39
+        },
+        {
+            "lv": 31,
+            "costItem": "9,19944;10,0",
+            "costTime": 983718,
+            "yield": 40
+        }
+    ],
+    "speedtoolConfig": [
+        {
+            "id": 21,
+            "name": "24小时建筑加速",
+            "name1": "建筑加速",
+            "name2": "24小时",
+            "type": 1,
+            "param": 86400,
+            "param1": 0,
+            "image": "virtual_118_21"
+        },
+        {
+            "id": 22,
+            "name": "12小时建筑加速",
+            "name1": "建筑加速",
+            "name2": "12小时",
+            "type": 1,
+            "param": 43200,
+            "param1": 0,
+            "image": "virtual_118_22"
+        },
+        {
+            "id": 23,
+            "name": "8小时建筑加速",
+            "name1": "建筑加速",
+            "name2": "8小时",
+            "type": 1,
+            "param": 28800,
+            "param1": 0,
+            "image": "virtual_118_23"
+        },
+        {
+            "id": 24,
+            "name": "1小时建筑加速",
+            "name1": "建筑加速",
+            "name2": "1小时",
+            "type": 1,
+            "param": 3600,
+            "param1": 0,
+            "image": "virtual_118_24"
+        },
+        {
+            "id": 25,
+            "name": "5分钟建筑加速",
+            "name1": "建筑加速",
+            "name2": "5分钟",
+            "type": 1,
+            "param": 300,
+            "param1": 0,
+            "image": "virtual_118_25"
+        },
+        {
+            "id": 31,
+            "name": "24小时训练加速",
+            "name1": "训练加速",
+            "name2": "24小时",
+            "type": 2,
+            "param": 86400,
+            "param1": 0,
+            "image": "virtual_118_31"
+        },
+        {
+            "id": 32,
+            "name": "12小时训练加速",
+            "name1": "训练加速",
+            "name2": "12小时",
+            "type": 2,
+            "param": 43200,
+            "param1": 0,
+            "image": "virtual_118_32"
+        },
+        {
+            "id": 33,
+            "name": "8小时训练加速",
+            "name1": "训练加速",
+            "name2": "8小时",
+            "type": 2,
+            "param": 28800,
+            "param1": 0,
+            "image": "virtual_118_33"
+        },
+        {
+            "id": 34,
+            "name": "1小时训练加速",
+            "name1": "训练加速",
+            "name2": "1小时",
+            "type": 2,
+            "param": 3600,
+            "param1": 0,
+            "image": "virtual_118_34"
+        },
+        {
+            "id": 35,
+            "name": "5分钟训练加速",
+            "name1": "训练加速",
+            "name2": "5分钟",
+            "type": 2,
+            "param": 300,
+            "param1": 0,
+            "image": "virtual_118_35"
+        },
+        {
+            "id": 51,
+            "name": "24小时学府加速",
+            "name1": "学府加速",
+            "name2": "24小时",
+            "type": 4,
+            "param": 86400,
+            "param1": 0,
+            "image": "virtual_118_51"
+        },
+        {
+            "id": 52,
+            "name": "12小时学府加速",
+            "name1": "学府加速",
+            "name2": "12小时",
+            "type": 4,
+            "param": 43200,
+            "param1": 0,
+            "image": "virtual_118_52"
+        },
+        {
+            "id": 53,
+            "name": "8小时学府加速",
+            "name1": "学府加速",
+            "name2": "8小时",
+            "type": 4,
+            "param": 28800,
+            "param1": 0,
+            "image": "virtual_118_53"
+        },
+        {
+            "id": 54,
+            "name": "1小时学府加速",
+            "name1": "学府加速",
+            "name2": "1小时",
+            "type": 4,
+            "param": 3600,
+            "param1": 0,
+            "image": "virtual_118_54"
+        },
+        {
+            "id": 55,
+            "name": "5分钟学府加速",
+            "name1": "学府加速",
+            "name2": "5分钟",
+            "type": 4,
+            "param": 300,
+            "param1": 0,
+            "image": "virtual_118_55"
+        },
+        {
+            "id": 41,
+            "name": "24小时加速",
+            "name1": "加速",
+            "name2": "24小时",
+            "type": 3,
+            "param": 86400,
+            "param1": 0,
+            "image": "virtual_118_41"
+        },
+        {
+            "id": 42,
+            "name": "12小时加速",
+            "name1": "加速",
+            "name2": "12小时",
+            "type": 3,
+            "param": 43200,
+            "param1": 0,
+            "image": "virtual_118_42"
+        },
+        {
+            "id": 43,
+            "name": "8小时加速",
+            "name1": "加速",
+            "name2": "8小时",
+            "type": 3,
+            "param": 28800,
+            "param1": 0,
+            "image": "virtual_118_43"
+        },
+        {
+            "id": 44,
+            "name": "1小时加速",
+            "name1": "加速",
+            "name2": "1小时",
+            "type": 3,
+            "param": 3600,
+            "param1": 0,
+            "image": "virtual_118_44"
+        },
+        {
+            "id": 45,
+            "name": "5分钟加速",
+            "name1": "加速",
+            "name2": "5分钟",
+            "type": 3,
+            "param": 300,
+            "param1": 0,
+            "image": "virtual_118_45"
+        }
+    ],
+    "spritedata": {
+        "1": {
+            "id": 1,
+            "name": "菊花兔",
+            "spriteMainAttr": 2
+        },
+        "2": {
+            "id": 2,
+            "name": "蝴蝶兔",
+            "spriteMainAttr": 3
+        },
+        "3": {
+            "id": 3,
+            "name": "绿叶兔",
+            "spriteMainAttr": 1
+        },
+        "4": {
+            "id": 4,
+            "name": "小胖兔",
+            "spriteMainAttr": 1
+        },
+        "5": {
+            "id": 5,
+            "name": "娃娃兔",
+            "spriteMainAttr": 2
+        },
+        "6": {
+            "id": 6,
+            "name": "大拿兔",
+            "spriteMainAttr": 2
+        },
+        "7": {
+            "id": 7,
+            "name": "考林猫",
+            "spriteMainAttr": 3
+        },
+        "8": {
+            "id": 8,
+            "name": "好利羊",
+            "spriteMainAttr": 2
+        },
+        "9": {
+            "id": 9,
+            "name": "元素猴",
+            "spriteMainAttr": 1
+        },
+        "10": {
+            "id": 10,
+            "name": "摩羯座Lolita（废弃）",
+            "spriteMainAttr": 1
+        },
+        "11": {
+            "id": 11,
+            "name": "水瓶座Holiday（废弃）",
+            "spriteMainAttr": 2
+        },
+        "12": {
+            "id": 12,
+            "name": "双鱼座Teyso（废弃）",
+            "spriteMainAttr": 3
+        },
+        "13": {
+            "id": 13,
+            "name": "白羊座Coco（废弃）",
+            "spriteMainAttr": 2
+        },
+        "22": {
+            "id": 22,
+            "name": "小火龙",
+            "spriteMainAttr": 3
+        },
+        "23": {
+            "id": 23,
+            "name": "小冰龙",
+            "spriteMainAttr": 1
+        },
+        "24": {
+            "id": 24,
+            "name": "梦幻之星",
+            "spriteMainAttr": 2
+        },
+        "30": {
+            "id": 30,
+            "name": "小风龙",
+            "spriteMainAttr": 2
+        },
+        "31": {
+            "id": 31,
+            "name": "小雷龙",
+            "spriteMainAttr": 3
+        },
+        "32": {
+            "id": 32,
+            "name": "耀世龙王",
+            "spriteMainAttr": 1
+        },
+        "33": {
+            "id": 33,
+            "name": "火凤凰",
+            "spriteMainAttr": 1
+        },
+        "34": {
+            "id": 34,
+            "name": "貔貅",
+            "spriteMainAttr": 2
+        },
+        "35": {
+            "id": 35,
+            "name": "剑齿虎",
+            "spriteMainAttr": 1
+        },
+        "36": {
+            "id": 36,
+            "name": "丛林狂狼",
+            "spriteMainAttr": 3
+        },
+        "37": {
+            "id": 37,
+            "name": "丛林鹿神",
+            "spriteMainAttr": 3
+        },
+        "38": {
+            "id": 38,
+            "name": "丛林刺猬",
+            "spriteMainAttr": 1
+        },
+        "39": {
+            "id": 39,
+            "name": "火焰烈鸟",
+            "spriteMainAttr": 2
+        },
+        "40": {
+            "id": 40,
+            "name": "火焰瓢虫",
+            "spriteMainAttr": 3
+        },
+        "41": {
+            "id": 41,
+            "name": "烈焰神犬",
+            "spriteMainAttr": 2
+        },
+        "42": {
+            "id": 42,
+            "name": "柴犬",
+            "spriteMainAttr": 1
+        },
+        "43": {
+            "id": 43,
+            "name": "哈士奇",
+            "spriteMainAttr": 2
+        },
+        "45": {
+            "id": 45,
+            "name": "泰迪犬",
+            "spriteMainAttr": 3
+        },
+        "46": {
+            "id": 46,
+            "name": "冰凤凰",
+            "spriteMainAttr": 2
+        },
+        "47": {
+            "id": 47,
+            "name": "猩猩",
+            "spriteMainAttr": 2
+        },
+        "49": {
+            "id": 49,
+            "name": "巴哥犬",
+            "spriteMainAttr": 2
+        },
+        "50": {
+            "id": 50,
+            "name": "招财金猪",
+            "spriteMainAttr": 3
+        },
+        "51": {
+            "id": 51,
+            "name": "麒麟",
+            "spriteMainAttr": 3
+        },
+        "52": {
+            "id": 52,
+            "name": "烈焰火马",
+            "spriteMainAttr": 1
+        },
+        "53": {
+            "id": 53,
+            "name": "丛林神象",
+            "spriteMainAttr": 3
+        },
+        "54": {
+            "id": 54,
+            "name": "袋鼠妈妈",
+            "spriteMainAttr": 2
+        },
+        "55": {
+            "id": 55,
+            "name": "九尾狐",
+            "spriteMainAttr": 3
+        },
+        "57": {
+            "id": 57,
+            "name": "北极熊",
+            "spriteMainAttr": 1
+        },
+        "58": {
+            "id": 58,
+            "name": "帝企鹅",
+            "spriteMainAttr": 3
+        },
+        "59": {
+            "id": 59,
+            "name": "小海豹",
+            "spriteMainAttr": 2
+        },
+        "60": {
+            "id": 60,
+            "name": "火炮兰",
+            "spriteMainAttr": 3
+        },
+        "61": {
+            "id": 61,
+            "name": "羊驼",
+            "spriteMainAttr": 1
+        },
+        "62": {
+            "id": 62,
+            "name": "吉祥金鼠",
+            "spriteMainAttr": 2
+        },
+        "63": {
+            "id": 63,
+            "name": "霓虹小马",
+            "spriteMainAttr": 1
+        },
+        "64": {
+            "id": 64,
+            "name": "武术熊猫",
+            "spriteMainAttr": 2
+        },
+        "66": {
+            "id": 66,
+            "name": "摇滚金毛",
+            "spriteMainAttr": 1
+        },
+        "67": {
+            "id": 67,
+            "name": "清凉喵",
+            "spriteMainAttr": 3
+        },
+        "68": {
+            "id": 68,
+            "name": "大厨柯基",
+            "spriteMainAttr": 2
+        },
+        "69": {
+            "id": 69,
+            "name": "萨摩公主",
+            "spriteMainAttr": 3
+        },
+        "70": {
+            "id": 70,
+            "name": "牛仔猫咪",
+            "spriteMainAttr": 3
+        },
+        "71": {
+            "id": 71,
+            "name": "小黄鸭",
+            "spriteMainAttr": 2
+        },
+        "72": {
+            "id": 72,
+            "name": "足球博美",
+            "spriteMainAttr": 2
+        },
+        "73": {
+            "id": 73,
+            "name": "小灰灰",
+            "spriteMainAttr": 1
+        },
+        "74": {
+            "id": 74,
+            "name": "拜年牛",
+            "spriteMainAttr": 3
+        },
+        "75": {
+            "id": 75,
+            "name": "阿拉斯加",
+            "spriteMainAttr": 2
+        },
+        "76": {
+            "id": 76,
+            "name": "斗牛士",
+            "spriteMainAttr": 1
+        },
+        "77": {
+            "id": 77,
+            "name": "海盗猫",
+            "spriteMainAttr": 3
+        },
+        "78": {
+            "id": 78,
+            "name": "神枪犬",
+            "spriteMainAttr": 2
+        },
+        "79": {
+            "id": 79,
+            "name": "智愚龟",
+            "spriteMainAttr": 3
+        },
+        "80": {
+            "id": 80,
+            "name": "吃货豹",
+            "spriteMainAttr": 1
+        },
+        "81": {
+            "id": 81,
+            "name": "童真小熊",
+            "spriteMainAttr": 2
+        },
+        "82": {
+            "id": 82,
+            "name": "暴躁螃蟹",
+            "spriteMainAttr": 3
+        },
+        "83": {
+            "id": 83,
+            "name": "度假小空空",
+            "spriteMainAttr": 3
+        },
+        "84": {
+            "id": 84,
+            "name": "清凉一象",
+            "spriteMainAttr": 1
+        },
+        "85": {
+            "id": 85,
+            "name": "狐悠悠",
+            "spriteMainAttr": 2
+        },
+        "86": {
+            "id": 86,
+            "name": "歌手咩咩 ",
+            "spriteMainAttr": 1
+        },
+        "87": {
+            "id": 87,
+            "name": "交警兔兔",
+            "spriteMainAttr": 3
+        },
+        "88": {
+            "id": 88,
+            "name": "公主猫咪",
+            "spriteMainAttr": 3
+        },
+        "89": {
+            "id": 89,
+            "name": "烤串熊猫",
+            "spriteMainAttr": 1
+        },
+        "90": {
+            "id": 90,
+            "name": "福气虎娃",
+            "spriteMainAttr": 3
+        },
+        "91": {
+            "id": 91,
+            "name": "虎头虎脑",
+            "spriteMainAttr": 2
+        },
+        "92": {
+            "id": 92,
+            "name": "海豹啵啵",
+            "spriteMainAttr": 3
+        },
+        "93": {
+            "id": 93,
+            "name": "考古加菲",
+            "spriteMainAttr": 1
+        },
+        "94": {
+            "id": 94,
+            "name": "魔术师",
+            "spriteMainAttr": 1
+        },
+        "95": {
+            "id": 95,
+            "name": "吉祥福虎",
+            "spriteMainAttr": 2
+        },
+        "96": {
+            "id": 96,
+            "name": "消防员河马",
+            "spriteMainAttr": 2
+        },
+        "97": {
+            "id": 97,
+            "name": "避暑狮子",
+            "spriteMainAttr": 2
+        },
+        "98": {
+            "id": 98,
+            "name": "呆萌雪鸮",
+            "spriteMainAttr": 1
+        },
+        "99": {
+            "id": 99,
+            "name": "爱竹熊猫",
+            "spriteMainAttr": 3
+        },
+        "100": {
+            "id": 100,
+            "name": "球星小马",
+            "spriteMainAttr": 2
+        },
+        "101": {
+            "id": 101,
+            "name": "嘻哈豹",
+            "spriteMainAttr": 2
+        },
+        "102": {
+            "id": 102,
+            "name": "厨师小灰狼",
+            "spriteMainAttr": 3
+        },
+        "103": {
+            "id": 103,
+            "name": "圣诞猪猪",
+            "spriteMainAttr": 1
+        },
+        "104": {
+            "id": 104,
+            "name": "捣蛋金丝猴",
+            "spriteMainAttr": 1
+        },
+        "105": {
+            "id": 105,
+            "name": "馋嘴蜜罐熊",
+            "spriteMainAttr": 3
+        },
+        "106": {
+            "id": 106,
+            "name": "兔爷",
+            "spriteMainAttr": 2
+        },
+        "107": {
+            "id": 107,
+            "name": "小脑斧",
+            "spriteMainAttr": 1
+        },
+        "108": {
+            "id": 108,
+            "name": "功夫海象",
+            "spriteMainAttr": 2
+        },
+        "109": {
+            "id": 109,
+            "name": "RAP争气鸡",
+            "spriteMainAttr": 1
+        },
+        "110": {
+            "id": 110,
+            "name": "避暑鳄鱼",
+            "spriteMainAttr": 2
+        },
+        "111": {
+            "id": 111,
+            "name": "送福金兔",
+            "spriteMainAttr": 3
+        },
+        "112": {
+            "id": 112,
+            "name": "昆虫家角蛙",
+            "spriteMainAttr": 1
+        },
+        "113": {
+            "id": 113,
+            "name": "避暑海豚",
+            "spriteMainAttr": 2
+        },
+        "114": {
+            "id": 114,
+            "name": "侠客阿柴",
+            "spriteMainAttr": 2
+        },
+        "115": {
+            "id": 115,
+            "name": "调皮刺猬",
+            "spriteMainAttr": 3
+        },
+        "116": {
+            "id": 116,
+            "name": "海盗犀牛",
+            "spriteMainAttr": 1
+        },
+        "117": {
+            "id": 117,
+            "name": "太极八卦龟",
+            "spriteMainAttr": 3
+        },
+        "118": {
+            "id": 118,
+            "name": "星座喵-白羊",
+            "spriteMainAttr": 1
+        },
+        "119": {
+            "id": 119,
+            "name": "圣诞麋鹿",
+            "spriteMainAttr": 1
+        },
+        "120": {
+            "id": 120,
+            "name": "献瑞祥龙",
+            "spriteMainAttr": 2
+        },
+        "121": {
+            "id": 121,
+            "name": "机械鼠-爆破",
+            "spriteMainAttr": 3
+        },
+        "122": {
+            "id": 122,
+            "name": "机械牛-冲锋",
+            "spriteMainAttr": 3
+        },
+        "123": {
+            "id": 123,
+            "name": "机械虎-威势",
+            "spriteMainAttr": 2
+        },
+        "124": {
+            "id": 124,
+            "name": "机械兔-疾风",
+            "spriteMainAttr": 2
+        },
+        "126": {
+            "id": 126,
+            "name": "机械蛇-流光",
+            "spriteMainAttr": 2
+        },
+        "129": {
+            "id": 129,
+            "name": "机械猴-悟空",
+            "spriteMainAttr": 3
+        },
+        "132": {
+            "id": 132,
+            "name": "机械猪-天蓬",
+            "spriteMainAttr": 3
+        },
+        "133": {
+            "id": 133,
+            "name": "星座喵-金牛",
+            "spriteMainAttr": 2
+        },
+        "136": {
+            "id": 136,
+            "name": "星宇狮王",
+            "spriteMainAttr": 1
+        },
+        "143": {
+            "id": 143,
+            "name": "星座喵-双鱼",
+            "spriteMainAttr": 3
+        },
+        "144": {
+            "id": 144,
+            "name": "九霄青龙",
+            "spriteMainAttr": 1
+        },
+        "145": {
+            "id": 145,
+            "name": "烈阳朱雀",
+            "spriteMainAttr": 2
+        },
+        "146": {
+            "id": 146,
+            "name": "镇邪白虎",
+            "spriteMainAttr": 3
+        },
+        "147": {
+            "id": 147,
+            "name": "通灵玄武",
+            "spriteMainAttr": 1
+        },
+        "148": {
+            "id": 148,
+            "name": "冰霜狼",
+            "spriteMainAttr": 2
+        },
+        "149": {
+            "id": 149,
+            "name": "赤炎狮",
+            "spriteMainAttr": 3
+        },
+        "150": {
+            "id": 150,
+            "name": "飓风虎",
+            "spriteMainAttr": 1
+        },
+        "151": {
+            "id": 151,
+            "name": "旷野闪电",
+            "spriteMainAttr": 2
+        },
+        "152": {
+            "id": 152,
+            "name": "撼地雷音",
+            "spriteMainAttr": 1
+        },
+        "153": {
+            "id": 153,
+            "name": "蓝海霸主",
+            "spriteMainAttr": 3
+        },
+        "154": {
+            "id": 154,
+            "name": "绿林盟主",
+            "spriteMainAttr": 1
+        },
+        "155": {
+            "id": 155,
+            "name": "元凤羽嘉",
+            "spriteMainAttr": 3
+        },
+        "156": {
+            "id": 156,
+            "name": "冰雪鼹鼠",
+            "spriteMainAttr": 1
+        },
+        "157": {
+            "id": 157,
+            "name": "迷雾隐者",
+            "spriteMainAttr": 1
+        },
+        "158": {
+            "id": 158,
+            "name": "延福鹿蜀",
+            "spriteMainAttr": 3
+        },
+        "159": {
+            "id": 159,
+            "name": "冰雪树懒",
+            "spriteMainAttr": 3
+        },
+        "160": {
+            "id": 160,
+            "name": "绿林舞者",
+            "spriteMainAttr": 2
+        },
+        "161": {
+            "id": 161,
+            "name": "钢齿浪客",
+            "spriteMainAttr": 2
+        },
+        "162": {
+            "id": 162,
+            "name": "指挥鸽",
+            "spriteMainAttr": 2
+        },
+        "163": {
+            "id": 163,
+            "name": "月光使者",
+            "spriteMainAttr": 3
+        },
+        "164": {
+            "id": 164,
+            "name": "豹拳腕豪",
+            "spriteMainAttr": 2
+        },
+        "166": {
+            "id": 166,
+            "name": "未来狗",
+            "spriteMainAttr": 1
+        },
+        "167": {
+            "id": 167,
+            "name": "轰轰游侠",
+            "spriteMainAttr": 2
+        },
+        "168": {
+            "id": 168,
+            "name": "未来猫",
+            "spriteMainAttr": 3
+        },
+        "169": {
+            "id": 169,
+            "name": "齐天小圣",
+            "spriteMainAttr": 1
+        },
+        "171": {
+            "id": 171,
+            "name": "演奏狐",
+            "spriteMainAttr": 1
+        },
+        "172": {
+            "id": 172,
+            "name": "皇冠狮王",
+            "spriteMainAttr": 3
+        },
+        "173": {
+            "id": 173,
+            "name": "皇冠鹰王",
+            "spriteMainAttr": 2
+        },
+        "174": {
+            "id": 174,
+            "name": "福福马",
+            "spriteMainAttr": 1
+        },
+        "175": {
+            "id": 175,
+            "name": "冰雪大鹅",
+            "spriteMainAttr": 1
+        },
+        "176": {
+            "id": 176,
+            "name": "花灵仙子",
+            "spriteMainAttr": 1
+        },
+        "177": {
+            "id": 177,
+            "name": "猪大厨",
+            "spriteMainAttr": 3
+        },
+        "179": {
+            "id": 179,
+            "name": "熊甜甜",
+            "spriteMainAttr": 3
+        },
+        "180": {
+            "id": 180,
+            "name": "树猴大亨",
+            "spriteMainAttr": 2
+        },
+        "181": {
+            "id": 181,
+            "name": "熊猫隐仙",
+            "spriteMainAttr": 1
+        }
+    },
+    "confdata": {
+        "10001": {
+            "id": "10001",
+            "maxExp": "1000",
+            "expPerMin": "2",
+            "cellNum": "1",
+            "spriteMaxLevel": "50"
+        },
+        "10002": {
+            "id": "10002",
+            "maxExp": "2500",
+            "expPerMin": "4",
+            "cellNum": "2",
+            "spriteMaxLevel": "50"
+        },
+        "10003": {
+            "id": "10003",
+            "maxExp": "5000",
+            "expPerMin": "6",
+            "cellNum": "3",
+            "spriteMaxLevel": "50"
+        },
+        "10004": {
+            "id": "10004",
+            "maxExp": "10000",
+            "expPerMin": "8",
+            "cellNum": "4",
+            "spriteMaxLevel": "55"
+        },
+        "10005": {
+            "id": "10005",
+            "maxExp": "17500",
+            "expPerMin": "10",
+            "cellNum": "5",
+            "spriteMaxLevel": "55"
+        },
+        "10006": {
+            "id": "10006",
+            "maxExp": "30000",
+            "expPerMin": "12",
+            "cellNum": "6",
+            "spriteMaxLevel": "60"
+        },
+        "10007": {
+            "id": "10007",
+            "maxExp": "45000",
+            "expPerMin": "14",
+            "cellNum": "7",
+            "spriteMaxLevel": "70"
+        },
+        "10008": {
+            "id": "10008",
+            "maxExp": "60000",
+            "expPerMin": "16",
+            "cellNum": "8",
+            "spriteMaxLevel": "80"
+        },
+        "10009": {
+            "id": "10009",
+            "maxExp": "80000",
+            "expPerMin": "18",
+            "cellNum": "9",
+            "spriteMaxLevel": "90"
+        },
+        "10010": {
+            "id": "10010",
+            "maxExp": "100000",
+            "expPerMin": "10",
+            "cellNum": "10",
+            "spriteMaxLevel": "100",
+            "vMin": "10000"
+        },
+        "10011": {
+            "id": "10011",
+            "maxExp": "120000",
+            "expPerMin": "10",
+            "cellNum": "10",
+            "spriteMaxLevel": "110",
+            "vMin": "20000"
+        },
+        "20001": {
+            "id": "20001",
+            "maxSpriteExp": "1440"
+        },
+        "20002": {
+            "id": "20002",
+            "maxSpriteExp": "1584"
+        },
+        "20003": {
+            "id": "20003",
+            "maxSpriteExp": "1728"
+        },
+        "20004": {
+            "id": "20004",
+            "maxSpriteExp": "1872"
+        },
+        "20005": {
+            "id": "20005",
+            "maxSpriteExp": "2016"
+        },
+        "20006": {
+            "id": "20006",
+            "maxSpriteExp": "2160"
+        },
+        "20007": {
+            "id": "20007",
+            "maxSpriteExp": "2304"
+        },
+        "20008": {
+            "id": "20008",
+            "maxSpriteExp": "2448"
+        },
+        "20009": {
+            "id": "20009",
+            "maxSpriteExp": "2592"
+        },
+        "20010": {
+            "id": "20010",
+            "maxSpriteExp": "2736"
+        },
+        "20011": {
+            "id": "20011",
+            "maxSpriteExp": "3024"
+        },
+        "20012": {
+            "id": "20012",
+            "maxSpriteExp": "3312"
+        },
+        "20013": {
+            "id": "20013",
+            "maxSpriteExp": "3600"
+        },
+        "20014": {
+            "id": "20014",
+            "maxSpriteExp": "3888"
+        },
+        "20015": {
+            "id": "20015",
+            "maxSpriteExp": "4176"
+        },
+        "20016": {
+            "id": "20016",
+            "maxSpriteExp": "4464"
+        },
+        "20017": {
+            "id": "20017",
+            "maxSpriteExp": "4752"
+        },
+        "20018": {
+            "id": "20018",
+            "maxSpriteExp": "5040"
+        },
+        "20019": {
+            "id": "20019",
+            "maxSpriteExp": "5328"
+        },
+        "20020": {
+            "id": "20020",
+            "maxSpriteExp": "5616"
+        },
+        "20021": {
+            "id": "20021",
+            "maxSpriteExp": "6048"
+        },
+        "20022": {
+            "id": "20022",
+            "maxSpriteExp": "6480"
+        },
+        "20023": {
+            "id": "20023",
+            "maxSpriteExp": "6912"
+        },
+        "20024": {
+            "id": "20024",
+            "maxSpriteExp": "7344"
+        },
+        "20025": {
+            "id": "20025",
+            "maxSpriteExp": "7776"
+        },
+        "20026": {
+            "id": "20026",
+            "maxSpriteExp": "8208"
+        },
+        "20027": {
+            "id": "20027",
+            "maxSpriteExp": "8640"
+        },
+        "20028": {
+            "id": "20028",
+            "maxSpriteExp": "9072"
+        },
+        "20029": {
+            "id": "20029",
+            "maxSpriteExp": "9504"
+        },
+        "20030": {
+            "id": "20030",
+            "maxSpriteExp": "9936"
+        },
+        "20031": {
+            "id": "20031",
+            "maxSpriteExp": "10512"
+        },
+        "20032": {
+            "id": "20032",
+            "maxSpriteExp": "11088"
+        },
+        "20033": {
+            "id": "20033",
+            "maxSpriteExp": "11664"
+        },
+        "20034": {
+            "id": "20034",
+            "maxSpriteExp": "12240"
+        },
+        "20035": {
+            "id": "20035",
+            "maxSpriteExp": "12816"
+        },
+        "20036": {
+            "id": "20036",
+            "maxSpriteExp": "13392"
+        },
+        "20037": {
+            "id": "20037",
+            "maxSpriteExp": "13968"
+        },
+        "20038": {
+            "id": "20038",
+            "maxSpriteExp": "14544"
+        },
+        "20039": {
+            "id": "20039",
+            "maxSpriteExp": "15120"
+        },
+        "20040": {
+            "id": "20040",
+            "maxSpriteExp": "15696"
+        },
+        "20041": {
+            "id": "20041",
+            "maxSpriteExp": "16416"
+        },
+        "20042": {
+            "id": "20042",
+            "maxSpriteExp": "17136"
+        },
+        "20043": {
+            "id": "20043",
+            "maxSpriteExp": "17856"
+        },
+        "20044": {
+            "id": "20044",
+            "maxSpriteExp": "18576"
+        },
+        "20045": {
+            "id": "20045",
+            "maxSpriteExp": "19296"
+        },
+        "20046": {
+            "id": "20046",
+            "maxSpriteExp": "20016"
+        },
+        "20047": {
+            "id": "20047",
+            "maxSpriteExp": "20736"
+        },
+        "20048": {
+            "id": "20048",
+            "maxSpriteExp": "21456"
+        },
+        "20049": {
+            "id": "20049",
+            "maxSpriteExp": "22176"
+        },
+        "20050": {
+            "id": "20050",
+            "maxSpriteExp": "22896"
+        },
+        "20051": {
+            "id": "20051",
+            "maxSpriteExp": "24336"
+        },
+        "20052": {
+            "id": "20052",
+            "maxSpriteExp": "25776"
+        },
+        "20053": {
+            "id": "20053",
+            "maxSpriteExp": "27216"
+        },
+        "20054": {
+            "id": "20054",
+            "maxSpriteExp": "28656"
+        },
+        "20055": {
+            "id": "20055",
+            "maxSpriteExp": "30096"
+        },
+        "20056": {
+            "id": "20056",
+            "maxSpriteExp": "31536"
+        },
+        "20057": {
+            "id": "20057",
+            "maxSpriteExp": "32976"
+        },
+        "20058": {
+            "id": "20058",
+            "maxSpriteExp": "34416"
+        },
+        "20059": {
+            "id": "20059",
+            "maxSpriteExp": "35856"
+        },
+        "20060": {
+            "id": "20060",
+            "maxSpriteExp": "37296"
+        },
+        "20061": {
+            "id": "20061",
+            "maxSpriteExp": "40176"
+        },
+        "20062": {
+            "id": "20062",
+            "maxSpriteExp": "43056"
+        },
+        "20063": {
+            "id": "20063",
+            "maxSpriteExp": "45936"
+        },
+        "20064": {
+            "id": "20064",
+            "maxSpriteExp": "48816"
+        },
+        "20065": {
+            "id": "20065",
+            "maxSpriteExp": "51696"
+        },
+        "20066": {
+            "id": "20066",
+            "maxSpriteExp": "54576"
+        },
+        "20067": {
+            "id": "20067",
+            "maxSpriteExp": "57456"
+        },
+        "20068": {
+            "id": "20068",
+            "maxSpriteExp": "60336"
+        },
+        "20069": {
+            "id": "20069",
+            "maxSpriteExp": "63216"
+        },
+        "20070": {
+            "id": "20070",
+            "maxSpriteExp": "66096"
+        },
+        "20071": {
+            "id": "20071",
+            "maxSpriteExp": "70416"
+        },
+        "20072": {
+            "id": "20072",
+            "maxSpriteExp": "74736"
+        },
+        "20073": {
+            "id": "20073",
+            "maxSpriteExp": "79056"
+        },
+        "20074": {
+            "id": "20074",
+            "maxSpriteExp": "83376"
+        },
+        "20075": {
+            "id": "20075",
+            "maxSpriteExp": "87696"
+        },
+        "20076": {
+            "id": "20076",
+            "maxSpriteExp": "92016"
+        },
+        "20077": {
+            "id": "20077",
+            "maxSpriteExp": "96336"
+        },
+        "20078": {
+            "id": "20078",
+            "maxSpriteExp": "100656"
+        },
+        "20079": {
+            "id": "20079",
+            "maxSpriteExp": "104976"
+        },
+        "20080": {
+            "id": "20080",
+            "maxSpriteExp": "109296"
+        },
+        "20081": {
+            "id": "20081",
+            "maxSpriteExp": "116496"
+        },
+        "20082": {
+            "id": "20082",
+            "maxSpriteExp": "123696"
+        },
+        "20083": {
+            "id": "20083",
+            "maxSpriteExp": "130896"
+        },
+        "20084": {
+            "id": "20084",
+            "maxSpriteExp": "138096"
+        },
+        "20085": {
+            "id": "20085",
+            "maxSpriteExp": "145296"
+        },
+        "20086": {
+            "id": "20086",
+            "maxSpriteExp": "152496"
+        },
+        "20087": {
+            "id": "20087",
+            "maxSpriteExp": "159696"
+        },
+        "20088": {
+            "id": "20088",
+            "maxSpriteExp": "166896"
+        },
+        "20089": {
+            "id": "20089",
+            "maxSpriteExp": "174096"
+        },
+        "20090": {
+            "id": "20090",
+            "maxSpriteExp": "181296"
+        },
+        "20091": {
+            "id": "20091",
+            "maxSpriteExp": "195696"
+        },
+        "20092": {
+            "id": "20092",
+            "maxSpriteExp": "210096"
+        },
+        "20093": {
+            "id": "20093",
+            "maxSpriteExp": "224496"
+        },
+        "20094": {
+            "id": "20094",
+            "maxSpriteExp": "238896"
+        },
+        "20095": {
+            "id": "20095",
+            "maxSpriteExp": "253296"
+        },
+        "20096": {
+            "id": "20096",
+            "maxSpriteExp": "267696"
+        },
+        "20097": {
+            "id": "20097",
+            "maxSpriteExp": "282096"
+        },
+        "20098": {
+            "id": "20098",
+            "maxSpriteExp": "296496"
+        },
+        "20099": {
+            "id": "20099",
+            "maxSpriteExp": "310896"
+        },
+        "20100": {
+            "id": "20100",
+            "maxSpriteExp": "325296"
+        },
+        "20101": {
+            "id": "20101",
+            "maxSpriteExp": "341136"
+        },
+        "20102": {
+            "id": "20102",
+            "maxSpriteExp": "356976"
+        },
+        "20103": {
+            "id": "20103",
+            "maxSpriteExp": "372816"
+        },
+        "20104": {
+            "id": "20104",
+            "maxSpriteExp": "388656"
+        },
+        "20105": {
+            "id": "20105",
+            "maxSpriteExp": "404496"
+        },
+        "20106": {
+            "id": "20106",
+            "maxSpriteExp": "420336"
+        },
+        "20107": {
+            "id": "20107",
+            "maxSpriteExp": "436176"
+        },
+        "20108": {
+            "id": "20108",
+            "maxSpriteExp": "452016"
+        },
+        "20109": {
+            "id": "20109",
+            "maxSpriteExp": "467856"
+        },
+        "20110": {
+            "id": "20110",
+            "maxSpriteExp": "483696"
+        }
+    },
+    "tcdata": {
+        "1001": {
+            "id": "1001",
+            "tcType": "0",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "唱歌天赋"
+        },
+        "1002": {
+            "id": "1002",
+            "tcType": "0",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "舞蹈天赋"
+        },
+        "1003": {
+            "id": "1003",
+            "tcType": "0",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "朗诵天赋"
+        },
+        "1004": {
+            "id": "1004",
+            "tcType": "0",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "演奏天赋"
+        },
+        "1005": {
+            "id": "1005",
+            "tcType": "0",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "跑动天赋"
+        },
+        "1006": {
+            "id": "1006",
+            "tcType": "0",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "翻滚天赋"
+        },
+        "1007": {
+            "id": "1007",
+            "tcType": "0",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "跳跃天赋"
+        },
+        "1008": {
+            "id": "1008",
+            "tcType": "0",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "游泳天赋"
+        },
+        "1009": {
+            "id": "1009",
+            "tcType": "0",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "强健天赋"
+        },
+        "1010": {
+            "id": "1010",
+            "tcType": "0",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "艳丽天赋"
+        },
+        "1011": {
+            "id": "1011",
+            "tcType": "0",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "优雅天赋"
+        },
+        "1012": {
+            "id": "1012",
+            "tcType": "0",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "灵活天赋"
+        },
+        "1101": {
+            "id": "1101",
+            "tcType": "1",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "唱歌加强"
+        },
+        "1102": {
+            "id": "1102",
+            "tcType": "1",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "舞蹈加强"
+        },
+        "1103": {
+            "id": "1103",
+            "tcType": "1",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "朗诵加强"
+        },
+        "1104": {
+            "id": "1104",
+            "tcType": "1",
+            "yiji": "1",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "演奏加强"
+        },
+        "1105": {
+            "id": "1105",
+            "tcType": "1",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "跑动加强"
+        },
+        "1106": {
+            "id": "1106",
+            "tcType": "1",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "翻滚加强"
+        },
+        "1107": {
+            "id": "1107",
+            "tcType": "1",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "跳跃加强"
+        },
+        "1108": {
+            "id": "1108",
+            "tcType": "1",
+            "yiji": "2",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "游泳加强"
+        },
+        "1109": {
+            "id": "1109",
+            "tcType": "1",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "强健加强"
+        },
+        "1110": {
+            "id": "1110",
+            "tcType": "1",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "艳丽加强"
+        },
+        "1111": {
+            "id": "1111",
+            "tcType": "1",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "优雅加强"
+        },
+        "1112": {
+            "id": "1112",
+            "tcType": "1",
+            "yiji": "3",
+            "tcVmin": "50",
+            "tcVmax": "100",
+            "tcName": "灵活加强"
+        }
+    },
+    "ydflrwexc": [
+        {
+            "name": "SS随机精灵x1[1000]",
+            "value": 1,
+            "price": 1000
+        },
+        {
+            "name": "高级技能书x1[150]",
+            "value": 2,
+            "price": 150
+        },
+        {
+            "name": "小鱼苗x100[600]",
+            "value": 3,
+            "price": 600
+        },
+        {
+            "name": "萌宠时代x100[600]",
+            "value": 4,
+            "price": 600
+        },
+        {
+            "name": "高级训练糖果x50[300]",
+            "value": 5,
+            "price": 300
+        }
+    ],
+    "qualities": [
+        "C",
+        "B",
+        "A",
+        "A+",
+        "S",
+        "S+",
+        "SS",
+        "SS+",
+        "SSS",
+        "SSS+"
+    ],
+    "features": [
+        "表演",
+        "运动",
+        "外形"
+    ],
+    "belong": {
+        "1": "花园",
+        "2": "仓库",
+        "3": "表演场"
+    },
+    "moods": [
+        "厌恶",
+        "沮丧",
+        "失落",
+        "普通",
+        "开朗",
+        "高兴"
+    ],
+    "natures": [
+        "幻想",
+        "独立",
+        "传统",
+        "稳定",
+        "主见",
+        "幽默",
+        "直率",
+        "单纯",
+        "果断",
+        "依赖",
+        "安静",
+        "随意"
+    ],
+    "CultivateArr": [
+        {
+            "Name": "瑜伽",
+            "info": [
+                {
+                    "info": "表演时长",
+                    "num": 100
+                }
+            ]
+        },
+        {
+            "Name": "健身",
+            "info": [
+                {
+                    "info": "单位收获",
+                    "num": 3
+                }
+            ]
+        },
+        {
+            "Name": "美容",
+            "info": [
+                {
+                    "info": "幸运事件",
+                    "num": 0.6
+                }
+            ]
+        },
+        {
+            "Name": "瑜伽",
+            "info": [
+                {
+                    "info": "表演时长",
+                    "num": 100
+                },
+                {
+                    "info": "幸运概率",
+                    "num": 0.3
+                }
+            ]
+        },
+        {
+            "Name": "健身",
+            "info": [
+                {
+                    "info": "单位收获",
+                    "num": 3
+                },
+                {
+                    "info": "表演时长",
+                    "num": 50
+                }
+            ]
+        },
+        {
+            "Name": "美容",
+            "info": [
+                {
+                    "info": "幸运事件",
+                    "num": 0.6
+                },
+                {
+                    "info": "单位收获",
+                    "num": 1.5
+                }
+            ]
+        },
+        {
+            "Name": "瑜伽",
+            "info": [
+                {
+                    "info": "表演时长",
+                    "num": 100
+                },
+                {
+                    "info": "幸运概率",
+                    "num": 0.6
+                },
+                {
+                    "info": "单位收获",
+                    "num": 1.5
+                }
+            ]
+        },
+        {
+            "Name": "健身",
+            "info": [
+                {
+                    "info": "单位收获",
+                    "num": 3
+                },
+                {
+                    "info": "表演时长",
+                    "num": 50
+                },
+                {
+                    "info": "幸运概率",
+                    "num": 0.3
+                }
+            ]
+        },
+        {
+            "Name": "美容",
+            "info": [
+                {
+                    "info": "幸运事件",
+                    "num": 0.6
+                },
+                {
+                    "info": "单位收获",
+                    "num": 1.5
+                },
+                {
+                    "info": "表演时长",
+                    "num": 50
+                }
+            ]
+        }
+    ],
+    "MainAttr": {
+        "1": [
+            "表演",
+            "performace"
+        ],
+        "2": [
+            "运动",
+            "sport"
+        ],
+        "3": [
+            "外形",
+            "outlook"
+        ]
+    },
+    "sgactTime": "活动时间：11月26日-12月2日24时",
+    "sgtaskconf": [
+        {
+            "taskdesc": "累计收获5次动物",
+            "tasklimit": 5,
+            "tasktype": "l_type47"
+        },
+        {
+            "taskdesc": "累计收获1次飞鸟果实",
+            "tasklimit": 1,
+            "tasktype": "l_type49"
+        },
+        {
+            "taskdesc": "任意精灵玩耍5次",
+            "tasklimit": 5,
+            "tasktype": "l_type66"
+        },
+        {
+            "taskdesc": "任意精灵训练2次",
+            "tasklimit": 2,
+            "tasktype": "l_type67"
+        },
+        {
+            "taskdesc": "使用5次任意精灵升级药水",
+            "tasklimit": 5,
+            "tasktype": "l_type72"
+        },
+        {
+            "taskdesc": "使用1次任意能力药水",
+            "tasklimit": 1,
+            "tasktype": "l_type109"
+        },
+        {
+            "taskdesc": "精灵商店购买3次任意商品",
+            "tasklimit": 3,
+            "tasktype": "l_type111"
+        },
+        {
+            "taskdesc": "收取1次精灵表演成果",
+            "tasklimit": 1,
+            "tasktype": "l_type102"
+        },
+        {
+            "taskdesc": "参与5次精灵每日比赛",
+            "tasklimit": 5,
+            "tasktype": "l_type68"
+        },
+        {
+            "taskdesc": "参与3次精灵竞技排位赛",
+            "tasklimit": 3,
+            "tasktype": "l_type74"
+        }
+    ],
+    "sgshopconf": [
+        {
+            "shopdesc": "服饰硬币x10,彩虹染料瓶x10,精灵升级药水（中）x10",
+            "price": 400,
+            "limit": 1
+        },
+        {
+            "shopdesc": "服饰硬币x20,彩虹染料瓶x10,精灵升级药水（大）x10",
+            "price": 1000,
+            "limit": 1
+        },
+        {
+            "shopdesc": "服饰硬币x30,彩虹染料瓶x30,精灵升级药水（大）x10",
+            "price": 1500,
+            "limit": 1
+        },
+        {
+            "shopdesc": "金钻x10000,精灵升级药水（中）x10,中级精灵玩具x1",
+            "price": 60,
+            "limit": 1
+        },
+        {
+            "shopdesc": "金钻x40000,精灵升级药水（大）x10,精致精灵玩具x1",
+            "price": 300,
+            "limit": 1
+        },
+        {
+            "shopdesc": "机械蛇-流光x1,精灵升级药水（大）x50,普通训练糖果x50",
+            "price": 1000,
+            "limit": 1
+        },
+        {
+            "shopdesc": "黄金动物卡x1,双倍经验卡x1,中级幼崽卡x1",
+            "price": 30000,
+            "limit": 3
+        },
+        {
+            "shopdesc": "高级训练糖果x10,普通训练糖果x20",
+            "price": 25000,
+            "limit": 5
+        },
+        {
+            "shopdesc": "精灵升级药水（大）x10,精灵升级药水（中）x20,精灵升级药水（小）x50",
+            "price": 20000,
+            "limit": 5
+        },
+        {
+            "shopdesc": "挑战福袋x2,高速罐头x2,普通有机罐头x2",
+            "price": 15000,
+            "limit": 5
+        },
+        {
+            "shopdesc": "高级能力药水x1,普通能力药水x2",
+            "price": 10000,
+            "limit": 10
+        },
+        {
+            "shopdesc": "幸运礼券x5,幸运礼盒x5,普通精灵玩具x2",
+            "price": 10000,
+            "limit": 10
+        },
+        {
+            "shopdesc": "精灵升级药水（小）x50,点券x10000",
+            "price": 6000,
+            "limit": 5
+        }
+    ],
+    "jllhconf": {
+        "actTime": "活动时间：11月12日-11月25日24时",
+        "score": [
+            "10",
+            "20",
+            "35",
+            "50"
+        ],
+        "task": [
+            "1,1,1,1,0|401|0,400000|1|1000,金币x400000|中级精灵玩具x1|金钻x1000,6|37|87,1|5|3",
+            "2,1,3,1,0|401|0,400000|2|2000,金币x400000|中级精灵玩具x2|金钻x2000,6|37|87,1|5|3",
+            "3,1,5,1,0|401|0,400000|3|3000,金币x400000|中级精灵玩具x3|金钻x3000,6|37|87,1|5|3",
+            "4,1,7,1,0|401|0,400000|4|4000,金币x400000|中级精灵玩具x4|金钻x4000,6|37|87,1|5|3",
+            "5,1,9,1,0|401|0,400000|5|5000,金币x400000|中级精灵玩具x5|金钻x5000,6|37|87,1|5|3",
+            "6,1,12,1,0|401|0,400000|6|8000,金币x400000|中级精灵玩具x6|金钻x8000,6|37|87,1|5|3",
+            "7,47,1,2,0|2|31,400000|5|1,金币x400000|高速罐头x5|普通有机罐头x1,6|7|7,1|22|23",
+            "8,47,3,2,0|2|31,400000|10|2,金币x400000|高速罐头x10|普通有机罐头x2,6|7|7,1|22|23",
+            "9,47,5,2,0|2|31,400000|15|3,金币x400000|高速罐头x15|普通有机罐头x3,6|7|7,1|22|23",
+            "10,47,8,2,0|2|31,400000|20|5,金币x400000|高速罐头x20|普通有机罐头x5,6|7|7,1|22|23",
+            "11,49,10,2,0|0|0,400000|20|1,金币x400000|羽毛碎片x20|飞鸟神羽x1,6|94|93,1|10|11",
+            "12,49,20,2,0|0|0,400000|30|2,金币x400000|羽毛碎片x30|飞鸟神羽x2,6|94|93,1|10|11",
+            "13,49,30,2,0|0|0,400000|50|3,金币x400000|羽毛碎片x50|飞鸟神羽x3,6|94|93,1|10|11",
+            "14,49,50,2,0|0|0,400000|80|4,金币x400000|羽毛碎片x80|飞鸟神羽x4,6|94|93,1|10|11",
+            "15,49,80,2,0|0|0,400000|100|5,金币x400000|羽毛碎片x100|飞鸟神羽x5,6|94|93,1|10|11",
+            "16,67,5,3,0|398|399,400000|10|5,金币x400000|普通训练糖果x10|高级训练糖果x5,6|37|37,1|6|7",
+            "17,67,10,3,0|398|399,400000|15|10,金币x400000|普通训练糖果x15|高级训练糖果x10,6|37|37,1|6|7",
+            "18,67,15,3,0|398|399,400000|20|15,金币x400000|普通训练糖果x20|高级训练糖果x15,6|37|37,1|6|7",
+            "19,67,20,3,0|398|399,400000|25|20,金币x400000|普通训练糖果x25|高级训练糖果x20,6|37|37,1|6|7",
+            "20,66,20,3,0|2271|2272,400000|2|1,金币x400000|普通能力药水x2|高级能力药水x1,6|37|37,1|15|16",
+            "21,66,40,3,0|2271|2272,400000|4|1,金币x400000|普通能力药水x4|高级能力药水x1,6|37|37,1|15|16",
+            "22,66,60,3,0|2271|2272,400000|6|2,金币x400000|普通能力药水x6|高级能力药水x2,6|37|37,1|15|16",
+            "23,66,80,3,0|2271|2272,400000|8|2,金币x400000|普通能力药水x8|高级能力药水x2,6|37|37,1|15|16",
+            "24,72,5,3,0|400|2274,400000|2|1,金币x400000|普通精灵玩具x2|普通天赋书x1,6|37|37,1|4|12",
+            "25,72,10,3,0|400|2274,400000|4|1,金币x400000|普通精灵玩具x4|普通天赋书x1,6|37|37,1|4|12",
+            "26,72,15,3,0|400|2274,400000|6|1,金币x400000|普通精灵玩具x6|普通天赋书x1,6|37|37,1|4|12",
+            "27,72,20,3,0|400|2274,400000|8|1,金币x400000|普通精灵玩具x8|普通天赋书x1,6|37|37,1|4|12",
+            "28,109,5,3,0|0|2280,400000|10000|1,金币x400000|金钻x10000|幸运礼盒x1,6|87|37,1|3|9",
+            "29,109,10,3,0|0|2280,400000|15000|2,金币x400000|金钻x15000|幸运礼盒x2,6|87|37,1|3|9",
+            "30,109,15,3,0|0|2280,400000|20000|3,金币x400000|金钻x20000|幸运礼盒x3,6|87|37,1|3|9",
+            "31,109,20,3,0|0|2280,400000|25000|4,金币x400000|金钻x25000|幸运礼盒x4,6|87|37,1|3|9",
+            "32,102,5,4,0|2276|2281,400000|2|1,金币x400000|应援棒x2|幸运礼券x1,6|37|37,1|27|8",
+            "33,102,10,4,0|2276|2281,400000|4|2,金币x400000|应援棒x4|幸运礼券x2,6|37|37,1|27|8",
+            "34,102,15,4,0|2276|2281,400000|6|3,金币x400000|应援棒x6|幸运礼券x3,6|37|37,1|27|8",
+            "35,102,20,4,0|2276|2281,400000|8|4,金币x400000|应援棒x8|幸运礼券x4,6|37|37,1|27|8",
+            "36,68,10,4,0|396|397,400000|10|5,金币x400000|精灵升级药水（中）x10|精灵升级药水（大）x5,6|37|37,1|18|19",
+            "37,68,20,4,0|396|397,400000|20|10,金币x400000|精灵升级药水（中）x20|精灵升级药水（大）x10,6|37|37,1|18|19",
+            "38,68,40,4,0|396|397,400000|30|15,金币x400000|精灵升级药水（中）x30|精灵升级药水（大）x15,6|37|37,1|18|19",
+            "39,68,60,4,0|396|397,400000|50|20,金币x400000|精灵升级药水（中）x50|精灵升级药水（大）x20,6|37|37,1|18|19",
+            "40,74,5,4,0|2031|0,400000|2|2000,金币x400000|初级进修辅导书x2|金钻x2000,6|37|87,1|13|3",
+            "41,74,10,4,0|2031|0,400000|4|4000,金币x400000|初级进修辅导书x4|金钻x4000,6|37|87,1|13|3",
+            "42,74,20,4,0|2031|0,400000|6|8000,金币x400000|初级进修辅导书x6|金钻x8000,6|37|87,1|13|3",
+            "43,74,30,4,0|2031|0,400000|8|10000,金币x400000|初级进修辅导书x8|金钻x10000,6|37|87,1|13|3",
+            "44,16,2000000,5,1|0|395,20000|1000|10,点券x20000|金钻x1000|精灵升级药水（小）x10,39|87|37,2|3|17",
+            "45,16,4000000,5,1|0|395,20000|1500|20,点券x20000|金钻x1500|精灵升级药水（小）x20,39|87|37,2|3|17",
+            "46,16,6000000,5,1|0|395,20000|2000|30,点券x20000|金钻x2000|精灵升级药水（小）x30,39|87|37,2|3|17",
+            "47,16,8000000,5,1|0|395,20000|2500|40,点券x20000|金钻x2500|精灵升级药水（小）x40,39|87|37,2|3|17",
+            "48,16,10000000,5,1|0|395,20000|3000|50,点券x20000|金钻x3000|精灵升级药水（小）x50,39|87|37,2|3|17",
+            "49,16,15000000,5,1|0|395,20000|3500|60,点券x20000|金钻x3500|精灵升级药水（小）x60,39|87|37,2|3|17",
+            "50,16,20000000,5,1|0|395,20000|5000|80,点券x20000|金钻x5000|精灵升级药水（小）x80,39|87|37,2|3|17",
+            "51,17,100,6,1|399|2032,20000|10|1,点券x20000|高级训练糖果x10|高级进修辅导书x1,39|37|37,2|7|14",
+            "52,17,200,6,1|399|2032,20000|15|2,点券x20000|高级训练糖果x15|高级进修辅导书x2,39|37|37,2|7|14",
+            "53,17,300,6,1|399|2032,20000|20|3,点券x20000|高级训练糖果x20|高级进修辅导书x3,39|37|37,2|7|14",
+            "54,17,400,6,1|399|2032,20000|25|4,点券x20000|高级训练糖果x25|高级进修辅导书x4,39|37|37,2|7|14",
+            "55,17,600,6,1|399|2032,20000|30|5,点券x20000|高级训练糖果x30|高级进修辅导书x5,39|37|37,2|7|14",
+            "56,18,200,7,1|2254|2255,20000|3|3,点券x20000|装饰品x3|建材x3,39|37|37,2|20|21",
+            "57,18,400,7,1|2254|2255,20000|6|6,点券x20000|装饰品x6|建材x6,39|37|37,2|20|21",
+            "58,18,600,7,1|2254|2255,20000|9|9,点券x20000|装饰品x9|建材x9,39|37|37,2|20|21",
+            "59,18,800,7,1|2254|2255,20000|12|12,点券x20000|装饰品x12|建材x12,39|37|37,2|20|21",
+            "60,18,1000,7,1|2254|2255,20000|15|15,点券x20000|装饰品x15|建材x15,39|37|37,2|20|21"
+        ]
+    },
+    "jlqyConfig": {
+        "acttime": "活动时间：12月3日—12月9日24时",
+        "reward": [
+            10,
+            20,
+            30,
+            40,
+            60,
+            80,
+            100,
+            120,
+            140,
+            160,
+            180,
+            200
+        ],
+        "goods": [
+            {
+                "value": 1,
+                "name": "树猴大亨x1",
+                "price": 75,
+                "limit": 20,
+                "type": 1
+            },
+            {
+                "value": 2,
+                "name": "萨摩公主x1",
+                "price": 75,
+                "limit": 20,
+                "type": 1
+            },
+            {
+                "value": 3,
+                "name": "智愚龟x1",
+                "price": 75,
+                "limit": 20,
+                "type": 1
+            },
+            {
+                "value": 4,
+                "name": "精灵升级药水（大）x100",
+                "price": 4,
+                "limit": 200,
+                "type": 1
+            },
+            {
+                "value": 5,
+                "name": "魔法糖霜x100",
+                "price": 3,
+                "limit": 200,
+                "type": 1
+            },
+            {
+                "value": 6,
+                "name": "小鱼苗x10",
+                "price": 1,
+                "limit": 200,
+                "type": 1
+            },
+            {
+                "value": 7,
+                "name": "萌宠时代x10",
+                "price": 1,
+                "limit": 200,
+                "type": 1
+            },
+            {
+                "value": 8,
+                "name": "星辉硬币x1",
+                "price": 2000,
+                "limit": 2,
+                "type": 2
+            },
+            {
+                "value": 9,
+                "name": "小鱼苗x10",
+                "price": 1000,
+                "limit": 15,
+                "type": 2
+            },
+            {
+                "value": 10,
+                "name": "萌宠时代x10",
+                "price": 1000,
+                "limit": 15,
+                "type": 2
+            },
+            {
+                "value": 11,
+                "name": "精灵升级药水（大）x10",
+                "price": 1200,
+                "limit": 20,
+                "type": 2
+            },
+            {
+                "value": 12,
+                "name": "高级训练糖果x5",
+                "price": 1000,
+                "limit": 20,
+                "type": 2
+            },
+            {
+                "value": 13,
+                "name": "精致精灵玩具x1",
+                "price": 800,
+                "limit": 40,
+                "type": 2
+            },
+            {
+                "value": 14,
+                "name": "魔法糖霜x10",
+                "price": 1200,
+                "limit": 40,
+                "type": 2
+            }
+        ],
+        "task": {
+            "index": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                "6",
+                "7",
+                "8",
+                "9",
+                "10"
+            ],
+            "list": {
+                "1": {
+                    "desc": "▶累计登录多少天",
+                    "list": [
+                        {
+                            "index": 1,
+                            "limit": 1
+                        },
+                        {
+                            "index": 2,
+                            "limit": 2
+                        },
+                        {
+                            "index": 3,
+                            "limit": 3
+                        },
+                        {
+                            "index": 4,
+                            "limit": 4
+                        },
+                        {
+                            "index": 5,
+                            "limit": 5
+                        },
+                        {
+                            "index": 6,
+                            "limit": 6
+                        }
+                    ]
+                },
+                "2": {
+                    "desc": "▶每日比赛累计参与多少次",
+                    "list": [
+                        {
+                            "index": 7,
+                            "limit": 10
+                        },
+                        {
+                            "index": 8,
+                            "limit": 20
+                        },
+                        {
+                            "index": 9,
+                            "limit": 30
+                        },
+                        {
+                            "index": 10,
+                            "limit": 40
+                        },
+                        {
+                            "index": 11,
+                            "limit": 50
+                        },
+                        {
+                            "index": 12,
+                            "limit": 60
+                        }
+                    ]
+                },
+                "3": {
+                    "desc": "▶竞技排位赛累计参与多少次",
+                    "list": [
+                        {
+                            "index": 13,
+                            "limit": 5
+                        },
+                        {
+                            "index": 14,
+                            "limit": 10
+                        },
+                        {
+                            "index": 15,
+                            "limit": 15
+                        },
+                        {
+                            "index": 16,
+                            "limit": 20
+                        },
+                        {
+                            "index": 17,
+                            "limit": 25
+                        },
+                        {
+                            "index": 18,
+                            "limit": 30
+                        }
+                    ]
+                },
+                "4": {
+                    "desc": "▶表演场累计表演多少次",
+                    "list": [
+                        {
+                            "index": 19,
+                            "limit": 2
+                        },
+                        {
+                            "index": 20,
+                            "limit": 4
+                        },
+                        {
+                            "index": 21,
+                            "limit": 6
+                        },
+                        {
+                            "index": 22,
+                            "limit": 8
+                        },
+                        {
+                            "index": 23,
+                            "limit": 10
+                        }
+                    ]
+                },
+                "5": {
+                    "desc": "▶精灵花园金钻树累计收取多少金钻",
+                    "list": [
+                        {
+                            "index": 24,
+                            "limit": 1000
+                        },
+                        {
+                            "index": 25,
+                            "limit": 3000
+                        },
+                        {
+                            "index": 26,
+                            "limit": 5000
+                        },
+                        {
+                            "index": 27,
+                            "limit": 7000
+                        },
+                        {
+                            "index": 28,
+                            "limit": 10000
+                        }
+                    ]
+                },
+                "6": {
+                    "desc": "▶在荣耀殿堂点赞多少次",
+                    "list": [
+                        {
+                            "index": 29,
+                            "limit": 5
+                        },
+                        {
+                            "index": 30,
+                            "limit": 10
+                        },
+                        {
+                            "index": 31,
+                            "limit": 15
+                        },
+                        {
+                            "index": 32,
+                            "limit": 20
+                        },
+                        {
+                            "index": 33,
+                            "limit": 30
+                        }
+                    ]
+                },
+                "7": {
+                    "desc": "▶使用任意精灵升级药水多少次",
+                    "list": [
+                        {
+                            "index": 34,
+                            "limit": 5
+                        },
+                        {
+                            "index": 35,
+                            "limit": 10
+                        },
+                        {
+                            "index": 36,
+                            "limit": 15
+                        },
+                        {
+                            "index": 37,
+                            "limit": 20
+                        },
+                        {
+                            "index": 38,
+                            "limit": 30
+                        }
+                    ]
+                },
+                "8": {
+                    "desc": "▶使用任意训练糖果多少个",
+                    "list": [
+                        {
+                            "index": 39,
+                            "limit": 5
+                        },
+                        {
+                            "index": 40,
+                            "limit": 10
+                        },
+                        {
+                            "index": 41,
+                            "limit": 15
+                        },
+                        {
+                            "index": 42,
+                            "limit": 20
+                        },
+                        {
+                            "index": 43,
+                            "limit": 30
+                        }
+                    ]
+                },
+                "9": {
+                    "desc": "▶精灵宝库累计抽取多少次",
+                    "list": [
+                        {
+                            "index": 44,
+                            "limit": 1
+                        },
+                        {
+                            "index": 45,
+                            "limit": 2
+                        },
+                        {
+                            "index": 46,
+                            "limit": 3
+                        },
+                        {
+                            "index": 47,
+                            "limit": 4
+                        },
+                        {
+                            "index": 48,
+                            "limit": 5
+                        },
+                        {
+                            "index": 49,
+                            "limit": 6
+                        }
+                    ]
+                },
+                "10": {
+                    "desc": "▶在每日比赛中获得多少分",
+                    "list": [
+                        {
+                            "index": 50,
+                            "limit": 5000000
+                        },
+                        {
+                            "index": 51,
+                            "limit": 10000000
+                        },
+                        {
+                            "index": 52,
+                            "limit": 20000000
+                        },
+                        {
+                            "index": 53,
+                            "limit": 40000000
+                        },
+                        {
+                            "index": 54,
+                            "limit": 80000000
+                        }
+                    ]
+                }
+            }
+        }
+    }
+}

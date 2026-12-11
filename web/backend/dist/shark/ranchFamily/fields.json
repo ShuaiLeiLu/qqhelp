@@ -1,0 +1,749 @@
+[
+    {
+        "key": "work_hour",
+        "label": "几点以后开始执行(默认12点)",
+        "kind": "text",
+        "placeholder": "看清楚,填1~22之间的一个数"
+    },
+    {
+        "key": "linshi",
+        "label": "[临时]自动处理农场摇钱树/手农周礼包/老农罐头工坊",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "openfudai",
+        "label": "自动打开牧场福袋",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "family_sign",
+        "label": "牧场家族自动签到",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "普通签到",
+                "value": 1
+            },
+            {
+                "label": "粮票签到",
+                "value": 2
+            }
+        ]
+    },
+    {
+        "key": "task_get",
+        "label": "自动领取牧场家族任务奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "shop_exc",
+        "label": "牧场家族商店兑换",
+        "kind": "text",
+        "placeholder": "物品名称(多个用,分隔; 比如结义帖,玄铁石)"
+    },
+    {
+        "key": "lingzhugift_get",
+        "label": "自动领取精灵花园0级领主每日礼包",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "goldtree",
+        "label": "自动处理精灵花园金钻树",
+        "kind": "multi",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "收取",
+                "value": 1
+            },
+            {
+                "label": "普通升级",
+                "value": 2
+            },
+            {
+                "label": "加速升级",
+                "value": 3
+            }
+        ]
+    },
+    {
+        "key": "sponsorbox_get",
+        "label": "自动收取精灵表演场赞助箱",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "仅收取",
+                "value": 1
+            },
+            {
+                "label": "收取并售出",
+                "value": 2
+            }
+        ]
+    },
+    {
+        "key": "dailygift_get",
+        "label": "自动领取精灵表演场每日任务和累计活跃点奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "baokuchou",
+        "label": "精灵宝库自动抽奖",
+        "kind": "multi",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "每日免费单抽",
+                "value": 1
+            },
+            {
+                "label": "星辉币单抽",
+                "value": 2
+            },
+            {
+                "label": "星辉币十连抽",
+                "value": 3
+            }
+        ]
+    },
+    {
+        "key": "qihuanchou",
+        "label": "奇幻商店自动抽奖",
+        "kind": "multi",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "每日免费单抽",
+                "value": 1
+            },
+            {
+                "label": "服饰币单抽",
+                "value": 2
+            },
+            {
+                "label": "服饰币十连抽",
+                "value": 3
+            }
+        ]
+    },
+    {
+        "key": "jingling_release",
+        "label": "放生精灵仓库低品质精灵",
+        "kind": "multi",
+        "placeholder": "可多选",
+        "help": "精灵少的不要开启",
+        "options": [
+            {
+                "label": "C",
+                "value": 9010
+            },
+            {
+                "label": "B",
+                "value": 9009
+            },
+            {
+                "label": "A",
+                "value": 9008
+            },
+            {
+                "label": "A+",
+                "value": 9007
+            },
+            {
+                "label": "S",
+                "value": 9006
+            },
+            {
+                "label": "S+",
+                "value": 9005
+            },
+            {
+                "label": "售出放生奖励中的灵果",
+                "value": 0
+            }
+        ]
+    },
+    {
+        "key": "jingling_shop",
+        "label": "精灵商店购买",
+        "kind": "multi",
+        "placeholder": "可多选",
+        "options": [
+            {
+                "label": "普通精灵玩具x3[金钻]",
+                "value": 523
+            },
+            {
+                "label": "初级进修辅导书x1[金钻VIP]",
+                "value": 524
+            },
+            {
+                "label": "初级进修辅导书x3[人气]",
+                "value": 535
+            },
+            {
+                "label": "精灵升级药水(小)x5[金钻]",
+                "value": 525
+            },
+            {
+                "label": "花园精华x3[金币]",
+                "value": 536
+            },
+            {
+                "label": "花园精华x3[金钻]",
+                "value": 528
+            },
+            {
+                "label": "小鱼苗x5[金钻]",
+                "value": 526
+            },
+            {
+                "label": "宠物时代x5[金钻]",
+                "value": 527
+            },
+            {
+                "label": "星辉硬币x1[奇遇币]",
+                "value": 529
+            },
+            {
+                "label": "小鱼苗x5[奇遇币]",
+                "value": 530
+            },
+            {
+                "label": "宠物时代x5[奇遇币]",
+                "value": 531
+            },
+            {
+                "label": "精灵升级药水(小)x10[奇遇币]",
+                "value": 532
+            },
+            {
+                "label": "普通精灵玩具x5[奇遇币]",
+                "value": 533
+            },
+            {
+                "label": "花园精华x5[奇遇币]",
+                "value": 534
+            }
+        ]
+    },
+    {
+        "key": "all_play_do",
+        "label": "自动全部精灵玩耍",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "feed_do",
+        "label": "自动完成投喂罐头任务",
+        "kind": "select",
+        "placeholder": "否",
+        "help": "仅使用工坊有机罐头",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "uplv_do",
+        "label": "自动完成精灵升级任务",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "train_do",
+        "label": "自动完成精灵训练任务",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "play_do",
+        "label": "自动完成精灵玩耍任务",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "culture_do",
+        "label": "自动完成精灵培训任务",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "hysprite_list",
+        "label": "指定花园场上的精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔; 未填自动选等级最低)",
+        "help": "用于做任务"
+    },
+    {
+        "key": "upbility_do",
+        "label": "自动完成精灵能力提升任务",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "bycsprite_list",
+        "label": "指定表演场里的精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔; 未填自动选能力最低)",
+        "help": "用于做任务"
+    },
+    {
+        "key": "qytask_do",
+        "label": "兼做精灵奇遇以上任务",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "shiguang_do",
+        "label": "兼做收获时光以上任务及领取奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "shiguang_exc",
+        "label": "收获时光商店兑换",
+        "kind": "text",
+        "placeholder": "序号(多个用,分隔; 比如4,5,8,10)"
+    },
+    {
+        "key": "lianhuan_do",
+        "label": "兼做精灵联欢以上任务及领取奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "pk_do",
+        "label": "自动完成精灵每日比赛",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "pk_jl1",
+        "label": "指定表演赛场比赛精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔; 未填自动选)"
+    },
+    {
+        "key": "pk_jl2",
+        "label": "指定运动赛场比赛精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔; 未填自动选)"
+    },
+    {
+        "key": "pk_jl3",
+        "label": "指定外形赛场比赛精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔; 未填自动选)"
+    },
+    {
+        "key": "battle_do",
+        "label": "自动完成精灵竞技排位赛",
+        "kind": "select",
+        "placeholder": "否",
+        "help": "如果未指定上阵编队的精灵则会自动选择",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "bt_jl1",
+        "label": "指定排位赛编队1精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔)"
+    },
+    {
+        "key": "bt_jl2",
+        "label": "指定排位赛编队2精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔)"
+    },
+    {
+        "key": "bt_jl3",
+        "label": "指定排位赛编队3精灵",
+        "kind": "text",
+        "placeholder": "精灵id(多个用,分隔)"
+    },
+    {
+        "key": "battle_reward",
+        "label": "自动领取排位赛奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "battle_like",
+        "label": "精灵竞技排位赛荣耀殿堂自动点赞",
+        "kind": "select",
+        "placeholder": "否",
+        "help": "需开启自动完成精灵竞技排位赛",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "month_taskdraw",
+        "label": "自动领取月度福利任务奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "month_taskexc",
+        "label": "自动兑换月度福利积分奖励",
+        "kind": "multi",
+        "placeholder": "否",
+        "help": "每月最后一天20点后兑换",
+        "options": [
+            {
+                "label": "SS随机精灵x1[1000]",
+                "value": 1
+            },
+            {
+                "label": "高级技能书x1[150]",
+                "value": 2
+            },
+            {
+                "label": "小鱼苗x100[600]",
+                "value": 3
+            },
+            {
+                "label": "萌宠时代x100[600]",
+                "value": 4
+            },
+            {
+                "label": "高级训练糖果x50[300]",
+                "value": 5
+            }
+        ]
+    },
+    {
+        "key": "jlqy_do",
+        "label": "精灵奇遇",
+        "kind": "select",
+        "placeholder": "关",
+        "options": [
+            {
+                "label": "关",
+                "value": 0
+            },
+            {
+                "label": "开",
+                "value": 1
+            }
+        ]
+    },
+    {
+        "key": "jlqy_chou",
+        "label": "精灵奇遇抽奖和领取累计奖励",
+        "kind": "multi",
+        "placeholder": "关",
+        "options": [
+            {
+                "label": "抽奖一次",
+                "value": 1
+            },
+            {
+                "label": "抽奖十次",
+                "value": 2
+            },
+            {
+                "label": "领取累计奖励",
+                "value": 3
+            }
+        ]
+    },
+    {
+        "key": "jlqy_qyexc",
+        "label": "精灵奇遇奇遇商店兑换",
+        "kind": "multi",
+        "placeholder": "无",
+        "help": "活动最后一天20点后兑换",
+        "options": [
+            {
+                "label": "树猴大亨x1",
+                "value": 1
+            },
+            {
+                "label": "萨摩公主x1",
+                "value": 2
+            },
+            {
+                "label": "智愚龟x1",
+                "value": 3
+            },
+            {
+                "label": "精灵升级药水（大）x100",
+                "value": 4
+            },
+            {
+                "label": "魔法糖霜x100",
+                "value": 5
+            },
+            {
+                "label": "小鱼苗x10",
+                "value": 6
+            },
+            {
+                "label": "萌宠时代x10",
+                "value": 7
+            }
+        ]
+    },
+    {
+        "key": "jlqy_hyexc",
+        "label": "精灵奇遇活跃商店兑换",
+        "kind": "multi",
+        "placeholder": "无",
+        "help": "活动最后一天20点后兑换",
+        "options": [
+            {
+                "label": "星辉硬币x1",
+                "value": 8
+            },
+            {
+                "label": "小鱼苗x10",
+                "value": 9
+            },
+            {
+                "label": "萌宠时代x10",
+                "value": 10
+            },
+            {
+                "label": "精灵升级药水（大）x10",
+                "value": 11
+            },
+            {
+                "label": "高级训练糖果x5",
+                "value": 12
+            },
+            {
+                "label": "精致精灵玩具x1",
+                "value": 13
+            },
+            {
+                "label": "魔法糖霜x10",
+                "value": 14
+            }
+        ]
+    },
+    {
+        "key": "jlqy_gift",
+        "label": "精灵奇遇领取活跃任务奖励",
+        "kind": "select",
+        "placeholder": "否",
+        "options": [
+            {
+                "label": "否",
+                "value": 0
+            },
+            {
+                "label": "是",
+                "value": 1
+            }
+        ]
+    }
+]

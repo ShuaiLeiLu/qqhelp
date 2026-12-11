@@ -1,3 +1,4 @@
+import { withPastureTreasury } from '../../shark/ranchFamily/treasury.js';
 /**
  * 原生模块：牧场家族任务、商店与联动精灵日常（逆向还原自 牧场家族任务与商店[朝暮夕阳]@6.5）
  * 严格忠实官方 {!mc} 与 {!nc} CGI 协议（含腾讯官方字段拼写 sponorShip / tooId / draw_id）：
@@ -11,6 +12,7 @@
  *  - {!mc}cgi_pasture_kingdoms { act: 'modshop', opt: 2, shopid: 5, num: 1, index }（精灵商店 523..536）
  *  - {!mc}cgi_pasture_sprite_battle { act: 'arena_index' | 'arena_match' | 'arena_pk' | 'arena_opt' | 'arena_reward' }（竞技排位赛）
  */
+import type { CgiReply } from '../../qq/cgi.js';
 import type { NativeModuleContext, NativeMetric, NativeRow } from '../nativeSubsystems.js';
 
 export const SPRITE_SHOP_ITEMS: Array<{ value: number; label: string }> = [
@@ -90,24 +92,24 @@ export async function fetchRanchFamilySnapshot(ctx: NativeModuleContext): Promis
   const dtk = rec(rTask.data);
   const dsh = rec(rShop.data);
   const famName = String(df.name ?? df.familyName ?? rec(df.family).name ?? '牧场家族');
-  const contrib = num(df.contribution ?? df.point ?? df.money ?? dsh.point);
+  const contrib = num(rec(df.my).contribution ?? df.contribution ?? df.point ?? df.money ?? dsh.point);
   const tasks = arr(dtk.task ?? dtk.tasks ?? dtk.list);
-  const shopItems = arr(dsh.goods ?? dsh.shop ?? dsh.items ?? dsh.list);
+  const shopItems = arr(dsh.gifts ?? dsh.goods ?? dsh.shop ?? dsh.items ?? dsh.list);
 
   const rows: NativeRow[] = [];
   for (let i = 0; i < tasks.length; i++) {
     const t = tasks[i];
     const drawId = num(t.draw_id ?? t.drawid ?? t.id ?? i + 1);
-    const cur = num(t.cur ?? t.num ?? t.progress);
-    const max = num(t.max ?? t.target ?? t.limit, 1);
-    const status = num(t.status);
+    const cur = num(t.compeleted_num ?? t.cur ?? t.num ?? t.progress);
+    const max = num(t.needNum ?? t.max ?? t.target ?? t.limit, 1);
+    const status = t.bit == null ? num(t.status) : num(t.bit) ? 3 : cur >= max ? 2 : 0;
     rows.push({
       id: `mft-${drawId}`,
-      name: String(t.name ?? t.title ?? t.desc ?? `家族任务 #${drawId}`),
+      name: String(t.taskName ?? t.name ?? t.title ?? t.desc ?? `家族任务 #${drawId}`),
       col1: `${cur}/${max}`,
       col2: String(t.reward ?? t.desc ?? '家族贡献/奖励'),
       status: status === 2 ? '可领取' : status === 3 ? '已领取' : '进行中',
-      action: { label: '领取', actionId: 'task_claim', payload: { id: drawId } },
+      action: { label: '领取', actionId: 'task_claim', disabled: status !== 2, payload: { id: drawId } },
     });
   }
   for (let i = 0; i < shopItems.length; i++) {
@@ -116,7 +118,7 @@ export async function fetchRanchFamilySnapshot(ctx: NativeModuleContext): Promis
     rows.push({
       id: `mfs-${drawId}`,
       name: `商店 · ${String(s.name ?? s.goodsName ?? `商品#${drawId}`)}`,
-      col1: `需 ${num(s.price ?? s.cost)} 贡献`,
+      col1: `需 ${num(s.price ?? s.cost ?? (Array.isArray(dsh.conf) ? dsh.conf[i] : 0))} 贡献`,
       col2: `限购 ${num(s.left ?? s.limit) || '-'}`,
       status: '商店兑换',
       action: { label: '兑换', actionId: 'shop_buy', payload: { id: drawId } },
@@ -136,7 +138,7 @@ export async function fetchRanchFamilySnapshot(ctx: NativeModuleContext): Promis
         id: 'mf-sponsor',
         name: '精灵表演场赞助箱 & 每日活跃礼',
         col1: 'sponorShip + dailyMission',
-        col2: '自动收取赞助箱、领取表演场每日活跃与牧场福袋',
+        col2: '收取赞助箱、领取表演场任务和累计活跃点奖励',
         status: '可执行',
         action: { label: '收取领奖', actionId: 'sponsor_and_daily' },
       },
@@ -163,6 +165,7 @@ export async function runRanchFamilySign(ctx: NativeModuleContext): Promise<Ranc
     ctx.onAuthExpired(r.message);
     return { ok: false, authExpired: true, actions: 1, summary: '授权已过期' };
   }
+  if (r.banUntil || r.freqCooldownUntil) return { ok: false, actions: 1, summary: r.message };
   const d = rec(r.data);
   const ok = num(d.ecode, 1) === 0 || num(d.code) === 1;
   const summary = ok ? `${signId === 2 ? '粮票' : '普通'}签到成功` : String(d.direction || r.message || '已签到');
@@ -187,7 +190,7 @@ export async function runRanchFamilyTasks(
     actions++;
     if (r.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
     if (num(rec(r.data).ecode, 1) === 0) claimed++;
-    return { ok: true, actions, summary: claimed ? `领取任务#${singleDrawId}成功` : String(rec(r.data).direction || '未达条件') };
+    return { ok: claimed > 0, actions, summary: claimed ? `领取任务#${singleDrawId}成功` : String(rec(r.data).direction || '未达条件') };
   }
 
   const rQ = await ctx.cgi.callShark('mc', 'cgi_pasture_family', { act: 'task', task_type: 'query' });
@@ -198,7 +201,7 @@ export async function runRanchFamilyTasks(
     const t = tasks[i];
     const drawId = num(t.draw_id ?? t.drawid ?? t.id ?? i + 1);
     const status = num(t.status);
-    if (status === 2 || (num(t.cur) >= num(t.max, 1) && status !== 3)) {
+    if (t.bit != null ? num(t.bit) === 0 && num(t.compeleted_num) >= num(t.needNum, 1) : status === 2 || (num(t.cur) >= num(t.max, 1) && status !== 3)) {
       const rEx = await ctx.cgi.callShark('mc', 'cgi_pasture_family', {
         act: 'task',
         task_type: 'exchange',
@@ -232,7 +235,7 @@ export async function runRanchFamilyShop(
     actions++;
     if (r.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
     if (num(rec(r.data).ecode, 1) === 0) bought++;
-    return { ok: true, actions, summary: bought ? `兑换商品#${singleDrawId}成功` : String(rec(r.data).direction || '兑换失败') };
+    return { ok: bought > 0, actions, summary: bought ? `兑换商品#${singleDrawId}成功` : String(rec(r.data).direction || '兑换失败') };
   }
 
   const wantedNames = parseCsvList(ctx.ranch.mcFamilyShopItems);
@@ -241,10 +244,10 @@ export async function runRanchFamilyShop(
   const rQ = await ctx.cgi.callShark('mc', 'cgi_pasture_family', { act: 'shop', shop_type: 'query' });
   actions++;
   if (rQ.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
-  const goods = arr(rec(rQ.data).goods ?? rec(rQ.data).shop ?? rec(rQ.data).list);
-  for (const g of goods) {
+  const goods = arr(rec(rQ.data).gifts ?? rec(rQ.data).goods ?? rec(rQ.data).shop ?? rec(rQ.data).list);
+  for (const [i, g] of goods.entries()) {
     const gName = String(g.name ?? g.goodsName ?? '');
-    const drawId = num(g.drawid ?? g.draw_id ?? g.id);
+    const drawId = num(g.drawid ?? g.draw_id ?? g.id ?? i + 1);
     if (!drawId || !wantedNames.some((w) => gName.includes(w))) continue;
     const rEx = await ctx.cgi.callShark('mc', 'cgi_pasture_family', {
       act: 'shop',
@@ -264,27 +267,43 @@ export async function runRanchFamilyShop(
 
 /** 4. 牧场福袋开启 + 赞助箱收取售出 + 领主礼 + 金钻树 + 表演场每日活跃 + 精灵宝库/奇幻/商店/月度福利/竞技排位 */
 export async function runRanchFamilyCompanionSuite(ctx: NativeModuleContext): Promise<RanchFamilyRunResult> {
+  let stopped: CgiReply | undefined;
+  let requests = 0;
+  const request: NativeModuleContext['cgi']['callShark'] = async (...args) => {
+    requests++;
+    const reply = await ctx.cgi.callShark(...args);
+    if (reply.authExpired || reply.banUntil || reply.freqCooldownUntil) {
+      stopped = reply;
+      throw new Error(reply.message);
+    }
+    return reply;
+  };
+  try {
+    const summary = await runCompanions(ctx, request);
+    return { ok: true, actions: requests, summary };
+  } catch (error) {
+    if (!stopped) throw error;
+    return { ok: false, actions: requests, authExpired: stopped.authExpired, summary: stopped.message };
+  }
+}
+
+async function runCompanions(ctx: NativeModuleContext, request: NativeModuleContext['cgi']['callShark']): Promise<string> {
   const r = ctx.ranch;
-  let actions = 0;
   const notes: string[] = [];
 
   // 4.1 开启牧场福袋 (cgi_farm_get_virtualtools appid=358 → cgi_pasture_altas_fudai)
   if (r.mcAutoLuckyBag) {
-    const rVt = await ctx.cgi.callShark('nc', 'cgi_farm_get_virtualtools', { appid: 358 });
-    actions++;
-    if (rVt.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    const rVt = await request('nc', 'cgi_farm_get_virtualtools', { appid: 358 });
     const vtList = arr(rec(rVt.data).list ?? rec(rVt.data).tools ?? rVt.data);
     let opened = 0;
     for (const item of vtList) {
       const idStr = String(item.id ?? item.tId ?? '');
       const cnt = num(item.num ?? item.amount);
       if (cnt > 0 && /福袋/.test(String(item.name ?? ''))) {
-        const rFd = await ctx.cgi.callShark('mc', 'cgi_pasture_altas_fudai', {
+        const rFd = await request('mc', 'cgi_pasture_altas_fudai', {
           type: idStr.slice(-1),
           num: Math.min(cnt, 10),
         });
-        actions++;
-        if (rFd.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
         if (num(rec(rFd.data).ecode, 1) === 0) opened += Math.min(cnt, 10);
       }
     }
@@ -293,113 +312,93 @@ export async function runRanchFamilyCompanionSuite(ctx: NativeModuleContext): Pr
 
   // 4.2 表演场赞助箱 (cgi_pasture_multiperforme act=sponorShip Id=1查/3收)
   if (r.mcFamilySponsorBox) {
-    await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 1 });
-    const rSp = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 3 });
-    actions += 2;
-    if (rSp.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    await request('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 1 });
+    const rSp = await request('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 3 });
     if (num(rec(rSp.data).ecode, 1) === 0) notes.push('赞助箱✓');
   }
 
   // 4.3 表演场每日任务与活跃点奖励
   if (r.mcFamilyDailyMission) {
-    const rDm = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission' });
-    actions++;
-    if (rDm.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    const rDm = await request('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission' });
     const missions = arr(rec(rDm.data).missions ?? rec(rDm.data).list);
     for (const m of missions) {
       const mid = num(m.missionId ?? m.id);
       if (mid > 0 && num(m.status) === 1) {
-        await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission', missionId: mid });
-        actions++;
+        await request('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission', missionId: mid });
       }
     }
     for (let i = 1; i <= 5; i++) {
-      await ctx.cgi.callShark('nc', 'exchange', { act: 2179002, id: i });
-      actions++;
+      await request('nc', 'exchange', { act: 2179002, id: i });
     }
     notes.push('表演场活跃礼✓');
   }
 
-  // 4.4 精灵宝库 (a17draw) & 奇幻商店 (a22draw) 每日免费单抽
-  if (r.mcFamilyBaokuFree) {
-    await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a17index' });
-    const rBk = await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a17draw', opt: 1, type: 1 });
-    actions += 2;
-    if (num(rec(rBk.data).ecode, 1) === 0) notes.push('宝库免费抽✓');
-  }
-  if (r.mcFamilyQihuanFree) {
-    await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a22index' });
-    const rQh = await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a22draw', opt: 1, type: 1 });
-    actions += 2;
-    if (num(rec(rQh.data).ecode, 1) === 0) notes.push('奇幻免费抽✓');
+  if (r.mcFamilyBaokuFree || r.mcFamilyQihuanFree) {
+    await withPastureTreasury(ctx.cgi, async () => {
+      for (const [enabled, prefix] of [[r.mcFamilyBaokuFree, 'a17'], [r.mcFamilyQihuanFree, 'a22']] as const) {
+        if (!enabled) continue;
+        const query = await request('mc', 'cgi_pasture_kingdoms_activity', { act: prefix + 'index' });
+        if (!query.ok || num(rec(query.data).ecode, -1) !== 0 || num(rec(query.data).free, -1) !== 0) continue;
+        const draw = await request('mc', 'cgi_pasture_kingdoms_activity', { act: prefix + 'draw', opt: 1, type: 1 });
+        if (num(rec(draw.data).ecode, -1) === 0) notes.push(prefix === 'a17' ? '宝库免费抽✓' : '奇幻免费抽✓');
+      }
+    });
   }
 
   // 4.5 精灵商店购买 (shopid=5, index=523..536)
   for (const idx of parseIntList(r.mcFamilySpriteShopIds)) {
-    const rBuy = await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms', {
+    const rBuy = await request('mc', 'cgi_pasture_kingdoms', {
       act: 'modshop',
       opt: 2,
       shopid: 5,
       num: 1,
       index: idx,
     });
-    actions++;
-    if (rBuy.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
     if (num(rec(rBuy.data).ecode, 1) === 0) notes.push(`精店#${idx}✓`);
     await sleep(200);
   }
 
   // 4.6 精灵花园月度福利领奖 & 兑换
   if (r.mcFamilyMonthTaskDraw) {
-    const rMt = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'taskindex' });
-    actions++;
-    if (rMt.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    const rMt = await request('mc', 'cgi_pasture_sprite_garden', { act: 'taskindex' });
     for (const t of arr(rec(rMt.data).task ?? rec(rMt.data).list)) {
       const tid = num(t.id);
       if (tid > 0 && num(t.status) === 1) {
-        await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'taskdraw', id: tid });
-        actions++;
+        await request('mc', 'cgi_pasture_sprite_garden', { act: 'taskdraw', id: tid });
       }
     }
     for (const exId of parseIntList(r.mcFamilyMonthTaskExcIds)) {
-      await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'taskex', id: exId });
-      actions++;
+      await request('mc', 'cgi_pasture_sprite_garden', { act: 'taskex', id: exId });
     }
   }
 
   // 4.7 收获时光 (a16) & 精灵奇遇 (a20)
   if (r.mcFamilyShiguangEnable) {
-    await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16index' });
+    await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16index' });
     for (let i = 1; i <= 6; i++) {
-      await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16task', id: i });
-      actions++;
+      await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16task', id: i });
     }
     for (const buyId of parseIntList(r.mcFamilyShiguangExcIds)) {
-      await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16buy', id: buyId });
-      actions++;
+      await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16buy', id: buyId });
     }
     notes.push('收获时光✓');
   }
 
   // 4.8 精灵竞技排位赛奖励与点赞
   if (r.mcFamilySpriteBattleEnable) {
-    const rBt = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_battle', { act: 'arena_index' });
-    actions++;
-    if (!rBt.authExpired && num(rec(rBt.data).ecode, 1) === 0) {
-      await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_battle', { act: 'arena_reward', opt: 5 });
-      actions++;
-      const rMatch = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_battle', { act: 'arena_match' });
-      actions++;
+    const rBt = await request('mc', 'cgi_pasture_sprite_battle', { act: 'arena_index' });
+    if (num(rec(rBt.data).ecode, 1) === 0) {
+      await request('mc', 'cgi_pasture_sprite_battle', { act: 'arena_reward', opt: 5 });
+      const rMatch = await request('mc', 'cgi_pasture_sprite_battle', { act: 'arena_match' });
       const opponents = arr(rec(rMatch.data).list ?? rec(rMatch.data).match).sort((a, b) => num(a.power) - num(b.power));
       if (opponents[0]) {
         const fid = num(opponents[0].id ?? opponents[0].uin);
         if (fid > 0) {
-          await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_battle', {
+          await request('mc', 'cgi_pasture_sprite_battle', {
             act: 'arena_pk',
             teamindex: '0,1,2',
             fuin: fid,
           });
-          actions++;
         }
       }
       notes.push('精灵排位✓');
@@ -409,5 +408,5 @@ export async function runRanchFamilyCompanionSuite(ctx: NativeModuleContext): Pr
   ctx.noteAction('牧场家族联动日常');
   const summary = notes.length ? notes.join(' · ') : '牧场家族联动巡检完成';
   ctx.log('ranch', `[牧场家族·联动] ${summary}`);
-  return { ok: true, actions, summary };
+  return summary;
 }

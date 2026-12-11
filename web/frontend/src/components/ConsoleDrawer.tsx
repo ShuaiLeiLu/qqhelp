@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type LogLine } from '../api';
 import { IconChevron, IconTerminal, IconTrash } from './Icons';
 import { SearchField, SegmentedControl } from './MacControls';
+import { DesktopLogDialog } from './DesktopLogDialog';
 
 interface ConsoleDrawerProps {
   accountId: number;
@@ -29,6 +30,7 @@ export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
   const [channel, setChannel] = useState<ChannelFilter>('all');
   const [query, setQuery] = useState('');
   const [drawerState, setDrawerState] = useState<'normal' | 'expanded' | 'collapsed'>('normal');
+  const [desktopAccount, setDesktopAccount] = useState<number>();
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -136,6 +138,9 @@ export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
                   style={{ width: 160 }}
                 />
               </div>
+              <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setDesktopAccount(accountId)}>
+                原版日志
+              </button>
               <button
                 type="button"
                 className="mac-btn mac-btn--ghost mac-btn--sm"
@@ -199,6 +204,10 @@ export function ConsoleDrawer({ accountId }: ConsoleDrawerProps) {
           })
         )}
       </div>
+      {desktopAccount === accountId && (
+        <DesktopLogDialog key={accountId} accountId={accountId} initialChannel={channel === 'ranch' ? 'ranch' : 'farm'}
+          onClose={() => setDesktopAccount(undefined)} />
+      )}
     </section>
   );
 }

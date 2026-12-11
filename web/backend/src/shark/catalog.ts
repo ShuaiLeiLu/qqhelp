@@ -948,12 +948,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.bagfish_first",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.bagfish_first"
               },
               {
                 "key": "shark.rule.buyu_buy",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.buyu_buy"
               },
               {
@@ -1033,7 +1033,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.exchangeCoupon",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.exchangeCoupon"
               },
               {
@@ -1043,22 +1043,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.exchange_interval",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.exchange_interval"
               },
               {
                 "key": "shark.rule.fishFood",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.fishFood"
               },
               {
                 "key": "shark.rule.fish_feed",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.fish_feed"
               },
               {
                 "key": "shark.rule.fish_interval",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.fish_interval"
               },
               {
@@ -1068,7 +1068,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.freeWrench",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.freeWrench"
               },
               {
@@ -1083,22 +1083,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.gongFdelect",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.gongFdelect"
               },
               {
                 "key": "shark.rule.hive_auto",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.hive_auto"
               },
               {
                 "key": "shark.rule.hive_honey_sell",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.hive_honey_sell"
               },
               {
                 "key": "shark.rule.hive_interval",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.hive_interval"
               },
               {
@@ -1113,7 +1113,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.hive_upgrade",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.hive_upgrade"
               },
               {
@@ -1123,12 +1123,14 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.mussel_hungry",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.mussel_hungry"
               },
               {
                 "key": "shark.rule.om_currency",
-                "def": false,
+                "def": [
+                  -1
+                ],
                 "desc": "shark.rule.om_currency"
               },
               {
@@ -1143,12 +1145,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.om_freecd_last",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.om_freecd_last"
               },
               {
                 "key": "shark.rule.om_interval",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.om_interval"
               },
               {
@@ -1163,7 +1165,9 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.om_type",
-                "def": false,
+                "def": [
+                  -1
+                ],
                 "desc": "shark.rule.om_type"
               },
               {
@@ -1173,22 +1177,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.orderExpLimit",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.orderExpLimit"
               },
               {
                 "key": "shark.rule.orderItemLimit",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.orderItemLimit"
               },
               {
                 "key": "shark.rule.orderMoneyLimit",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.orderMoneyLimit"
               },
               {
                 "key": "shark.rule.orderOreTopN",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.orderOreTopN"
               },
               {
@@ -1203,17 +1207,21 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pkg_ids",
-                "def": false,
+                "def": [
+                  171,
+                  31,
+                  105
+                ],
                 "desc": "shark.rule.pkg_ids"
               },
               {
                 "key": "shark.rule.pkg_interval_hour",
-                "def": false,
+                "def": 24,
                 "desc": "shark.rule.pkg_interval_hour"
               },
               {
                 "key": "shark.rule.qt_interval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.qt_interval"
               },
               {
@@ -1223,22 +1231,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.sfm_essence_sale",
-                "def": false,
+                "def": 1000000,
                 "desc": "shark.rule.sfm_essence_sale"
               },
               {
                 "key": "shark.rule.sfm_interval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.sfm_interval"
               },
               {
                 "key": "shark.rule.sfm_seed_exceeded",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.sfm_seed_exceeded"
               },
               {
                 "key": "shark.rule.sfm_seed_select",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.sfm_seed_select"
               },
               {
@@ -1248,12 +1256,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.shopItemIds",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shopItemIds"
               },
               {
                 "key": "shark.rule.shop_exchange",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shop_exchange"
               },
               {
@@ -1263,12 +1271,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.sm_formula",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.sm_formula"
               },
               {
                 "key": "shark.rule.sm_formula_quantity",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.sm_formula_quantity"
               },
               {
@@ -1278,12 +1286,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.sm_friend",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.sm_friend"
               },
               {
                 "key": "shark.rule.sm_interval",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.sm_interval"
               },
               {
@@ -1293,97 +1301,97 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.sm_sale",
-                "def": false,
+                "def": -1,
                 "desc": "shark.rule.sm_sale"
               },
               {
                 "key": "shark.rule.sm_unlock",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.sm_unlock"
               },
               {
                 "key": "shark.rule.sm_upgrade",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.sm_upgrade"
               },
               {
                 "key": "shark.rule.tsm_advertise",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.tsm_advertise"
               },
               {
                 "key": "shark.rule.tsm_buy",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tsm_buy"
               },
               {
                 "key": "shark.rule.tsm_buy_crop",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tsm_buy_crop"
               },
               {
                 "key": "shark.rule.tsm_buy_friend",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.tsm_buy_friend"
               },
               {
                 "key": "shark.rule.tsm_buy_num",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.tsm_buy_num"
               },
               {
                 "key": "shark.rule.tsm_buy_type",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tsm_buy_type"
               },
               {
                 "key": "shark.rule.tsm_interval",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.tsm_interval"
               },
               {
                 "key": "shark.rule.tsm_npc",
-                "def": false,
+                "def": 2,
                 "desc": "shark.rule.tsm_npc"
               },
               {
                 "key": "shark.rule.tsm_npc_way",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.tsm_npc_way"
               },
               {
                 "key": "shark.rule.tsm_shelf_level",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.tsm_shelf_level"
               },
               {
                 "key": "shark.rule.tsm_shelf_stage",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.tsm_shelf_stage"
               },
               {
                 "key": "shark.rule.tsm_shelf_unlock",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.tsm_shelf_unlock"
               },
               {
                 "key": "shark.rule.tsm_up_crop",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tsm_up_crop"
               },
               {
                 "key": "shark.rule.tsm_up_price",
-                "def": false,
+                "def": 2,
                 "desc": "shark.rule.tsm_up_price"
               },
               {
                 "key": "shark.rule.tsm_up_type",
-                "def": false,
+                "def": 2,
                 "desc": "shark.rule.tsm_up_type"
               },
               {
                 "key": "shark.rule.tsm_upgrade",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.tsm_upgrade"
               },
               {
@@ -1413,12 +1421,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.wish_interval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.wish_interval"
               },
               {
                 "key": "shark.rule.wish_list",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.wish_list"
               },
               {
@@ -1428,7 +1436,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.wish_vstar",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.wish_vstar"
               },
               {
@@ -1438,17 +1446,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.wrenchLimit",
-                "def": false,
+                "def": 9999,
                 "desc": "shark.rule.wrenchLimit"
               },
               {
                 "key": "shark.rule.xiaowu_interval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.xiaowu_interval"
               },
               {
                 "key": "shark.rule.xiaowu_orders",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.xiaowu_orders"
               },
               {
@@ -1458,17 +1466,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.xiaoxian_addfris",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.xiaoxian_addfris"
               },
               {
                 "key": "shark.rule.xiaoxian_interval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.xiaoxian_interval"
               },
               {
                 "key": "shark.rule.xyfish_pair",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.xyfish_pair"
               },
               {
@@ -1496,8 +1504,8 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
     "version": "0.0.1",
     "domain": "farm",
     "description": "时光农场：时光土地自动化（种植/收获/秒熟/铲除）/阶段·间隔施肥/时光庭院/节气控分/偷节气种子，各动作独立开关",
-    "restart": "",
-    "order": null,
+    "restart": "newday",
+    "order": 51,
     "spz": "农•时光[番茄]@0.0.1.spz",
     "sha256": "cff010185c25a137dcf136d6b748abe4d8f1dd08f462817f51d66f859ce29a2b",
     "cgiEndpoints": [
@@ -1517,7 +1525,168 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
       "{!nc}exchange",
       "{!nc}query"
     ],
-    "defaultRule": {},
+    "defaultRule": {
+      "enable": false,
+      "enable_time": false,
+      "time_interval": 5,
+      "enable_time_plant": true,
+      "time_planting_rules": "",
+      "time_scheme": "3",
+      "time_scheme_v2": true,
+      "time_scheme_v3": true,
+      "time_scheme_v4": true,
+      "time_default_seed": 0,
+      "auto_buy_time_seed": true,
+      "time_auto_ripen": false,
+      "time_ripen_tool": null,
+      "time_auto_dig": false,
+      "autoBuySeeds": false,
+      "time_fertilizeMode": "stage",
+      "time_fertilize_seed_ids": "",
+      "time_fertilizeInterval": 30,
+      "time_fertilizeToolId": null,
+      "time_toolId": null,
+      "time_toolId_0_0": null,
+      "time_toolId_0_1": null,
+      "time_toolId_0_2": null,
+      "time_toolId_0_3": null,
+      "time_toolId_0_4": null,
+      "time_toolId_1_0": null,
+      "time_toolId_1_1": null,
+      "time_toolId_1_2": null,
+      "time_toolId_1_3": null,
+      "time_toolId_1_4": null,
+      "getJieQiSeed": true,
+      "purchaseJieQi": false,
+      "purchaseJieQiNums": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "auto_sell_rice": true,
+      "auto_answer_npc": true,
+      "auto_claim_task": true,
+      "auto_reclaim_land": true,
+      "auto_upgrade_land": true,
+      "yard_auto_gongfeng": true,
+      "yard_auto_gongfeng_lj": false,
+      "yard_auto_visitor_tasks": true,
+      "yard_abandon_tasks": "",
+      "yard_gift_giving_rule": 1,
+      "yard_forbidden_npcs": "",
+      "yard_fixed_room_check_in": true,
+      "yard_auto_claim_favor": true,
+      "yard_auto_claim_badge": true,
+      "yard_treasure_single": false,
+      "yard_treasure_ten": false,
+      "yard_treasure_max": 0,
+      "yard_auto_claim_treasure_reward": true,
+      "yard_submit_treasures": [],
+      "yard_auto_sell_treasure": true,
+      "yard_auto_exchange_treasure": true,
+      "yard_keep_treasures": "",
+      "jq_score_enable": true,
+      "jq_plan": "a",
+      "jq_plan_b": {
+        "jq_task_limit": 100,
+        "jq_special": 6,
+        "jq_exceed": 3,
+        "jq_threshold": 100,
+        "jq_week_scores": [
+          600,
+          600,
+          600,
+          8000
+        ],
+        "jq_special_set": [
+          "1-7=2,3",
+          "1-7=2,3",
+          "1-7=2,3",
+          "1-7=2,3"
+        ],
+        "jq_normal_set": [
+          "1-7=光:12,分:2",
+          "1-7=光:12,分:2",
+          "1-7=光:12,分:2",
+          "1-2=光:12,分:2|3=分:6|4-7=光:12,分:2"
+        ],
+        "jq_order_limit": [
+          "1-2=12|3=50|4-7=12",
+          "1-2=32|3=60|4-7=32",
+          "1-2=32|3=60|4-7=32",
+          "1-2=80|3=100|4-7=40"
+        ],
+        "jq_giveup_time": [
+          "4-7=17|1-3=14",
+          "1-7=12",
+          "1-7=12",
+          "1-7=12"
+        ]
+      },
+      "jq_plan_c": {
+        "jq_task_limit": 100,
+        "jq_special": 6,
+        "jq_exceed": 3,
+        "jq_threshold": 100,
+        "jq_week_scores": [
+          600,
+          600,
+          600,
+          8000
+        ],
+        "jq_special_set": [
+          "1-7=2,3",
+          "1-7=2,3",
+          "1-7=2,3",
+          "1-7=2,3"
+        ],
+        "jq_normal_set": [
+          "1-7=光:12,分:2",
+          "1-7=光:12,分:2",
+          "1-2=光:12,分:4|3=分:6|4-7=光:12,分:4",
+          "1-2=光:10,分:6|3=分:9|4-7=光:12,分:4"
+        ],
+        "jq_order_limit": [
+          "1-2=12|3=50|4-7=12",
+          "1-2=12|3=60|4-7=12",
+          "1-2=50|3=100|4-7=50",
+          "1-2=70|3=100|4-7=50"
+        ],
+        "jq_giveup_time": [
+          "4-7=17|1-3=14",
+          "4-7=17|1-3=14",
+          "1-7=12",
+          "1-7=12"
+        ]
+      },
+      "jq_task_limit": 30,
+      "jq_special": 6,
+      "jq_exceed": 5,
+      "jq_week_scores": [
+        600,
+        600,
+        600,
+        8000
+      ],
+      "jq_threshold": 120,
+      "jq_reward_time": "10/10",
+      "jq_exchange": [
+        13
+      ],
+      "jq_exchange_time": "10/0",
+      "jq_steal_enable": false,
+      "jq_steal_plans": [
+        "4-2=4,2,2,2|3=0,5,3,2",
+        "4-2=0,5,3,2|3=0,0,8,2",
+        "4-2=0,0,8,2|3=0,0,0,10",
+        "4-3=0,0,0,10"
+      ],
+      "jq_steal_friends": "",
+      "jq_steal_other_hour": 12,
+      "keji_ids": [],
+      "keji_lv": "30"
+    },
     "modules": [
       {
         "id": "mod_1",
@@ -1537,32 +1706,32 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.auto_answer_npc",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.auto_answer_npc"
               },
               {
                 "key": "shark.rule.auto_buy_time_seed",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.auto_buy_time_seed"
               },
               {
                 "key": "shark.rule.auto_claim_task",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.auto_claim_task"
               },
               {
                 "key": "shark.rule.auto_reclaim_land",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.auto_reclaim_land"
               },
               {
                 "key": "shark.rule.auto_sell_rice",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.auto_sell_rice"
               },
               {
                 "key": "shark.rule.auto_upgrade_land",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.auto_upgrade_land"
               },
               {
@@ -1572,42 +1741,44 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.getJieQiSeed",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.getJieQiSeed"
               },
               {
                 "key": "shark.rule.jq_exceed",
-                "def": false,
+                "def": 5,
                 "desc": "shark.rule.jq_exceed"
               },
               {
                 "key": "shark.rule.jq_exchange",
-                "def": false,
+                "def": [
+                  13
+                ],
                 "desc": "shark.rule.jq_exchange"
               },
               {
                 "key": "shark.rule.jq_exchange_time",
-                "def": false,
+                "def": "10/0",
                 "desc": "shark.rule.jq_exchange_time"
               },
               {
                 "key": "shark.rule.jq_plan",
-                "def": false,
+                "def": "a",
                 "desc": "shark.rule.jq_plan"
               },
               {
                 "key": "shark.rule.jq_reward_time",
-                "def": false,
+                "def": "10/10",
                 "desc": "shark.rule.jq_reward_time"
               },
               {
                 "key": "shark.rule.jq_score_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.jq_score_enable"
               },
               {
                 "key": "shark.rule.jq_special",
-                "def": false,
+                "def": 6,
                 "desc": "shark.rule.jq_special"
               },
               {
@@ -1617,32 +1788,32 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jq_steal_friends",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.jq_steal_friends"
               },
               {
                 "key": "shark.rule.jq_steal_other_hour",
-                "def": false,
+                "def": 12,
                 "desc": "shark.rule.jq_steal_other_hour"
               },
               {
                 "key": "shark.rule.jq_task_limit",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.jq_task_limit"
               },
               {
                 "key": "shark.rule.jq_threshold",
-                "def": false,
+                "def": 120,
                 "desc": "shark.rule.jq_threshold"
               },
               {
                 "key": "shark.rule.keji_ids",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.keji_ids"
               },
               {
                 "key": "shark.rule.keji_lv",
-                "def": false,
+                "def": "30",
                 "desc": "shark.rule.keji_lv"
               },
               {
@@ -1657,82 +1828,82 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.time_default_seed",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.time_default_seed"
               },
               {
                 "key": "shark.rule.time_fertilizeInterval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.time_fertilizeInterval"
               },
               {
                 "key": "shark.rule.time_fertilizeMode",
-                "def": false,
+                "def": "stage",
                 "desc": "shark.rule.time_fertilizeMode"
               },
               {
                 "key": "shark.rule.time_fertilizeToolId",
-                "def": false,
+                "def": null,
                 "desc": "shark.rule.time_fertilizeToolId"
               },
               {
                 "key": "shark.rule.time_fertilize_seed_ids",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.time_fertilize_seed_ids"
               },
               {
                 "key": "shark.rule.time_interval",
-                "def": false,
+                "def": 5,
                 "desc": "shark.rule.time_interval"
               },
               {
                 "key": "shark.rule.time_planting_rules",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.time_planting_rules"
               },
               {
                 "key": "shark.rule.time_ripen_tool",
-                "def": false,
+                "def": null,
                 "desc": "shark.rule.time_ripen_tool"
               },
               {
                 "key": "shark.rule.time_scheme",
-                "def": false,
+                "def": "3",
                 "desc": "shark.rule.time_scheme"
               },
               {
                 "key": "shark.rule.time_toolId",
-                "def": false,
+                "def": null,
                 "desc": "shark.rule.time_toolId"
               },
               {
                 "key": "shark.rule.yard_abandon_tasks",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.yard_abandon_tasks"
               },
               {
                 "key": "shark.rule.yard_auto_claim_badge",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_claim_badge"
               },
               {
                 "key": "shark.rule.yard_auto_claim_favor",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_claim_favor"
               },
               {
                 "key": "shark.rule.yard_auto_claim_treasure_reward",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_claim_treasure_reward"
               },
               {
                 "key": "shark.rule.yard_auto_exchange_treasure",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_exchange_treasure"
               },
               {
                 "key": "shark.rule.yard_auto_gongfeng",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_gongfeng"
               },
               {
@@ -1742,42 +1913,42 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.yard_auto_sell_treasure",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_sell_treasure"
               },
               {
                 "key": "shark.rule.yard_auto_visitor_tasks",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_auto_visitor_tasks"
               },
               {
                 "key": "shark.rule.yard_fixed_room_check_in",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yard_fixed_room_check_in"
               },
               {
                 "key": "shark.rule.yard_forbidden_npcs",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.yard_forbidden_npcs"
               },
               {
                 "key": "shark.rule.yard_gift_giving_rule",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.yard_gift_giving_rule"
               },
               {
                 "key": "shark.rule.yard_keep_treasures",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.yard_keep_treasures"
               },
               {
                 "key": "shark.rule.yard_submit_treasures",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.yard_submit_treasures"
               },
               {
                 "key": "shark.rule.yard_treasure_max",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.yard_treasure_max"
               },
               {
@@ -1789,6 +1960,216 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
                 "key": "shark.rule.yard_treasure_ten",
                 "def": false,
                 "desc": "shark.rule.yard_treasure_ten"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "manifest-defaults",
+        "name": "清单默认配置",
+        "features": [
+          {
+            "id": "manifest-defaults",
+            "name": "清单中的其余配置项",
+            "desc": "原版清单定义的规则及默认值。",
+            "canonical": true,
+            "merged": [],
+            "keys": [
+              {
+                "key": "enable",
+                "def": false,
+                "desc": ""
+              },
+              {
+                "key": "enable_time_plant",
+                "def": true,
+                "desc": ""
+              },
+              {
+                "key": "time_scheme_v2",
+                "def": true,
+                "desc": ""
+              },
+              {
+                "key": "time_scheme_v3",
+                "def": true,
+                "desc": ""
+              },
+              {
+                "key": "time_scheme_v4",
+                "def": true,
+                "desc": ""
+              },
+              {
+                "key": "time_auto_dig",
+                "def": false,
+                "desc": ""
+              },
+              {
+                "key": "autoBuySeeds",
+                "def": false,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_0_0",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_0_1",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_0_2",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_0_3",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_0_4",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_1_0",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_1_1",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_1_2",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_1_3",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "time_toolId_1_4",
+                "def": null,
+                "desc": ""
+              },
+              {
+                "key": "purchaseJieQiNums",
+                "def": [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                "desc": ""
+              },
+              {
+                "key": "jq_plan_b",
+                "def": {
+                  "jq_task_limit": 100,
+                  "jq_special": 6,
+                  "jq_exceed": 3,
+                  "jq_threshold": 100,
+                  "jq_week_scores": [
+                    600,
+                    600,
+                    600,
+                    8000
+                  ],
+                  "jq_special_set": [
+                    "1-7=2,3",
+                    "1-7=2,3",
+                    "1-7=2,3",
+                    "1-7=2,3"
+                  ],
+                  "jq_normal_set": [
+                    "1-7=光:12,分:2",
+                    "1-7=光:12,分:2",
+                    "1-7=光:12,分:2",
+                    "1-2=光:12,分:2|3=分:6|4-7=光:12,分:2"
+                  ],
+                  "jq_order_limit": [
+                    "1-2=12|3=50|4-7=12",
+                    "1-2=32|3=60|4-7=32",
+                    "1-2=32|3=60|4-7=32",
+                    "1-2=80|3=100|4-7=40"
+                  ],
+                  "jq_giveup_time": [
+                    "4-7=17|1-3=14",
+                    "1-7=12",
+                    "1-7=12",
+                    "1-7=12"
+                  ]
+                },
+                "desc": ""
+              },
+              {
+                "key": "jq_plan_c",
+                "def": {
+                  "jq_task_limit": 100,
+                  "jq_special": 6,
+                  "jq_exceed": 3,
+                  "jq_threshold": 100,
+                  "jq_week_scores": [
+                    600,
+                    600,
+                    600,
+                    8000
+                  ],
+                  "jq_special_set": [
+                    "1-7=2,3",
+                    "1-7=2,3",
+                    "1-7=2,3",
+                    "1-7=2,3"
+                  ],
+                  "jq_normal_set": [
+                    "1-7=光:12,分:2",
+                    "1-7=光:12,分:2",
+                    "1-2=光:12,分:4|3=分:6|4-7=光:12,分:4",
+                    "1-2=光:10,分:6|3=分:9|4-7=光:12,分:4"
+                  ],
+                  "jq_order_limit": [
+                    "1-2=12|3=50|4-7=12",
+                    "1-2=12|3=60|4-7=12",
+                    "1-2=50|3=100|4-7=50",
+                    "1-2=70|3=100|4-7=50"
+                  ],
+                  "jq_giveup_time": [
+                    "4-7=17|1-3=14",
+                    "4-7=17|1-3=14",
+                    "1-7=12",
+                    "1-7=12"
+                  ]
+                },
+                "desc": ""
+              },
+              {
+                "key": "jq_week_scores",
+                "def": [
+                  600,
+                  600,
+                  600,
+                  8000
+                ],
+                "desc": ""
+              },
+              {
+                "key": "jq_steal_plans",
+                "def": [
+                  "4-2=4,2,2,2|3=0,5,3,2",
+                  "4-2=0,5,3,2|3=0,0,8,2",
+                  "4-2=0,0,8,2|3=0,0,0,10",
+                  "4-3=0,0,0,10"
+                ],
+                "desc": ""
               }
             ]
           }
@@ -3044,7 +3425,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.app_farm_partConversion_exTime",
-                "def": false,
+                "def": "21:30",
                 "desc": "shark.rule.app_farm_partConversion_exTime"
               },
               {
@@ -3079,22 +3460,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.kaikaile_exchange_list",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.kaikaile_exchange_list"
               },
               {
                 "key": "shark.rule.kaikaile_method",
-                "def": false,
+                "def": "1,1",
                 "desc": "shark.rule.kaikaile_method"
               },
               {
                 "key": "shark.rule.kaikaile_open_count",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.kaikaile_open_count"
               },
               {
                 "key": "shark.rule.kaikaile_reserve_baoshi",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.kaikaile_reserve_baoshi"
               },
               {
@@ -3104,7 +3485,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.kaikaile_ticket_target",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.kaikaile_ticket_target"
               },
               {
@@ -4039,12 +4420,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.farm_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.farm_enable"
               },
               {
                 "key": "shark.rule.farm_exp_mode",
-                "def": false,
+                "def": "off",
                 "desc": "shark.rule.farm_exp_mode"
               },
               {
@@ -4079,17 +4460,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.friend_farm_friends",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.friend_farm_friends"
               },
               {
                 "key": "shark.rule.friend_farm_interval",
-                "def": false,
+                "def": 1800,
                 "desc": "shark.rule.friend_farm_interval"
               },
               {
                 "key": "shark.rule.friend_farm_scan_modes",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.friend_farm_scan_modes"
               },
               {
@@ -4099,22 +4480,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.fruit_lock",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.fruit_lock"
               },
               {
                 "key": "shark.rule.fruit_sale",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.fruit_sale"
               },
               {
                 "key": "shark.rule.garden_auto_calculate",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.garden_auto_calculate"
               },
               {
                 "key": "shark.rule.garden_auto_sale",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.garden_auto_sale"
               },
               {
@@ -4124,7 +4505,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.garden_auto_upgrade",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.garden_auto_upgrade"
               },
               {
@@ -4134,57 +4515,68 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.garden_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.garden_enable"
               },
               {
                 "key": "shark.rule.garden_land_tool_id",
-                "def": false,
+                "def": -1,
                 "desc": "shark.rule.garden_land_tool_id"
               },
               {
                 "key": "shark.rule.garden_lands",
-                "def": false,
+                "def": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8,
+                  9,
+                  10
+                ],
                 "desc": "shark.rule.garden_lands"
               },
               {
                 "key": "shark.rule.garden_leaf_tool_id",
-                "def": false,
+                "def": 24,
                 "desc": "shark.rule.garden_leaf_tool_id"
               },
               {
                 "key": "shark.rule.garden_left_day_use_time_tool",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.garden_left_day_use_time_tool"
               },
               {
                 "key": "shark.rule.garden_max_count",
-                "def": false,
+                "def": 50,
                 "desc": "shark.rule.garden_max_count"
               },
               {
                 "key": "shark.rule.garden_old_lands",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.garden_old_lands"
               },
               {
                 "key": "shark.rule.garden_sale_max_ml",
-                "def": false,
+                "def": 500,
                 "desc": "shark.rule.garden_sale_max_ml"
               },
               {
                 "key": "shark.rule.garden_save_amount",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.garden_save_amount"
               },
               {
                 "key": "shark.rule.garden_save_vcoin_amount",
-                "def": false,
+                "def": 140000,
                 "desc": "shark.rule.garden_save_vcoin_amount"
               },
               {
                 "key": "shark.rule.garden_upgrade_level_max",
-                "def": false,
+                "def": 100,
                 "desc": "shark.rule.garden_upgrade_level_max"
               },
               {
@@ -4194,12 +4586,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.garden_use_land_tool",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.garden_use_land_tool"
               },
               {
                 "key": "shark.rule.garden_use_leaf_tool",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.garden_use_leaf_tool"
               },
               {
@@ -4209,17 +4601,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.garden_use_time_tool_until_ml",
-                "def": false,
+                "def": 500,
                 "desc": "shark.rule.garden_use_time_tool_until_ml"
               },
               {
                 "key": "shark.rule.glove_use_plan",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.glove_use_plan"
               },
               {
                 "key": "shark.rule.harvest_delay",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.harvest_delay"
               },
               {
@@ -4239,12 +4631,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.money_coupon_change",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.money_coupon_change"
               },
               {
                 "key": "shark.rule.reclaim_upgrade_land",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.reclaim_upgrade_land"
               },
               {
@@ -4264,22 +4656,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.seed_lock",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.seed_lock"
               },
               {
                 "key": "shark.rule.skill_upgrade",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.skill_upgrade"
               },
               {
                 "key": "shark.rule.steal_fallback_hour",
-                "def": false,
+                "def": 22,
                 "desc": "shark.rule.steal_fallback_hour"
               },
               {
                 "key": "shark.rule.steal_friend",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.steal_friend"
               },
               {
@@ -4289,12 +4681,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.tool_exchange",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tool_exchange"
               },
               {
                 "key": "shark.rule.tool_exchange_when",
-                "def": false,
+                "def": "1",
                 "desc": "shark.rule.tool_exchange_when"
               },
               {
@@ -4304,12 +4696,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.xiaoxian_add_friends",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.xiaoxian_add_friends"
               },
               {
                 "key": "shark.rule.xiaoxian_dedicate",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.xiaoxian_dedicate"
               },
               {
@@ -4324,12 +4716,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.xiaoxian_interval",
-                "def": false,
+                "def": 1800,
                 "desc": "shark.rule.xiaoxian_interval"
               },
               {
                 "key": "shark.rule.xiaoxian_modules",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.xiaoxian_modules"
               },
               {
@@ -4430,12 +4822,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.autoBuySeeds",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.autoBuySeeds"
               },
               {
                 "key": "shark.rule.delayHarvest",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.delayHarvest"
               },
               {
@@ -4540,7 +4932,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.purchaseJieQiLimit",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.purchaseJieQiLimit"
               }
             ]
@@ -4620,7 +5012,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.visible",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.visible"
               }
             ]
@@ -4754,37 +5146,47 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               {
                 "key": "gemTypes",
                 "def": [],
-                "desc": "gemTypes"
+                "desc": "后台合成类型，留空跳过该轮"
               },
               {
                 "key": "gemTargetLv",
                 "def": "",
-                "desc": "gemTargetLv"
+                "desc": "目标 1 至 9 级，留空取 8"
               },
               {
                 "key": "roundGap",
                 "def": "6",
-                "desc": "roundGap"
+                "desc": "轮间隔小时，无效取 12，最大 24"
               },
               {
-                "key": "heroInput",
-                "def": false,
-                "desc": "heroInput"
+                "key": "embedOn",
+                "def": true,
+                "desc": "合成后给指定守卫镶嵌"
               },
               {
-                "key": "selectedVersion",
-                "def": false,
-                "desc": "selectedVersion"
+                "key": "embedLv",
+                "def": 7,
+                "desc": "后台镶嵌最低等级"
               },
               {
-                "key": "shark.rule.embedLv",
-                "def": false,
-                "desc": "shark.rule.embedLv"
+                "key": "ungemThreshold",
+                "def": 7,
+                "desc": "卸载保护等级，手动卸载不限"
               },
               {
-                "key": "shark.rule.embedOn",
+                "key": "priorityHeroes",
+                "def": "",
+                "desc": "按英文逗号分隔，保留顺序"
+              },
+              {
+                "key": "ignoreNames",
+                "def": "",
+                "desc": "后台镶嵌忽略的装备名称关键词"
+              },
+              {
+                "key": "fallbackToLowLv",
                 "def": false,
-                "desc": "shark.rule.embedOn"
+                "desc": "高级宝石耗尽时回退到低级"
               }
             ]
           }
@@ -4797,46 +5199,10 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
           {
             "id": "feat_2",
             "name": "更新日志",
-            "desc": "宝石合成[佚名]@1.1.0 — 更新日志 自动化模块",
+            "desc": "查看 1.1.0 或 1.0.0 的更新说明",
             "canonical": true,
             "merged": [],
-            "keys": [
-              {
-                "key": "shark.rule.fallbackToLowLv",
-                "def": false,
-                "desc": "shark.rule.fallbackToLowLv"
-              },
-              {
-                "key": "shark.rule.gemTargetLv",
-                "def": false,
-                "desc": "shark.rule.gemTargetLv"
-              },
-              {
-                "key": "shark.rule.gemTypes",
-                "def": false,
-                "desc": "shark.rule.gemTypes"
-              },
-              {
-                "key": "shark.rule.ignoreNames",
-                "def": false,
-                "desc": "shark.rule.ignoreNames"
-              },
-              {
-                "key": "shark.rule.priorityHeroes",
-                "def": false,
-                "desc": "shark.rule.priorityHeroes"
-              },
-              {
-                "key": "shark.rule.roundGap",
-                "def": false,
-                "desc": "shark.rule.roundGap"
-              },
-              {
-                "key": "shark.rule.ungemThreshold",
-                "def": false,
-                "desc": "shark.rule.ungemThreshold"
-              }
-            ]
+            "keys": []
           }
         ]
       }
@@ -4902,12 +5268,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
             "keys": [
               {
                 "key": "shark.rule.reservePoint",
-                "def": false,
+                "def": 30000,
                 "desc": "shark.rule.reservePoint"
               },
               {
                 "key": "shark.rule.techName",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.techName"
               }
             ]
@@ -4944,232 +5310,257 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
     },
     "modules": [
       {
-        "id": "mod_1",
-        "name": "如果您觉得这个插件不错，欢迎打赏支持开发者",
+        "id": "rules",
+        "name": "启用与授权",
         "features": [
           {
-            "id": "feat_1",
-            "name": "如果您觉得这个插件不错，欢迎打赏支持开发者",
-            "desc": "梦幻竞技场[戒]@1.3.2 · 涉及 3 个官方 CGI 接口",
+            "id": "license",
+            "name": "插件授权与作者赞赏",
+            "desc": "激活码通过原包校验，赞赏由用户操作。",
             "canonical": true,
             "merged": [],
             "keys": [
               {
                 "key": "enable",
                 "def": false,
-                "desc": "enable"
+                "desc": "清单启用标志"
               },
               {
-                "key": "pkPower",
-                "def": 0,
-                "desc": "pkPower"
-              },
+                "key": "encrypted",
+                "def": null,
+                "desc": "激活码"
+              }
+            ]
+          },
+          {
+            "id": "special",
+            "name": "特殊次数回放",
+            "desc": "仅本地计数。",
+            "canonical": true,
+            "merged": [],
+            "keys": [
               {
-                "key": "pkQQPower",
-                "def": 0,
-                "desc": "pkQQPower"
-              },
-              {
-                "key": "startTime",
-                "def": "12:00:00",
-                "desc": "自动攻击—启动时间"
-              },
-              {
-                "key": "endTime",
-                "def": "22:00:00",
-                "desc": "自动攻击—结束时间"
-              },
-              {
-                "key": "monthReward",
-                "def": true,
-                "desc": "monthReward"
-              },
-              {
-                "key": "autoTime",
-                "def": false,
-                "desc": "自动根据配置上阵防守队伍"
-              },
-              {
-                "key": "equipmentId",
-                "def": false,
-                "desc": "装备ID："
-              },
-              {
-                "key": "exportCSV",
-                "def": false,
-                "desc": "exportCSV"
-              },
-              {
-                "key": "minerId",
-                "def": false,
-                "desc": "矿工ID："
-              },
-              {
-                "key": "qqInput",
-                "def": false,
-                "desc": "定点PK战力超过多少不打"
-              },
-              {
-                "key": "selectedTeamIndex",
-                "def": false,
-                "desc": "上阵队伍3"
-              },
-              {
-                "key": "selectedVersion",
-                "def": false,
-                "desc": "selectedVersion"
-              },
-              {
-                "key": "shark.rule.approaching",
-                "def": false,
-                "desc": "shark.rule.approaching"
-              },
-              {
-                "key": "shark.rule.attack",
-                "def": false,
-                "desc": "shark.rule.attack"
-              },
-              {
-                "key": "shark.rule.auto_team",
-                "def": false,
-                "desc": "shark.rule.auto_team"
-              },
-              {
-                "key": "shark.rule.encrypted",
-                "def": false,
-                "desc": "shark.rule.encrypted"
-              },
-              {
-                "key": "shark.rule.is_one",
-                "def": false,
-                "desc": "shark.rule.is_one"
-              },
-              {
-                "key": "shark.rule.is_pk_qq",
-                "def": false,
-                "desc": "shark.rule.is_pk_qq"
-              },
-              {
-                "key": "shark.rule.is_rank",
-                "def": false,
-                "desc": "shark.rule.is_rank"
+                "key": "pk_num",
+                "def": null,
+                "desc": "重复次数"
               }
             ]
           }
         ]
       },
       {
-        "id": "mod_2",
-        "name": "如需催更，定制需求请备注QQ",
+        "id": "arena",
+        "name": "挑战与监视",
         "features": [
           {
-            "id": "feat_2",
-            "name": "如需催更，定制需求请备注QQ",
-            "desc": "梦幻竞技场[戒]@1.3.2 — 如需催更，定制需求请备注QQ 自动化模块",
+            "id": "timed",
+            "name": "定点消耗剩余次数",
+            "desc": "按服务器时间、战力和排除名单选人。",
             "canonical": true,
             "merged": [],
             "keys": [
               {
-                "key": "shark.rule.is_time",
-                "def": false,
-                "desc": "shark.rule.is_time"
+                "key": "is_time",
+                "def": null,
+                "desc": "开启定点挑战"
               },
               {
-                "key": "shark.rule.monthReward",
-                "def": false,
-                "desc": "shark.rule.monthReward"
+                "key": "time",
+                "def": null,
+                "desc": "定点时间"
               },
               {
-                "key": "shark.rule.pkIndex",
-                "def": false,
-                "desc": "shark.rule.pkIndex"
+                "key": "power",
+                "def": null,
+                "desc": "定点战力上限"
               },
               {
-                "key": "shark.rule.pkPower",
-                "def": false,
-                "desc": "shark.rule.pkPower"
+                "key": "excludeQQs",
+                "def": null,
+                "desc": "排除名单"
+              }
+            ]
+          },
+          {
+            "id": "rank",
+            "name": "查榜与排名变化",
+            "desc": "两项独立查询，默认刷新间隔均为一小时。",
+            "canonical": true,
+            "merged": [],
+            "keys": [
+              {
+                "key": "specify_qq",
+                "def": null,
+                "desc": "前 200 查找 QQ"
               },
               {
-                "key": "shark.rule.pkQQNumber",
-                "def": false,
-                "desc": "shark.rule.pkQQNumber"
+                "key": "refreshTime",
+                "def": null,
+                "desc": "查榜秒数"
               },
               {
-                "key": "shark.rule.pkQQPower",
-                "def": false,
-                "desc": "shark.rule.pkQQPower"
+                "key": "is_rank",
+                "def": null,
+                "desc": "自身排名监视"
               },
               {
-                "key": "shark.rule.pkTime",
-                "def": false,
-                "desc": "shark.rule.pkTime"
+                "key": "rank_refreshTime",
+                "def": null,
+                "desc": "排名刷新秒数"
+              }
+            ]
+          },
+          {
+            "id": "target",
+            "name": "非定时指定目标",
+            "desc": "限定时段，核对对手、月排名和战力。",
+            "canonical": true,
+            "merged": [],
+            "keys": [
+              {
+                "key": "is_one",
+                "def": null,
+                "desc": "开启指定目标"
               },
               {
-                "key": "shark.rule.pk_num",
-                "def": false,
-                "desc": "shark.rule.pk_num"
+                "key": "startTime",
+                "def": "12:00:00",
+                "desc": "开始时间"
               },
               {
-                "key": "shark.rule.power",
-                "def": false,
-                "desc": "shark.rule.power"
+                "key": "endTime",
+                "def": "22:00:00",
+                "desc": "结束时间"
               },
               {
-                "key": "shark.rule.rank_refreshTime",
-                "def": false,
-                "desc": "shark.rule.rank_refreshTime"
+                "key": "pkIndex",
+                "def": null,
+                "desc": "目标名次"
               },
               {
-                "key": "shark.rule.refreshTime",
-                "def": false,
-                "desc": "shark.rule.refreshTime"
+                "key": "pkPower",
+                "def": 0,
+                "desc": "名次目标战力上限"
               },
               {
-                "key": "shark.rule.scope",
-                "def": false,
-                "desc": "shark.rule.scope"
+                "key": "pkQQNumber",
+                "def": null,
+                "desc": "目标 QQ"
               },
               {
-                "key": "shark.rule.scopePower",
-                "def": false,
-                "desc": "shark.rule.scopePower"
+                "key": "pkQQPower",
+                "def": 0,
+                "desc": "QQ 目标战力上限"
               },
               {
-                "key": "shark.rule.specify_qq",
-                "def": false,
-                "desc": "shark.rule.specify_qq"
+                "key": "is_pk_qq",
+                "def": null,
+                "desc": "进入前 200 才刷新"
               },
               {
-                "key": "shark.rule.time",
-                "def": false,
-                "desc": "shark.rule.time"
+                "key": "monthReward",
+                "def": true,
+                "desc": "月榜已第一跳过名次目标"
               },
               {
-                "key": "shark.rule.up_team",
-                "def": false,
-                "desc": "shark.rule.up_team"
+                "key": "pkTime",
+                "def": null,
+                "desc": "完成后等待分钟"
               },
               {
-                "key": "teams.team1.value",
-                "def": false,
-                "desc": "teams.team1.value"
+                "key": "attack",
+                "def": null,
+                "desc": "自身排名门槛"
               },
               {
-                "key": "teams.team2.value",
-                "def": false,
-                "desc": "teams.team2.value"
+                "key": "scope",
+                "def": null,
+                "desc": "目标附近名次"
               },
               {
-                "key": "teams.team3.value",
-                "def": false,
-                "desc": "teams.team3.value"
+                "key": "scopePower",
+                "def": null,
+                "desc": "附近战力上限"
+              },
+              {
+                "key": "approaching",
+                "def": null,
+                "desc": "逐渐逼近"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "teams",
+        "name": "阵容与防守",
+        "features": [
+          {
+            "id": "lineup",
+            "name": "加载与手动上下阵",
+            "desc": "队伍编号 1 至 4，每队有三个阵容串。",
+            "canonical": true,
+            "merged": [],
+            "keys": [
+              {
+                "key": "group1",
+                "def": null,
+                "desc": "阵容一"
+              },
+              {
+                "key": "group2",
+                "def": null,
+                "desc": "阵容二"
+              },
+              {
+                "key": "group3",
+                "def": null,
+                "desc": "阵容三"
+              }
+            ]
+          },
+          {
+            "id": "defense",
+            "name": "定时防守",
+            "desc": "按时调整第四队。",
+            "canonical": true,
+            "merged": [],
+            "keys": [
+              {
+                "key": "auto_team",
+                "def": null,
+                "desc": "启用上阵"
+              },
+              {
+                "key": "autoTime",
+                "def": null,
+                "desc": "上阵时间"
+              },
+              {
+                "key": "up_team",
+                "def": null,
+                "desc": "启用下阵"
               },
               {
                 "key": "upTime",
-                "def": false,
-                "desc": "自动下阵防守队伍"
+                "def": null,
+                "desc": "下阵时间"
               }
             ]
+          }
+        ]
+      },
+      {
+        "id": "mine",
+        "name": "矿工与装备",
+        "features": [
+          {
+            "id": "export",
+            "name": "基础、限时及常驻导出",
+            "desc": "临时面板输入为矿工和装备 ID。默认导出 CSV，关闭后只写日志。",
+            "canonical": true,
+            "merged": [],
+            "keys": []
           }
         ]
       }
@@ -8344,22 +8735,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_animal_priority",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.aq_animal_priority"
               },
               {
                 "key": "shark.rule.aq_animals",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.aq_animals"
               },
               {
                 "key": "shark.rule.aq_book_house",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_book_house"
               },
               {
                 "key": "shark.rule.aq_book_shed",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_book_shed"
               },
               {
@@ -8374,17 +8765,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_canned_id",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.aq_canned_id"
               },
               {
                 "key": "shark.rule.aq_canned_ids",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_canned_ids"
               },
               {
                 "key": "shark.rule.aq_canned_threshold",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.aq_canned_threshold"
               },
               {
@@ -8394,7 +8785,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_clean",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.aq_clean"
               },
               {
@@ -8404,7 +8795,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_food_min",
-                "def": false,
+                "def": 500,
                 "desc": "shark.rule.aq_food_min"
               },
               {
@@ -8429,7 +8820,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_gold_card_min",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.aq_gold_card_min"
               },
               {
@@ -8444,32 +8835,32 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_house_id",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_house_id"
               },
               {
                 "key": "shark.rule.aq_house_research",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.aq_house_research"
               },
               {
                 "key": "shark.rule.aq_interval",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.aq_interval"
               },
               {
                 "key": "shark.rule.aq_jingzuan",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.aq_jingzuan"
               },
               {
                 "key": "shark.rule.aq_lucky_bag",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_lucky_bag"
               },
               {
                 "key": "shark.rule.aq_props",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.aq_props"
               },
               {
@@ -8479,17 +8870,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.aq_release_ids",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_release_ids"
               },
               {
                 "key": "shark.rule.aq_shed_id",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.aq_shed_id"
               },
               {
                 "key": "shark.rule.aq_shed_research",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.aq_shed_research"
               },
               {
@@ -8504,12 +8895,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.bd_dispatch",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.bd_dispatch"
               },
               {
                 "key": "shark.rule.bd_dispatch_ids",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.bd_dispatch_ids"
               },
               {
@@ -8519,12 +8910,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.bd_help_types",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.bd_help_types"
               },
               {
                 "key": "shark.rule.bd_interval",
-                "def": false,
+                "def": 20,
                 "desc": "shark.rule.bd_interval"
               },
               {
@@ -8544,12 +8935,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.bd_uplv_max",
-                "def": false,
+                "def": 410,
                 "desc": "shark.rule.bd_uplv_max"
               },
               {
                 "key": "shark.rule.bd_work_time",
-                "def": false,
+                "def": 14400,
                 "desc": "shark.rule.bd_work_time"
               },
               {
@@ -8579,22 +8970,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.hf_feed",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.hf_feed"
               },
               {
                 "key": "shark.rule.hf_feed_ids",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.hf_feed_ids"
               },
               {
                 "key": "shark.rule.hf_food_buy",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.hf_food_buy"
               },
               {
                 "key": "shark.rule.hf_harvest",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.hf_harvest"
               },
               {
@@ -8604,7 +8995,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.hf_interval",
-                "def": false,
+                "def": 15,
                 "desc": "shark.rule.hf_interval"
               },
               {
@@ -8614,7 +9005,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.hf_magic_ids",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.hf_magic_ids"
               },
               {
@@ -8624,7 +9015,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pf_interval",
-                "def": false,
+                "def": 15,
                 "desc": "shark.rule.pf_interval"
               },
               {
@@ -8634,7 +9025,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pf_kick_id",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.pf_kick_id"
               },
               {
@@ -8644,7 +9035,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pf_pk_max",
-                "def": false,
+                "def": 2,
                 "desc": "shark.rule.pf_pk_max"
               },
               {
@@ -8659,42 +9050,42 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pf_sell",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.pf_sell"
               },
               {
                 "key": "shark.rule.pf_sell_keep",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pf_sell_keep"
               },
               {
                 "key": "shark.rule.pf_sprite_away",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.pf_sprite_away"
               },
               {
                 "key": "shark.rule.pf_sprite_home",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.pf_sprite_home"
               },
               {
                 "key": "shark.rule.pf_tili_free_only",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.pf_tili_free_only"
               },
               {
                 "key": "shark.rule.pf_warehouse_uplv",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pf_warehouse_uplv"
               },
               {
                 "key": "shark.rule.st_help_produce",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.st_help_produce"
               },
               {
                 "key": "shark.rule.st_interval",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.st_interval"
               }
             ]
@@ -8759,269 +9150,224 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
             "merged": [],
             "keys": [
               {
+                "key": "work_hour",
+                "def": "",
+                "desc": "几点以后开始执行(默认12点)"
+              },
+              {
+                "key": "linshi",
+                "def": 0,
+                "desc": "[临时]自动处理农场摇钱树/手农周礼包/老农罐头工坊"
+              },
+              {
+                "key": "openfudai",
+                "def": 0,
+                "desc": "自动打开牧场福袋"
+              },
+              {
+                "key": "family_sign",
+                "def": 0,
+                "desc": "牧场家族自动签到"
+              },
+              {
+                "key": "task_get",
+                "def": 0,
+                "desc": "自动领取牧场家族任务奖励"
+              },
+              {
+                "key": "shop_exc",
+                "def": "",
+                "desc": "牧场家族商店兑换"
+              },
+              {
+                "key": "lingzhugift_get",
+                "def": 0,
+                "desc": "自动领取精灵花园0级领主每日礼包"
+              },
+              {
                 "key": "goldtree",
                 "def": [],
-                "desc": "goldtree"
+                "desc": "自动处理精灵花园金钻树"
+              },
+              {
+                "key": "sponsorbox_get",
+                "def": 0,
+                "desc": "自动收取精灵表演场赞助箱"
+              },
+              {
+                "key": "dailygift_get",
+                "def": 0,
+                "desc": "自动领取精灵表演场每日任务和累计活跃点奖励"
               },
               {
                 "key": "baokuchou",
                 "def": [],
-                "desc": "baokuchou"
+                "desc": "精灵宝库自动抽奖"
               },
               {
                 "key": "qihuanchou",
                 "def": [],
-                "desc": "qihuanchou"
+                "desc": "奇幻商店自动抽奖"
               },
               {
                 "key": "jingling_release",
                 "def": [],
-                "desc": "jingling_release"
+                "desc": "放生精灵仓库低品质精灵"
               },
               {
                 "key": "jingling_shop",
                 "def": [],
-                "desc": "jingling_shop"
+                "desc": "精灵商店购买"
+              },
+              {
+                "key": "all_play_do",
+                "def": 0,
+                "desc": "自动全部精灵玩耍"
+              },
+              {
+                "key": "feed_do",
+                "def": 0,
+                "desc": "自动完成投喂罐头任务"
+              },
+              {
+                "key": "uplv_do",
+                "def": 0,
+                "desc": "自动完成精灵升级任务"
+              },
+              {
+                "key": "train_do",
+                "def": 0,
+                "desc": "自动完成精灵训练任务"
+              },
+              {
+                "key": "play_do",
+                "def": 0,
+                "desc": "自动完成精灵玩耍任务"
+              },
+              {
+                "key": "culture_do",
+                "def": 0,
+                "desc": "自动完成精灵培训任务"
+              },
+              {
+                "key": "hysprite_list",
+                "def": "",
+                "desc": "指定花园场上的精灵"
+              },
+              {
+                "key": "upbility_do",
+                "def": 0,
+                "desc": "自动完成精灵能力提升任务"
+              },
+              {
+                "key": "bycsprite_list",
+                "def": "",
+                "desc": "指定表演场里的精灵"
+              },
+              {
+                "key": "qytask_do",
+                "def": 0,
+                "desc": "兼做精灵奇遇以上任务"
+              },
+              {
+                "key": "shiguang_do",
+                "def": 0,
+                "desc": "兼做收获时光以上任务及领取奖励"
+              },
+              {
+                "key": "shiguang_exc",
+                "def": "",
+                "desc": "收获时光商店兑换"
+              },
+              {
+                "key": "lianhuan_do",
+                "def": 0,
+                "desc": "兼做精灵联欢以上任务及领取奖励"
+              },
+              {
+                "key": "pk_do",
+                "def": 0,
+                "desc": "自动完成精灵每日比赛"
+              },
+              {
+                "key": "pk_jl1",
+                "def": "",
+                "desc": "指定表演赛场比赛精灵"
+              },
+              {
+                "key": "pk_jl2",
+                "def": "",
+                "desc": "指定运动赛场比赛精灵"
+              },
+              {
+                "key": "pk_jl3",
+                "def": "",
+                "desc": "指定外形赛场比赛精灵"
+              },
+              {
+                "key": "battle_do",
+                "def": 0,
+                "desc": "自动完成精灵竞技排位赛"
+              },
+              {
+                "key": "bt_jl1",
+                "def": "",
+                "desc": "指定排位赛编队1精灵"
+              },
+              {
+                "key": "bt_jl2",
+                "def": "",
+                "desc": "指定排位赛编队2精灵"
+              },
+              {
+                "key": "bt_jl3",
+                "def": "",
+                "desc": "指定排位赛编队3精灵"
+              },
+              {
+                "key": "battle_reward",
+                "def": 0,
+                "desc": "自动领取排位赛奖励"
+              },
+              {
+                "key": "battle_like",
+                "def": 0,
+                "desc": "精灵竞技排位赛荣耀殿堂自动点赞"
+              },
+              {
+                "key": "month_taskdraw",
+                "def": 0,
+                "desc": "自动领取月度福利任务奖励"
               },
               {
                 "key": "month_taskexc",
                 "def": [],
-                "desc": "month_taskexc"
+                "desc": "自动兑换月度福利积分奖励"
+              },
+              {
+                "key": "jlqy_do",
+                "def": 0,
+                "desc": "精灵奇遇"
               },
               {
                 "key": "jlqy_chou",
                 "def": [],
-                "desc": "jlqy_chou"
+                "desc": "精灵奇遇抽奖和领取累计奖励"
               },
               {
                 "key": "jlqy_qyexc",
                 "def": [],
-                "desc": "jlqy_qyexc"
+                "desc": "精灵奇遇奇遇商店兑换"
               },
               {
                 "key": "jlqy_hyexc",
                 "def": [],
-                "desc": "jlqy_hyexc"
+                "desc": "精灵奇遇活跃商店兑换"
               },
               {
-                "key": "shark.rule.all_play_do",
-                "def": false,
-                "desc": "shark.rule.all_play_do"
-              },
-              {
-                "key": "shark.rule.baokuchou",
-                "def": false,
-                "desc": "shark.rule.baokuchou"
-              },
-              {
-                "key": "shark.rule.battle_do",
-                "def": false,
-                "desc": "shark.rule.battle_do"
-              },
-              {
-                "key": "shark.rule.battle_like",
-                "def": false,
-                "desc": "shark.rule.battle_like"
-              },
-              {
-                "key": "shark.rule.battle_reward",
-                "def": false,
-                "desc": "shark.rule.battle_reward"
-              },
-              {
-                "key": "shark.rule.bt_jl1",
-                "def": false,
-                "desc": "shark.rule.bt_jl1"
-              },
-              {
-                "key": "shark.rule.bt_jl2",
-                "def": false,
-                "desc": "shark.rule.bt_jl2"
-              },
-              {
-                "key": "shark.rule.bt_jl3",
-                "def": false,
-                "desc": "shark.rule.bt_jl3"
-              },
-              {
-                "key": "shark.rule.bycsprite_list",
-                "def": false,
-                "desc": "shark.rule.bycsprite_list"
-              },
-              {
-                "key": "shark.rule.culture_do",
-                "def": false,
-                "desc": "shark.rule.culture_do"
-              },
-              {
-                "key": "shark.rule.dailygift_get",
-                "def": false,
-                "desc": "shark.rule.dailygift_get"
-              },
-              {
-                "key": "shark.rule.family_sign",
-                "def": false,
-                "desc": "shark.rule.family_sign"
-              },
-              {
-                "key": "shark.rule.feed_do",
-                "def": false,
-                "desc": "shark.rule.feed_do"
-              },
-              {
-                "key": "shark.rule.goldtree",
-                "def": false,
-                "desc": "shark.rule.goldtree"
-              },
-              {
-                "key": "shark.rule.hysprite_list",
-                "def": false,
-                "desc": "shark.rule.hysprite_list"
-              },
-              {
-                "key": "shark.rule.jingling_release",
-                "def": false,
-                "desc": "shark.rule.jingling_release"
-              },
-              {
-                "key": "shark.rule.jingling_shop",
-                "def": false,
-                "desc": "shark.rule.jingling_shop"
-              },
-              {
-                "key": "shark.rule.jlqy_chou",
-                "def": false,
-                "desc": "shark.rule.jlqy_chou"
-              },
-              {
-                "key": "shark.rule.jlqy_do",
-                "def": false,
-                "desc": "shark.rule.jlqy_do"
-              },
-              {
-                "key": "shark.rule.jlqy_gift",
-                "def": false,
-                "desc": "shark.rule.jlqy_gift"
-              },
-              {
-                "key": "shark.rule.jlqy_hyexc",
-                "def": false,
-                "desc": "shark.rule.jlqy_hyexc"
-              },
-              {
-                "key": "shark.rule.jlqy_qyexc",
-                "def": false,
-                "desc": "shark.rule.jlqy_qyexc"
-              },
-              {
-                "key": "shark.rule.lianhuan_do",
-                "def": false,
-                "desc": "shark.rule.lianhuan_do"
-              },
-              {
-                "key": "shark.rule.lingzhugift_get",
-                "def": false,
-                "desc": "shark.rule.lingzhugift_get"
-              },
-              {
-                "key": "shark.rule.linshi",
-                "def": false,
-                "desc": "shark.rule.linshi"
-              },
-              {
-                "key": "shark.rule.month_taskdraw",
-                "def": false,
-                "desc": "shark.rule.month_taskdraw"
-              },
-              {
-                "key": "shark.rule.month_taskexc",
-                "def": false,
-                "desc": "shark.rule.month_taskexc"
-              },
-              {
-                "key": "shark.rule.openfudai",
-                "def": false,
-                "desc": "shark.rule.openfudai"
-              },
-              {
-                "key": "shark.rule.pk_do",
-                "def": false,
-                "desc": "shark.rule.pk_do"
-              },
-              {
-                "key": "shark.rule.pk_jl1",
-                "def": false,
-                "desc": "shark.rule.pk_jl1"
-              },
-              {
-                "key": "shark.rule.pk_jl2",
-                "def": false,
-                "desc": "shark.rule.pk_jl2"
-              },
-              {
-                "key": "shark.rule.pk_jl3",
-                "def": false,
-                "desc": "shark.rule.pk_jl3"
-              },
-              {
-                "key": "shark.rule.play_do",
-                "def": false,
-                "desc": "shark.rule.play_do"
-              },
-              {
-                "key": "shark.rule.qihuanchou",
-                "def": false,
-                "desc": "shark.rule.qihuanchou"
-              },
-              {
-                "key": "shark.rule.qytask_do",
-                "def": false,
-                "desc": "shark.rule.qytask_do"
-              },
-              {
-                "key": "shark.rule.shiguang_do",
-                "def": false,
-                "desc": "shark.rule.shiguang_do"
-              },
-              {
-                "key": "shark.rule.shiguang_exc",
-                "def": false,
-                "desc": "shark.rule.shiguang_exc"
-              },
-              {
-                "key": "shark.rule.shop_exc",
-                "def": false,
-                "desc": "shark.rule.shop_exc"
-              },
-              {
-                "key": "shark.rule.sponsorbox_get",
-                "def": false,
-                "desc": "shark.rule.sponsorbox_get"
-              },
-              {
-                "key": "shark.rule.task_get",
-                "def": false,
-                "desc": "shark.rule.task_get"
-              },
-              {
-                "key": "shark.rule.train_do",
-                "def": false,
-                "desc": "shark.rule.train_do"
-              },
-              {
-                "key": "shark.rule.upbility_do",
-                "def": false,
-                "desc": "shark.rule.upbility_do"
-              },
-              {
-                "key": "shark.rule.uplv_do",
-                "def": false,
-                "desc": "shark.rule.uplv_do"
-              },
-              {
-                "key": "shark.rule.work_hour",
-                "def": false,
-                "desc": "shark.rule.work_hour"
+                "key": "jlqy_gift",
+                "def": 0,
+                "desc": "精灵奇遇领取活跃任务奖励"
               }
             ]
           }
@@ -9148,27 +9494,27 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.chengjiu_gift",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.chengjiu_gift"
               },
               {
                 "key": "shark.rule.jifen_gift",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.jifen_gift"
               },
               {
                 "key": "shark.rule.share_gift",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.share_gift"
               },
               {
                 "key": "shark.rule.team_join",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.team_join"
               },
               {
                 "key": "shark.rule.team_up",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.team_up"
               }
             ]
@@ -10684,7 +11030,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.book_synthetic_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.book_synthetic_model"
               },
               {
@@ -10694,12 +11040,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.book_use_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.book_use_model"
               },
               {
                 "key": "shark.rule.box_auto_recv",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.box_auto_recv"
               },
               {
@@ -10714,7 +11060,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.cooperation_auto_buy_items",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.cooperation_auto_buy_items"
               },
               {
@@ -10754,17 +11100,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.cooperation_work_miner_id",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.cooperation_work_miner_id"
               },
               {
                 "key": "shark.rule.daibi_exchange_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.daibi_exchange_count"
               },
               {
                 "key": "shark.rule.disable_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.disable_miners"
               },
               {
@@ -10774,22 +11120,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.dreamy_arena_auto_pk",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.dreamy_arena_auto_pk"
               },
               {
                 "key": "shark.rule.dreamy_arena_auto_reward",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.dreamy_arena_auto_reward"
               },
               {
                 "key": "shark.rule.dreamy_arena_fs_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.dreamy_arena_fs_model"
               },
               {
                 "key": "shark.rule.dreamy_arena_jg_model",
-                "def": false,
+                "def": 4,
                 "desc": "shark.rule.dreamy_arena_jg_model"
               },
               {
@@ -10799,12 +11145,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.dreamy_arena_pk_hours",
-                "def": false,
+                "def": 6,
                 "desc": "shark.rule.dreamy_arena_pk_hours"
               },
               {
                 "key": "shark.rule.dreamy_arena_pk_save_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.dreamy_arena_pk_save_count"
               },
               {
@@ -10814,7 +11160,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.dynamic_home_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.dynamic_home_miners"
               },
               {
@@ -10824,7 +11170,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.dynamic_homework_hours",
-                "def": false,
+                "def": 22,
                 "desc": "shark.rule.dynamic_homework_hours"
               },
               {
@@ -10844,7 +11190,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.equip_skip_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.equip_skip_miners"
               },
               {
@@ -10854,17 +11200,21 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.equip_wear_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.equip_wear_model"
               },
               {
                 "key": "shark.rule.forbid_miner_studys",
-                "def": false,
+                "def": [
+                  "职级"
+                ],
                 "desc": "shark.rule.forbid_miner_studys"
               },
               {
                 "key": "shark.rule.forbid_study_miners",
-                "def": false,
+                "def": [
+                  25
+                ],
                 "desc": "shark.rule.forbid_study_miners"
               },
               {
@@ -10879,7 +11229,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.force_study_once",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.force_study_once"
               },
               {
@@ -10894,12 +11244,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.harvest_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.harvest_enable"
               },
               {
                 "key": "shark.rule.harvest_menghuang_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.harvest_menghuang_enable"
               },
               {
@@ -10909,37 +11259,42 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.home_miner_studys",
-                "def": false,
+                "def": [
+                  "职级",
+                  "寻宝",
+                  "效率",
+                  "负重"
+                ],
                 "desc": "shark.rule.home_miner_studys"
               },
               {
                 "key": "shark.rule.home_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.home_miners"
               },
               {
                 "key": "shark.rule.homework_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.homework_enable"
               },
               {
                 "key": "shark.rule.hongquan_exchange_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.hongquan_exchange_count"
               },
               {
                 "key": "shark.rule.lvquan_exchange_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.lvquan_exchange_count"
               },
               {
                 "key": "shark.rule.menghuang_add_hp_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.menghuang_add_hp_model"
               },
               {
                 "key": "shark.rule.menghuang_auto_set_model",
-                "def": false,
+                "def": 4,
                 "desc": "shark.rule.menghuang_auto_set_model"
               },
               {
@@ -10949,7 +11304,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.menghuang_auto_up_common_save_boshi",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.menghuang_auto_up_common_save_boshi"
               },
               {
@@ -10959,7 +11314,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.menghuang_compound_mines",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.menghuang_compound_mines"
               },
               {
@@ -10979,37 +11334,37 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.menghuang_outside_hours",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.menghuang_outside_hours"
               },
               {
                 "key": "shark.rule.menghuang_refresh_delta",
-                "def": false,
+                "def": 300,
                 "desc": "shark.rule.menghuang_refresh_delta"
               },
               {
                 "key": "shark.rule.menghuang_save_search",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.menghuang_save_search"
               },
               {
                 "key": "shark.rule.menghuang_save_up2_search",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.menghuang_save_up2_search"
               },
               {
                 "key": "shark.rule.menghuang_search_delta",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.menghuang_search_delta"
               },
               {
                 "key": "shark.rule.menghuang_search_max_delta",
-                "def": false,
+                "def": 180,
                 "desc": "shark.rule.menghuang_search_max_delta"
               },
               {
                 "key": "shark.rule.menghuang_search_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.menghuang_search_model"
               },
               {
@@ -11024,17 +11379,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.menghuang_synthetic_hours",
-                "def": false,
+                "def": 12,
                 "desc": "shark.rule.menghuang_synthetic_hours"
               },
               {
                 "key": "shark.rule.menghuang_synthetic_mine1",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.menghuang_synthetic_mine1"
               },
               {
                 "key": "shark.rule.menghuang_synthetic_mine2",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.menghuang_synthetic_mine2"
               },
               {
@@ -11049,7 +11404,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.mine_upgrade_save_baoshi",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.mine_upgrade_save_baoshi"
               },
               {
@@ -11064,27 +11419,27 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.miner_baoshi_hire_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.miner_baoshi_hire_miners"
               },
               {
                 "key": "shark.rule.miner_baoshi_hire_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.miner_baoshi_hire_model"
               },
               {
                 "key": "shark.rule.miner_daibi_hire_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.miner_daibi_hire_miners"
               },
               {
                 "key": "shark.rule.miner_daibi_hire_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.miner_daibi_hire_model"
               },
               {
                 "key": "shark.rule.miner_daibi_hire_percent",
-                "def": false,
+                "def": 100,
                 "desc": "shark.rule.miner_daibi_hire_percent"
               },
               {
@@ -11094,22 +11449,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.miner_hongquan_hire_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.miner_hongquan_hire_miners"
               },
               {
                 "key": "shark.rule.miner_hongquan_hire_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.miner_hongquan_hire_model"
               },
               {
                 "key": "shark.rule.miner_lvquan_hire_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.miner_lvquan_hire_miners"
               },
               {
                 "key": "shark.rule.miner_lvquan_hire_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.miner_lvquan_hire_model"
               },
               {
@@ -11119,7 +11474,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.miner_unlock_count",
-                "def": false,
+                "def": 4,
                 "desc": "shark.rule.miner_unlock_count"
               },
               {
@@ -11129,12 +11484,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.miner_zuan_hire_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.miner_zuan_hire_miners"
               },
               {
                 "key": "shark.rule.miner_zuan_hire_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.miner_zuan_hire_model"
               },
               {
@@ -11144,17 +11499,23 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.outside_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.outside_enable"
               },
               {
                 "key": "shark.rule.outside_hours",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.outside_hours"
               },
               {
                 "key": "shark.rule.outside_miner_studys",
-                "def": false,
+                "def": [
+                  "负重",
+                  "职级",
+                  "寻宝",
+                  "效率",
+                  "体力"
+                ],
                 "desc": "shark.rule.outside_miner_studys"
               },
               {
@@ -11164,27 +11525,27 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pit_up_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.pit_up_model"
               },
               {
                 "key": "shark.rule.pk_after_counter_use_tool",
-                "def": false,
+                "def": 25,
                 "desc": "shark.rule.pk_after_counter_use_tool"
               },
               {
                 "key": "shark.rule.pk_choose_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.pk_choose_model"
               },
               {
                 "key": "shark.rule.pk_dispatch_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pk_dispatch_model"
               },
               {
                 "key": "shark.rule.pk_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.pk_enable"
               },
               {
@@ -11199,7 +11560,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pk_must_win_once",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.pk_must_win_once"
               },
               {
@@ -11209,52 +11570,52 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pk_other_item_types",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.pk_other_item_types"
               },
               {
                 "key": "shark.rule.pk_other_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.pk_other_miners"
               },
               {
                 "key": "shark.rule.pk_outside_hours",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pk_outside_hours"
               },
               {
                 "key": "shark.rule.pk_pit_level_max",
-                "def": false,
+                "def": 3,
                 "desc": "shark.rule.pk_pit_level_max"
               },
               {
                 "key": "shark.rule.pk_pit_level_min",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pk_pit_level_min"
               },
               {
                 "key": "shark.rule.pk_qq_list",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.pk_qq_list"
               },
               {
                 "key": "shark.rule.pk_save_pk_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pk_save_pk_count"
               },
               {
                 "key": "shark.rule.pk_save_safe_card_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.pk_save_safe_card_count"
               },
               {
                 "key": "shark.rule.pk_search_model",
-                "def": false,
+                "def": 2,
                 "desc": "shark.rule.pk_search_model"
               },
               {
                 "key": "shark.rule.pk_self_miners",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.pk_self_miners"
               },
               {
@@ -11264,12 +11625,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.pk_use_tool",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.pk_use_tool"
               },
               {
                 "key": "shark.rule.pk_win_rate_min",
-                "def": false,
+                "def": 70,
                 "desc": "shark.rule.pk_win_rate_min"
               },
               {
@@ -11279,27 +11640,27 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.rep_auto_upgrade_max",
-                "def": false,
+                "def": 7000,
                 "desc": "shark.rule.rep_auto_upgrade_max"
               },
               {
                 "key": "shark.rule.rep_sale_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.rep_sale_enable"
               },
               {
                 "key": "shark.rule.rep_upgrade_buy_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.rep_upgrade_buy_model"
               },
               {
                 "key": "shark.rule.ronglian_count_model",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.ronglian_count_model"
               },
               {
                 "key": "shark.rule.ronglian_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.ronglian_enable"
               },
               {
@@ -11324,7 +11685,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.ronglu_upgrade_lv",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.ronglu_upgrade_lv"
               },
               {
@@ -11334,7 +11695,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.save_speed_tool_amount",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.save_speed_tool_amount"
               },
               {
@@ -11344,7 +11705,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.shop_buy_start_hours",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.shop_buy_start_hours"
               },
               {
@@ -11359,7 +11720,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.speed_tool_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.speed_tool_model"
               },
               {
@@ -11369,7 +11730,9 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.stay_on_which_days",
-                "def": false,
+                "def": [
+                  4
+                ],
                 "desc": "shark.rule.stay_on_which_days"
               },
               {
@@ -11379,37 +11742,37 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.study_enable",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.study_enable"
               },
               {
                 "key": "shark.rule.study_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.study_model"
               },
               {
                 "key": "shark.rule.study_need_baoshi",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.study_need_baoshi"
               },
               {
                 "key": "shark.rule.task_auto_recv",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.task_auto_recv"
               },
               {
                 "key": "shark.rule.tiechui_auto_get",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.tiechui_auto_get"
               },
               {
                 "key": "shark.rule.work_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.work_model"
               },
               {
                 "key": "shark.rule.zadan_model",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.zadan_model"
               },
               {
@@ -11419,17 +11782,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.zywjn_least_baoshi",
-                "def": false,
+                "def": 10000,
                 "desc": "shark.rule.zywjn_least_baoshi"
               },
               {
                 "key": "shark.rule.zywjn_least_caibao",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.zywjn_least_caibao"
               },
               {
                 "key": "shark.rule.zywjn_least_shuijing",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.zywjn_least_shuijing"
               },
               {
@@ -11682,67 +12045,67 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.baihuCounts",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.baihuCounts"
               },
               {
                 "key": "shark.rule.baihuKeep",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.baihuKeep"
               },
               {
                 "key": "shark.rule.donateLimit",
-                "def": false,
+                "def": "-1",
                 "desc": "shark.rule.donateLimit"
               },
               {
                 "key": "shark.rule.keepTotal",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.keepTotal"
               },
               {
                 "key": "shark.rule.qinglongCounts",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.qinglongCounts"
               },
               {
                 "key": "shark.rule.qinglongKeep",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.qinglongKeep"
               },
               {
                 "key": "shark.rule.roundGap",
-                "def": false,
+                "def": "12",
                 "desc": "shark.rule.roundGap"
               },
               {
                 "key": "shark.rule.startThreshold",
-                "def": false,
+                "def": "100",
                 "desc": "shark.rule.startThreshold"
               },
               {
                 "key": "shark.rule.xuanwuCounts",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.xuanwuCounts"
               },
               {
                 "key": "shark.rule.xuanwuKeep",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.xuanwuKeep"
               },
               {
                 "key": "shark.rule.zhenlingStop",
-                "def": false,
+                "def": "0",
                 "desc": "shark.rule.zhenlingStop"
               },
               {
                 "key": "shark.rule.zhuqueCounts",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.zhuqueCounts"
               },
               {
                 "key": "shark.rule.zhuqueKeep",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.zhuqueKeep"
               }
             ]
@@ -12279,12 +12642,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.autoExtractSpriteBakery",
-                "def": false,
+                "def": "1",
                 "desc": "shark.rule.autoExtractSpriteBakery"
               },
               {
                 "key": "shark.rule.autoExtractSpriteClothes",
-                "def": false,
+                "def": "1",
                 "desc": "shark.rule.autoExtractSpriteClothes"
               },
               {
@@ -12344,7 +12707,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.autoSellFruit",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.autoSellFruit"
               },
               {
@@ -12439,22 +12802,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jinzuanBuy",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.jinzuanBuy"
               },
               {
                 "key": "shark.rule.keepLuckyNum",
-                "def": false,
+                "def": 1000,
                 "desc": "shark.rule.keepLuckyNum"
               },
               {
                 "key": "shark.rule.minFamilyLevel",
-                "def": false,
+                "def": 5,
                 "desc": "shark.rule.minFamilyLevel"
               },
               {
                 "key": "shark.rule.minFamilyMember",
-                "def": false,
+                "def": 30,
                 "desc": "shark.rule.minFamilyMember"
               },
               {
@@ -12464,7 +12827,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.otherBuy",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.otherBuy"
               },
               {
@@ -12474,7 +12837,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.performAtHomeNum",
-                "def": false,
+                "def": 1,
                 "desc": "shark.rule.performAtHomeNum"
               },
               {
@@ -12499,22 +12862,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
             "keys": [
               {
                 "key": "shark.rule.performAwayCondition",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.performAwayCondition"
               },
               {
                 "key": "shark.rule.performAwayNum",
-                "def": false,
+                "def": 9,
                 "desc": "shark.rule.performAwayNum"
               },
               {
                 "key": "shark.rule.performWarehouseSell",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.performWarehouseSell"
               },
               {
                 "key": "shark.rule.qyBuy",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.qyBuy"
               },
               {
@@ -12534,32 +12897,32 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.replaceGardenSpriteLevel",
-                "def": false,
+                "def": 110,
                 "desc": "shark.rule.replaceGardenSpriteLevel"
               },
               {
                 "key": "shark.rule.spriteBakeryRemain",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.spriteBakeryRemain"
               },
               {
                 "key": "shark.rule.spriteClothesCoinRemain",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.spriteClothesCoinRemain"
               },
               {
                 "key": "shark.rule.sprite_custom_backgroundColor",
-                "def": false,
+                "def": "#fff",
                 "desc": "shark.rule.sprite_custom_backgroundColor"
               },
               {
                 "key": "shark.rule.sprite_custom_backgroundImage",
-                "def": false,
+                "def": "https://bizhi.likew.net/picture/66ba48f212bd4b06f4c63f6437239cbd.jpg",
                 "desc": "shark.rule.sprite_custom_backgroundImage"
               },
               {
                 "key": "shark.rule.sprite_custom_color",
-                "def": false,
+                "def": "#fff",
                 "desc": "shark.rule.sprite_custom_color"
               }
             ]
@@ -12579,22 +12942,25 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
             "keys": [
               {
                 "key": "shark.rule.sprite_custom_disableTime",
-                "def": false,
+                "def": [
+                  "2026-03-20T16:00:00.000Z",
+                  "2026-03-21T04:00:00.000Z"
+                ],
                 "desc": "shark.rule.sprite_custom_disableTime"
               },
               {
                 "key": "shark.rule.sprite_custom_font",
-                "def": false,
+                "def": "Microsoft YaHei",
                 "desc": "shark.rule.sprite_custom_font"
               },
               {
                 "key": "shark.rule.sprite_custom_fontSize",
-                "def": false,
+                "def": 12,
                 "desc": "shark.rule.sprite_custom_fontSize"
               },
               {
                 "key": "shark.rule.sprite_custom_labelWidth",
-                "def": false,
+                "def": 110,
                 "desc": "shark.rule.sprite_custom_labelWidth"
               },
               {
@@ -12619,12 +12985,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.useAdvancedBook",
-                "def": false,
+                "def": "0",
                 "desc": "shark.rule.useAdvancedBook"
               },
               {
                 "key": "shark.rule.warehouseSpaceReserve",
-                "def": false,
+                "def": 200,
                 "desc": "shark.rule.warehouseSpaceReserve"
               }
             ]
@@ -12950,7 +13316,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.checkHero",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.checkHero"
               },
               {
@@ -12965,17 +13331,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.equip_decompose",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.equip_decompose"
               },
               {
                 "key": "shark.rule.equip_wear",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.equip_wear"
               },
               {
                 "key": "shark.rule.getEquip",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.getEquip"
               },
               {
@@ -13000,17 +13366,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jhhs_buy",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.jhhs_buy"
               },
               {
                 "key": "shark.rule.jhhs_sell",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.jhhs_sell"
               },
               {
                 "key": "shark.rule.ji_neng_sheng_ji",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.ji_neng_sheng_ji"
               },
               {
@@ -13030,7 +13396,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.m_fenshou_selects",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.m_fenshou_selects"
               },
               {
@@ -13040,17 +13406,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.m_senlin_selects",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.m_senlin_selects"
               },
               {
                 "key": "shark.rule.m_senlinchou",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.m_senlinchou"
               },
               {
                 "key": "shark.rule.main_team",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.main_team"
               },
               {
@@ -13070,22 +13436,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.modpetTreasureSpiritInscription",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.modpetTreasureSpiritInscription"
               },
               {
                 "key": "shark.rule.noUseHero",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.noUseHero"
               },
               {
                 "key": "shark.rule.open_beibao",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.open_beibao"
               },
               {
                 "key": "shark.rule.petlist",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.petlist"
               },
               {
@@ -13115,12 +13481,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.shang_dian1",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shang_dian1"
               },
               {
                 "key": "shark.rule.sheng_ji",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.sheng_ji"
               },
               {
@@ -13140,22 +13506,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.shouling_1",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shouling_1"
               },
               {
                 "key": "shark.rule.shouling_2",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shouling_2"
               },
               {
                 "key": "shark.rule.shouling_3",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shouling_3"
               },
               {
                 "key": "shark.rule.shouling_4",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.shouling_4"
               },
               {
@@ -13175,27 +13541,27 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.tan_xian",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tan_xian"
               },
               {
                 "key": "shark.rule.tan_xian2",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.tan_xian2"
               },
               {
                 "key": "shark.rule.team1",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.team1"
               },
               {
                 "key": "shark.rule.team2",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.team2"
               },
               {
                 "key": "shark.rule.team3",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.team3"
               },
               {
@@ -13210,7 +13576,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.update_switch",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.update_switch"
               },
               {
@@ -13230,7 +13596,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.warartModartOrder",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.warartModartOrder"
               },
               {
@@ -13240,7 +13606,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.yan_wu1",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.yan_wu1"
               },
               {
@@ -13260,17 +13626,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.za_huo_pu",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.za_huo_pu"
               },
               {
                 "key": "shark.rule.zht_chou",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.zht_chou"
               },
               {
                 "key": "shark.rule.zht_chou_hero",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.zht_chou_hero"
               }
             ]
@@ -13760,7 +14126,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jingjin_sleep",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.jingjin_sleep"
               },
               {
@@ -14200,7 +14566,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.reserve_days",
-                "def": false,
+                "def": 6,
                 "desc": "shark.rule.reserve_days"
               },
               {
@@ -14585,7 +14951,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.yz_auto_team",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yz_auto_team"
               },
               {
@@ -14610,12 +14976,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.yz_level",
-                "def": false,
+                "def": 36,
                 "desc": "shark.rule.yz_level"
               },
               {
                 "key": "shark.rule.yz_level_config",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.yz_level_config"
               },
               {
@@ -14820,7 +15186,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.zzzl_sleep",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.zzzl_sleep"
               },
               {
@@ -15430,7 +15796,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jingjin_sleep",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.jingjin_sleep"
               },
               {
@@ -15465,7 +15831,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jjc_diamond_max",
-                "def": false,
+                "def": 100,
                 "desc": "shark.rule.jjc_diamond_max"
               },
               {
@@ -15500,7 +15866,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jjc_yanling",
-                "def": false,
+                "def": "101",
                 "desc": "shark.rule.jjc_yanling"
               },
               {
@@ -15570,17 +15936,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.jzz_use_yj",
-                "def": false,
+                "def": "0",
                 "desc": "shark.rule.jzz_use_yj"
               },
               {
                 "key": "shark.rule.jzz_yanling",
-                "def": false,
+                "def": "101",
                 "desc": "shark.rule.jzz_yanling"
               },
               {
                 "key": "shark.rule.jzz_yjstr",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.jzz_yjstr"
               },
               {
@@ -15640,7 +16006,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.myzb_yanling",
-                "def": false,
+                "def": "101",
                 "desc": "shark.rule.myzb_yanling"
               },
               {
@@ -15890,7 +16256,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.reserve_days",
-                "def": false,
+                "def": 6,
                 "desc": "shark.rule.reserve_days"
               },
               {
@@ -16005,7 +16371,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.slt_skip_time",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.slt_skip_time"
               },
               {
@@ -16030,7 +16396,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
             "keys": [
               {
                 "key": "shark.rule.slt_yanling",
-                "def": false,
+                "def": "101",
                 "desc": "shark.rule.slt_yanling"
               },
               {
@@ -16070,7 +16436,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.tsmj_choice",
-                "def": false,
+                "def": "1",
                 "desc": "shark.rule.tsmj_choice"
               },
               {
@@ -16080,17 +16446,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.tsmj_heroList",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.tsmj_heroList"
               },
               {
                 "key": "shark.rule.tsmj_sleep",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.tsmj_sleep"
               },
               {
                 "key": "shark.rule.tsmj_yanling",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.tsmj_yanling"
               },
               {
@@ -16145,7 +16511,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.tt_yanling",
-                "def": false,
+                "def": "101",
                 "desc": "shark.rule.tt_yanling"
               },
               {
@@ -16315,7 +16681,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.yz_auto_team",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.yz_auto_team"
               },
               {
@@ -16355,12 +16721,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.yz_level",
-                "def": false,
+                "def": 36,
                 "desc": "shark.rule.yz_level"
               },
               {
                 "key": "shark.rule.yz_level_config",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.yz_level_config"
               },
               {
@@ -16505,7 +16871,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.zxz_yanling",
-                "def": false,
+                "def": "101",
                 "desc": "shark.rule.zxz_yanling"
               },
               {
@@ -16550,7 +16916,7 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.zzzl_sleep",
-                "def": false,
+                "def": 60,
                 "desc": "shark.rule.zzzl_sleep"
               },
               {
@@ -16927,17 +17293,17 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.adv_seed_days",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.adv_seed_days"
               },
               {
                 "key": "shark.rule.adv_seed_threshold",
-                "def": false,
+                "def": 21,
                 "desc": "shark.rule.adv_seed_threshold"
               },
               {
                 "key": "shark.rule.adv_seed_weekly",
-                "def": false,
+                "def": 10,
                 "desc": "shark.rule.adv_seed_weekly"
               },
               {
@@ -16947,22 +17313,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.destiny_seed_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.destiny_seed_count"
               },
               {
                 "key": "shark.rule.disabled_seeds",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.disabled_seeds"
               },
               {
                 "key": "shark.rule.exp_high_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.exp_high_count"
               },
               {
                 "key": "shark.rule.exp_mid_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.exp_mid_count"
               },
               {
@@ -16972,87 +17338,87 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.exp_super_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.exp_super_count"
               },
               {
                 "key": "shark.rule.harvest_delay_seconds",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.harvest_delay_seconds"
               },
               {
                 "key": "shark.rule.land_alloc_exp_normal",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.land_alloc_exp_normal"
               },
               {
                 "key": "shark.rule.land_alloc_refine_normal",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.land_alloc_refine_normal"
               },
               {
                 "key": "shark.rule.land_alloc_stamina_normal",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.land_alloc_stamina_normal"
               },
               {
                 "key": "shark.rule.mature_remain_ratio",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.mature_remain_ratio"
               },
               {
                 "key": "shark.rule.mature_specify_crop",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.mature_specify_crop"
               },
               {
                 "key": "shark.rule.period_seed_threshold",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.period_seed_threshold"
               },
               {
                 "key": "shark.rule.plan_score_target",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.plan_score_target"
               },
               {
                 "key": "shark.rule.plan_week1",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.plan_week1"
               },
               {
                 "key": "shark.rule.plan_week2",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.plan_week2"
               },
               {
                 "key": "shark.rule.plan_week3",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.plan_week3"
               },
               {
                 "key": "shark.rule.plan_week4",
-                "def": false,
+                "def": "",
                 "desc": "shark.rule.plan_week4"
               },
               {
                 "key": "shark.rule.planting_count_unlimited",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.planting_count_unlimited"
               },
               {
                 "key": "shark.rule.planting_priority",
-                "def": false,
+                "def": [],
                 "desc": "shark.rule.planting_priority"
               },
               {
                 "key": "shark.rule.refine_high_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.refine_high_count"
               },
               {
                 "key": "shark.rule.refine_mid_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.refine_mid_count"
               },
               {
@@ -17062,12 +17428,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.score_target",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.score_target"
               },
               {
                 "key": "shark.rule.seed_from_task",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.seed_from_task"
               },
               {
@@ -17082,22 +17448,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.skip_periods",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.skip_periods"
               },
               {
                 "key": "shark.rule.speed_seed_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.speed_seed_count"
               },
               {
                 "key": "shark.rule.stamina_high_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.stamina_high_count"
               },
               {
                 "key": "shark.rule.stamina_mid_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.stamina_mid_count"
               },
               {
@@ -17107,12 +17473,12 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.stamina_super_count",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.stamina_super_count"
               },
               {
                 "key": "shark.rule.target_buffer",
-                "def": false,
+                "def": 1.1,
                 "desc": "shark.rule.target_buffer"
               },
               {
@@ -17122,22 +17488,22 @@ export const SHARK_PLUGINS: SharkPlugin[] = [
               },
               {
                 "key": "shark.rule.week_seed_threshold",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.week_seed_threshold"
               },
               {
                 "key": "shark.rule.xuanyuan_instant_harvest",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.xuanyuan_instant_harvest"
               },
               {
                 "key": "shark.rule.xuanyuan_mode",
-                "def": false,
+                "def": 0,
                 "desc": "shark.rule.xuanyuan_mode"
               },
               {
                 "key": "shark.rule.xuanyuan_require_green_tea",
-                "def": false,
+                "def": true,
                 "desc": "shark.rule.xuanyuan_require_green_tea"
               }
             ]
@@ -17157,31 +17523,26 @@ export function sharkPluginById(idOrDir: string): SharkPlugin | undefined {
   return SHARK_PLUGINS.find((p) => p.id === idOrDir || p.dir === idOrDir || p.plugin === idOrDir);
 }
 
+function domainStats(domain: 'farm' | 'ranch'): SharkDomainStats {
+  const plugins = sharkPluginsOf(domain);
+  const modules = plugins.flatMap((plugin) => plugin.modules);
+  const features = modules.flatMap((module) => module.features);
+  return {
+    plugins: plugins.length,
+    modules: modules.length,
+    features: features.length,
+    canonical: features.filter((feature) => feature.canonical).length,
+    mergedSources: features.reduce((total, feature) => total + feature.merged.length, 0),
+    keys: features.reduce((total, feature) => total + feature.keys.length, 0),
+  };
+}
+
 export function sharkStats(): SharkStats {
   return {
-  "plugins": 25,
-  "farm": {
-    "plugins": 20,
-    "modules": 65,
-    "features": 65,
-    "canonical": 38,
-    "mergedSources": 5,
-    "keys": 2227
-  },
-  "ranch": {
-    "plugins": 5,
-    "modules": 14,
-    "features": 14,
-    "canonical": 14,
-    "mergedSources": 0,
-    "keys": 446
-  },
-  "mergedPlugins": [
-    "农场助手[毛巴马]@0.7.5",
-    "农场土地种植[戒]@1.6.3",
-    "活动[戒]@2.7.1",
-    "魔法池L[王叔]@1.7.6",
-    "魔法池种植[柠檬]@1.0.3"
-  ]
-};
+    plugins: SHARK_PLUGINS.length,
+    farm: domainStats('farm'),
+    ranch: domainStats('ranch'),
+    mergedPlugins: SHARK_PLUGINS.filter((plugin) => plugin.modules.some((module) =>
+      module.features.some((feature) => !feature.canonical))).map((plugin) => plugin.dir),
+  };
 }

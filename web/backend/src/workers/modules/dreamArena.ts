@@ -1,10 +1,9 @@
 /**
- * 原生模块：梦幻竞技场（逆向还原自 梦幻竞技场[戒]@1.3.2，彻底剥离第三方授权与异常脚本，仅保留纯正官方 *.qq.com CGI 协议）
- * 严格忠实原协议与算法：
+ * 原生托管与挖矿公式。插件独立的六项规则在 shark/dreamArena.ts 调度。
  *  - {!nc}cgi_dreamy_arena { act: 'index' }（竞技场主页：rank / month_rank / challenge / rank_list[]）
  *  - {!nc}cgi_dreamy_arena { act: 'rank' }（前 200 排行榜）
  *  - {!nc}cgi_dreamy_arena { act: 'history' }（对战记录，用于复仇刷新列表）
- *  - {!nc}cgi_dreamy_arena { act: 'pk', team: 1, idx, destuin, uinY, uIdx, revenge: 0|1, fetterId? }（挑战对手，三局两胜 isMyWin1+2+3>=2）
+ *  - {!nc}cgi_dreamy_arena { act: 'pk', team: 1, idx, destuin, uinY, uIdx, revenge: 0|1 }（挑战对手，三局两胜 isMyWin1+2+3>=2）
  *  - {!nc}cgi_dreamy_arena { act: 'set', group1, group2, group3, type: 1..4, teamInfo: 7 }（上下阵梦幻竞技场队伍 1~4）
  *  - 挖矿时间与矿石产出估算公式（calculateCrystallizationProperties + 1~4 级矿山耗时）
  */
@@ -96,14 +95,15 @@ export function calculateCrystallizationProperties(lv: number, id: number, jieLv
 }
 
 /** 估算 1~4 级矿山单轮挖矿分钟数与预计矿石量 */
-export function estimateMineDuration(maxLoad: number, speedV: number, teamType: 1 | 2 = 1, witchBonus = 0): {
+export function estimateMineDuration(maxLoad: number, speedV: number, teamType: 0 | 1 | 2 | '0' | '1' = 1, witchBonus = 0): {
   oreCount: number;
   minutes: [number, number, number, number];
 } {
-  const xsList = teamType === 1 ? [0.7, 0.735, 0.77, 0.805] : [1, 1.05, 1.1, 1.15];
-  const effV = Math.max(1, speedV * (1 + witchBonus));
+  const permanent = Number(teamType) === 1;
+  const xsList = permanent ? [0.7, 0.735, 0.77, 0.805] : [1, 1.05, 1.1, 1.15];
+  const effV = speedV * (1 + witchBonus);
   const mins = xsList.map((xs) => Math.ceil((maxLoad * 30) / effV / xs)) as [number, number, number, number];
-  const oreCount = Math.max(0, Math.floor((teamType === 1 ? 1 : 1.2) * (Math.floor(maxLoad / 2) - (teamType === 1 ? 2 : 1))));
+  const oreCount = Math.floor((permanent ? 1 : 1.2) * (Math.floor(maxLoad / 2) - (permanent ? 2 : 1)));
   return { oreCount, minutes: mins };
 }
 
@@ -141,6 +141,7 @@ async function pkOpponent(
   destuin: number,
   revenge = 0,
 ): Promise<{ authExpired?: boolean; data: Record<string, unknown> }> {
+  if (!await ctx.dreamArenaAuthorized?.()) return { data: { ecode: -1, direction: '竞技场插件需要有效授权' } };
   const params: Record<string, string | number> = {
     act: 'pk',
     team: 1,
@@ -150,7 +151,6 @@ async function pkOpponent(
     uIdx: ctx.uId || ctx.qq,
     revenge,
   };
-  if (revenge !== 0) params.fetterId = '0_0_0';
   const r = await ctx.cgi.callShark('nc', 'cgi_dreamy_arena', params);
   if (r.authExpired) {
     ctx.onAuthExpired(r.message);
@@ -165,6 +165,8 @@ export async function setDreamArenaTeam(
   setUp: boolean,
   teamIndex = 4,
 ): Promise<DreamArenaRunResult> {
+  if (!await ctx.dreamArenaAuthorized?.()) return {ok:false, actions:0, wins:0, losses:0, summary:'竞技场插件需要有效授权'};
+  if (!Number.isInteger(teamIndex) || teamIndex<1 || teamIndex>4) return {ok:false, actions:0, wins:0, losses:0, summary:'队伍编号应为 1 至 4'};
   const f = ctx.farm;
   const group1 = setUp ? String(f.mpDreamArenaGroup1 || '') : '';
   const group2 = setUp ? String(f.mpDreamArenaGroup2 || '') : '';
@@ -194,6 +196,8 @@ export async function runDreamArenaRound(
   ctx: NativeModuleContext,
   opts: { manual?: boolean } = {},
 ): Promise<DreamArenaRunResult> {
+  if (!opts.manual && ctx.dreamArenaScheduled?.()) return {ok:true, actions:0, wins:0, losses:0, summary:'由竞技场插件独立调度'};
+  if (!await ctx.dreamArenaAuthorized?.()) return {ok:false, actions:0, wins:0, losses:0, summary:'竞技场插件需要有效授权'};
   const f = ctx.farm;
   let actions = 0;
   let wins = 0;

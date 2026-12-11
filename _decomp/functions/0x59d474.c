@@ -1,0 +1,137 @@
+// rea decompile_all
+// name: FUN_0059d474
+// address: 0x59d474
+// body: available
+// range: 0x59d474-0x59d91a inclusive
+// non_contiguous: false
+// provider: Ghidra 12.2 (ghidra)
+// analysis_profile: cd0725271a2a9827d9633995040408738e90d0edfb3e49983df18bf70a146842
+// limitations: The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.; Ghidra Program checkpoint mode is disabled: closing discards metadata edits; original executable bytes are unchanged. For stock ELF/PE/Mach-O on Linux/macOS, set REA_GHIDRA_CHECKPOINT_DIR to a private absolute directory before starting REA (restart MCP after changing its startup environment).; Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.; Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.; Windows Ghidra P0 accepts native x86, x86-64, ARMNT (Thumb-2) and ARM64 PE applications and DLLs, DOS MZ images, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.; The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.; Windows sessions require the matching packaged Windows x64 native addon, local NTFS/ReFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.; This session uses Ghidra 12.2. The bridge is verified against 12.1.4; other 12.x (>=12.1) builds are accepted and the observed version is reported.; Pseudocode is Ghidra decompiler output, not original source and not text-equivalent to Hopper output.; External functions and functions without an analyzable body return null; other decompiler failures remain explicit.
+// pseudocode: provider-specific; not original source
+
+
+void FUN_0059d474(void)
+
+{
+  DAT_0077f548 = &LAB_0059b1b4;
+  DAT_0077f54c = &LAB_0059b1f4;
+  DAT_0077f550 = &LAB_0059b234;
+  DAT_0077f554 = &LAB_0059b270;
+  DAT_0077f558 = &LAB_0059b2b0;
+  DAT_0077f55c = &LAB_0059b2f4;
+  DAT_0077f560 = &LAB_0059b338;
+  DAT_0077f564 = &LAB_0059b37c;
+  DAT_0077f568 = &LAB_0059b3c8;
+  DAT_0077f56c = &LAB_0059b400;
+  DAT_0077f570 = &LAB_0059b438;
+  DAT_0077f574 = &LAB_0059b474;
+  DAT_0077f578 = &LAB_0059b4b4;
+  DAT_0077f57c = &LAB_0059b4f0;
+  DAT_0077f580 = &LAB_0059b528;
+  DAT_0077f584 = &LAB_0059b560;
+  DAT_0077f588 = &LAB_0059b5a4;
+  DAT_0077f58c = &LAB_0059b5f4;
+  DAT_0077f590 = &LAB_0059b63c;
+  DAT_0077f594 = &LAB_0059b680;
+  DAT_0077f598 = &LAB_0059b6cc;
+  DAT_0077f59c = &LAB_0059b718;
+  DAT_0077f5a0 = &LAB_0059b758;
+  DAT_0077f5a4 = &LAB_0059b798;
+  DAT_0077f5a8 = &LAB_0059b7e8;
+  DAT_0077f5ac = &LAB_0059b830;
+  DAT_0077f5b0 = &LAB_0059b870;
+  DAT_0077f5b4 = &LAB_0059b8bc;
+  DAT_0077f5b8 = &LAB_0059b908;
+  DAT_0077f5bc = &LAB_0059b954;
+  DAT_0077f5f8 = &LAB_0059bdc0;
+  DAT_0077f6f8 = &LAB_0059d1b0;
+  DAT_0077f704 = &LAB_0059d28c;
+  DAT_0077f708 = &LAB_0059d2e4;
+  DAT_0077f6f4 = &LAB_0059d154;
+  DAT_0077f710 = &LAB_0059d384;
+  DAT_0077f5fc = &LAB_0059be04;
+  DAT_0077f5f0 = &LAB_0059bd2c;
+  DAT_0077f5ec = &LAB_0059bccc;
+  DAT_0077f5e8 = &LAB_0059bc74;
+  DAT_0077f5e0 = &LAB_0059bbc0;
+  DAT_0077f5e4 = &LAB_0059bc18;
+  DAT_0077f5d8 = &LAB_0059bb08;
+  DAT_0077f5dc = &LAB_0059bb64;
+  DAT_0077f5f4 = &LAB_0059bd74;
+  DAT_0077f600 = &LAB_0059c78c;
+  DAT_0077f604 = &LAB_0059c7e0;
+  DAT_0077f608 = &LAB_0059c834;
+  DAT_0077f5d4 = &LAB_0059bacc;
+  DAT_0077f544 = &LAB_0059b184;
+  DAT_0077f60c = &LAB_0059be50;
+  DAT_0077f610 = &LAB_0059be90;
+  DAT_0077f614 = &LAB_0059bee4;
+  DAT_0077f618 = &LAB_0059bf18;
+  DAT_0077f61c = &LAB_0059bf64;
+  DAT_0077f620 = &LAB_0059bfb0;
+  DAT_0077f634 = &LAB_0059ce28;
+  DAT_0077f638 = &LAB_0059ce78;
+  DAT_0077f63c = &LAB_0059cec8;
+  DAT_0077f624 = &LAB_0059bffc;
+  DAT_0077f628 = &LAB_0059c04c;
+  DAT_0077f62c = &LAB_0059c098;
+  DAT_0077f630 = &LAB_0059c0e4;
+  DAT_0077f640 = &LAB_0059c130;
+  DAT_0077f5c4 = &LAB_0059b9dc;
+  DAT_0077f644 = &LAB_0059c178;
+  DAT_0077f648 = &LAB_0059c1d0;
+  DAT_0077f64c = &LAB_0059cd2c;
+  DAT_0077f650 = &LAB_0059cd80;
+  DAT_0077f654 = &LAB_0059cdd4;
+  DAT_0077f658 = &LAB_0059cf18;
+  DAT_0077f65c = &LAB_0059cf74;
+  DAT_0077f660 = &LAB_0059cfd0;
+  DAT_0077f664 = &LAB_0059c218;
+  DAT_0077f668 = &LAB_0059c25c;
+  DAT_0077f670 = &LAB_0059cc0c;
+  DAT_0077f674 = &LAB_0059cc54;
+  DAT_0077f678 = &LAB_0059cc9c;
+  DAT_0077f66c = &LAB_0059c2a0;
+  DAT_0077f5c8 = &LAB_0059ba10;
+  DAT_0077f67c = &LAB_0059c2fc;
+  DAT_0077f680 = &LAB_0059c984;
+  DAT_0077f684 = &LAB_0059c9d4;
+  DAT_0077f688 = &LAB_0059ca24;
+  DAT_0077f68c = &LAB_0059cb70;
+  DAT_0077f690 = &LAB_0059ca74;
+  DAT_0077f694 = &LAB_0059cac8;
+  DAT_0077f698 = &LAB_0059cb1c;
+  DAT_0077f71c = &LAB_0059cbb4;
+  DAT_0077f69c = &LAB_0059c354;
+  DAT_0077f6a0 = &LAB_0059c398;
+  DAT_0077f718 = &LAB_0059d430;
+  DAT_0077f6f0 = &LAB_0059d104;
+  DAT_0077f6a4 = &LAB_0059c3dc;
+  DAT_0077f6a8 = &LAB_0059c42c;
+  DAT_0077f700 = &LAB_0059d240;
+  DAT_0077f6ac = &LAB_0059c474;
+  DAT_0077f70c = &LAB_0059d334;
+  DAT_0077f6b0 = &LAB_0059cce4;
+  DAT_0077f6b4 = &LAB_0059c4d0;
+  DAT_0077f6b8 = &LAB_0059c510;
+  DAT_0077f6bc = &LAB_0059c560;
+  DAT_0077f714 = &LAB_0059d3dc;
+  DAT_0077f6c0 = &LAB_0059c5a8;
+  DAT_0077f5d0 = &LAB_0059ba80;
+  DAT_0077f6c4 = &LAB_0059c604;
+  DAT_0077f5c0 = &LAB_0059b99c;
+  DAT_0077f6c8 = &LAB_0059d02c;
+  DAT_0077f6cc = &LAB_0059d074;
+  DAT_0077f6d0 = &LAB_0059d0bc;
+  DAT_0077f6d4 = &LAB_0059c640;
+  DAT_0077f6d8 = &LAB_0059c690;
+  DAT_0077f6dc = &LAB_0059c6e0;
+  DAT_0077f540 = &LAB_0059b144;
+  DAT_0077f6e0 = &LAB_0059c888;
+  DAT_0077f6e4 = &LAB_0059c8dc;
+  DAT_0077f6e8 = &LAB_0059c930;
+  DAT_0077f5cc = &LAB_0059ba44;
+  DAT_0077f6ec = &LAB_0059c730;
+  return;
+}
+

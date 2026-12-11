@@ -1,0 +1,8 @@
+[
+  {"body":"{}", "product":false,"allProducts":false,"cub":false,"allCubs":false},
+  {"body":"{\"ecode\":\"00\",\"money\":9007199254740993}", "product":true,"allProducts":true,"cub":false,"allCubs":true},
+  {"body":"{\"ecode\":0.5,\"money\":4294967296,\"goldDiamond\":7}", "product":true,"allProducts":false,"cub":true,"allCubs":false},
+  {"body":"{\"ecode\":0,\"money\":4294967295,\"goldDiamond\":7}", "product":false,"allProducts":false,"cub":true,"allCubs":false},
+  {"body":"{\"ecode\":-7,\"money\":12}", "product":true,"allProducts":true,"cub":false,"allCubs":true},
+  {"body":"{\"ecode\":\"0\",\"goldDiamond\":4294967296}", "product":false,"allProducts":false,"cub":true,"allCubs":false}
+]

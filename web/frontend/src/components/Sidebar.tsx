@@ -5,13 +5,13 @@ import {
   IconGrid,
   IconPlus,
   IconRadar,
-  IconSettings,
+  IconSparkles,
   IconSprout,
   IconTrash,
   IconUsers,
 } from './Icons';
 
-export type NavView = 'main' | 'friends' | 'opts';
+export type NavView = 'main' | 'activities' | 'friends';
 
 interface SidebarProps {
   accounts: Account[];
@@ -44,8 +44,8 @@ export function Sidebar({
 }: SidebarProps) {
   const navItems: Array<{ id: NavView; label: string; icon: React.ReactNode }> = [
     { id: 'main', label: '主面板', icon: <IconGrid size={15} /> },
+    { id: 'activities', label: '互动活动', icon: <IconSparkles size={15} /> },
     { id: 'friends', label: '好友名单', icon: <IconUsers size={15} /> },
-    { id: 'opts', label: '偏好设置', icon: <IconSettings size={15} /> },
   ];
 
   const stateDotClass = (a: Account) => {

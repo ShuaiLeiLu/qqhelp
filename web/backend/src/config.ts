@@ -1,6 +1,6 @@
 /**
  * 选项模型 —— 1:1 完整对照原软件 QQHelper_1547.exe (TNCOptionForm 11 页签 + TMCOptionForm 7 页签)。
- * 默认值严格取自原版二进制 DFM（_unpacked/rsrc.bin），并完整保留已有键名兼容。
+ * 运行默认值兼顾原版加载行为与已有网页账号。桌面「还原默认设置」的写入表见 desktopOptionDefaults.ts。
  */
 
 export type FertilizeRule = 'none' | 'beforeHarvest' | 'everyStage' | 'normal' | 'high' | 'speed' | 'super';
@@ -8,13 +8,53 @@ export type FishFoodRule = 'none' | 'beforeHarvest' | 'everyStage' | 'normal' | 
 export type WishGift = 'random' | 'fertilizerFirst' | 'fishFoodFirst' | 'seedFirst' | 'expFirst' | 'crystalFirst' | 'highFertilizer' | 'money' | 'exp' | 'other';
 export type WishPool = 'restFirst' | 'allWish' | 'advanceOnly' | 'keepOnly' | 'selfFirst' | 'none';
 export type SellHoney = 'keep' | 'sell' | 'upgrade';
-export type WoSelect = 'bagFirst' | 'topLevel' | 'topMoney' | 'topExp' | 'bag';
-export type PeSelect = 'bagFirst' | 'topLevel' | 'topMoney' | 'topExp' | 'bag';
+export const RANCH_BAG_FIRST_RANKINGS = {
+  bagFirstTopLevel: 'topLevel', bagFirstTopMoney: 'topMoney', bagFirstTopExp: 'topExp',
+} as const;
+export type RanchStockRanking = typeof RANCH_BAG_FIRST_RANKINGS[keyof typeof RANCH_BAG_FIRST_RANKINGS];
+export type WoSelect = 'bagFirst' | 'bag' | RanchStockRanking | keyof typeof RANCH_BAG_FIRST_RANKINGS;
+export type PeSelect = WoSelect;
+
+export const RANCH_FEED_COINS_THEN_COUPONS = '金币优先，失败时用点券';
 
 /** 农场设置（TNCOptionForm 全 11 页签） */
+export interface StallShelfSaleOptions {
+  enabled?: boolean;
+  cropId?: number;
+  fallbackCrops?: string;
+  currency?: '点券' | '金币';
+  priceMode?: '最大' | '最小';
+  advertise?: boolean;
+  upgrade?: boolean;
+  upgradeQuality?: boolean;
+}
+
+export const LAND_FALLBACK_STRATEGIES = [
+  '订单缺少果实种子', '加工坊秘方果实', '最赚点券', '最赚金币', '最高经验', '列表打钩种子',
+] as const;
+
+export const LAND_PRIMARY_STRATEGIES = [
+  '背包内最赚钱种子', '列表打钩种子', '订单缺少果实种子', '加工坊秘方果实', '最赚点券', '最赚金币',
+  '最高经验', '点亮图鉴', '急速点亮(收获一季挖掉)', '点亮3星图鉴', '节气种子',
+] as const;
+
+export interface LandPlantingRule {
+  enabled?: boolean;
+  inheritPrevious?: boolean;
+  primary?: typeof LAND_PRIMARY_STRATEGIES[number];
+  primarySeedId?: number;
+  fallback?: typeof LAND_FALLBACK_STRATEGIES[number];
+  fallbackSeedId?: number;
+  inheritanceSaved?: true;
+}
+
+export type TimeLandRule = LandPlantingRule;
+
 export interface FarmOptions {
   // ===== 1. 基本设置 · 我的农场 · 普通农地 =====
   refreshMyFarm: boolean;
+  ncMyBeatBeast: boolean;
+  ncFriendBeatBeast: boolean;
   refreshMyFarmMinutes: number;
   myHelp: boolean;
   openLand: boolean;
@@ -137,6 +177,7 @@ export interface FarmOptions {
   qtBanNumbList: string;
   qtAutoOrderMuch: boolean;
   qtExchangeItems: string[];
+  qtExtensionAuto: boolean;
   qtRunMode: string;
   qtUseFreeWrench: boolean;
   qtUsePaidWrench: boolean;
@@ -200,15 +241,20 @@ export interface FarmOptions {
   landPlantStrategy: string;
   landPlantFallback: string;
   landSameToPre: boolean;
+  farmPlotRules: Record<string, LandPlantingRule>;
   autoPlantTimeSeed: boolean;
   timeLandPlantStrategy: string;
   timeLandPlantFallback: string;
+  timeLandPrimarySeedId: number;
+  timeLandFallbackSeedId: number;
   timeLandSameToPre: boolean;
+  timeLandRules: Record<string, TimeLandRule>;
 
   // ===== 3. 鱼塘设置 =====
   autoBuyFish: boolean;
   fishBagFirst: boolean;
   fishStockMode: string;
+  fishStockId: number;
   mustDouble: boolean;
   levelUpPool: boolean;
   noHarvestFish: boolean;
@@ -225,13 +271,14 @@ export interface FarmOptions {
   workUseCdTool: boolean;
   workStrategy: string;
   workStockTarget: number;
-  workSelectedRecipeId: number;
+  workSelectedRecipeId: number | string;
   noPayWorkTool: boolean;
   forZjOrder: boolean;
 
   // ===== 5. 种子精华 =====
   autoFuse: boolean;
   fuseMode: string;
+  fuseSeedId: number;
   autoSaleFuse: boolean;
   autoSaleFuseKeep: number;
 
@@ -245,13 +292,16 @@ export interface FarmOptions {
   xtLevelUpShelf: boolean;
   xtLevelUpQuality: boolean;
   xtAutoAd: boolean;
+  xtShelfSales: Record<string, StallShelfSaleOptions>;
   buyFromFri: boolean;
   xtFriendType: string;
   xtQqNum: string;
   buyFriMoneyType: string;
   buyFriCropType: string;
+  friCrops: string;
   buyFromAd: boolean;
   buyAdMoneyType: string;
+  xtAdCrops: string;
   xtBuyOrder: boolean;
   xtBuyWork: boolean;
   xtBuyLeast: boolean;
@@ -274,7 +324,7 @@ export interface FarmOptions {
   autoDown5Floor: number;
   onlyBoss: boolean;
   autoDown5Blood: boolean;
-  autoDown5BloodPct: number;
+  autoDown5BloodPct: number; // Existing settings key for the absolute lostBlood threshold.
   mpNoUp: boolean;
   mpTowerNoFeed: boolean;
   mpSpeedFirst: boolean;
@@ -290,12 +340,14 @@ export interface FarmOptions {
   // ===== 8. 出售设置 =====
   saleOnlyIHave: boolean;
   autoSaleCrops: boolean;
-  autoSaleCropsKeep: number;
+  autoSaleFruitIds: string;
+  autoSaleCropsKeep: number | string;
   saleExceptMill: boolean;
   saleExceptShop: boolean;
   saleOnlyIHaveSeeds: boolean;
   autoSaleSeeds: boolean;
-  autoSaleSeedsKeep: number;
+  autoSaleSeedIds: string;
+  autoSaleSeedsKeep: number | string;
   saleExceptMillSeeds: boolean;
   autoSaleFishes: boolean;
 
@@ -325,12 +377,15 @@ export interface FarmOptions {
 
   // ===== 11. 逆向融合原生扩展：菜地/仓库/时光/节气增强 =====
   plantingRules: string;
+  landPlantRulesEnable: boolean;
+  landPlantRules: string;
   autoBuySeeds: boolean;
   priorityMissingFruit: boolean;
   fertilizeMode: string;
   fertilizeInterval: number;
   fertilizePreHarvestRules: string;
   fertilizeVipRules: string;
+  fertilizeVipPreHarvestRules: string;
   gloveHarvestType: string;
   gloveHarvestJieqiOnly: boolean;
   instantCookedJieqi: boolean;
@@ -358,21 +413,34 @@ export interface FarmOptions {
   timeAutoBuySeed: boolean;
   timeAutoRipen: boolean;
   timeAutoDigExpired: boolean;
+  timePlantSourceMode: string;
+  timeFertilizeToolId: number;
+  timeFertilizeStage: string;
   timeAutoSellRice: boolean;
   timeAutoAnswerNpc: boolean;
   timeAutoClaimTask: boolean;
   yardAutoGongfeng: boolean;
+  yardAutoGongfengLj: boolean;
   yardAutoVisitorTasks: boolean;
+  yardAbandonTasks: string;
+  yardForbiddenNpcs: string;
+  yardKeepTreasures: string;
+  yardUsePluginVisitorRules: boolean;
+  yardPluginGiftMode: string;
+  yardPluginClaimFavor: boolean;
+  yardAutoClaimBadge: boolean;
   yardFixedRoomCheckIn: boolean;
   yardTreasureSingle: boolean;
   yardTreasureTen: boolean;
+  yardTreasureMax: number;
+  yardAutoClaimTreasureReward: boolean;
+  yardSubmitTreasureQualities: string[];
   yardAutoSellTreasure: boolean;
   yardAutoExchangeTreasure: boolean;
   vipGardenEnable: boolean;
   vipGardenSmartMode: boolean;
   vipGardenAutoUpgrade: boolean;
   vipGardenAutoSale: boolean;
-  jqPlan: string;
   jqStealEnable: boolean;
   jqStealFriends: string;
   jqStealOtherHour: number;
@@ -384,6 +452,7 @@ export interface FarmOptions {
   farmExpMode: string;
   farmUpgradeLands: string[];
   vipLandPlantRules: string;
+  vipLandAutoBuySeeds: boolean;
   vipGardenAutoShow: boolean;
   vipGardenMaxLevel: number;
   vipGardenSaveVcoin: number;
@@ -478,12 +547,110 @@ export interface FarmOptions {
   mpAutoArena: boolean;
   mpAutoTrialTower: boolean;
   mpAutoDailyModules: boolean;
+  mpXbgEnable: boolean;
+  mpXbgDraws: number;
+  mpXbgResets: number;
+  mpXbgMinutes: number;
+  mpXhdjEnable: boolean;
+  mpXhdjSingle: boolean;
+  mpXhdjFive: boolean;
+  mpXhdjExchange: boolean;
+  mpXhdjExchangeTime: string;
+  mpXhdjExchangeItems: string[];
+  mpDailyNobleGift: boolean;
+  mpDailyCrystalRefresh: boolean;
+  mpDailyRechargeGift: boolean;
+  mpDailyYanlingGift: boolean;
+  mpDailySealShop: boolean;
+  mpDailySaleOffer: boolean;
+  mpGoldEnable: boolean;
+  mpGoldDailyGift: boolean;
+  mpGoldAuraItems: string[];
+  mpGoldBullionItems: string[];
+  mpGoldMinutes: number;
+  mpGemVaultEnable: boolean;
+  mpGemVaultInlay: boolean;
+  mpGemVaultCompose: boolean;
+  mpGemVaultIdle: boolean;
+  mpGemVaultBuy: boolean;
+  mpGemVaultPoints: boolean;
+  mpGemVaultBuyType: string;
+  mpGemVaultProtected: string;
+  mpGemVaultMinutes: number;
+  mpFarmBoardEnable: boolean;
+  mpFarmBoardSingle: boolean;
+  mpFarmBoardFive: boolean;
+  mpFarmBoardAuraBuy: boolean;
+  mpFarmBoardCrystalBuy: boolean;
+  mpFarmBoardReward: string;
+  mpFarmBoardMinutes: number;
+  mpXingjuEnable: boolean;
+  mpXingjuDraw: boolean;
+  mpXingjuCumulative: boolean;
+  mpXingjuFree: boolean;
+  mpXingjuAuraBuy: boolean;
+  mpXingjuExchange: boolean;
+  mpXingjuItems: string[];
+  mpXingjuMinutes: number;
+  mpDragonEnable: boolean;
+  mpDragonHour: number;
+  mpDragonHeight: number;
+  mpDragonMinutes: number;
+  mpDragonJump: boolean;
+  mpDragonInvite: boolean;
+  mpDragonQqList: string;
+  mpDragonHeightGift: boolean;
+  mpDragonRankGift: boolean;
+  mpDragonFruit: boolean;
+  mpDragonStall: boolean;
+  mpDragonFertilize: boolean;
+  mpDragonLand: number;
+  mpDragonTool: string;
   mpAutoFamilyBattles: boolean;
   // 23/25 魔法池[婷婷] 增量原生扩展
   mpTsmjEnable: boolean;
   mpTsmjAutoReward: boolean;
+  mpTsmjChoice: string;
+  mpTsmjHeroList: string;
+  mpTsmjYanling: string;
+  mpTsmjAutoDailyReward1: boolean;
+  mpTsmjAutoDailyReward2: boolean;
+  mpTsmjAutoDailyGift1: boolean;
+  mpTsmjAutoDailyGift2: boolean;
   mpAutoWeekGifts: boolean;
+  mpAutoWeek1Gift: boolean;
+  mpAutoWeek2Gift: boolean;
   mpAutoJzzPotion: boolean;
+  mpYzAutoTeam: boolean;
+  mpYzLevel: number;
+  mpSltSkipTime: boolean;
+  mpZxzOnlyEquip: boolean;
+  mpZxzOutfitEnable: boolean;
+  mpZxzUndressForHeal: boolean;
+  mpZxzOutfit1: string;
+  mpZxzOutfit2: string;
+  mpZxzOutfit3: string;
+  mpZxzNoAttackTeam1: boolean;
+  mpZxzEnable: boolean;
+  mpZxzAutoReward: boolean;
+  mpZxzTeamMode: string;
+  mpZxzTeam1: string;
+  mpZxzTeam2: string;
+  mpZxzTeam3: string;
+  mpZxzSeconds: number;
+  mpZxzAutoAttack: boolean;
+  mpZxzHealMode: string;
+  mpZxzMinLife: number;
+  mpZxzWaitEnabled: boolean;
+  mpZxzWaitHour: number;
+  mpZxzDefaultOrder: boolean;
+  mpZxzAttackRules: string;
+  mpJzzYanling: string;
+  mpTtYanling: string;
+  mpSltYanling: string;
+  mpJjcYanling: string;
+  mpJjcDiamondRefresh: boolean;
+  mpJjcDiamondMax: number;
   mpPastureBattleShareGift: boolean;
   mpPastureBattleJifenGift: boolean;
   mpPastureBattleAchieveGift: boolean;
@@ -529,6 +696,24 @@ export interface FarmOptions {
   mineAutoEgg: boolean;
   mineAutoFurnace: boolean;
   mineAutoCooperation: boolean;
+  mineAutoPk: boolean;
+  mineOutsideMinLv: number;
+  mineOutsideMaxLv: number;
+  mineStudyEnable: boolean;
+  mineDreamSearchFree: boolean;
+  mineChijingReward: boolean;
+  mineZywjnEnable: boolean;
+  mineZywjnMinBaoshi: number;
+  mineEquipDecomposeLv: boolean;
+  mineEquipDecomposeLan: boolean;
+  mineEquipWearAuto: boolean;
+  mineCoopAutoSale: boolean;
+  mineCoopAutoWork: boolean;
+  mineCoopShopItems: string;
+  mineShopEnable: boolean;
+  mineShopBuyIds: string;
+  mineDreamArenaEnable: boolean;
+  mineDreamArenaAutoReward: boolean;
   mineAutoEquipSuit: boolean;
   mineEquipSuitCount: number;
   mineEquipIgnoreIdx: string;
@@ -575,11 +760,80 @@ export interface FarmOptions {
   familyBeastXuanwuKeep: string;
   familyBeastRoundGap: number;
 
-  // ===== 16. 农场 2.0 原生板块：限时活动中心 =====
+  // ===== 16. 互动活动中心（农场活动 & 牧场活动独立控制，1:1 覆盖 农•活动[番茄] + 活动[戒] 全量专项配置） =====
   activityAutoEnable: boolean;
+  activityFarmEnable: boolean;
+  activityRanchEnable: boolean;
   activityAutoLottery: boolean;
   activityAutoExchange: boolean;
   activityLastDayOnly: boolean;
+  activityEarlyWarning: boolean;
+  activityDisabledIds: string[];
+  activityScheduleHours: string;
+  // 农场特色活动专项配置
+  actXingjuExchange: boolean;
+  actXingjuExchange500: boolean;
+  actYanlingFreeOnly: boolean;
+  actYanlingExchange: boolean;
+  actWuhuamixinExchange: boolean;
+  actMuguangExchange: boolean;
+  actMuguangGongde: boolean;
+  actMuguangDianji: boolean;
+  actZhuanzhuanleOn20: boolean;
+  actXianhuangBet: boolean;
+  actMineJingding: boolean;
+  actXianhuangExchange: boolean;
+  actFarmFriendNo: boolean;
+  actFarmPassportNormal: boolean;
+  actFarmPassportMaster: boolean;
+  actFarmPassportFinal: boolean;
+  actFarmPassportMasterFinal: boolean;
+  // 矿山特色活动专项配置
+  actMinePassportNormal: boolean;
+  actMinePassportMaster: boolean;
+  actMinePassportFinal: boolean;
+  actMinePassportMasterFinal: boolean;
+  actMineXinnianGet: boolean;
+  actMineXinnianTimeGet: boolean;
+  actMineYdczfl7000: boolean;
+  actMineUnearthChange: boolean;
+  actPartConvEnable: boolean;
+  actPartConvExTime: string;
+  actPartConvOrderXsmpy: string;
+  actPartConvOrderGjsp: string;
+  actPartConvOrderCjjj: string;
+  actKaikaileEnable: boolean;
+  actKaikaileMethod: string;
+  actKaikaileOpenCount: string;
+  actKaikaileExchangeList: string;
+  actKaikaileTicketTarget: string;
+  actKaikaileReserveBaoshi: string;
+  actKaikaileLastDay: boolean;
+  // 牧场特色活动专项配置
+  actJinglingQiyuRaffle: boolean;
+  actJinglingQiyuExchange: boolean;
+  actShouhuoExchange: boolean;
+  actShouhuoNoLp: boolean;
+  actShouhuoList: string;
+  // 三大联机互动活动（浮生若梦 / 鱼跃龙门 / 舌尖美食）
+  actFsrmEnable: boolean;
+  actFsrmAutoSearch: boolean;
+  actFsrmAgreeModel: string;
+  actFsrmInviteQqList: string;
+  actYylmEnable: boolean;
+  actYylmAutoJump: boolean;
+  actYylmAutoGet: boolean;
+  actYylmAutoGetRankGift: boolean;
+  actYylmAgreeModel: string;
+  actYylmInviteQqList: string;
+  actSjmsEnable: boolean;
+  actSjmsFree: boolean;
+  actSjmsCook: boolean;
+  actSjmsCookArea: string;
+  actSjmsMap: boolean;
+  actSjmsMeishi: boolean;
+  actSjmsXunzhang: boolean;
+  nativeAutoMigratedV2: boolean;
 }
 
 /** 牧场设置（TMCOptionForm 全 7 页签） */
@@ -592,7 +846,7 @@ export interface RanchOptions {
   upPe: boolean;
   myPost: boolean;
   autoBuyFood: boolean;
-  autoBuyFoodLow: number;
+  autoBuyFoodLow: number | string;
   autoBuy: boolean;
   useTool: boolean;
   autoFreshExp: boolean;
@@ -625,6 +879,8 @@ export interface RanchOptions {
   peSelect: PeSelect;
   woBagFirst: boolean;
   peBagFirst: boolean;
+  woAnimalId: number;
+  peAnimalId: number;
   mcBookAnimal: boolean;
   lightAllAnimals: boolean;
   autoGoldAnimal: boolean;
@@ -655,10 +911,12 @@ export interface RanchOptions {
   // ===== 5. 出售设置 =====
   mcSaleOnlyIHave: boolean;
   mcAutoSale: boolean;
-  mcAutoSaleKeep: number;
+  mcAutoSaleKeep: number | string;
+  mcSaleProductIds: string;
   mcCubOnlyIHave: boolean;
   mcAutoCubSale: boolean;
-  mcAutoCubSaleKeep: number;
+  mcAutoCubSaleKeep: number | string;
+  mcCubSaleIds: string;
 
   // ===== 6. 白名单 =====
   mcWhiteNoHelp: boolean;
@@ -714,6 +972,11 @@ export interface RanchOptions {
   spriteUpgradePerforme: boolean;
   spriteKeepLuckyNum: number;
   spriteFamilyBattle: boolean;
+  spriteNurtureEnable: boolean;
+  spriteNurtureUpgrade: boolean;
+  spriteNurtureUpstar: boolean;
+  spriteShopEnable: boolean;
+  spriteShopBuyIds: string;
   mcFamilyEnable: boolean;
   mcFamilySignMode: string;
   mcFamilyAutoTask: boolean;
@@ -730,20 +993,39 @@ export interface RanchOptions {
   mcFamilySpriteBattleEnable: boolean;
   dreamlandEnable: boolean;
   dreamlandAutoUpgrade: boolean;
+  dreamlandUpgradeAccel: boolean;
+  dreamlandBuildingMaxLv: number;
   dreamlandAutoStudy: boolean;
   dreamlandAutoForge: boolean;
+  dreamlandSoldierType: number;
+  dreamlandSoldiersSpeed: boolean;
   dreamlandAutoArena: boolean;
   dreamlandAutoGift: boolean;
   dreamlandDreamPrayer: boolean;
   dreamlandWeekBoss: boolean;
+  dreamlandBoss1: boolean;
+  dreamlandBoss2: boolean;
+  dreamlandBoss3: boolean;
+  dreamlandBoss4: boolean;
   dreamlandShanzhaiLevel: number;
+  dreamlandShanzhaiTimes: number;
   dreamlandTrainBatchNum: number;
   dreamlandArenaTimes: number;
+  dreamlandEquipWear: boolean;
+  dreamlandEquipDecompose: boolean;
+  dreamlandComposeHero: boolean;
+  dreamlandOpenBag: boolean;
+  dreamlandActDraw: boolean;
+  dreamlandActFenshou: boolean;
+  dreamlandActSenlin: boolean;
+  dreamlandActBossRank: boolean;
+  dreamlandActAlliance: boolean;
   dreamlandShopBuyIds: string;
   dreamlandExploreBuyIds: string;
   dreamlandAdvCourseIds: string;
   dreamlandWarartHeroIds: string;
   dreamlandAutoActivities: boolean;
+  nativeAutoMigratedV2: boolean;
 }
 
 /** 全局/系统（主窗体 + 关闭提示 + 登录） */
@@ -762,6 +1044,7 @@ export interface GlobalOptions {
 export const FARM_DEFAULTS: FarmOptions = {
   // 普通农地
   refreshMyFarm: true, refreshMyFarmMinutes: 30,
+  ncMyBeatBeast: true, ncFriendBeatBeast: true,
   myHelp: true,
   openLand: false, openRedLand: false, openBlackLand: false, openGlodLand: false,
   openPurpleLand: false, openBlueLand: false, openBlackGoldLand: false, openViPLand: false,
@@ -784,7 +1067,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   autoCommit1: false, autoCommit3: false, autoCommit5: false, autoCommit6: false, autoCommit7: false, autoCommit8: false,
   // 杂项
   autoBuy25Tool: false, autoBuy25ToolLow: 0, autoYearTool: true, closeLoginSign: false,
-  autoExchangeDq: false, autoExchangeDqLow: 0, autoExchangeDqTarget: '点券',
+  autoExchangeDq: false, autoExchangeDqLow: 0, autoExchangeDqTarget: '1',
   noFullBag: false, autoBuy25FishTool: false, autoBuy25FishToolLow: 0, beikeExchangeYouji: true,
   // 时光农地
   openTimeLand: false, autoFreshTimeExpOnly: false,
@@ -806,7 +1089,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   qtAutoUnlockQt: false, qtAutoUnlockOrder: false,
   qtAutoLevelUpDeep: false, qtAutoLevelUpNumb: 2, qtAutoLevelUpToDeep: 2,
   qtBanNumb: false, qtBanNumbList: '', qtAutoOrderMuch: false,
-  qtExchangeItems: [],
+  qtExchangeItems: [], qtExtensionAuto: false,
   qtRunMode: '2', qtUseFreeWrench: true, qtUsePaidWrench: false, qtKeepPaidWrench: 0,
   qtOresLength: '1', qtOrderMinCoin: 0, qtOrderMinExp: 0, qtOrderMinOre: 1,
   qtKeepCoin: 10000, qtAutoResetShip: false, qtAutoSkill: false, qtAutoInstallSkill: false,
@@ -830,10 +1113,11 @@ export const FARM_DEFAULTS: FarmOptions = {
   autoTimeLimitedSeed: false, autoTimeFriend: false, timeOnlyInRoom: true,
   timeStopGift: false, timeOnlyTopLand: false,
   // 播种设置
-  autoPlantSeed: false, landPlantStrategy: '背包内最赚钱种子', landPlantFallback: '订单缺少果实种子', landSameToPre: false,
-  autoPlantTimeSeed: false, timeLandPlantStrategy: '背包内最赚钱种子', timeLandPlantFallback: '订单缺少果实种子', timeLandSameToPre: false,
+  autoPlantSeed: false, landPlantStrategy: '背包内最赚钱种子', landPlantFallback: '订单缺少果实种子', landSameToPre: false, farmPlotRules: {},
+  autoPlantTimeSeed: false, timeLandPlantStrategy: '背包内最赚钱种子', timeLandPlantFallback: '订单缺少果实种子', timeLandSameToPre: false, timeLandRules: {},
+  timeLandPrimarySeedId: 0, timeLandFallbackSeedId: 0,
   // 鱼塘设置
-  autoBuyFish: true, fishBagFirst: true, fishStockMode: '放养最赚点券',
+  autoBuyFish: true, fishBagFirst: true, fishStockMode: '放养最赚点券', fishStockId: 0,
   mustDouble: false, levelUpPool: false, noHarvestFish: true, autoMussels: true,
   autoExchangeMussel: false, autoExchangeMusselItem: '白色&黄色营养液和升级所需稀有鱼碎片',
   // 加工坊
@@ -841,13 +1125,13 @@ export const FARM_DEFAULTS: FarmOptions = {
   autoSaleRecipe: false, workUseCdTool: false, workStrategy: '每个都加工达到库存N个', workStockTarget: 3, workSelectedRecipeId: 0,
   noPayWorkTool: false, forZjOrder: false,
   // 种子精华
-  autoFuse: false, fuseMode: '只用已3星种子', autoSaleFuse: false, autoSaleFuseKeep: 200,
+  autoFuse: false, fuseMode: '只用已3星种子', fuseSeedId: 0, autoSaleFuse: false, autoSaleFuseKeep: 200,
   // 路边小摊
   autoSaleNpc: false, autoSaleNpcCurrency: '点券', xtNoFull: false,
   xtSaleMoney: false, xtSaleCurrency: '点券', xtPriceMode: '最大',
-  xtLevelUpShelf: false, xtLevelUpQuality: false, xtAutoAd: false,
-  buyFromFri: false, xtFriendType: '任意好友', xtQqNum: '', buyFriMoneyType: '任意', buyFriCropType: '任意',
-  buyFromAd: false, buyAdMoneyType: '任意', xtBuyOrder: false, xtBuyWork: false, xtBuyLeast: false,
+  xtLevelUpShelf: false, xtLevelUpQuality: false, xtAutoAd: false, xtShelfSales: {},
+  buyFromFri: false, xtFriendType: '任意好友', xtQqNum: '', buyFriMoneyType: '任意', buyFriCropType: '任意', friCrops: '',
+  buyFromAd: false, buyAdMoneyType: '任意', xtAdCrops: '', xtBuyOrder: false, xtBuyWork: false, xtBuyLeast: false,
   // 魔法池
   autoMagicPool: false, mpOpenLand: false, mpUpgradeLand: false, mpAutoPlant: false,
   mpLowHpLands: 1, mpLowXlLands: 1, mpUseTool: false, mpToolTarget: '最低级',
@@ -858,9 +1142,9 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpSpGreenExp: false, mpSpGreenHp: false, mpSpGreenXl: false, mpSpGreenXuanYuan: false,
   mpXuanYuanFirstCount: 20, noZhuZao: false, mpExchangeItems: [],
   // 出售设置
-  saleOnlyIHave: true, autoSaleCrops: false, autoSaleCropsKeep: 200,
+  saleOnlyIHave: true, autoSaleCrops: false, autoSaleFruitIds: '', autoSaleCropsKeep: 200,
   saleExceptMill: true, saleExceptShop: true,
-  saleOnlyIHaveSeeds: true, autoSaleSeeds: false, autoSaleSeedsKeep: 200, saleExceptMillSeeds: true,
+  saleOnlyIHaveSeeds: true, autoSaleSeeds: false, autoSaleSeedIds: '', autoSaleSeedsKeep: 200, saleExceptMillSeeds: true,
   autoSaleFishes: false,
   // 白名单
   ncWhiteNoScrounge: true, ncWhiteNoHelp: true, ncWhiteNoBad: true,
@@ -872,8 +1156,8 @@ export const FARM_DEFAULTS: FarmOptions = {
   workUntil: true, workUntilMinutes: 360, workUntilAction: '退出程序',
   onlyOneTime: true, closeIsMin: false, oneKeyPreset: '默认',
   // 菜地/仓库/时光/节气原生扩展
-  plantingRules: '', autoBuySeeds: true, priorityMissingFruit: false,
-  fertilizeMode: 'stage', fertilizeInterval: 30, fertilizePreHarvestRules: '', fertilizeVipRules: '',
+  plantingRules: '', landPlantRulesEnable: false, landPlantRules: '', autoBuySeeds: true, priorityMissingFruit: false,
+  fertilizeMode: 'stage', fertilizeInterval: 30, fertilizePreHarvestRules: '', fertilizeVipRules: '', fertilizeVipPreHarvestRules: '',
   gloveHarvestType: 'none', gloveHarvestJieqiOnly: false,
   instantCookedJieqi: false, instantCookedSecondSeason: false,
   farmLandPurchaseJieqi: false, farmLandPurchaseJieqiLimit: 1, farmLandFertilizeToolId: 1,
@@ -884,13 +1168,19 @@ export const FARM_DEFAULTS: FarmOptions = {
   storageLockPlaneOrder: '0', storageLockXiaotan: '0', storageLockWorkshop: '0',
   storageLockOrderHouse: '0', storageLockGrass: '0', storageLockOtherUnlock: '0',
   timePlantingRules: '', timeAutoBuySeed: true, timeAutoRipen: false, timeAutoDigExpired: false,
+  timePlantSourceMode: 'rules', timeFertilizeToolId: 7, timeFertilizeStage: 'all',
   timeAutoSellRice: true, timeAutoAnswerNpc: true, timeAutoClaimTask: true,
-  yardAutoGongfeng: true, yardAutoVisitorTasks: true, yardFixedRoomCheckIn: true,
-  yardTreasureSingle: false, yardTreasureTen: false, yardAutoSellTreasure: true, yardAutoExchangeTreasure: true,
+  yardAutoGongfeng: true, yardAutoGongfengLj: false, yardAutoVisitorTasks: true, yardAbandonTasks: '', yardForbiddenNpcs: '', yardKeepTreasures: '',
+  yardUsePluginVisitorRules: false, yardPluginGiftMode: '1', yardPluginClaimFavor: true,
+  yardFixedRoomCheckIn: true,
+  yardAutoClaimBadge: true,
+  yardTreasureSingle: false, yardTreasureTen: false, yardTreasureMax: 0, yardAutoClaimTreasureReward: true,
+  yardSubmitTreasureQualities: [],
+  yardAutoSellTreasure: true, yardAutoExchangeTreasure: true,
   vipGardenEnable: false, vipGardenSmartMode: true, vipGardenAutoUpgrade: false, vipGardenAutoSale: true,
-  jqPlan: 'a', jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
+  jqStealEnable: false, jqStealFriends: '', jqStealOtherHour: 12,
   farmJudgeScore: true, moneyCouponChange: '', vipBuyFertilizer: false, couponBuyFertilizerMin: 0,
-  farmExpMode: 'off', farmUpgradeLands: [], vipLandPlantRules: '',
+  farmExpMode: 'off', farmUpgradeLands: [], vipLandPlantRules: '', vipLandAutoBuySeeds: false,
   vipGardenAutoShow: false, vipGardenMaxLevel: 100, vipGardenSaveVcoin: 140000,
   vipGardenSaleMaxMl: 500, vipGardenSaveAmount: 0, vipGardenLeafToolId: 24, vipGardenMaxToolCount: 50,
   friendFarmScanEnable: false, friendFarmScanModes: ['operable'], friendFarmPriorityUins: '',
@@ -906,8 +1196,8 @@ export const FARM_DEFAULTS: FarmOptions = {
   funcFishEnable: false, funcFishFoodId: 0, funcFishPieceCompose: false,
   funcBulingExchangeIds: '', funcOpenLuckyBags: false, funcPkgAutoOpen: false, funcPkgIds: '171,31,105',
   // 魔法池原生扩展（宝石/守卫装备/言灵/梦幻竞技场/牧野争霸）
-  mpAutoGemSynth: false, mpGemTypes: ['红玛瑙', '绿翡翠', '蓝水晶', '虎眼石'], mpGemTargetLevel: 8,
-  mpGemRoundGap: 12, mpGemEmbedOn: true, mpGemEmbedLv: 7, mpGemUngemThreshold: 7,
+  mpAutoGemSynth: false, mpGemTypes: [], mpGemTargetLevel: 8,
+  mpGemRoundGap: 6, mpGemEmbedOn: true, mpGemEmbedLv: 7, mpGemUngemThreshold: 7,
   mpGemFallbackLowLv: false, mpGemPriorityHeroes: '', mpGemIgnoreEquipNames: '',
   mpAutoGuardEquip: false, mpGuardEquipExcludeQualities: [],
   mpAutoYanling: false, mpYanlingMode: 'both', mpYanlingRules: '', mpYanlingIgnore: '',
@@ -920,8 +1210,36 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpPastureBattleTeam1: '0', mpPastureBattleTeam2: '0', mpPastureBattleTeam3: '0',
   mpPastureBattleYanling1: 0, mpPastureBattleYanling2: 0, mpPastureBattleYanling3: 0,
   mpPastureBattleTeamJoin: false, mpPastureBattleShareGift: false,
-  mpAutoTower: false, mpAutoArena: false, mpAutoTrialTower: false, mpAutoDailyModules: false, mpAutoFamilyBattles: false,
-  mpTsmjEnable: false, mpTsmjAutoReward: true, mpAutoWeekGifts: false, mpAutoJzzPotion: false,
+  mpAutoTower: true, mpAutoArena: false, mpAutoTrialTower: false, mpAutoDailyModules: true, mpAutoFamilyBattles: true,
+  mpXbgEnable: false, mpXbgDraws: 1, mpXbgResets: 0, mpXbgMinutes: 120,
+  mpXhdjEnable: false, mpXhdjSingle: false, mpXhdjFive: false,
+  mpXhdjExchange: false, mpXhdjExchangeTime: '2', mpXhdjExchangeItems: [],
+  mpDailyNobleGift: true, mpDailyCrystalRefresh: true, mpDailyRechargeGift: true, mpDailyYanlingGift: true,
+  mpDailySealShop: false, mpDailySaleOffer: false,
+  mpGoldEnable: false, mpGoldDailyGift: false, mpGoldAuraItems: [], mpGoldBullionItems: [], mpGoldMinutes: 60,
+  mpGemVaultEnable: false, mpGemVaultInlay: true, mpGemVaultCompose: true, mpGemVaultIdle: true,
+  mpGemVaultBuy: false, mpGemVaultPoints: false, mpGemVaultBuyType: '', mpGemVaultProtected: '', mpGemVaultMinutes: 60,
+  mpFarmBoardEnable: false, mpFarmBoardSingle: true, mpFarmBoardFive: false, mpFarmBoardAuraBuy: false,
+  mpFarmBoardCrystalBuy: false, mpFarmBoardReward: '', mpFarmBoardMinutes: 60,
+  mpXingjuEnable: false, mpXingjuDraw: false, mpXingjuCumulative: false, mpXingjuFree: false,
+  mpXingjuAuraBuy: false, mpXingjuExchange: false, mpXingjuItems: [], mpXingjuMinutes: 60,
+  mpDragonEnable: false, mpDragonHour: 6, mpDragonHeight: 20, mpDragonMinutes: 60,
+  mpDragonJump: true, mpDragonInvite: true, mpDragonQqList: '', mpDragonHeightGift: true, mpDragonRankGift: true,
+  mpDragonFruit: true, mpDragonStall: true, mpDragonFertilize: true, mpDragonLand: 1, mpDragonTool: '1',
+  mpTsmjEnable: false, mpTsmjAutoReward: true,
+  mpTsmjChoice: '1', mpTsmjHeroList: '', mpTsmjYanling: '101',
+  mpTsmjAutoDailyReward1: true, mpTsmjAutoDailyReward2: true,
+  mpTsmjAutoDailyGift1: true, mpTsmjAutoDailyGift2: true,
+  mpAutoWeekGifts: true, mpAutoWeek1Gift: true, mpAutoWeek2Gift: true,
+  mpAutoJzzPotion: false,
+  mpYzAutoTeam: true, mpYzLevel: 36, mpSltSkipTime: true,
+  mpZxzOnlyEquip: false, mpZxzNoAttackTeam1: false,
+  mpZxzOutfitEnable: false, mpZxzUndressForHeal: false, mpZxzOutfit1: '', mpZxzOutfit2: '', mpZxzOutfit3: '',
+  mpZxzEnable: false, mpZxzAutoReward: false, mpZxzTeamMode: '2', mpZxzTeam1: '', mpZxzTeam2: '', mpZxzTeam3: '', mpZxzSeconds: 60,
+  mpZxzAutoAttack: true, mpZxzHealMode: '3', mpZxzMinLife: 0, mpZxzWaitEnabled: false,
+  mpZxzWaitHour: 22, mpZxzDefaultOrder: true, mpZxzAttackRules: '',
+  mpJzzYanling: '101', mpTtYanling: '101', mpSltYanling: '101', mpJjcYanling: '101',
+  mpJjcDiamondRefresh: false, mpJjcDiamondMax: 100,
   mpPastureBattleJifenGift: false, mpPastureBattleAchieveGift: false,
   mpPastureBattleShop: false, mpPastureBattleZxtcExc: '', mpPastureBattleXgmgExc: '', mpPastureBattleQmbzExc: '',
   mpPlantEnable: false, mpPlantHarvestDelay: 0, mpPlantDisabledSeeds: [],
@@ -934,13 +1252,20 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpPlantExpNormalBuy: false, mpPlantStaminaNormalBuy: false, mpPlantRefineNormalBuy: false,
   mpPlantAllocExpNormal: 0, mpPlantAllocStaminaNormal: 0, mpPlantAllocRefineNormal: 0,
   mpPlantMatureRemainRatio: 0, mpPlantMatureSpecifyCrop: [],
-  // 矿山 & 矿工装备组套
-  mineAutoEnable: false, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
-  mineAutoFurnace: true, mineAutoCooperation: true, mineAutoEquipSuit: false, mineEquipSuitCount: 0,
+  // 矿山 & 矿工装备组套（默认开启安全日常托管：收派矿/砸蛋/熔炉/合作社/梦幻/任务）
+  mineAutoEnable: true, mineAutoDispatch: true, mineAutoUpgrade: false, mineAutoEgg: true,
+  mineAutoFurnace: true, mineAutoCooperation: true,
+  mineAutoPk: false, mineOutsideMinLv: 51, mineOutsideMaxLv: 130, mineStudyEnable: true,
+  mineDreamSearchFree: true, mineChijingReward: true, mineZywjnEnable: false, mineZywjnMinBaoshi: 10000,
+  mineEquipDecomposeLv: false, mineEquipDecomposeLan: false, mineEquipWearAuto: false,
+  mineCoopAutoSale: true, mineCoopAutoWork: true, mineCoopShopItems: '',
+  mineShopEnable: false, mineShopBuyIds: '',
+  mineDreamArenaEnable: true, mineDreamArenaAutoReward: true,
+  mineAutoEquipSuit: false, mineEquipSuitCount: 0,
   mineEquipIgnoreIdx: '', mineEquipExcludeQualities: [],
   mineAutoOutside: false, mineMenghuanEnable: true, mineAutoAddHp: true, mineFurnaceHighTier: false, mineAutoTasks: true,
-  // 灵宝
-  lingbaoAutoEnable: false, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
+  // 灵宝（默认开启自动巡检，抽奖/分解/装配独立开关控制）
+  lingbaoAutoEnable: true, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
   lingbaoNormalDraws: [], lingbaoSpecialDraws: [], lingbaoLingcuiChoice: '1', lingbaoSpecialPool: '1',
   lingbaoReplaceOrder: '1', lingbaoHeroIndices: '', lingbaoForbid1Star: false, lingbaoForbid1Level: false,
   lingbaoForbidSameQuality: false, lingbaoIntervalMinutes: 60,
@@ -951,8 +1276,39 @@ export const FARM_DEFAULTS: FarmOptions = {
   familyBeastZhuqueCounts: '', familyBeastQinglongCounts: '', familyBeastBaihuCounts: '', familyBeastXuanwuCounts: '',
   familyBeastZhuqueKeep: '', familyBeastQinglongKeep: '', familyBeastBaihuKeep: '', familyBeastXuanwuKeep: '',
   familyBeastRoundGap: 12,
-  // 限时活动中心
-  activityAutoEnable: false, activityAutoLottery: false, activityAutoExchange: false, activityLastDayOnly: true,
+  // 互动活动中心（默认开启农场/牧场日常活动自动巡检，抽奖/兑换及各专项活动规则独立可控）
+  activityAutoEnable: true, activityFarmEnable: true, activityRanchEnable: true,
+  activityAutoLottery: false, activityAutoExchange: false, activityLastDayOnly: true,
+  activityEarlyWarning: false,
+  activityDisabledIds: [], activityScheduleHours: '6,12,16,21',
+  // 农场特色活动专项配置
+  actXingjuExchange: true, actXingjuExchange500: false,
+  actYanlingFreeOnly: true, actYanlingExchange: false,
+  actWuhuamixinExchange: true,
+  actMuguangExchange: true, actMuguangGongde: true, actMuguangDianji: true,
+  actZhuanzhuanleOn20: true, actXianhuangBet: false, actMineJingding: false, actXianhuangExchange: false, actFarmFriendNo: true,
+  actFarmPassportNormal: true, actFarmPassportMaster: true, actFarmPassportFinal: true, actFarmPassportMasterFinal: true,
+  // 矿山特色活动专项配置
+  actMinePassportNormal: true, actMinePassportMaster: true, actMinePassportFinal: true, actMinePassportMasterFinal: true,
+  actMineXinnianGet: true, actMineXinnianTimeGet: true,
+  actMineYdczfl7000: false, actMineUnearthChange: true,
+  actPartConvEnable: false, actPartConvExTime: '21:30',
+  actPartConvOrderXsmpy: '3,2,6,1,4,5',
+  actPartConvOrderGjsp: '1,4,2,3,5,6',
+  actPartConvOrderCjjj: '1,4,2,3,5,6',
+  actKaikaileEnable: false, actKaikaileMethod: '1,1', actKaikaileOpenCount: '',
+  actKaikaileExchangeList: '', actKaikaileTicketTarget: '', actKaikaileReserveBaoshi: '',
+  actKaikaileLastDay: true,
+  // 牧场特色活动专项配置
+  actJinglingQiyuRaffle: true, actJinglingQiyuExchange: true,
+  actShouhuoExchange: false, actShouhuoNoLp: true, actShouhuoList: '',
+  // 三大联机互动活动（浮生若梦 / 鱼跃龙门 / 舌尖美食）
+  actFsrmEnable: false, actFsrmAutoSearch: false, actFsrmAgreeModel: '0', actFsrmInviteQqList: '',
+  actYylmEnable: false, actYylmAutoJump: false, actYylmAutoGet: true, actYylmAutoGetRankGift: true,
+  actYylmAgreeModel: '0', actYylmInviteQqList: '',
+  actSjmsEnable: false, actSjmsFree: true, actSjmsCook: false, actSjmsCookArea: '1,2',
+  actSjmsMap: true, actSjmsMeishi: true, actSjmsXunzhang: false,
+  nativeAutoMigratedV2: true,
 };
 
 export const RANCH_DEFAULTS: RanchOptions = {
@@ -970,23 +1326,23 @@ export const RANCH_DEFAULTS: RanchOptions = {
   friendPost: true, fullPost: true, autoFeed: false, noScrounge: false, isHunter: false,
   // 动物设置
   woAutoStock: true, peAutoStock: true,
-  woSelect: 'bagFirst', peSelect: 'topLevel', woBagFirst: true, peBagFirst: false,
+  woSelect: 'bagFirst', peSelect: 'topLevel', woBagFirst: true, peBagFirst: false, woAnimalId: 0, peAnimalId: 0,
   mcBookAnimal: false, lightAllAnimals: false, autoGoldAnimal: false, mchBookAnimal: false,
   // 大厅|大树|花园
-  autoFeedHigh: true, autoSaleHigh: true, highFeedBuyMode: '金币购买饲料',
-  autoHighTool: true, jzBuyTools: true,
-  autoCallFlyHelp: true, autoSaleFly: true,
+  autoFeedHigh: true, autoSaleHigh: false, highFeedBuyMode: '金币购买饲料',
+  autoHighTool: false, jzBuyTools: false,
+  autoCallFlyHelp: false, autoSaleFly: true,
   birdDispatchRewards: ['金钻', '金币', '经验', '精力', '点券', '奇遇币'],
   birdLevelUpRewards: ['金钻', '金币', '经验', '精力', '点券', '奇遇币'],
   spritePlayGame: true, autoBuyToyJz: true, autoBuyToyJb: true,
   // 科研设置
-  woResearch: true, woResearchTarget: '自动选择', upWoKy: false,
-  peResearch: true, peResearchTarget: '自动选择', upPeKy: false,
+  woResearch: false, woResearchTarget: '1100', upWoKy: false,
+  peResearch: false, peResearchTarget: '1605', upPeKy: false,
   // 出售设置
-  mcSaleOnlyIHave: true, mcAutoSale: false, mcAutoSaleKeep: 200,
-  mcCubOnlyIHave: true, mcAutoCubSale: false, mcAutoCubSaleKeep: 200,
+  mcSaleOnlyIHave: true, mcAutoSale: false, mcAutoSaleKeep: 200, mcSaleProductIds: '',
+  mcCubOnlyIHave: true, mcAutoCubSale: false, mcAutoCubSaleKeep: 200, mcCubSaleIds: '',
   // 白名单
-  mcWhiteNoHelp: true, mcWhiteNoScrounge: true, mcWhiteGift: true,
+  mcWhiteNoHelp: true, mcWhiteNoScrounge: true, mcWhiteGift: false,
   // 系统设置
   scanFriendRest: true, scanFriendEvery: 30, scanFriendRestLow: 15, scanFriendRestHigh: 20,
   scanFriendDelayLow: 500, scanFriendDelayHigh: 1000,
@@ -1005,16 +1361,25 @@ export const RANCH_DEFAULTS: RanchOptions = {
   spriteAutoDailyMatch: false, spriteLordDailyGift: true,
   spritePerformHomeNum: 1, spritePerformAwayNum: 9, spriteUpgradePerforme: false,
   spriteKeepLuckyNum: 0, spriteFamilyBattle: false,
-  mcFamilyEnable: false, mcFamilySignMode: 'normal', mcFamilyAutoTask: true, mcFamilyShopItems: '', mcFamilySponsorBox: true,
+  spriteNurtureEnable: false, spriteNurtureUpgrade: true, spriteNurtureUpstar: true,
+  spriteShopEnable: false, spriteShopBuyIds: '',
+  mcFamilyEnable: true, mcFamilySignMode: 'normal', mcFamilyAutoTask: true, mcFamilyShopItems: '', mcFamilySponsorBox: true,
   mcFamilyDailyMission: true, mcFamilyBaokuFree: true, mcFamilyQihuanFree: true, mcFamilySpriteShopIds: '',
   mcFamilyMonthTaskDraw: true, mcFamilyMonthTaskExcIds: '', mcFamilyShiguangEnable: false, mcFamilyShiguangExcIds: '',
   mcFamilySpriteBattleEnable: false,
-  dreamlandEnable: false, dreamlandAutoUpgrade: false, dreamlandAutoStudy: false,
-  dreamlandAutoForge: false, dreamlandAutoArena: false, dreamlandAutoGift: true,
-  dreamlandDreamPrayer: true, dreamlandWeekBoss: true, dreamlandShanzhaiLevel: 0,
+  dreamlandEnable: true, dreamlandAutoUpgrade: false, dreamlandUpgradeAccel: false, dreamlandBuildingMaxLv: 30,
+  dreamlandAutoStudy: false, dreamlandAutoForge: false, dreamlandSoldierType: 1, dreamlandSoldiersSpeed: false,
+  dreamlandAutoArena: false, dreamlandAutoGift: true,
+  dreamlandDreamPrayer: true, dreamlandWeekBoss: true,
+  dreamlandBoss1: true, dreamlandBoss2: true, dreamlandBoss3: true, dreamlandBoss4: true,
+  dreamlandShanzhaiLevel: 0, dreamlandShanzhaiTimes: 3,
   dreamlandTrainBatchNum: 50, dreamlandArenaTimes: 5,
+  dreamlandEquipWear: false, dreamlandEquipDecompose: false, dreamlandComposeHero: true, dreamlandOpenBag: true,
+  dreamlandActDraw: true, dreamlandActFenshou: true, dreamlandActSenlin: true,
+  dreamlandActBossRank: true, dreamlandActAlliance: true,
   dreamlandShopBuyIds: '', dreamlandExploreBuyIds: '',
   dreamlandAdvCourseIds: '', dreamlandWarartHeroIds: '', dreamlandAutoActivities: true,
+  nativeAutoMigratedV2: true,
 };
 
 export const GLOBAL_DEFAULTS: GlobalOptions = {
@@ -1023,41 +1388,125 @@ export const GLOBAL_DEFAULTS: GlobalOptions = {
   safeMode: false, serverTimeSync: true,
   antiFreqGuard: true,
   enablePacing: true,
-  bossKey: 'Ctrl+Alt+H',
+  bossKey: 'Ctrl+Alt+Q',
   autoShutdownSeconds: 0,
 };
 
+const desktopWorkTimeRanges = [
+  ['workMinutes', 0, 999, '连续工作分钟数'],
+  ['restDelayMinutes', 0, 999, '自动休息分钟数'],
+  ['workUntilMinutes', 0, 9999, '定时停止分钟数'],
+] as const;
+
 const NATIVE_OPTION_RANGES = {
   farm: [
+    ['timeLandPrimarySeedId', 0, 2147483647, '时光默认优先种子编号'],
+    ['timeLandFallbackSeedId', 0, 2147483647, '时光默认备选种子编号'],
+    ...desktopWorkTimeRanges,
     ['refreshMyFarmMinutes', 15, 120, '农场刷新间隔'],
+    ['autoExchangeDqLow', 0, 999, '自动兑换点券余额门槛（千万）'],
+    ['autoBuy25ToolLow', 0, 99999999, '高速肥库存门槛'],
+    ['autoBuy25FishToolLow', 0, 99999999, '高级鱼食库存门槛'],
+    ['noStealByValueMin', 0, 9999, '好友作物售价门槛'],
     ['helpScanMinutes', 10, 999, '农场小手刷新间隔'],
+    ['scanFriendEvery', 0, 999, '农场翻阅批次人数'],
+    ['noHarvestMinutes', 1, 2880, '农场延迟收获时间'],
     ['autoHiveUpgradeLevel', 2, 25, '蜂巢升级目标等级'],
     ['autoWorkUpgradeLevel', 1, 20, '加工坊升级目标等级'],
     ['autoWorkRecipeCount', 1, 2, '每次自动加工数量'],
     ['workStockTarget', 1, 99, '加工坊成品库存目标'],
+    ['fuseSeedId', 0, 2147483647, '指定提取种子编号'],
+    ['autoSaleFuseKeep', 0, 99999, '种子精华保留数量'],
     ['hbOrderSunRadioMin', 9, 14, '节气订单阳光系数下限'],
     ['hbTodayOrderLimitMax', 1, 999, '节气今日订单上限'],
+    ['hbWeekScoreLimitMax', 200, 10000, '节气本周积分上限'],
+    ['mpLowHpLands', 0, 36, '魔法池体力果实块数'],
+    ['mpLowXlLands', 0, 36, '魔法池洗练果实块数'],
+    ['mpXuanYuanFirstCount', 0, 99, '魔法池玄元种子数量'],
+    ['autoSaleCropsKeep', 0, 99999, '农场果实保留数量'],
+    ['autoSaleSeedsKeep', 0, 99999, '农场种子保留数量'],
+    ['autoDown5Floor', 6, 999, '通天塔撤退楼层'],
+    ['autoDown5BloodPct', 1, 99999, '通天塔损血阈值'],
   ],
   ranch: [
+    ...desktopWorkTimeRanges,
+    ['autoBuyFoodLow', 10, 6600, '牧场补草阈值'],
     ['refreshMyPastureMinutes', 30, 120, '牧场刷新间隔'],
     ['helpScanMinutes', 10, 999, '牧场小手刷新间隔'],
+    ['mcAutoSaleKeep', 0, 99999, '牧场副产品保留数量'],
+    ['mcAutoCubSaleKeep', 0, 99999, '牧场幼崽保留数量'],
   ],
 } as const;
+
+function isFarmSaleReserveText(key: string, value: unknown): value is string {
+  return (key === 'autoSaleCropsKeep' || key === 'autoSaleSeedsKeep')
+    && typeof value === 'string' && /^\d{1,5}$/.test(value);
+}
+
+function isRanchSaleReserveText(key: string, value: unknown): value is string {
+  return (key === 'mcAutoSaleKeep' || key === 'mcAutoCubSaleKeep')
+    && typeof value === 'string' && /^\d{1,5}$/.test(value);
+}
 
 export function nativeOptionRangeError(
   domain: keyof typeof NATIVE_OPTION_RANGES,
   patch: Record<string, unknown>,
   previous: Partial<Record<keyof FarmOptions | keyof RanchOptions, unknown>>,
 ): string | undefined {
+  if (domain === 'farm' && Object.hasOwn(patch, 'timeLandRules') && !validTimeLandRules(patch.timeLandRules)) {
+    return '时光土地的编号、播种策略或种子编号有误';
+  }
+  if (domain === 'farm' && Object.hasOwn(patch, 'farmPlotRules') && !validFarmPlotRules(patch.farmPlotRules)) {
+    return '菜地的编号、播种策略或种子编号有误';
+  }
+  if (domain === 'ranch') {
+    for (const key of ['mcSaleProductIds', 'mcCubSaleIds']) {
+      if (!Object.hasOwn(patch, key)) continue;
+      const value = patch[key];
+      if (typeof value !== 'string' || value.split(/[\s/,，、|;]+/).filter(Boolean)
+        .some((token) => !/^\d+$/.test(token) || Number(token) <= 0 || Number(token) > 2_147_483_647)) return '牧场自动售出名单包含无效编号';
+    }
+  }
   for (const [key, min, max, label] of NATIVE_OPTION_RANGES[domain]) {
     if (!Object.hasOwn(patch, key)) continue;
     const value = patch[key];
     // 旧版已保存的越界值仍可随整张表原样提交，编辑这个字段时再校验。
-    if (value === previous[key]) continue;
+    if (value === previous[key] || (domain === 'farm' && isFarmSaleReserveText(key, value))
+      || (domain === 'ranch' && isRanchSaleReserveText(key, value))) continue;
     if (typeof value !== 'number' || !Number.isInteger(value) || value < min || value > max) {
       return `${label}须为 ${min} 至 ${max} 之间的整数`;
     }
   }
+}
+
+function validPlotNumber(id: unknown): boolean {
+  return typeof id === 'number' && Number.isSafeInteger(id) && id >= 0 && id <= 2_147_483_647;
+}
+
+export function validLandPlantingRule(rule: unknown): rule is LandPlantingRule {
+  if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return false;
+  const value = rule as LandPlantingRule;
+  return (value.enabled === undefined || typeof value.enabled === 'boolean')
+    && (value.inheritPrevious === undefined || typeof value.inheritPrevious === 'boolean')
+    && (value.primary === undefined || LAND_PRIMARY_STRATEGIES.includes(value.primary))
+    && (value.fallback === undefined || LAND_FALLBACK_STRATEGIES.includes(value.fallback))
+    && (value.primarySeedId === undefined || validPlotNumber(value.primarySeedId))
+    && (value.fallbackSeedId === undefined || validPlotNumber(value.fallbackSeedId))
+    && (value.inheritanceSaved === undefined || value.inheritanceSaved === true);
+}
+
+function validPlotKey(id: string): boolean {
+  return /^[1-9]\d*$/.test(id) && validPlotNumber(Number(id));
+}
+
+function validFarmPlotRules(value: unknown): value is FarmOptions['farmPlotRules'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(([id, rule]) => (validPlotKey(id) || /^V[1-8]$/.test(id)) && validLandPlantingRule(rule));
+}
+
+function validTimeLandRules(value: unknown): value is FarmOptions['timeLandRules'] {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  return Object.entries(value).every(([id, rule]) => validPlotKey(id) && validLandPlantingRule(rule));
 }
 
 /** 合并默认值与存储值（兼容数组、基础类型，损坏/缺键自动回退默认） */
@@ -1066,10 +1515,22 @@ export function mergeOptions<T extends object>(defaults: T, stored?: Partial<T> 
   const out = { ...defaults } as T;
   for (const k of Object.keys(defaults) as (keyof T)[]) {
     const defVal = defaults[k];
-    const v = (stored as Record<string, unknown>)[k as string];
+    const values = stored as Record<string, unknown>;
+    let v = values[k as string];
+    // 旧版本用同一个开关保存普通和进阶最终礼包。
+    if (v === undefined && k === 'actFarmPassportMasterFinal') v = values.actFarmPassportFinal;
+    if (v === undefined && k === 'actMinePassportMasterFinal') v = values.actMinePassportFinal;
     if (v === undefined || v === null) continue;
+    if (k === 'timeLandRules' && !validTimeLandRules(v)) continue;
+    if (k === 'farmPlotRules' && !validFarmPlotRules(v)) continue;
     if (Array.isArray(defVal)) {
       if (Array.isArray(v)) (out as Record<string, unknown>)[k as string] = [...v];
+    } else if (isFarmSaleReserveText(String(k), v)) {
+      (out as Record<string, unknown>)[k as string] = v;
+    } else if ((k === 'workSelectedRecipeId' || k === 'autoBuyFoodLow' || k === 'mcAutoSaleKeep' || k === 'mcAutoCubSaleKeep')
+      && typeof v === 'string' && /^-?\d{1,19}$/.test(v)
+      && BigInt.asIntN(64, BigInt(v)) === BigInt(v)) {
+      (out as Record<string, unknown>)[k as string] = v;
     } else if (typeof v === typeof defVal) {
       (out as Record<string, unknown>)[k as string] = v;
     }

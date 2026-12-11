@@ -56,200 +56,34 @@ function parseIntList(raw: string): number[] {
 
 /** 1. 运输机订单提交 / 免费刷新 / 免费加速卡 */
 export async function runTransportOrderRound(ctx: NativeModuleContext): Promise<FarmFuncResult> {
-  if (!ctx.farm.funcTransportEnable) return { actions: 0, summary: '运输机未开启' };
-  let actions = 0;
-  const notes: string[] = [];
-
-  const idx = await callUrl(ctx, '{!nc}cgi_farm_order_index', { queryData: 1 });
-  if (idx.authExpired) return { actions: 0, summary: '登录态失效', authExpired: true };
-  const d = (idx.data ?? {}) as Record<string, any>;
-  if (num(d.ecode, -1) !== 0) return { actions: 0, summary: d.direction || '查运输机失败' };
-
-  const orders = arr<any>(d.order ?? d.orders ?? d.list);
-  const now = Math.floor(Date.now() / 1000);
-  let committed = 0;
-  let refreshed = 0;
-  let freecded = 0;
-
-  for (const item of orders) {
-    const level = num(item.level);
-    const cd = num(item.cd ?? item.nextTime);
-    if (cd > now) {
-      if (ctx.farm.funcTransportFreeCd) {
-        const fc = await callUrl(ctx, '{!nc}cgi_farm_order_freecd', { num: 1, level });
-        if (num((fc.data as any)?.ecode, -1) === 0) {
-          freecded++;
-          actions++;
-        }
-      }
-      continue;
-    }
-
-    const reqs = arr<any>(item.need ?? item.materials ?? item.items);
-    const canSubmit = reqs.length === 0 || reqs.every((r) => num(r.rep ?? r.have, 0) >= num(r.num ?? r.need, 1));
-    if (canSubmit) {
-      const cr = await callUrl(ctx, '{!nc}cgi_farm_order_commit', { level });
-      if (num((cr.data as any)?.ecode, -1) === 0) {
-        committed++;
-        actions++;
-      }
-    } else if (ctx.farm.funcTransportAutoRefresh) {
-      const rr = await callUrl(ctx, '{!nc}cgi_farm_order_refresh', { level });
-      if (num((rr.data as any)?.ecode, -1) === 0) {
-        refreshed++;
-        actions++;
-      }
-    }
-  }
-
-  if (committed) notes.push(`交单x${committed}`);
-  if (refreshed) notes.push(`刷新x${refreshed}`);
-  if (freecded) notes.push(`加速卡x${freecded}`);
-  return { actions, summary: notes.length ? notes.join(' / ') : '运输机待机' };
+  const result = await ctx.runTransport({
+    enable_transport: ctx.farm.funcTransportEnable, om_refresh_material: ctx.farm.funcTransportAutoRefresh,
+    om_freecd: ctx.farm.funcTransportFreeCd, om_freecd_last: false,
+  });
+  if (result.stopped?.authExpired) ctx.onAuthExpired(result.stopped.message);
+  return { actions: result.actions, summary: result.summary, authExpired: result.stopped?.authExpired };
 }
 
 /** 2. 种子精华提炼 / 收取 / 超额售出 */
 export async function runSeedEssenceRound(ctx: NativeModuleContext): Promise<FarmFuncResult> {
-  if (!ctx.farm.funcSeedEssenceEnable) return { actions: 0, summary: '种子精华未开启' };
-  let actions = 0;
-  const notes: string[] = [];
-  const now = Math.floor(Date.now() / 1000);
-
-  const ess = await callUrl(ctx, '{!nc}cgi_farm_essence', { act: 'index' });
-  if (ess.authExpired) return { actions: 0, summary: '登录态失效', authExpired: true };
-  const ed = (ess.data ?? {}) as Record<string, any>;
-  if (num(ed.ecode, -1) !== 0) return { actions: 0, summary: ed.direction || '查种子精华失败' };
-
-  const boxes = arr<any>(ed.box ?? ed.list ?? ed.slots);
-  let harvested = 0;
-  let planted = 0;
-
-  for (const item of boxes) {
-    const boxId = num(item.box ?? item.id);
-    const cid = num(item.cid ?? item.cId);
-    const endTs = num(item.endtime ?? item.endTime ?? item.t);
-    if (cid > 0 && endTs > 0 && endTs <= now) {
-      const hr = await callUrl(ctx, '{!nc}cgi_farm_essence', { act: 'harvest', box: boxId });
-      if (num((hr.data as any)?.ecode, -1) === 0) {
-        harvested++;
-        actions++;
-        item.cid = 0;
-      }
-    }
-  }
-
-  const emptyBoxes = boxes.filter((b) => num(b.cid ?? b.cId) === 0);
-  if (emptyBoxes.length > 0) {
-    const seedRes = await callUrl(ctx, '{!ncf}cgi_farm_seed_list', {});
-    const seeds = arr<any>(Array.isArray(seedRes.data) ? seedRes.data : (seedRes.data as any)?.list);
-    const wantedIds = parseIntList(ctx.farm.funcSeedEssenceIds);
-    const minKeep = Math.max(1, num(ctx.farm.funcSeedEssenceKeep, 10));
-
-    for (const box of emptyBoxes) {
-      const pick = wantedIds.length
-        ? seeds.find((s) => wantedIds.includes(num(s.cId ?? s.id)) && num(s.amount ?? s.num) > 0 && num(s.isLock) !== 1)
-        : seeds.find((s) => num(s.amount ?? s.num) > minKeep && num(s.isLock) !== 1);
-      if (!pick) break;
-      const cid = num(pick.cId ?? pick.id);
-      const pr = await callUrl(ctx, '{!nc}cgi_farm_essence', {
-        act: 'plant',
-        cid,
-        box: num(box.box ?? box.id),
-      });
-      if (num((pr.data as any)?.ecode, -1) === 0) {
-        pick.amount = Math.max(0, num(pick.amount ?? pick.num) - 1);
-        planted++;
-        actions++;
-      }
-    }
-  }
-
-  const curEssence = num(ed.essence ?? ed.num);
-  const keepEssence = num(ctx.farm.funcSeedEssenceSaleKeep, 1000000);
-  if (keepEssence >= 0 && curEssence > keepEssence) {
-    const saleNum = curEssence - keepEssence;
-    const sr = await callUrl(ctx, '{!nc}cgi_farm_essence', { act: 'sale', num: saleNum });
-    if (num((sr.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push(`售精华x${saleNum}`);
-    }
-  }
-
-  if (harvested) notes.push(`收槽x${harvested}`);
-  if (planted) notes.push(`提炼x${planted}`);
-  return { actions, summary: notes.length ? notes.join(' / ') : `精华${curEssence}待机` };
+  const result = await ctx.runSeedEssence({
+    enable_sfm: ctx.farm.funcSeedEssenceEnable, sfm_seed_select: ctx.farm.funcSeedEssenceIds.replace(/[、/|]+/g, ','),
+    sfm_seed_exceeded: ctx.farm.funcSeedEssenceKeep, sfm_essence_sale: ctx.farm.funcSeedEssenceSaleKeep,
+  });
+  if (result.stopped?.authExpired) ctx.onAuthExpired(result.stopped.message);
+  return { actions: result.actions, summary: result.summary, authExpired: result.stopped?.authExpired };
 }
 
 /** 3. 蜂巢（收取/派出/喂花粉加速/售蜂蜜/升级蜂巢与蜂箱） */
 export async function runHiveRound(ctx: NativeModuleContext): Promise<FarmFuncResult> {
-  if (!ctx.farm.funcBeeEnable && !ctx.farm.autoHiveUpgrade && !ctx.farm.autoFeedHive) {
-    return { actions: 0, summary: '蜂巢扩展未开启' };
-  }
-  let actions = 0;
-  const notes: string[] = [];
-  const ownerId = ctx.uId || ctx.qq;
-  const now = Math.floor(Date.now() / 1000);
-
-  const idx = await callUrl(ctx, '{!nc}cgi_farm_hive_index', { ownerId });
-  if (idx.authExpired) return { actions: 0, summary: '登录态失效', authExpired: true };
-  const h = (idx.data ?? {}) as Record<string, any>;
-  if (num(h.ecode, -1) !== 0) return { actions: 0, summary: h.direction || '查蜂巢失败' };
-
-  // 收获蜂蜜
-  const workEnd = num(h.workend ?? h.workEnd);
-  const restEnd = num(h.restend ?? h.restEnd);
-  if (num(h.status) === 2 || (workEnd > 0 && workEnd <= now)) {
-    const hr = await callUrl(ctx, '{!nc}cgi_farm_hive_harvest', { ownerId });
-    if (num((hr.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push('收蜂蜜');
-    }
-  }
-  // 加速休息
-  if (ctx.farm.autoFeedHive && restEnd > now) {
-    const rr = await callUrl(ctx, '{!nc}cgi_farm_hive_restend', { ownerId, type: 1 });
-    if (num((rr.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push('加速休息');
-    }
-  }
-  // 派出蜜蜂
-  if (num(h.status) === 0 || (workEnd === 0 && restEnd <= now)) {
-    const wr = await callUrl(ctx, '{!nc}cgi_farm_hive_work', { ownerId });
-    if (num((wr.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push('派蜜蜂');
-    }
-  }
-  // 蜂蜜处理：1=售出换点券, 2=升级蜂箱
-  const honey = num(h.honey);
-  if (ctx.farm.funcBeeHoneyMode === 'sell' && honey > 0) {
-    const sr = await callUrl(ctx, '{!nc}cgi_farm_hive_sale', { num: honey });
-    if (num((sr.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push(`售蜜x${honey}`);
-    }
-  } else if (ctx.farm.funcBeeHoneyMode === 'upgrade_bee') {
-    const boxes = arr<any>(h.bees ?? h.bee ?? h.box).sort((a, b) => num(a.lv ?? a.level) - num(b.lv ?? b.level));
-    if (boxes[0]) {
-      const ur = await callUrl(ctx, '{!nc}cgi_farm_hive_upgrade', { act: 'bee', id: boxes[0].id });
-      if (num((ur.data as any)?.ecode, -1) === 0) {
-        actions++;
-        notes.push(`升蜂箱#${boxes[0].id}`);
-      }
-    }
-  }
-  // 升级蜂巢
-  const targetLv = num(ctx.farm.autoHiveUpgradeLevel, 0);
-  if (ctx.farm.autoHiveUpgrade && targetLv > 0 && num(h.level) < targetLv) {
-    const ur = await callUrl(ctx, '{!nc}cgi_farm_hive_upgrade', {});
-    if (num((ur.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push(`升蜂巢Lv.${num(h.level) + 1}`);
-    }
-  }
-
-  return { actions, summary: notes.length ? notes.join(' / ') : `蜂巢Lv.${num(h.level)}待机` };
+  const mode = ctx.farm.funcBeeHoneyMode;
+  const result = await ctx.runHive({
+    enable_bee: ctx.farm.funcBeeEnable, hive_auto: true, hive_money_use: ctx.farm.autoFeedHive,
+    hive_pollen_use: true, hive_honey_sell: mode === 'sell' ? 1 : mode === 'upgrade_bee' ? 2 : 0,
+    hive_upgrade: ctx.farm.autoHiveUpgrade ? ctx.farm.autoHiveUpgradeLevel : 0,
+  });
+  if (result.stopped?.authExpired) ctx.onAuthExpired(result.stopped.message);
+  return { actions: result.actions, summary: result.summary, authExpired: result.stopped?.authExpired };
 }
 
 /** 4. 路边小摊（升级/解锁货架/升品质/打广告/收货款/NPC需求领奖） */
@@ -530,80 +364,17 @@ export async function runFishAndPkgRound(ctx: NativeModuleContext): Promise<Farm
   let actions = 0;
   let authExpired = false;
   const notes: string[] = [];
-  const ownerId = ctx.uId || ctx.qq;
 
-  // A) 鱼塘与珍珠蚌
   if (ctx.farm.funcFishEnable) {
-    const poolRes = await callUrl(ctx, '{!nc}cgi_fish_index', { ownerId });
-    if (poolRes.authExpired) return { actions: 0, summary: '登录态失效', authExpired: true };
-    const pd = (poolRes.data ?? {}) as Record<string, any>;
-    const fishes = arr<any>(pd.plantfish ?? pd.fish);
-    let harvested = 0;
-    let fed = 0;
-    for (let i = 0; i < fishes.length; i++) {
-      const f = fishes[i];
-      if (num(f.s) === 4 || num(f.status) === 4) {
-        const hr = await callUrl(ctx, '{!nc}cgi_fish_harvest', { index: num(f.i, i) });
-        if (num((hr.data as any)?.ecode, -1) === 0) {
-          harvested++;
-          actions++;
-        }
-      } else if (ctx.farm.funcFishFoodId > 0 && num(f.fid) > 0) {
-        const fr = await callUrl(ctx, '{!nc}cgi_fish_fertilize', { index: i, tid: ctx.farm.funcFishFoodId });
-        if (num((fr.data as any)?.ecode, -1) === 0) {
-          fed++;
-          actions++;
-        }
-      }
-    }
-    if (harvested) notes.push(`收鱼x${harvested}`);
-    if (fed) notes.push(`喂鱼x${fed}`);
-
-    // 免费珍珠抽奖
-    const pg = await callUrl(ctx, '{!nc}cgi_fish_pearl_gift', { type: 1, free: 1 });
-    if (num((pg.data as any)?.ecode, -1) === 0) {
-      actions++;
-      notes.push('珍珠免费抽');
-    }
-
-    // 珍珠蚌收获/喂食/治疗/升级
-    const musRes = await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'index', ownerId });
-    const md = (musRes.data ?? {}) as Record<string, any>;
-    if (num(md.ecode, -1) === 0) {
-      if (num(md.canHarvest) === 1 || num(md.pearl) > 0) {
-        const hr = await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'harvest' });
-        if (num((hr.data as any)?.ecode, -1) === 0) { actions++; notes.push('收珍珠'); }
-      }
-      if (num(md.sick) > 0) {
-        const sr = await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'sick', id: md.sick });
-        if (num((sr.data as any)?.ecode, -1) === 0) { actions++; notes.push('治蚌'); }
-      }
-      if (num(md.hungry) > 0) {
-        let fr = await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'feed', id: 285 });
-        if (num((fr.data as any)?.ecode, -1) !== 0) {
-          await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'buy', id: 285, num: 1 });
-          fr = await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'feed', id: 285 });
-        }
-        if (num((fr.data as any)?.ecode, -1) === 0) { actions++; notes.push('喂蚌'); }
-      }
-      if (num(md.canLevelUp) === 1) {
-        const lu = await callUrl(ctx, '{!nc}cgi_pearl_mussles', { act: 'levelup' });
-        if (num((lu.data as any)?.ecode, -1) === 0) { actions++; notes.push('升蚌'); }
-      }
-    }
-
-    // 鱼苗碎片自动合成
-    if (ctx.farm.funcFishPieceCompose) {
-      const pi = await callUrl(ctx, '{!nc}cgi_fish_piece', { act: 'index' });
-      for (const item of arr<any>((pi.data as any)?.pieceList ?? (pi.data as any)?.list)) {
-        if (num(item.num) >= num(item.need, 999)) {
-          const cr = await callUrl(ctx, '{!nc}cgi_fish_piece', { act: 'compose', id: item.fid ?? item.id });
-          if (num((cr.data as any)?.ecode, -1) === 0) {
-            actions++;
-            notes.push(`合鱼片#${item.fid ?? item.id}`);
-          }
-        }
-      }
+    const fish = await ctx.runFish({
+      enable_fish: true,
+      fishFood: ctx.farm.funcFishFoodId,
+      piece_compose: ctx.farm.funcFishPieceCompose,
+    });
+    actions += fish.actions;
+    notes.push(fish.summary);
+    if (fish.stopped?.authExpired || fish.stopped?.banUntil || fish.stopped?.freqCooldownUntil) {
+      return { actions, summary: fish.summary, authExpired: fish.stopped.authExpired };
     }
   }
 
@@ -630,11 +401,11 @@ export async function runFishAndPkgRound(ctx: NativeModuleContext): Promise<Farm
   if (ctx.farm.funcOpenLuckyBags) {
     const vt = await callUrl(ctx, '{!nc}cgi_farm_get_virtualtools', {});
     const bags = [
-      { id: 162, name: '铜福袋' },
-      { id: 163, name: '银福袋' },
-      { id: 164, name: '金福袋' },
+      { id: 245, name: '铜福袋' },
+      { id: 246, name: '银福袋' },
+      { id: 247, name: '金福袋' },
     ];
-    for (const item of arr<any>((vt.data as any)?.list ?? vt.data)) {
+    for (const item of arr<any>((vt.data as any)?.virtualtool ?? (vt.data as any)?.list ?? vt.data)) {
       const bag = bags.find((b) => b.id === num(item.id));
       if (bag && num(item.num) > 0) {
         const ur = await callUrl(ctx, '{!nc}cgi_farm_virtualtool_usage', { id: bag.id, num: 1 });
@@ -651,8 +422,8 @@ export async function runFishAndPkgRound(ctx: NativeModuleContext): Promise<Farm
     const pkgIds = parseIntList(ctx.farm.funcPkgIds);
     if (pkgIds.length > 0) {
       const mp = await callUrl(ctx, '{!nc}cgi_multipkg', { act: 'index', showtype: 1 });
-      if (mp.authExpired) authExpired = true;
-      const list = arr<any>((mp.data as any)?.list ?? (mp.data as any)?.pkgs ?? mp.data);
+      if (mp.authExpired || mp.banUntil || mp.freqCooldownUntil) return { actions, summary: mp.message, authExpired: mp.authExpired };
+      const list = arr<any>((mp.data as any)?.item ?? (mp.data as any)?.list ?? (mp.data as any)?.pkgs ?? mp.data);
       let opened = 0;
       for (const item of list) {
         const id = num(item.id ?? item.itemid);
@@ -673,5 +444,110 @@ export async function runFishAndPkgRound(ctx: NativeModuleContext): Promise<Farm
     actions,
     summary: notes.length ? notes.join(' / ') : '鱼塘与包裹扩展巡检完成',
     authExpired,
+  };
+}
+
+/** 9. 农场功能与包裹实时快照（包裹库存 / 福袋 / 捕鱼补领商店 / 订单小屋 / 小仙 / 自定义地块种植） */
+export async function fetchFarmExtSnapshot(ctx: NativeModuleContext): Promise<{
+  ok: boolean;
+  message?: string;
+  metrics: Array<{ label: string; value: string; tone?: 'green' | 'orange' | 'accent' }>;
+  rows: Array<{ id: string; name: string; col1: string; col2: string; status: string; action?: { label: string; actionId: string } }>;
+}> {
+  const [rPkg, rVt, rBuling] = await Promise.all([
+    callUrl(ctx, '{!nc}cgi_multipkg', { act: 'index', showtype: 1 }),
+    callUrl(ctx, '{!nc}cgi_farm_get_virtualtools', {}),
+    callUrl(ctx, '{!nc}cgi_farm_buling', { act: 'shopIndex' }),
+  ]);
+  if ([rPkg, rVt, rBuling].some((x) => x.authExpired)) {
+    return { ok: false, message: '授权已过期', metrics: [], rows: [] };
+  }
+
+  const pkgList = arr<any>((rPkg.data as any)?.item ?? (rPkg.data as any)?.list ?? (rPkg.data as any)?.pkgs ?? rPkg.data).filter((x) => num(x.num) > 0);
+  const vtList = arr<any>((rVt.data as any)?.virtualtool ?? (rVt.data as any)?.list ?? rVt.data);
+  const bagMap: Record<number, { name: string; num: number }> = {
+    245: { name: '铜福袋', num: 0 },
+    246: { name: '银福袋', num: 0 },
+    247: { name: '金福袋', num: 0 },
+  };
+  for (const it of vtList) {
+    const id = num(it.id);
+    if (bagMap[id]) bagMap[id].num = num(it.num);
+  }
+  const totalBags = bagMap[245].num + bagMap[246].num + bagMap[247].num;
+  const shopList = arr<any>((rBuling.data as any)?.list ?? (rBuling.data as any)?.shop);
+
+  const rows: Array<{ id: string; name: string; col1: string; col2: string; status: string; action?: { label: string; actionId: string } }> = [
+    {
+      id: 'fe-lucky-bags',
+      name: '铜 / 银 / 金福袋自动开启',
+      col1: `铜 ${bagMap[245].num} · 银 ${bagMap[246].num} · 金 ${bagMap[247].num}`,
+      col2: '自动开启仓库虚拟道具福袋（ID 245/246/247）',
+      status: ctx.farm.funcOpenLuckyBags ? '自动开启中' : '手动触发',
+      action: { label: '立即开福袋', actionId: 'fish_pkg' },
+    },
+    {
+      id: 'fe-multipkg',
+      name: '多选包裹批量开启（神兽包 / 应龙包 / 铂金红包）',
+      col1: `背包可选包裹 ${pkgList.length} 种`,
+      col2: ctx.farm.funcPkgIds ? `自动开启 ID：${ctx.farm.funcPkgIds}` : '在右上角齿轮勾选/填写包裹 ID（如 105,171,31）',
+      status: ctx.farm.funcPkgAutoOpen ? '自动开启中' : '手动触发',
+      action: { label: '开包裹', actionId: 'fish_pkg' },
+    },
+    {
+      id: 'fe-buling',
+      name: '补领商店 / 捕鱼贝壳 / 多渠道兑换',
+      col1: `商店项目 ${shopList.length} 项`,
+      col2: ctx.farm.funcBulingExchangeIds ? `目标：${ctx.farm.funcBulingExchangeIds}` : '支持按商品编号或 type,id 自动兑换',
+      status: ctx.farm.funcBulingExchangeIds.trim() ? '自动兑换中' : '已同步',
+      action: { label: '执行兑换', actionId: 'fish_pkg' },
+    },
+    {
+      id: 'fe-order-house',
+      name: '订单小屋自动提交与刷新',
+      col1: ctx.farm.funcOrderHouseEnable ? '自动托管中' : '待开启',
+      col2: '自动提交满足库存的订单小屋任务并刷新不划算订单',
+      status: ctx.farm.funcOrderHouseEnable ? '运行中' : '手动触发',
+      action: { label: '跑订单小屋', actionId: 'order_house' },
+    },
+    {
+      id: 'fe-xiaoxian',
+      name: '小仙 / 营养液 / 好友助力扩展',
+      col1: ctx.farm.xiaoxianEnable ? '自动托管中' : '待开启',
+      col2: '农场助手全套扩展（小仙日常、营养液与好友互动增强）',
+      status: ctx.farm.xiaoxianEnable ? '运行中' : '手动触发',
+      action: { label: '执行小仙', actionId: 'xiaoxian' },
+    },
+    {
+      id: 'fe-land-plant',
+      name: '按地块编号自定义种植规则',
+      col1: ctx.farm.landPlantRulesEnable ? '已启用规则' : '使用常规播种',
+      col2: ctx.farm.landPlantRules ? `规则：${ctx.farm.landPlantRules.slice(0, 48)}` : '支持按地块区间配置指定作物或 #1~#4 节气种',
+      status: ctx.farm.landPlantRulesEnable ? '自动生效' : '默认模式',
+      action: { label: '按规则补种', actionId: 'land_plant' },
+    },
+  ];
+
+  for (const p of pkgList.slice(0, 25)) {
+    const pid = num(p.id ?? p.itemid);
+    rows.push({
+      id: `fe-pkg-${pid}`,
+      name: `包裹 #${pid} · ${p.name || '多选礼包'}`,
+      col1: `库存 ${num(p.num)} 个`,
+      col2: '可通过右上角齿轮加入自动开启包裹 ID 列表',
+      status: '背包中',
+      action: { label: '开启', actionId: 'fish_pkg' },
+    });
+  }
+
+  return {
+    ok: true,
+    metrics: [
+      { label: '多选包裹种类', value: `${pkgList.length} 种`, tone: 'accent' },
+      { label: '铜/银/金福袋', value: `${totalBags} 个`, tone: 'orange' },
+      { label: '补领商店商品', value: `${shopList.length} 项`, tone: 'green' },
+      { label: '自定义地块规则', value: ctx.farm.landPlantRulesEnable ? '已启用' : '默认播种' },
+    ],
+    rows,
   };
 }
