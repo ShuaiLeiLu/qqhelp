@@ -9,7 +9,14 @@ import { MC_ACTIONS } from '../src/qq/actionRegistry.ts';
 import { CgiClient } from '../src/qq/cgi.ts';
 import { QqSession } from '../src/qq/session.ts';
 import { GameData } from '../src/qq/gamedata.ts';
-import { ranchBookStars } from '../src/workers/modules/ranchAtlas.ts';
+import { ranchBookShareConfirmed, ranchBookStars, sendRanchBookShare } from '../src/workers/modules/ranchAtlas.ts';
+import {
+  ranchIntegerReviver,
+  ranchInventoryInt32,
+  ranchInventoryInt64,
+  ranchJsonLongInteger,
+  ranchOptionalInt64,
+} from '../src/workers/modules/ranchInventoryFields.ts';
 import { RanchEngine } from '../src/workers/ranchEngine.ts';
 import { AccountWorker } from '../src/workers/scheduler.ts';
 
@@ -29,7 +36,7 @@ function fixture(qq, options = {}) {
     { id: 103, seriesId: 9 }, { id: 104, seriesId: 8 }, { id: 105, seriesId: 8 }, { id: 106, seriesId: 10 },
     { id: 107, seriesId: 11 }, { id: 108, seriesId: 12 },
   ];
-  const gamedata = { animals, animalBookSeries: () => series, animal: (id) => animals.find((animal) => animal.id === id) };
+  const gamedata = { animals, animalBookSeries: () => series, animal: (id) => animals.find((animal) => animal.id === id), fishes: () => [] };
   const pasture = { serverTime: { time: now }, task: { taskId: 10 }, animal: [], user: { money: 2000, exp: 590 }, items: { 2: { lv: 1 } } };
   const state = {
     now,
@@ -43,6 +50,7 @@ function fixture(qq, options = {}) {
   const session = {
     uId: uid, qq, loggedIn: true, now: () => state.now * 1000, ranchNow: () => state.now * 1000, farmNow: () => state.now * 1000,
     authMode: () => 'oauth', gtk: () => options.gtk ?? '', syncServerUnixSec: options.syncServerUnixSec ?? (() => {}),
+    markExpired() { this.loggedIn = false; this.authExpired = true; },
     async fetch(url, init) {
       const pathname = new URL(url).pathname;
       const form = Object.fromEntries(new URLSearchParams(init.body));
@@ -76,10 +84,28 @@ function fixture(qq, options = {}) {
         if (result instanceof Response) return result.clone();
       }
       if (pathname === path('MCGetBooksGift')) {
-        result = state.gifts?.[form.sid] ?? { num: { 9: 0, 7: '700', 11: 300 }[form.sid] };
-        if (result instanceof Response) return result;
+        const configured = state.gifts?.[form.sid];
+        if (Array.isArray(configured)) {
+          const next = configured.shift();
+          if (next instanceof Response) return next.clone();
+          result = next ?? { num: 0 };
+        } else if (typeof configured === 'function') {
+          const next = configured(form);
+          if (next instanceof Response) return next;
+          result = next;
+        } else {
+          result = configured ?? { num: { 9: 0, 7: '700', 11: 300 }[form.sid] };
+          if (result instanceof Response) return result.clone();
+        }
       }
-      if (pathname === path('MCBooksShare')) return new Response(JSON.stringify({ code: state.shareCode, ...state.shareFields }), { status: state.shareStatus ?? 200 });
+      if (pathname === path('MCBooksShare')) {
+        if (Array.isArray(state.shareReplies) && state.shareReplies.length) {
+          const next = state.shareReplies.shift();
+          if (next instanceof Response) return next;
+          return new Response(JSON.stringify(next));
+        }
+        return new Response(JSON.stringify({ code: state.shareCode, ...state.shareFields }), { status: state.shareStatus ?? 200 });
+      }
       if (state.goldBookHome && pathname === path('MCHBookHome')) result = form.act === 'index' ? state.goldBookHome : { ecode: 0 };
       if (pathname === path('HarvestA')) result = state.harvest;
       return new Response(JSON.stringify(result));
@@ -225,20 +251,30 @@ test('同编号报价写入 XML 首行，历史点亮排序后首行；两个系
   assert.equal(atlas.salePrices.animal.get(101), 63);
 });
 
-test('图鉴按已返回的正数奖励更新牧场余额，超时和 HTTP 错误不入账', async () => {
+test('图鉴按 0x69a0c4 重试并在第四次有效 HTTP 200 回执入账，HTTP 错误不入账', async () => {
   const { worker, state, requests } = fixture('970078');
-  state.gifts = { 9: { ecode: -17, num: '700' }, 7: { ecode: -10000, num: 800 },
-    11: new Response(JSON.stringify({ num: 900 }), { status: 503 }) };
+  state.gifts = {
+    9: { ecode: -17, num: '700' },
+    7: { ecode: -10000, num: 800 },
+    11: new Response(JSON.stringify({ num: 900 }), { status: 503 }),
+  };
   await worker.initializeRanchLogin();
-  assert.deepEqual(requests.filter(([url]) => url === path('MCGetBooksGift')).map(([, form]) => form.sid), ['9', '7', '11']);
-  assert.equal(worker.snapshot().ranch.money, 2700);
+  assert.deepEqual(
+    requests.filter(([url]) => url === path('MCGetBooksGift')).map(([, form]) => form.sid),
+    ['9', '7', '7', '7', '7', '11', '11', '11', '11'],
+  );
+  // 系列 9（非重试负码）+700，系列 7（第四次可解码 HTTP 200 回执）+800，系列 11（HTTP 503）不入账
+  assert.equal(worker.snapshot().ranch.money, 3500);
   assert.equal(worker.ranchCubRecovery().balance().coins, 2000n);
   state.claimed = [7, 9, 10];
   state.gifts[11] = new Response(JSON.stringify({ num: 900 }), { status: 206 });
   requests.length = 0;
   await worker.checkRanchAtlas(false);
-  assert.deepEqual(requests.filter(([url]) => url === path('MCGetBooksGift')).map(([, form]) => form.sid), ['11']);
-  assert.equal(worker.snapshot().ranch.money, 2700);
+  assert.deepEqual(
+    requests.filter(([url]) => url === path('MCGetBooksGift')).map(([, form]) => form.sid),
+    ['11', '11', '11', '11'],
+  );
+  assert.equal(worker.snapshot().ranch.money, 3500);
 });
 
 test('购崽比较读取最近的有效农牧首页金币，零余额有效，好友和失效首页跳过', () => {
@@ -867,8 +903,10 @@ test('收获历史读到解码对象或授权失效即停，反复无法解码�
 });
 
 test('成熟动物回包只分享优先事件，新系列先用已有历史检查奖励', async () => {
-  const { cgi, worker, requests, state } = fixture('970002');
+  const { cgi, worker, requests, state, pasture } = fixture('970002');
+  pasture.animal = [{ serial: 13, cId: 104, buyTime: now - 100 }];
   await worker.initializeRanchLogin();
+  worker.ranchAtlas.salePrices.animal.set(104, 10);
   const claims = requests.filter(([request]) => request === path('MCGetBooksGift'));
   assert.equal(claims.length, 3);
   assert.ok(claims.every(([, form]) => !('g_tk' in form)));
@@ -995,4 +1033,117 @@ test('自家成熟收获先处理新系列事件，随后读取最新历史再�
     [path('MCMyHistory'), undefined], [path('MCCheckBooksList'), undefined],
   ]);
   assert.equal(worker.ranchAtlas.seriesDeficit(8), 1);
+});
+
+test('MCGetBooksGift 按 0x69a0c4 混合重试（206/截断正文/timeOut/第四次确认）且授权过期立即中止', async () => {
+  const { worker, requests, state } = fixture('970201');
+  state.claimed = [7, 10, 11];
+  state.gifts = {
+    9: [
+      new Response(JSON.stringify({ num: 500 }), { status: 206 }),
+      new Response('<html>truncated</html>', { status: 200 }),
+      { errorType: 'timeOut', num: 500 },
+      { ecode: 0, num: 500 },
+    ],
+  };
+  await worker.initializeRanchLogin();
+  const giftReqs = requests.filter(([url]) => url === path('MCGetBooksGift'));
+  assert.equal(giftReqs.length, 4);
+  assert.equal(worker.snapshot().ranch.money, 2500);
+
+  // 授权失效在第 2 次立即中止，不再继续重试且不加余额（新会话确保系列 7 尚未在内存标记已领）
+  const expiredCase = fixture('970201b');
+  expiredCase.state.claimed = [9, 10, 11];
+  expiredCase.state.gifts = {
+    7: [
+      { ecode: -10000, num: 400 },
+      { ecode: -10004, errorContent: '请重新登录', num: 400 },
+      { ecode: 0, num: 400 },
+    ],
+  };
+  await expiredCase.worker.initializeRanchLogin();
+  assert.equal(expiredCase.requests.filter(([url]) => url === path('MCGetBooksGift')).length, 2);
+  assert.equal(expiredCase.worker.snapshot().authExpired, true);
+  assert.equal(expiredCase.worker.snapshot().ranch.money, 0);
+  const okAfterExpire = await expiredCase.worker.checkRanchAtlas(false);
+  assert.equal(okAfterExpire, false);
+});
+
+test('MCBooksShare 按 0x69a0c4 重试并支持第四次有效 HTTP 200 回执与三类奖励确认', async () => {
+  const { cgi, requests, state } = fixture('970202');
+  // 1. 前两次失败（206 与 timeOut），第三次成功
+  state.shareReplies = [
+    new Response(JSON.stringify({ code: 1 }), { status: 206 }),
+    { errorType: 'timeOut', code: 1 },
+    { code: 1 },
+  ];
+  const r1 = await sendRanchBookShare(cgi, { act: 1, id: 101 }, (reply) => !reply.authExpired);
+  assert.equal(r1.ok, true);
+  assert.equal(r1.confirmed, true);
+  assert.equal(r1.attempts, 3);
+  assert.deepEqual(r1.reward, { exp: 20, message: '领取动物点亮奖励 经验+20' });
+  assert.equal(requests.filter(([u]) => u === path('MCBooksShare')).length, 3);
+
+  // 2. 连续四次 ecode=-10000 但第四次为合法 JSON HTTP 200（0x69ab68 交调用方判断）
+  requests.length = 0;
+  state.shareReplies = [
+    { ecode: -10000, code: 1 },
+    { ecode: -10000, code: 1 },
+    { ecode: -10000, code: 1 },
+    { ecode: -10000, code: 1 },
+  ];
+  const r2 = await sendRanchBookShare(cgi, { act: 3, id: 102 }, (reply) => !reply.authExpired);
+  assert.equal(r2.confirmed, true);
+  assert.equal(r2.attempts, 4);
+  assert.deepEqual(r2.reward, { exp: 20, message: '领取动物(★★★)奖励 经验+20' });
+  assert.equal(ranchBookShareConfirmed(r2.reply, true), true);
+
+  // 3. 连续四次 HTTP 206 始终不确认
+  requests.length = 0;
+  state.shareReplies = Array.from({ length: 4 }, () => new Response(JSON.stringify({ code: 1 }), { status: 206 }));
+  const r3 = await sendRanchBookShare(cgi, { act: 2, id: 10009 }, (reply) => !reply.authExpired);
+  assert.equal(r3.confirmed, false);
+  assert.equal(r3.attempts, 4);
+
+  // 4. 授权失效立即停止重试
+  requests.length = 0;
+  state.shareReplies = [
+    { ecode: -10000, code: 1 },
+    { ecode: -10004, errorContent: '请重新登录', code: 1 },
+    { code: 1 },
+  ];
+  const r4 = await sendRanchBookShare(cgi, { act: 1, id: 101 }, (reply) => !reply.authExpired);
+  assert.equal(r4.ok, false);
+  assert.equal(r4.confirmed, false);
+  assert.equal(r4.attempts, 2);
+});
+
+test('牧场 9 组含符号超过 31 字符整数边界解析（0x5ecbb4 扩容 + 0x406634 截停一致）', () => {
+  // 1-2: 超过 31 字符的前导零带符号字符串（合法 64 位整数）
+  assert.equal(ranchOptionalInt64('+' + '0'.repeat(32) + '42'), 42n);
+  assert.equal(ranchOptionalInt64('-' + '0'.repeat(32) + '42'), -42n);
+
+  // 3-8: 原始未加引号 JSON 超 31 字符十进制整数（逐位乘 10，超出 0x0ccccccccccccccc 即 922337203685477580 前停）
+  const rawCases = [
+    ['9223372036854775807' + '1'.repeat(15), '9223372036854775807', -1],
+    ['-9223372036854775808' + '9'.repeat(15), '-9223372036854775808', 0],
+    ['9223372036854775809' + '5'.repeat(16), '-9223372036854775807', 1],
+    ['-9223372036854775809' + '5'.repeat(16), '9223372036854775807', -1],
+    ['9223372036854775810' + '8'.repeat(16), '922337203685477581', -858993459],
+    ['-9223372036854775810' + '8'.repeat(16), '-922337203685477581', 858993459],
+  ];
+  const reviver = ranchIntegerReviver('num');
+  for (const [token, expectedInt64, expectedInt32] of rawCases) {
+    assert.ok(token.length > 31, `token should exceed 31 chars: ${token.length}`);
+    const parsed = JSON.parse(`{"num":${token}}`, reviver);
+    assert.equal(parsed.num, expectedInt64, token);
+    assert.equal(ranchJsonLongInteger(Number(token), { source: token }), expectedInt64, token);
+    assert.equal(ranchInventoryInt32(parsed.num), expectedInt32, token);
+  }
+
+  // 9: 超过 31 字符且溢出 Int64 的 JSON 字符串值（ValInt64 返回非零错码 -> 解析为 undefined / 0n）
+  const overflowStr = '-' + '9'.repeat(39);
+  assert.ok(overflowStr.length > 31);
+  assert.equal(ranchOptionalInt64(overflowStr), undefined);
+  assert.equal(ranchInventoryInt64(overflowStr), 0n);
 });

@@ -1232,7 +1232,7 @@ test('阶段读回失败后保留按 UID 排定的迟到回访，到点只读该
   advance(1);
   await engine.runDueFriendPastures(ctx);
   assert.deepEqual(calls.slice(3), [['Enter', friend.uid, actor]]);
-  advance(3_599);
+  advance(3_600);
   await engine.runDueFriendPastures(ctx);
   assert.deepEqual(calls.slice(3), [['Enter', friend.uid, actor], ['Enter', friend.uid, actor]]);
 });
@@ -2617,7 +2617,8 @@ test('自家只发一次赶产，并要求存在未饿的可赶产动物', async
   assert.deepEqual(calls, [['Post', '', actor]]);
 });
 
-test('实际牧场批量 CGI 保留长 UID、目标参数和原版 serial，非超时赶产拒绝只提交一次', async () => {
+test('实际牧场批量 CGI 保留长 UID、目标参数和原版 serial，非超时赶产拒绝只提交一次', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const [friend] = roster;
   const requests = [];
   const cgi = new CgiClient({ now: () => now * 1000, gtk: () => '', async fetch(url, init) {
@@ -2642,7 +2643,7 @@ test('实际牧场批量 CGI 保留长 UID、目标参数和原版 serial，非�
     ['cgi_post_product', { ...target, serial: '-1' }],
     ['cgi_post_product', { ...login, serial: '-1' }],
     ['cgi_post_product', { ...login, serial: '-1' }],
-    ['cgi_feed_food', { ...target, type: '0', foodnum: '5' }],
+    ...Array.from({ length: 4 }, () => ['cgi_feed_food', { ...target, type: '0', foodnum: '5' }]),
   ]);
 });
 
@@ -2681,7 +2682,8 @@ test('好友补草拒绝按背包 1000 棵边界或仓库提示关闭并保存�
   }
 });
 
-test('手动加满牧草逐个处理选中的长 UID，两个入口共用 1000 棵的请求与服务端回执', async () => {
+test('手动加满牧草逐个处理选中的长 UID，两个入口共用 1000 棵的请求与服务端回执', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const [first, second] = roster;
   const session = { uId: actor, qq: '910001', loggedIn: true, now: () => now * 1000, gtk: () => '', authMode: () => 'oauth',
     syncServerUnixSec() {} };
@@ -2699,7 +2701,7 @@ test('手动加满牧草逐个处理选中的长 UID，两个入口共用 1000 �
     assert.ok(new URL(url).pathname.endsWith('/cgi_feed_food'));
     delete fields.farmTime;
     requests.push(fields);
-    return new Response(JSON.stringify(responses.shift()));
+    return new Response(JSON.stringify(responses.shift() ?? { ecode: -10000 }));
   };
   const worker = new AccountWorker(1, session, new CgiClient(session), {}, { push() {} },
     FARM_DEFAULTS, RANCH_DEFAULTS, { ...GLOBAL_DEFAULTS, enablePacing: false });
@@ -2714,7 +2716,7 @@ test('手动加满牧草逐个处理选中的长 UID，两个入口共用 1000 �
   assert.equal(detail.message, '已添加牧草 001 棵');
   assert.equal(detail.ranch.grass, 300);
   assert.equal((await fill([first.uid])).ok, false);
-  assert.deepEqual(requests, [first.uid, second.uid, second.uid, first.uid].map((uId) => ({
+  assert.deepEqual(requests, [first.uid, second.uid, second.uid, first.uid, first.uid, first.uid, first.uid].map((uId) => ({
     appid: '358', uIdx: actor, uId, type: '0', foodnum: '1000',
   })));
   assert.deepEqual(enters, [first.uid, second.uid, second.uid, first.uid]);

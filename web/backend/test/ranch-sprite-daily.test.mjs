@@ -15,6 +15,14 @@ const uid = '80000000000000001';
 const beforeMidnight = Date.UTC(2031, 2, 8, 15, 59, 55) / 1000;
 const early = Date.UTC(2031, 2, 8, 20, 0) / 1000;
 const actions = ['GetMyPasture', 'MCSpriteRank', 'MCGetSprite', 'MCFreeSPHome', 'MCFreeSPGet', 'MCSpriteBuyTool', 'MCSpriteBag', 'GetMCXunBaoHome', 'GetMCFriend', 'GetMCHelp'];
+const ignoredLoginUrls = new Set([
+  MC_ACTIONS.MCTool.url,
+  MC_ACTIONS.GetMyHigh.url,
+  MC_ACTIONS.GetTreeHome.url,
+  'https://hydra.qzone.qq.com/cgi-bin/gift/gift_info',
+  'https://nc.qzone.qq.com/cgi-bin/query?act=2219001',
+  'https://nc.qzone.qq.com/cgi-bin/exchange?act=2219002',
+]);
 const byUrl = new Map(actions.map((action) => [MC_ACTIONS[action].url, action]));
 const db = openDb(mkdtempSync(join(tmpdir(), 'qqhelper-ranch-sprite-daily-')));
 const workers = [];
@@ -31,6 +39,7 @@ function fixture(qq, options = {}) {
     authMode: () => 'oauth', gtk: () => '', syncServerUnixSec() {},
     markExpired() { this.loggedIn = false; this.authExpired = true; },
     async fetch(url, init) {
+      if (ignoredLoginUrls.has(url)) return Response.json({ ecode: -1 });
       const action = byUrl.get(url);
       assert.ok(action, url);
       const fields = Object.fromEntries(new URLSearchParams(init.body));

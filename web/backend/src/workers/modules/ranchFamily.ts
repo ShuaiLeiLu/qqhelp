@@ -1,6 +1,6 @@
-import { withPastureTreasury } from '../../shark/ranchFamily/treasury.js';
+import { withAccountKeyedLock, withPastureTreasury } from '../nativeLocks.js';
 /**
- * 原生模块：牧场家族任务、商店与联动精灵日常（逆向还原自 牧场家族任务与商店[朝暮夕阳]@6.5）
+ * 原生模块：牧场家族任务、商店与联动精灵日常
  * 严格忠实官方 {!mc} 与 {!nc} CGI 协议（含腾讯官方字段拼写 sponorShip / tooId / draw_id）：
  *  - {!mc}cgi_pasture_family { act: 'index' | 'sign' (id:1普通/2粮票) | 'task' (query/exchange, draw_id) | 'shop' (query/exchange, draw_id) }
  *  - {!mc}cgi_pasture_altas_fudai { type, num }（开启牧场福袋）
@@ -13,7 +13,32 @@ import { withPastureTreasury } from '../../shark/ranchFamily/treasury.js';
  *  - {!mc}cgi_pasture_sprite_battle { act: 'arena_index' | 'arena_match' | 'arena_pk' | 'arena_opt' | 'arena_reward' }（竞技排位赛）
  */
 import type { CgiReply } from '../../qq/cgi.js';
+import type { SharedActivityClaims } from '../nativeContracts.js';
 import type { NativeModuleContext, NativeMetric, NativeRow } from '../nativeSubsystems.js';
+
+export type RanchFamilyActionKey =
+  | 'goldTree' | 'lordGift' | 'dailyGift' | 'feed' | 'levelUp' | 'train' | 'play'
+  | 'culture' | 'upgradeAbility' | 'familyTasks' | 'league' | 'rankMatch'
+  | 'rankRewards' | 'familyBattle' | 'battleReward' | 'battleLike';
+
+export interface RanchFamilyRulesConfig {
+  hours?: number[];
+  openLuckyBagIds?: number[];
+  releaseSpriteIds?: number[];
+  homeSpriteIds?: number[];
+  awaySpriteIds?: number[];
+  actions?: Partial<Record<RanchFamilyActionKey, boolean>>;
+}
+
+export type RanchFamilyContext = Pick<
+  NativeModuleContext,
+  'qq' | 'uId' | 'cgi' | 'ranch' | 'log' | 'noteAction' | 'onAuthExpired'
+> & {
+  accountId?: number;
+  claims?: SharedActivityClaims;
+  ranchFamilyRules?: RanchFamilyRulesConfig;
+  warehouseSellKeep?: number;
+};
 
 export const SPRITE_SHOP_ITEMS: Array<{ value: number; label: string }> = [
   { value: 523, label: '普通精灵玩具x3[金钻]' },
@@ -71,7 +96,7 @@ export interface RanchFamilyRunResult {
 }
 
 /** 查询牧场家族实时快照（主页 + 任务列表 + 商店商品） */
-export async function fetchRanchFamilySnapshot(ctx: NativeModuleContext): Promise<{
+export async function fetchRanchFamilySnapshot(ctx: RanchFamilyContext): Promise<{
   ok: boolean;
   authExpired?: boolean;
   message?: string;
@@ -158,7 +183,7 @@ export async function fetchRanchFamilySnapshot(ctx: NativeModuleContext): Promis
 }
 
 /** 1. 牧场家族签到 (id: 1=普通, 2=粮票) */
-export async function runRanchFamilySign(ctx: NativeModuleContext): Promise<RanchFamilyRunResult> {
+export async function runRanchFamilySign(ctx: RanchFamilyContext): Promise<RanchFamilyRunResult> {
   const signId = ctx.ranch.mcFamilySignMode === 'ticket' ? 2 : 1;
   const r = await ctx.cgi.callShark('mc', 'cgi_pasture_family', { act: 'sign', id: signId });
   if (r.authExpired) {
@@ -176,7 +201,7 @@ export async function runRanchFamilySign(ctx: NativeModuleContext): Promise<Ranc
 
 /** 2. 牧场家族任务奖励领取 (task_type=exchange, draw_id) */
 export async function runRanchFamilyTasks(
-  ctx: NativeModuleContext,
+  ctx: RanchFamilyContext,
   singleDrawId?: number,
 ): Promise<RanchFamilyRunResult> {
   let actions = 0;
@@ -221,7 +246,7 @@ export async function runRanchFamilyTasks(
 
 /** 3. 牧场家族商店按名称或指定 draw_id 自动兑换 */
 export async function runRanchFamilyShop(
-  ctx: NativeModuleContext,
+  ctx: RanchFamilyContext,
   singleDrawId?: number,
 ): Promise<RanchFamilyRunResult> {
   let actions = 0;
@@ -265,8 +290,233 @@ export async function runRanchFamilyShop(
   return { ok: true, actions, summary };
 }
 
+export interface PerformWarehouseSellOptions {
+  accountKey: string | number;
+  cgi: Pick<NativeModuleContext['cgi'], 'callShark'>;
+  uIdx: string;
+  keep?: number;
+  itemIds?: readonly number[];
+  onAuthExpired?: (message: string) => void;
+  log?: (message: string) => void;
+}
+
+export interface PerformWarehouseSellResult {
+  ok: boolean;
+  authExpired?: boolean;
+  actions: number;
+  soldItems: number;
+  soldQuantity: number;
+  summary: string;
+}
+
+/**
+ * INV-6：表演场仓库道具出售共用唯一账号级串行锁与保留量判定（原生牧场 / 牧场家族 / 精灵合集共用）。
+ * 每次进入锁内重新读取当前仓库库存，严格确保不重复卖出且剩余库存不低于 keep 保留量。
+ */
+export function sellPerformWarehouseItems(opts: PerformWarehouseSellOptions): Promise<PerformWarehouseSellResult> {
+  return withAccountKeyedLock('ranch:performWarehouse', String(opts.accountKey), async () => {
+    const reserve = Math.max(0, Math.floor(Number(opts.keep ?? 0) || 0));
+    const filterSet = opts.itemIds && opts.itemIds.length > 0 ? new Set(opts.itemIds) : null;
+    let actions = 0;
+    let soldItems = 0;
+    let soldQuantity = 0;
+
+    const rQuery = await opts.cgi.callShark('mc', 'cgi_pasture_performe', {
+      act: 'queryWarehouse',
+      uIdx: opts.uIdx,
+      appid: 358,
+    });
+    actions++;
+    if (rQuery.authExpired) {
+      opts.onAuthExpired?.(rQuery.message);
+      return { ok: false, authExpired: true, actions, soldItems, soldQuantity, summary: '授权已过期' };
+    }
+    if (rQuery.banUntil || rQuery.freqCooldownUntil) {
+      return { ok: false, actions, soldItems, soldQuantity, summary: rQuery.message };
+    }
+    const dw = rec(rQuery.data);
+    let items = arr(dw.list ?? dw.items ?? dw.warehouse ?? dw.tools);
+    if (items.length === 0) {
+      const rAlt = await opts.cgi.callShark('mc', 'cgi_pasture_performe', {
+        act: 'wareHouse',
+        Id: 1,
+        uIdx: opts.uIdx,
+        appid: 358,
+      });
+      actions++;
+      if (rAlt.authExpired) {
+        opts.onAuthExpired?.(rAlt.message);
+        return { ok: false, authExpired: true, actions, soldItems, soldQuantity, summary: '授权已过期' };
+      }
+      if (rAlt.banUntil || rAlt.freqCooldownUntil) {
+        return { ok: false, actions, soldItems, soldQuantity, summary: rAlt.message };
+      }
+      const da = rec(rAlt.data);
+      items = arr(da.list ?? da.items ?? da.warehouse ?? da.tools);
+    }
+
+    for (const item of items) {
+      const toolId = num(item.tooId ?? item.toolId ?? item.id ?? item.tId);
+      const count = num(item.num ?? item.count ?? item.amount);
+      if (toolId <= 0 || count <= reserve) continue;
+      if (filterSet && !filterSet.has(toolId)) continue;
+      const sellNum = count - reserve;
+      const rSell = await opts.cgi.callShark('mc', 'cgi_pasture_performe', {
+        act: 'wareHouse',
+        Id: 3,
+        tooId: toolId,
+        num: sellNum,
+        uIdx: opts.uIdx,
+        appid: 358,
+      });
+      actions++;
+      if (rSell.authExpired) {
+        opts.onAuthExpired?.(rSell.message);
+        return { ok: false, authExpired: true, actions, soldItems, soldQuantity, summary: '授权已过期' };
+      }
+      if (rSell.banUntil || rSell.freqCooldownUntil) {
+        return { ok: false, actions, soldItems, soldQuantity, summary: rSell.message };
+      }
+      if (num(rec(rSell.data).ecode, 1) === 0) {
+        soldItems++;
+        soldQuantity += sellNum;
+      }
+    }
+
+    const summary = soldItems > 0
+      ? `售出表演场道具 ${soldItems} 种（共 ${soldQuantity} 件，保留 ${reserve}）`
+      : `表演场仓库无超保留量(${reserve})可售道具`;
+    opts.log?.(`[表演场仓库] ${summary}`);
+    return { ok: true, actions, soldItems, soldQuantity, summary };
+  });
+}
+
+/** 独立动作：开启牧场福袋（350–353 或虚拟道具中的牧场福袋） */
+export async function runRanchFamilyOpenFudai(ctx: RanchFamilyContext): Promise<RanchFamilyRunResult> {
+  let actions = 0;
+  let opened = 0;
+  const rVt = await ctx.cgi.callShark('nc', 'cgi_farm_get_virtualtools', { appid: 358 });
+  actions++;
+  if (rVt.authExpired) {
+    ctx.onAuthExpired(rVt.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
+  if (rVt.banUntil || rVt.freqCooldownUntil) return { ok: false, actions, summary: rVt.message };
+
+  const rawData = rec(rVt.data);
+  const vtList = arr(rawData.virtualtool ?? rawData.list ?? rawData.tools ?? rVt.data);
+  const configuredIds = ctx.ranchFamilyRules?.openLuckyBagIds?.length
+    ? ctx.ranchFamilyRules.openLuckyBagIds
+    : parseIntList(ctx.ranch.mcLuckyBagIds);
+  const idFilter = configuredIds.length > 0 ? new Set(configuredIds) : null;
+
+  for (const item of vtList) {
+    const id = num(item.id ?? item.tId);
+    const idStr = String(item.id ?? item.tId ?? '');
+    const cnt = num(item.num ?? item.amount);
+    if (cnt <= 0) continue;
+    const isFudaiId = id >= 350 && id <= 353;
+    const isNamedFudai = /福袋/.test(String(item.name ?? ''));
+    if (idFilter ? !idFilter.has(id) : !isFudaiId && !isNamedFudai) continue;
+    const batch = Math.min(cnt, 10);
+    const fudaiType = isFudaiId ? id - 350 : Number(idStr.slice(-1));
+    if (!Number.isFinite(fudaiType) || fudaiType < 0) continue;
+    const rFd = await ctx.cgi.callShark('mc', 'cgi_pasture_altas_fudai', {
+      type: fudaiType,
+      num: batch,
+    });
+    actions++;
+    if (rFd.authExpired) {
+      ctx.onAuthExpired(rFd.message);
+      return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    }
+    if (rFd.banUntil || rFd.freqCooldownUntil) return { ok: false, actions, summary: rFd.message };
+    if (num(rec(rFd.data).ecode, 1) === 0) opened += batch;
+  }
+
+  ctx.noteAction('开启牧场福袋');
+  const summary = opened > 0 ? `开启牧场福袋 ×${opened}` : '无可开启的牧场福袋';
+  ctx.log('ranch', `[牧场家族·福袋] ${summary}`);
+  return { ok: true, actions, summary };
+}
+
+/** 独立动作：收取表演场赞助箱（可选按 INV-6 锁售出富余道具）并领取表演场每日活跃礼 */
+export async function runRanchFamilySponsorAndDaily(
+  ctx: RanchFamilyContext,
+  opts?: { sellWarehouse?: boolean; keep?: number },
+): Promise<RanchFamilyRunResult> {
+  let actions = 0;
+  const notes: string[] = [];
+
+  const rCheck = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 1 });
+  actions++;
+  if (rCheck.authExpired) {
+    ctx.onAuthExpired(rCheck.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
+  if (rCheck.banUntil || rCheck.freqCooldownUntil) return { ok: false, actions, summary: rCheck.message };
+
+  const rClaim = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 3 });
+  actions++;
+  if (rClaim.authExpired) {
+    ctx.onAuthExpired(rClaim.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
+  if (rClaim.banUntil || rClaim.freqCooldownUntil) return { ok: false, actions, summary: rClaim.message };
+  if (num(rec(rClaim.data).ecode, 1) === 0) notes.push('赞助箱✓');
+
+  if (opts?.sellWarehouse ?? ctx.ranch.spriteAutoSellWarehouse) {
+    const sold = await sellPerformWarehouseItems({
+      accountKey: ctx.accountId ?? (ctx.uId || ctx.qq),
+      cgi: ctx.cgi,
+      uIdx: ctx.qq,
+      keep: opts?.keep ?? ctx.warehouseSellKeep ?? 0,
+      onAuthExpired: ctx.onAuthExpired,
+      log: (msg) => ctx.log('ranch', msg),
+    });
+    actions += sold.actions;
+    if (sold.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (!sold.ok) return { ok: false, actions, summary: sold.summary };
+    if (sold.soldItems > 0) notes.push(`售道具×${sold.soldQuantity}`);
+  }
+
+  const rDm = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission' });
+  actions++;
+  if (rDm.authExpired) {
+    ctx.onAuthExpired(rDm.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
+  if (rDm.banUntil || rDm.freqCooldownUntil) return { ok: false, actions, summary: rDm.message };
+  const missions = arr(rec(rDm.data).missions ?? rec(rDm.data).list);
+  for (const m of missions) {
+    const mid = num(m.missionId ?? m.id);
+    if (mid > 0 && num(m.status) === 1) {
+      const rMid = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission', missionId: mid });
+      actions++;
+      if (rMid.authExpired) {
+        ctx.onAuthExpired(rMid.message);
+        return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+      }
+    }
+  }
+  for (let i = 1; i <= 5; i++) {
+    const rEx = await ctx.cgi.callShark('nc', 'exchange', { act: 2179002, id: i });
+    actions++;
+    if (rEx.authExpired) {
+      ctx.onAuthExpired(rEx.message);
+      return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    }
+  }
+  notes.push('表演场活跃礼✓');
+
+  ctx.noteAction('赞助箱与表演场活跃');
+  const summary = notes.join(' · ');
+  ctx.log('ranch', `[牧场家族·赞助箱] ${summary}`);
+  return { ok: true, actions, summary };
+}
+
 /** 4. 牧场福袋开启 + 赞助箱收取售出 + 领主礼 + 金钻树 + 表演场每日活跃 + 精灵宝库/奇幻/商店/月度福利/竞技排位 */
-export async function runRanchFamilyCompanionSuite(ctx: NativeModuleContext): Promise<RanchFamilyRunResult> {
+export async function runRanchFamilyCompanionSuite(ctx: RanchFamilyContext): Promise<RanchFamilyRunResult> {
   let stopped: CgiReply | undefined;
   let requests = 0;
   const request: NativeModuleContext['cgi']['callShark'] = async (...args) => {
@@ -287,38 +537,58 @@ export async function runRanchFamilyCompanionSuite(ctx: NativeModuleContext): Pr
   }
 }
 
-async function runCompanions(ctx: NativeModuleContext, request: NativeModuleContext['cgi']['callShark']): Promise<string> {
+async function runCompanions(ctx: RanchFamilyContext, request: NativeModuleContext['cgi']['callShark']): Promise<string> {
   const r = ctx.ranch;
   const notes: string[] = [];
 
   // 4.1 开启牧场福袋 (cgi_farm_get_virtualtools appid=358 → cgi_pasture_altas_fudai)
   if (r.mcAutoLuckyBag) {
     const rVt = await request('nc', 'cgi_farm_get_virtualtools', { appid: 358 });
-    const vtList = arr(rec(rVt.data).list ?? rec(rVt.data).tools ?? rVt.data);
+    const rawVt = rec(rVt.data);
+    const vtList = arr(rawVt.virtualtool ?? rawVt.list ?? rawVt.tools ?? rVt.data);
+    const configuredIds = ctx.ranchFamilyRules?.openLuckyBagIds?.length
+      ? ctx.ranchFamilyRules.openLuckyBagIds
+      : parseIntList(r.mcLuckyBagIds);
+    const idFilter = configuredIds.length > 0 ? new Set(configuredIds) : null;
     let opened = 0;
     for (const item of vtList) {
+      const id = num(item.id ?? item.tId);
       const idStr = String(item.id ?? item.tId ?? '');
       const cnt = num(item.num ?? item.amount);
-      if (cnt > 0 && /福袋/.test(String(item.name ?? ''))) {
-        const rFd = await request('mc', 'cgi_pasture_altas_fudai', {
-          type: idStr.slice(-1),
-          num: Math.min(cnt, 10),
-        });
-        if (num(rec(rFd.data).ecode, 1) === 0) opened += Math.min(cnt, 10);
-      }
+      if (cnt <= 0) continue;
+      const isFudaiId = id >= 350 && id <= 353;
+      if (idFilter ? !idFilter.has(id) : !isFudaiId && !/福袋/.test(String(item.name ?? ''))) continue;
+      const fudaiType = isFudaiId ? id - 350 : Number(idStr.slice(-1));
+      if (!Number.isFinite(fudaiType) || fudaiType < 0) continue;
+      const rFd = await request('mc', 'cgi_pasture_altas_fudai', {
+        type: fudaiType,
+        num: Math.min(cnt, 10),
+      });
+      if (num(rec(rFd.data).ecode, 1) === 0) opened += Math.min(cnt, 10);
     }
     if (opened > 0) notes.push(`福袋×${opened}`);
   }
 
-  // 4.2 表演场赞助箱 (cgi_pasture_multiperforme act=sponorShip Id=1查/3收)
+  // 4.2 表演场赞助箱 (cgi_pasture_multiperforme act=sponorShip Id=1查/3收) + INV-6 锁控仓库售出
   if (r.mcFamilySponsorBox) {
     await request('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 1 });
     const rSp = await request('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 3 });
     if (num(rec(rSp.data).ecode, 1) === 0) notes.push('赞助箱✓');
+    if (r.spriteAutoSellWarehouse) {
+      const sold = await sellPerformWarehouseItems({
+        accountKey: ctx.accountId ?? (ctx.uId || ctx.qq),
+        cgi: { callShark: request },
+        uIdx: ctx.qq,
+        keep: ctx.warehouseSellKeep ?? 0,
+        onAuthExpired: ctx.onAuthExpired,
+        log: (msg) => ctx.log('ranch', msg),
+      });
+      if (sold.soldItems > 0) notes.push(`售道具×${sold.soldQuantity}`);
+    }
   }
 
   // 4.3 表演场每日任务与活跃点奖励
-  if (r.mcFamilyDailyMission) {
+  if (r.mcFamilyDailyMission || ctx.ranchFamilyRules?.actions?.dailyGift) {
     const rDm = await request('mc', 'cgi_pasture_multiperforme', { act: 'dailyMission' });
     const missions = arr(rec(rDm.data).missions ?? rec(rDm.data).list);
     for (const m of missions) {
@@ -331,6 +601,30 @@ async function runCompanions(ctx: NativeModuleContext, request: NativeModuleCont
       await request('nc', 'exchange', { act: 2179002, id: i });
     }
     notes.push('表演场活跃礼✓');
+  }
+
+  // 4.3b 御灵领主日礼（若由家族规则开启，须经 INV-1 共享防重账本）
+  if (ctx.ranchFamilyRules?.actions?.lordGift) {
+    const runLordGift = async () => {
+      const rDaily = await request('mc', 'cgi_pasture_sprite_garden', { act: 'mod_vip', uIdx: ctx.qq, opt: 3 });
+      const ok = num(rec(rDaily.data).ecode, 1) === 0;
+      if (ok) notes.push('领主日礼✓');
+      return { ok, actions: 1, summary: ok ? '领主日礼✓' : '领主日礼已领或不可领' };
+    };
+    if (ctx.claims) {
+      await ctx.claims.execute(
+        'pasture:lord_daily_gift',
+        async () => {
+          const rVip = await request('mc', 'cgi_pasture_sprite_garden', { act: 'mod_vip', uIdx: ctx.qq, opt: 1 });
+          if (!rVip.ok) return 'unknown';
+          const dv = rec(rVip.data);
+          return num(dv.daily_gift ?? dv.dailyGift ?? dv.today_draw) > 0 ? 'claimed' : 'available';
+        },
+        runLordGift,
+      );
+    } else {
+      await runLordGift();
+    }
   }
 
   if (r.mcFamilyBaokuFree || r.mcFamilyQihuanFree) {
@@ -372,20 +666,41 @@ async function runCompanions(ctx: NativeModuleContext, request: NativeModuleCont
     }
   }
 
-  // 4.7 收获时光 (a16) & 精灵奇遇 (a20)
+  // 4.7 收获时光 (a16) — INV-1：通过共享防重账本避免与活动中心重复派发
   if (r.mcFamilyShiguangEnable) {
-    await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16index' });
-    for (let i = 1; i <= 6; i++) {
-      await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16task', id: i });
+    const executeShiguang = async () => {
+      let actCount = 0;
+      for (let i = 1; i <= 6; i++) {
+        await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16task', id: i });
+        actCount++;
+      }
+      for (const buyId of parseIntList(r.mcFamilyShiguangExcIds)) {
+        await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16buy', id: buyId });
+        actCount++;
+      }
+      notes.push('收获时光✓');
+      return { ok: true, actions: actCount, summary: '收获时光✓' };
+    };
+    if (ctx.claims) {
+      await ctx.claims.execute(
+        'pasture:shiguang',
+        async () => {
+          const idx = await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16index' });
+          if (!idx.ok) return 'unknown';
+          const d = rec(idx.data);
+          if (num(d.ecode, 0) !== 0) return 'claimed';
+          return 'available';
+        },
+        executeShiguang,
+      );
+    } else {
+      await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16index' });
+      await executeShiguang();
     }
-    for (const buyId of parseIntList(r.mcFamilyShiguangExcIds)) {
-      await request('mc', 'cgi_pasture_kingdoms_activity', { act: 'a16buy', id: buyId });
-    }
-    notes.push('收获时光✓');
   }
 
   // 4.8 精灵竞技排位赛奖励与点赞
-  if (r.mcFamilySpriteBattleEnable) {
+  if (r.mcFamilySpriteBattleEnable || ctx.ranchFamilyRules?.actions?.rankMatch || ctx.ranchFamilyRules?.actions?.rankRewards) {
     const rBt = await request('mc', 'cgi_pasture_sprite_battle', { act: 'arena_index' });
     if (num(rec(rBt.data).ecode, 1) === 0) {
       await request('mc', 'cgi_pasture_sprite_battle', { act: 'arena_reward', opt: 5 });

@@ -30,7 +30,7 @@ test('好友读取和回访使用同一秒内的精确时刻，重建工作器�
         async getFriendPasture(target) {
           reads.push([target, clock]);
           return reads.length === 1 ? { ok: true, raw: '', message: '', data: {
-            serverTime: { time: start }, animal: [{ cId: 31, buyTime: start - 60, status: 2, statusNext: 3, growTimeNext: 1 }],
+            serverTime: { time: start }, animalFood: 100, animal: [{ cId: 31, buyTime: start - 60, status: 2, statusNext: 3, growTimeNext: 1 }],
           } } : { ok: false, raw: '', data: null, message: '未取得首页' };
         },
       },
