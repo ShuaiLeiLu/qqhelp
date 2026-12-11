@@ -52,7 +52,9 @@ CMD ["node", "dist/server.js"]
 
 # ---- CI 发布镜像（构建时传入 gamedata=./xml）----
 FROM prod AS release
-COPY --from=gamedata / /xml/
+COPY --from=gamedata /NCdata_zh_CN.xml /animal.xml /crop.xml /other.xml \
+    /mcini_qzone.xml /mc_bingxuediaoyu_v732.xml /UCConfig.json /shark_activity_details_v732.json \
+    /NCload_main.xml /config_addon_m.xml /config_cooperative.xml /xml/
 
 # 保留不传额外构建上下文时的默认生产镜像
 FROM prod

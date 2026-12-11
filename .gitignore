@@ -10,5 +10,7 @@ web/data/
 web/data-docker/
 *.tsbuildinfo
 *.log
+.env
+.env.*
 _docker-build*.log
 docker-build*.log
