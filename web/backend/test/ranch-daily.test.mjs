@@ -109,7 +109,8 @@ function dailyFixture(account, options = {}) {
   });
   const worker = new AccountWorker(account.id, session, cgi,
     options.gamedata ?? { animals: [{ id: 31 }, { id: 35, goldDiamond: true }],
-      animal: (id) => id === 31 || id === 35 ? { goldDiamond: id === 35 } : undefined }, { push() {} },
+      animal: (id) => id === 31 || id === 35 ? { goldDiamond: id === 35 } : undefined,
+      fishes: () => [] }, { push() {} },
     FARM_DEFAULTS, { ...RANCH_DEFAULTS, autoBuyToyJb: false, autoBuyToyJz: false, noMcFullBag: true },
     { ...GLOBAL_DEFAULTS, loginRanch: true, enablePacing: false }, undefined, undefined, undefined, undefined, ledger,
     undefined, options.onExperience, accountExperienceLimits(account.id, () => session.uId));
@@ -912,11 +913,11 @@ test('有效牧场 VIP 在登录初始化和凌晨分时领取，第一笔失败
   assert.equal(worker.snapshot().state, 'idle');
   await Promise.all([worker.initializeRanchLogin(), worker.initializeRanchLogin()]);
   await worker.initializeRanchLogin();
-  assert.deepEqual(requests, ['/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query', '/cgi-bin/cgi_pasture_vip',
+  assert.deepEqual(requests, ['/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query', '/cgi-bin/cgi_pasture_vip',
     '/cgi-bin/cgi_pasture_vip', ...signinDailyPaths, ...spriteDailyPaths, ...loginFriendPaths]);
   assert.deepEqual(vipActs, ['get', 'daygift']);
   assert.equal(worker.snapshot().lastAction, '领取牧场VIP每日礼包');
-  for (const { farmTime, ...fields } of forms.slice(6, 8)) {
+  for (const { farmTime, ...fields } of forms.slice(7, 9)) {
     assert.ok(farmTime);
     assert.deepEqual(fields, { uIdx: uid, appid: '358', pays: '3' });
   }
@@ -945,7 +946,7 @@ test('牧场 VIP 在到期等于服务器时钟时失效，未确认的自家回
     await fixture.worker.initializeRanchLogin();
     const usable = (ownPasture.errorCode ?? 0) >= 0 && Boolean(ownPasture.serverTime.time);
     assert.deepEqual(fixture.requests, usable
-      ? ['/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query',
+      ? ['/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter', '/cgi-bin/cgi_pasture_high_animal_index', '/cgi-bin/cgi_bird_index', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/cgi_pasture_sprite_garden', '/cgi-bin/query',
         ...signinDailyPaths, ...spriteDailyPaths, ...loginFriendPaths]
       : ['/cgi-bin/cgi_get_toollist', '/cgi-bin/cgi_enter']);
   }

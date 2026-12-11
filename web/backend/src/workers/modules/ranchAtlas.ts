@@ -15,17 +15,61 @@ function record(value: unknown): Record<string, unknown> | undefined {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
 }
 
-function seriesReceipt(reply: CgiReply): Record<string, unknown> | undefined {
+function seriesReceipt(reply: CgiReply, allowFinalTimeout = false): Record<string, unknown> | undefined {
   const receipt = record(reply.data);
   if (!receipt || reply.authExpired || reply.notFriend || reply.banUntil || reply.freqCooldownUntil
-    || reply.httpStatus || receipt.errorContent === '请重新登录' || isRetryableError(receipt)) return;
+    || reply.httpStatus || receipt.errorContent === '请重新登录') return;
+  const finalDecoded = allowFinalTimeout || reply.ranchWriteReturned === true || (reply.attempts !== undefined && reply.attempts >= 4);
+  if (!finalDecoded && isRetryableError(receipt)) return;
   const code = Number(receipt.ecode ?? receipt.errorCode);
-  return reply.ok || (Number.isFinite(code) && code < 0) ? receipt : undefined;
+  return reply.ok || finalDecoded || (Number.isFinite(code) && code < 0) ? receipt : undefined;
+}
+
+function isAtlasRetryable(reply: CgiReply): boolean {
+  if (reply.authExpired || reply.notFriend || reply.banUntil || reply.freqCooldownUntil) return false;
+  if (reply.httpStatus) return true;
+  const receipt = record(reply.data);
+  if (!receipt) return true;
+  if (receipt.errorContent === '请重新登录') return false;
+  return isRetryableError(receipt);
 }
 
 /** 0x6adda0 confirms the decoded share receipt with a full-width code of one. */
-export function ranchBookShareConfirmed(reply: CgiReply): boolean {
-  return ranchInventoryInt64(seriesReceipt(reply)?.code) === 1n;
+export function ranchBookShareConfirmed(reply: CgiReply, allowFinalTimeout = false): boolean {
+  return ranchInventoryInt64(seriesReceipt(reply, allowFinalTimeout)?.code) === 1n;
+}
+
+export interface RanchBookShareOutcome {
+  ok: boolean;
+  confirmed: boolean;
+  reply: CgiReply;
+  attempts: number;
+  reward?: { exp: number; message: string };
+}
+
+/**
+ * 0x6adda0 sends MCBooksShare through 0x69a0c4 (up to 4 attempts on unreadable/HTTP!=200/timeOut/ecode=-10000).
+ * Per 0x69ab68, a fourth parseable HTTP 200 receipt is still evaluated by the caller.
+ */
+export async function sendRanchBookShare(
+  cgi: Pick<CgiClient, 'callMC' | 'callMCOnce'>,
+  share: RanchBookShare,
+  check: (reply: CgiReply) => boolean,
+): Promise<RanchBookShareOutcome> {
+  let totalAttempts = 0;
+  let reply!: CgiReply;
+  for (;;) {
+    reply = await cgi.callMC('MCBooksShare', { ...share });
+    totalAttempts += Math.max(1, reply.attempts ?? 1);
+    if (!check(reply)) return { ok: false, confirmed: false, reply, attempts: totalAttempts };
+    if (totalAttempts >= 4 || reply.ranchWriteReturned || !isAtlasRetryable(reply)) break;
+  }
+  const confirmed = ranchBookShareConfirmed(reply, totalAttempts >= 4);
+  if (!confirmed) return { ok: true, confirmed: false, reply, attempts: totalAttempts };
+  const reward = share.act === 2
+    ? { exp: 0, message: '领取图鉴系列点亮奖励 金币+1000' }
+    : { exp: 20, message: share.act === 1 ? '领取动物点亮奖励 经验+20' : '领取动物(★★★)奖励 经验+20' };
+  return { ok: true, confirmed: true, reply, attempts: totalAttempts, reward };
 }
 
 function rememberHarvestLabel(labels: Map<number, number | null>, id: number, harvests: number | null): void {
@@ -283,9 +327,16 @@ export class RanchAtlas {
     }
     for (const [id, name] of ctx.series) {
       if (!this.seriesCounts.get(id)?.pending) continue;
-      const claim = await ctx.cgi.mcClaimAtlasSeries(id);
-      if (!ctx.check(claim)) return false;
-      const amount = seriesReceipt(claim)?.num;
+      // 0x6ac644 sends MCGetBooksGift through 0x69a0c4 (up to 4 attempts; 4th decoded receipt is evaluated).
+      let totalAttempts = 0;
+      let claim!: CgiReply;
+      for (;;) {
+        claim = await ctx.cgi.mcClaimAtlasSeries(id);
+        totalAttempts += Math.max(1, claim.attempts ?? 1);
+        if (!ctx.check(claim) || claim.authExpired) return false;
+        if (totalAttempts >= 4 || claim.ranchWriteReturned || !isAtlasRetryable(claim)) break;
+      }
+      const amount = seriesReceipt(claim, totalAttempts >= 4)?.num;
       const coins = ranchInventoryInt64(amount);
       if (coins > 0n) ctx.reward(name, coins, ranchInventoryText(amount));
     }

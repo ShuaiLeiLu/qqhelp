@@ -84,7 +84,7 @@ test('牧场自动训练先选第一只肉鸡，再按原版下次阶段时间�
   assert.equal(ranchAutomaticTrainingSerial([sheep, near, far, animal(6, 1040), animal(7, 1040)], house), 6);
   assert.equal(ranchAutomaticTrainingSerial([sheep, far, animal('+$106', '4294968336')], house), 6);
   assert.equal(ranchAutomaticTrainingSerial([sheep, animal(5, 111)], house), 2);
-  assert.equal(ranchAutomaticTrainingSerial([sheep, near], house, now - 181, now), 2);
+  assert.equal(ranchAutomaticTrainingSerial([sheep, near], house, now - 182, now), 2);
   assert.equal(ranchAutomaticTrainingSerial([sheep, near], house, now - 180, now), 3);
   assert.equal(ranchAutomaticTrainingSerial([sheep, near, { ...far, status: '4294967297', growTimeNext: '$51' }], house), 4);
   assert.equal(ranchAutomaticTrainingSerial([], house), -1);
@@ -130,7 +130,7 @@ for (const mode of ['手动训练', '自动训练', '关闭喂食', '工作阶�
   const resume = Promise.withResolvers();
   table.set(donate, [given(), given(), given()]);
   table.set(raise, [() => { started.resolve(); return resume.promise; }, raised(1040, 9, 0)]);
-  table.set(bag, [[cub(1040, 2)], [{ type: 7, tId: 6, amount: 2 }], []]);
+  table.set(bag, [[cub(1040, 2)], [{ type: 7, tId: 6, amount: 2 }], [cub(1040, 1)]]);
   table.set('cgi_get_toollist', [[{ type: 7, id: 6, effect: 10, name: '罐头' }]]);
   table.set('cgi_feedcan', [{ ecode: 0 }]);
   if (mode === '自动训练') await tick(0);
@@ -168,12 +168,13 @@ for (const outcome of ['经验未满', '购崽刷满', '巡检后无幼崽']) te
   table.set(raise, [raised(1040, 9, 0)]);
   table.set('cgi_get_toollist', [[{ type: 7, id: 6, effect: 10, name: '罐头' }]]);
   table.set('cgi_feedcan', [{ ecode: 0 }]);
+  await worker.observeRanchNativeReply('MCTool', { ok: true, data: [{ type: 7, id: 6, effect: 10, name: '罐头' }] });
   const training = menu(3);
   await buying.promise;
   await worker.checkRanchOwnClock();
   receipt.resolve({ errorCode: 0, addExp: full ? 0 : 3 });
   assert.equal((await training).ok, true);
-  const continuation = full ? [] : ['cgi_get_toollist', 'cgi_feedcan', bag, enter, donate];
+  const continuation = full ? [] : ['cgi_feedcan', bag, enter, donate];
   if (!full && !depleted) continuation.push(raise);
   if (depleted) continuation.push(buy, bag);
   assert.deepEqual(routes(), [enter, donate, bag, buy, bag, ...continuation, enter]);

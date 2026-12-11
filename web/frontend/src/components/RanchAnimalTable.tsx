@@ -72,7 +72,7 @@ export function RanchAnimalTable({ id, status, absolute, setAbsolute, onStatusUp
   useLayoutEffect(() => { onStageLabel?.(stageLabel); }, [onStageLabel, stageLabel]);
   const pager = usePagination(table.rows, 20, `${id}|${table.sort?.column}|${table.sort?.direction}`);
   function openMenu(event: React.MouseEvent, row: Row) {
-    if (empty(row)) return;
+    if (empty(row)) { close(); return; }
     open(event, (['donate', 'train'] as const).map(kind => {
       const label = kind === 'train' ? '捐赠刷经验' : '捐赠';
       return {

@@ -10,6 +10,11 @@
  */
 import type { NativeModuleContext, NativeMetric, NativeRow } from '../nativeSubsystems.js';
 
+export type DreamlandContext = Pick<
+  NativeModuleContext,
+  'qq' | 'uId' | 'cgi' | 'ranch' | 'log' | 'noteAction' | 'onAuthExpired'
+>;
+
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const rec = (v: unknown): Record<string, unknown> =>
   v && typeof v === 'object' ? (v as Record<string, unknown>) : {};
@@ -35,7 +40,7 @@ function parseIntList(raw: string): number[] {
 }
 
 /** 实时查询老农梦境全板块快照 */
-export async function fetchDreamlandSnapshot(ctx: NativeModuleContext): Promise<{
+export async function fetchDreamlandSnapshot(ctx: DreamlandContext): Promise<{
   ok: boolean;
   authExpired?: boolean;
   message?: string;
@@ -128,7 +133,7 @@ export async function fetchDreamlandSnapshot(ctx: NativeModuleContext): Promise<
 }
 
 /** 1. 资源收获 + VIP礼 + 梦境祈愿 + 在线礼 + 奇遇 + 日常任务(0..8) + 杂货/探险商店 */
-export async function runDreamlandDailyGifts(ctx: NativeModuleContext): Promise<DreamlandRunResult> {
+export async function runDreamlandDailyGifts(ctx: DreamlandContext): Promise<DreamlandRunResult> {
   let actions = 0;
   let okCount = 0;
 
@@ -192,7 +197,7 @@ export async function runDreamlandDailyGifts(ctx: NativeModuleContext): Promise<
 }
 
 /** 2. 建筑自动升级（大殿/学府/军营/农田/饲养厂/多功能） */
-export async function runDreamlandUpgrade(ctx: NativeModuleContext): Promise<DreamlandRunResult> {
+export async function runDreamlandUpgrade(ctx: DreamlandContext): Promise<DreamlandRunResult> {
   let actions = 0;
   let upgraded = 0;
   const rData1 = await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms?act=moddata', { opt: 1 });
@@ -247,7 +252,7 @@ export async function runDreamlandUpgrade(ctx: NativeModuleContext): Promise<Dre
 }
 
 /** 3. 学府课程学习（战斗 type=1 / 辅助 type=2 / 进阶 type=3）+ 武将兵法(modart opt=1/2/3/4) */
-export async function runDreamlandStudy(ctx: NativeModuleContext): Promise<DreamlandRunResult> {
+export async function runDreamlandStudy(ctx: DreamlandContext): Promise<DreamlandRunResult> {
   let actions = 0;
   let studied = 0;
   const rSch = await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms?act=modschool', { opt: 1 });
@@ -318,7 +323,7 @@ export async function runDreamlandStudy(ctx: NativeModuleContext): Promise<Dream
 }
 
 /** 4. 军营收兵/练兵/补兵 + 装备锻造 + 每周首领(weekboss) + 山寨讨伐 */
-export async function runDreamlandForgeAndCamp(ctx: NativeModuleContext): Promise<DreamlandRunResult> {
+export async function runDreamlandForgeAndCamp(ctx: DreamlandContext): Promise<DreamlandRunResult> {
   let actions = 0;
   const notes: string[] = [];
 
@@ -393,7 +398,7 @@ export async function runDreamlandForgeAndCamp(ctx: NativeModuleContext): Promis
 }
 
 /** 5. 演武竞技场（匹配/领奖/自动挑战） */
-export async function runDreamlandArena(ctx: NativeModuleContext): Promise<DreamlandRunResult> {
+export async function runDreamlandArena(ctx: DreamlandContext): Promise<DreamlandRunResult> {
   let actions = 0;
   let fought = 0;
   const rMatch = await ctx.cgi.callShark('mc', 'cgi_pasture_kingdoms_arena?act=match', { opt: 1 });
@@ -435,7 +440,7 @@ export async function runDreamlandArena(ctx: NativeModuleContext): Promise<Dream
 }
 
 /** 6. 老农梦境全套限时/常驻活动（召唤台免费抽 / 丰收好礼 a4 / a5 / 森林奇遇 a6·a14 / a7 / 双倍首领 a13 / 联军挑战 a15 / 家族联军 fbindex） */
-export async function runDreamlandActivities(ctx: NativeModuleContext): Promise<DreamlandRunResult> {
+export async function runDreamlandActivities(ctx: DreamlandContext): Promise<DreamlandRunResult> {
   let actions = 0;
   let claimed = 0;
 

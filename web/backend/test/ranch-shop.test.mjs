@@ -419,7 +419,7 @@ test('牧场装饰按牧场校时认定过期，第三笔明确拒绝后执行�
       calls.push({ path, form });
       if (path === 'cgi_get_items') return Response.json(catalog);
       if (path === 'cgi_get_useritem') return Response.json([{ itemId: 2, itemValidTime: now }, { itemId: 5, itemValidTime: now + 1 }]);
-      if (path === 'cgi_get_repertory') return Response.json([{ cId: 15, amount: 8, type: 2 }]);
+      if (path === 'cgi_get_repertory') return Response.json([{ cId: 1501, amount: 8, type: 2 }]);
       if (path === 'cgi_sale_product') return Response.json({ code: 1, money: 100 });
       if (path === 'cgi_buy_item') return Response.json(purchaseAllowed && form.itemId === '2' ? { ecode: '0', code: 2 } : { ecode: -1, direction: '金币不足' });
       throw new Error(`Unexpected request ${path}`);
@@ -428,7 +428,7 @@ test('牧场装饰按牧场校时认定过期，第三笔明确拒绝后执行�
   const cgi = new CgiClient(session, '');
   const worker = new AccountWorker(1, session, cgi, { animal: id => allAnimals.find(animal => animal.id === id) }, { push() {} },
     { ...FARM_DEFAULTS, autoSaleCrops: false, autoSaleSeeds: false, autoSaleFishes: false },
-    { ...RANCH_DEFAULTS, mcAutoSale: true, mcSaleProductIds: '15', mcAutoSaleKeep: 5, mcAutoCubSale: false },
+    { ...RANCH_DEFAULTS, mcAutoSale: true, mcSaleProductIds: '1501', mcAutoSaleKeep: 5, mcAutoCubSale: false },
     { ...GLOBAL_DEFAULTS, enablePacing: false });
   t.after(() => worker.clearRanchSession());
   await worker.storageData('product');
@@ -441,7 +441,7 @@ test('牧场装饰按牧场校时认定过期，第三笔明确拒绝后执行�
     'cgi_sale_product', 'cgi_get_repertory', 'cgi_buy_item']);
   assert.deepEqual(calls.filter(({ path }) => path === 'cgi_buy_item').map(({ form }) => form.itemId), ['4', '3', '1', '2']);
   assert.deepEqual(calls.at(-1).form, { farmTime: String(now), appid: '358', uIdx: uid, yellow: '0', skinBool: '0', msgBool: '0', itemId: '2' });
-  assert.deepEqual(calls[5].form, { farmTime: String(now), appid: '358', uIdx: uid, cId: '15', num: '3' });
+  assert.deepEqual(calls[5].form, { farmTime: String(now), appid: '358', uIdx: uid, cId: '1501', num: '3' });
 
   calls.length = 0;
   purchaseAllowed = false;

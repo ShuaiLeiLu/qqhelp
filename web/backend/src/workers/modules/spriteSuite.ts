@@ -7,7 +7,19 @@
  *  4. 精灵家族战：fbindex / fbsign(type=2) / fbteam / fbrank(id=5)
  *  5. 精灵商店：modshop(shopid=5, opt=1/2)
  */
+import type { SharedActivityClaims } from '../nativeContracts.js';
 import type { NativeModuleContext, NativeMetric, NativeRow } from '../nativeSubsystems.js';
+import { sellPerformWarehouseItems } from './ranchFamily.js';
+
+export type SpriteSuiteContext = Pick<
+  NativeModuleContext,
+  'qq' | 'uId' | 'cgi' | 'ranch' | 'log' | 'noteAction' | 'onAuthExpired'
+> & {
+  accountId?: number;
+  claims?: SharedActivityClaims;
+  warehouseSellKeep?: number;
+  nowSec?: () => number;
+};
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const rec = (v: unknown): Record<string, unknown> =>
@@ -27,7 +39,7 @@ export interface SpriteSuiteResult {
 }
 
 /** 实时查询精灵扩展全景快照 */
-export async function fetchSpriteSuiteSnapshot(ctx: NativeModuleContext): Promise<{
+export async function fetchSpriteSuiteSnapshot(ctx: SpriteSuiteContext): Promise<{
   ok: boolean;
   authExpired?: boolean;
   message?: string;
@@ -148,7 +160,7 @@ export async function fetchSpriteSuiteSnapshot(ctx: NativeModuleContext): Promis
 }
 
 /** 1. 精灵花园：金钻树收取/升级 + 精灵学堂自动学习 */
-export async function runSpriteGardenGoldTree(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+export async function runSpriteGardenGoldTree(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   let actions = 0;
   const notes: string[] = [];
@@ -213,20 +225,43 @@ export async function runSpriteGardenGoldTree(ctx: NativeModuleContext): Promise
 }
 
 /** 2. 御灵领主每日礼与等级礼 + 精灵每日比赛(stage 1..3) */
-export async function runSpriteLordAndMatch(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+export async function runSpriteLordAndMatch(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   let actions = 0;
   const notes: string[] = [];
 
   const rVip = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'mod_vip', uIdx, opt: 1 });
   actions++;
-  if (rVip.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
-  const lv = num(rec(rVip.data).lv ?? rec(rVip.data).level);
+  if (rVip.authExpired) {
+    ctx.onAuthExpired(rVip.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
+  const vipData = rec(rVip.data);
+  const lv = num(vipData.lv ?? vipData.level);
 
-  const rDaily = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'mod_vip', uIdx, opt: 3 });
-  actions++;
-  if (rDaily.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
-  if (num(rec(rDaily.data).ecode, 1) === 0) notes.push('领主每日礼✓');
+  const claimLordDaily = async () => {
+    const rDaily = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', { act: 'mod_vip', uIdx, opt: 3 });
+    actions++;
+    if (rDaily.authExpired) {
+      ctx.onAuthExpired(rDaily.message);
+      return { ok: false, authExpired: true, actions: 1, summary: '授权已过期' };
+    }
+    const ok = num(rec(rDaily.data).ecode, 1) === 0;
+    if (ok) notes.push('领主每日礼✓');
+    return { ok, actions: 1, summary: ok ? '领主每日礼✓' : '领主每日礼已领或不可领' };
+  };
+
+  if (ctx.claims) {
+    const res = await ctx.claims.execute(
+      'pasture:lord_daily_gift',
+      async () => (!rVip.ok ? 'unknown' : num(vipData.daily_gift ?? vipData.dailyGift ?? vipData.today_draw) > 0 ? 'claimed' : 'available'),
+      claimLordDaily,
+    );
+    if (res.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  } else {
+    const res = await claimLordDaily();
+    if (res.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
 
   if (lv > 0) {
     const rLvGift = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite_garden', {
@@ -236,6 +271,10 @@ export async function runSpriteLordAndMatch(ctx: NativeModuleContext): Promise<S
       id: lv,
     });
     actions++;
+    if (rLvGift.authExpired) {
+      ctx.onAuthExpired(rLvGift.message);
+      return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    }
     if (num(rec(rLvGift.data).ecode, 1) === 0) notes.push(`领主Lv.${lv}礼✓`);
   }
 
@@ -278,8 +317,8 @@ export async function runSpriteLordAndMatch(ctx: NativeModuleContext): Promise<S
   return { ok: true, actions, summary };
 }
 
-/** 3. 表演场收取、留家/外派派遣、表演场与赞助箱升级、仓库扩容 */
-export async function runSpritePerformManage(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+/** 3. 表演场收取、留家/外派派遣、表演场与赞助箱升级、仓库扩容与 INV-6 锁控富余出售 */
+export async function runSpritePerformManage(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   const r = ctx.ranch;
   let actions = 0;
@@ -292,9 +331,12 @@ export async function runSpritePerformManage(ctx: NativeModuleContext): Promise<
     appid: 358,
   });
   actions++;
-  if (rSched.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  if (rSched.authExpired) {
+    ctx.onAuthExpired(rSched.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
   const schedList = arr(rec(rSched.data).list ?? rec(rSched.data).schedule ?? rec(rSched.data).performList);
-  const nowSec = Math.floor(Date.now() / 1000);
+  const nowSec = ctx.nowSec ? ctx.nowSec() : Math.floor(Date.now() / 1000);
   let collected = 0;
   for (const item of schedList) {
     const endTs = num(item.endTime ?? item.finishTime);
@@ -384,24 +426,53 @@ export async function runSpritePerformManage(ctx: NativeModuleContext): Promise<
     }
   }
 
-  // 3.3 赞助箱收取 & 升级 + 表演场升级 + 仓库扩容
+  // 3.3 赞助箱收取 & 升级 + 表演场升级 + 仓库扩容 + INV-6 锁控仓库售出
   const rSp = await ctx.cgi.callShark('mc', 'cgi_pasture_multiperforme', { act: 'sponorShip', Id: 3, uIdx, appid: 358 });
   actions++;
+  if (rSp.authExpired) {
+    ctx.onAuthExpired(rSp.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
   if (num(rec(rSp.data).ecode, 1) === 0) notes.push('收赞助箱✓');
   if (r.spriteUpgradePerforme) {
     const rUp = await ctx.cgi.callShark('mc', 'cgi_pasture_performe', { act: 'upLevel', uIdx, appid: 358 });
     actions++;
+    if (rUp.authExpired) {
+      ctx.onAuthExpired(rUp.message);
+      return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    }
     if (num(rec(rUp.data).ecode, 1) === 0) notes.push('表演场升级✓');
   }
   if (r.spriteWarehouseUpLv > 0) {
     const rWh = await ctx.cgi.callShark('mc', 'cgi_pasture_performe', { act: 'wareHouse', Id: 1, uIdx, appid: 358 });
     actions++;
+    if (rWh.authExpired) {
+      ctx.onAuthExpired(rWh.message);
+      return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    }
     const curLv = num(rec(rWh.data).lv ?? rec(rWh.data).level);
     if (curLv < r.spriteWarehouseUpLv) {
       const rExp = await ctx.cgi.callShark('mc', 'cgi_pasture_performe', { act: 'wareHouse', Id: 2, uIdx, appid: 358 });
       actions++;
+      if (rExp.authExpired) {
+        ctx.onAuthExpired(rExp.message);
+        return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+      }
       if (num(rec(rExp.data).ecode, 1) === 0) notes.push('仓库扩容✓');
     }
+  }
+  if (r.spriteAutoSellWarehouse) {
+    const sold = await sellPerformWarehouseItems({
+      accountKey: ctx.accountId ?? (ctx.uId || ctx.qq),
+      cgi: ctx.cgi,
+      uIdx,
+      keep: ctx.warehouseSellKeep ?? 0,
+      onAuthExpired: ctx.onAuthExpired,
+      log: (msg) => ctx.log('ranch', msg),
+    });
+    actions += sold.actions;
+    if (sold.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (sold.soldItems > 0) notes.push(`仓库售出×${sold.soldQuantity}`);
   }
 
   ctx.noteAction('表演场调度');
@@ -411,7 +482,7 @@ export async function runSpritePerformManage(ctx: NativeModuleContext): Promise<
 }
 
 /** 4. 表演场自动 PK + 每日任务与活跃点奖励 */
-export async function runSpritePerformPk(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+export async function runSpritePerformPk(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   let actions = 0;
   let pkCount = 0;
@@ -472,7 +543,7 @@ export async function runSpritePerformPk(ctx: NativeModuleContext): Promise<Spri
 }
 
 /** 5. 开启表演场幸运/神秘礼盒（exchange act=2181002，id=1单开/2六连开，支持保留数量 keepLuckyNum） */
-export async function runSpriteSecretBox(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+export async function runSpriteSecretBox(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   const keepNum = Math.max(0, num(ctx.ranch.spriteKeepLuckyNum, 0));
   const sixOnly = Boolean(ctx.ranch.spriteSecretBoxSixOnly);
@@ -514,7 +585,7 @@ export async function runSpriteSecretBox(ctx: NativeModuleContext): Promise<Spri
 }
 
 /** 6. 精灵家族战自动报名与战利品领奖 */
-export async function runSpriteFamilyBattle(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+export async function runSpriteFamilyBattle(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   let actions = 0;
   const notes: string[] = [];
@@ -525,10 +596,18 @@ export async function runSpriteFamilyBattle(ctx: NativeModuleContext): Promise<S
 
   const rSign = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite', { act: 'fbsign', type: 2, uIdx, appid: 358 });
   actions++;
+  if (rSign.authExpired) {
+    ctx.onAuthExpired(rSign.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
   if (num(rec(rSign.data).ecode, 1) === 0) notes.push('家族战报名✓');
 
   const rRank = await ctx.cgi.callShark('mc', 'cgi_pasture_sprite', { act: 'fbrank', id: 5, uIdx, appid: 358 });
   actions++;
+  if (rRank.authExpired) {
+    ctx.onAuthExpired(rRank.message);
+    return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  }
   if (num(rec(rRank.data).ecode, 1) === 0) notes.push('家族战领奖✓');
 
   ctx.noteAction('精灵家族战');
@@ -538,7 +617,7 @@ export async function runSpriteFamilyBattle(ctx: NativeModuleContext): Promise<S
 }
 
 /** 7. 精灵养成（升级/升星/资质）+ 精灵商店兑换（modshop shopid=5） */
-export async function runSpriteNurtureAndShop(ctx: NativeModuleContext): Promise<SpriteSuiteResult> {
+export async function runSpriteNurtureAndShop(ctx: SpriteSuiteContext): Promise<SpriteSuiteResult> {
   const uIdx = ctx.qq;
   let actions = 0;
   const notes: string[] = [];
