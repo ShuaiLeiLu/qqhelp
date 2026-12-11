@@ -1,9 +1,24 @@
+import { AsyncLocalStorage } from 'node:async_hooks';
 import { isRetryableError, type CgiClient } from '../../qq/cgi.js';
 import { experienceDay, experienceInteger as integer, experienceReply } from '../experience.js';
+import { withMagicEquipment as nativeWithMagicEquipment } from '../nativeLocks.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 import { gemName } from './gemSynth.js';
 import type { MagicPoolLResult } from './magicPoolL.js';
 import { zxzProtectedEquipment } from './magicPoolZxzEquipment.js';
+
+const heldMagicEquipment = new AsyncLocalStorage<Set<object>>();
+
+/** Re-entrant wrapper around nativeLocks.withMagicEquipment (same single WeakMap queue). */
+export function withMagicEquipment<T>(cgi: object, run: () => Promise<T>): Promise<T> {
+  const held = heldMagicEquipment.getStore();
+  if (held?.has(cgi)) return run();
+  return nativeWithMagicEquipment(cgi, () => {
+    const next = new Set(held);
+    next.add(cgi);
+    return heldMagicEquipment.run(next, run);
+  });
+}
 
 export const EMPTY_GEM_VAULT_JOURNAL = { owner: '', equip: 0, hero: 0, place: 0, gem: 0, purchaseDay: '' };
 export type GemVaultJournal = typeof EMPTY_GEM_VAULT_JOURNAL;
@@ -11,13 +26,6 @@ export type GemVaultJournalStore = { load: () => GemVaultJournal; save: (state: 
 export type GemVaultRound = MagicPoolLResult & { nextAt: number };
 
 const gemOrder = [2786, 2800, 2793, 2807].flatMap(first => Array.from({ length: 7 }, (_, i) => first + i));
-const equipmentJobs = new WeakMap<CgiClient, Promise<unknown>>();
-
-export function withMagicEquipment<T>(cgi: CgiClient, run: () => Promise<T>): Promise<T> {
-  const task = (equipmentJobs.get(cgi) ?? Promise.resolve()).then(run);
-  equipmentJobs.set(cgi, task.then(() => {}, () => {}));
-  return task;
-}
 
 function equipmentRows(data?: Record<string, unknown>) {
   if (!Array.isArray(data?.equip)) return;
@@ -29,7 +37,11 @@ function equipmentRows(data?: Record<string, unknown>) {
   });
 }
 
-export async function runMagicGemVault(ctx: NativeModuleContext): Promise<GemVaultRound> {
+export function runMagicGemVault(ctx: NativeModuleContext): Promise<GemVaultRound> {
+  return withMagicEquipment(ctx.cgi, () => runMagicGemVaultUnlocked(ctx));
+}
+
+async function runMagicGemVaultUnlocked(ctx: NativeModuleContext): Promise<GemVaultRound> {
   const now = ctx.farmNowSeconds ?? (() => Math.floor(Date.now() / 1000));
   const interval = Math.min(9999, Math.max(1, integer(ctx.farm.mpGemVaultMinutes) ?? 60)) * 60;
   const catalog = ctx.magicPoolRewards?.gemVault;

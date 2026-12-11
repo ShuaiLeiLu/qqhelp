@@ -108,7 +108,7 @@ test('匹配或挑战结果未确认时不再提交战斗，晶石商店仍按�
   for (const finduin of [0, 8110007]) {
     const home = { show: [12], vt853: 100, dayLeftPkNums: 1, dayLeftRefreshNums: 3, finduin };
     const state = fixture(home, [unknown, ok({ vt853: 0 })], undefined, { vt853: 50, exShop: 1 });
-    state.ctx.exchangeItems = ['MPExchange_Red'];
+    state.ctx.exchangeItems = ['MPExchange_BJ'];
     assert.equal(await runDesktopMagicArena(state.ctx), unknown);
     assert.deepEqual(state.calls, [arenaIndex, finduin ? challenge : match(1), crystalIndex, exchange(1)]);
     assert.equal(state.statuses.at(-1).challenges, 1);

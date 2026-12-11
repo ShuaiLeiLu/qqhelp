@@ -1,9 +1,21 @@
 import { isRetryableError } from '../../qq/cgi.js';
-import { ringRequest } from '../../shark/ringRequest.js';
 import type { MagicXingjuItem } from '../../qq/gamedata.js';
-import { experienceInteger as integer, experienceReply } from '../experience.js';
+import { experienceDay, experienceInteger as integer, experienceReply } from '../experience.js';
+import type { SharedActivityClaims } from '../nativeContracts.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 import type { MagicPoolLResult } from './magicPoolL.js';
+
+export type MagicXingjuContext = NativeModuleContext & { claims?: SharedActivityClaims };
+
+async function delayedActivityRequest(
+  ctx: NativeModuleContext,
+  path: string,
+  fields: Record<string, string | number>,
+  read: boolean,
+) {
+  await new Promise((resolve) => setTimeout(resolve, 2000));
+  return ctx.cgi.callShark('nc', path, fields, read ? 4 : 1);
+}
 
 export const EMPTY_XINGJU_JOURNAL = { owner: '', event: 0, field: '', value: -1 };
 export type XingjuJournal = typeof EMPTY_XINGJU_JOURNAL;
@@ -13,8 +25,8 @@ export type XingjuRound = MagicPoolLResult & { nextAt: number; inactive?: boolea
 const runningAccounts = new Set<string>();
 const auraPrice = 500;
 
-/** 魔法池 L 与活动[戒]共用活动余额和回包。两个入口各自保留原插件的动作顺序。 */
-export async function runMagicXingju(ctx: NativeModuleContext, mode: 'magic' | 'activities' | 'ring' = 'magic') {
+/** 魔法池星聚与互动活动中心共用活动余额和共享领奖账本（INV-1）。 */
+export async function runMagicXingju(ctx: MagicXingjuContext, mode: 'magic' | 'activities' | 'ring' = 'magic') {
   const now = ctx.farmNowSeconds ?? (() => Math.floor(Date.now() / 1000));
   const started = now();
   const period = ctx.magicPoolRewards?.xingju;
@@ -45,7 +57,7 @@ export async function runMagicXingju(ctx: NativeModuleContext, mode: 'magic' | '
   const request = async (fields: Record<string, string | number>, label?: string) => {
     if (!active()) return;
     const dataFields = { ...form, ...fields };
-    const reply = ring ? await ringRequest(ctx, 'cgi_common_activity', dataFields, !label)
+    const reply = ring ? await delayedActivityRequest(ctx, 'cgi_common_activity', dataFields, !label)
       : await ctx.cgi.callShark('nc', 'cgi_common_activity', dataFields);
     authExpired ||= Boolean(reply.authExpired);
     cooldown ||= Boolean(reply.banUntil || reply.freqCooldownUntil);
@@ -96,11 +108,25 @@ export async function runMagicXingju(ctx: NativeModuleContext, mode: 'magic' | '
       const flag = `b${id}`;
       if (integer(home[flag]) !== 0) return true;
       if (!ring && id === 2 && (integer(home.tool1) ?? 0) < auraPrice) return true;
-      const bought = await write({ act: 'ncslqy_buy', id }, id === 1 ? '汴梁星聚免费礼包' : '汴梁星聚购买气韵礼包', flag);
-      if (!bought) return false;
-      if (plugin) update(bought);
-      home[flag] = Math.max(1, integer(bought[flag]) ?? 1);
-      return true;
+      const runBuy = async () => {
+        const bought = await write({ act: 'ncslqy_buy', id }, id === 1 ? '汴梁星聚免费礼包' : '汴梁星聚购买气韵礼包', flag);
+        if (!bought) return false;
+        if (plugin) update(bought);
+        home[flag] = Math.max(1, integer(bought[flag]) ?? 1);
+        return true;
+      };
+      if (!ctx.claims) return runBuy();
+      const rewardKey = `Farm30XingJuBianLiang:${experienceDay(now())}:gift:${id}`;
+      let ok = false;
+      await ctx.claims.execute(
+        rewardKey,
+        async () => (integer(home[flag]) === 0 ? 'available' : 'claimed'),
+        async () => {
+          ok = await runBuy();
+          return { ok, actions: ok ? 1 : 0, summary: ok ? `汴梁星聚礼包#${id}` : '汴梁星聚礼包跳过', authExpired };
+        },
+      );
+      return ok || integer(home[flag]) !== 0;
     };
     const draw = async () => {
       let tickets = integer(home.tool) ?? 0;
@@ -126,11 +152,32 @@ export async function runMagicXingju(ctx: NativeModuleContext, mode: 'magic' | '
         if (threshold < 0) continue;
         if (ring ? Number(home.tool) < threshold || home.tool == null
           : (integer(home.total) ?? -1) < threshold || mask === undefined || (mask & bit) !== 0) continue;
-        const claimed = await write({ act: 'ncslqy_cal', id: index + 1 }, `汴梁星聚累抽 ${threshold} 奖励`, 'totallimit');
-        if (claimed && !ring) {
-          update(claimed);
-          home.totallimit = (integer(home.totallimit) ?? mask ?? 0) | (mask ?? 0) | bit;
-        } else if (!claimed && !plugin) return false;
+        const runClaim = async () => {
+          const claimed = await write({ act: 'ncslqy_cal', id: index + 1 }, `汴梁星聚累抽 ${threshold} 奖励`, 'totallimit');
+          if (claimed && !ring) {
+            update(claimed);
+            home.totallimit = (integer(home.totallimit) ?? mask ?? 0) | (mask ?? 0) | bit;
+          }
+          return Boolean(claimed);
+        };
+        let claimedOk = false;
+        if (ctx.claims) {
+          const rewardKey = `Farm30XingJuBianLiang:${period.start}:cumulative:${index + 1}`;
+          await ctx.claims.execute(
+            rewardKey,
+            async () => {
+              const cur = integer(home.totallimit);
+              return cur !== undefined && (cur & bit) !== 0 ? 'claimed' : 'available';
+            },
+            async () => {
+              claimedOk = await runClaim();
+              return { ok: claimedOk, actions: claimedOk ? 1 : 0, summary: claimedOk ? `汴梁星聚累抽${threshold}` : '汴梁星聚累抽跳过', authExpired };
+            },
+          );
+        } else {
+          claimedOk = await runClaim();
+        }
+        if (!claimedOk && !plugin && !ctx.claims) return false;
       }
       return active();
     };

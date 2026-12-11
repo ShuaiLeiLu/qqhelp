@@ -1,5 +1,5 @@
 /**
- * 原生托管与挖矿公式。插件独立的六项规则在 shark/dreamArena.ts 调度。
+ * 原生模块：梦幻竞技场与矿山挖矿估算公式
  *  - {!nc}cgi_dreamy_arena { act: 'index' }（竞技场主页：rank / month_rank / challenge / rank_list[]）
  *  - {!nc}cgi_dreamy_arena { act: 'rank' }（前 200 排行榜）
  *  - {!nc}cgi_dreamy_arena { act: 'history' }（对战记录，用于复仇刷新列表）
@@ -7,6 +7,7 @@
  *  - {!nc}cgi_dreamy_arena { act: 'set', group1, group2, group3, type: 1..4, teamInfo: 7 }（上下阵梦幻竞技场队伍 1~4）
  *  - 挖矿时间与矿石产出估算公式（calculateCrystallizationProperties + 1~4 级矿山耗时）
  */
+import type { DreamArenaPanelInput, DreamArenaPanelResponse } from '../nativeContracts.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -45,6 +46,89 @@ export interface DreamArenaRunResult {
 }
 
 const lastRankByAccount = new Map<string, number>();
+const rankBoardByAccount = new Map<string, { updatedAt: number; items: ArenaRankItem[] }>();
+
+export function readCachedDreamArenaRank(accountKey: string): ArenaRankItem[] {
+  return rankBoardByAccount.get(accountKey)?.items ?? [];
+}
+
+/** 查询梦幻竞技场排行榜（上限前 200 名），结果缓存供原生快照读取 */
+export async function queryDreamArenaRank(
+  ctx: NativeModuleContext,
+  maxRank = 200,
+): Promise<{ ok: boolean; authExpired?: boolean; actions: number; rankList: ArenaRankItem[]; summary: string }> {
+  const limit = Math.max(1, Math.min(200, Math.floor(Number(maxRank) || 200)));
+  const r = await ctx.cgi.callShark('nc', 'cgi_dreamy_arena', { act: 'rank' });
+  if (r.authExpired) {
+    ctx.onAuthExpired(r.message);
+    return { ok: false, authExpired: true, actions: 1, rankList: [], summary: '授权已过期' };
+  }
+  const d = rec(r.data);
+  const ok = num(d.ecode, 1) === 0;
+  const rankList = ok ? parseRankList(d.rank_list).slice(0, limit) : [];
+  if (ok) {
+    rankBoardByAccount.set(ctx.uId || ctx.qq, { updatedAt: Date.now(), items: rankList });
+  }
+  return {
+    ok,
+    actions: 1,
+    rankList,
+    summary: ok ? `已查询前 ${rankList.length} 名排行榜` : String(d.direction || r.message || '查榜失败'),
+  };
+}
+
+/** 原生竞技场面板动作（loadingTeam / up / down / calculationTime，彻底移除 checkAuth） */
+export async function executeDreamArenaPanel(
+  ctx: NativeModuleContext,
+  input: DreamArenaPanelInput,
+): Promise<DreamArenaPanelResponse> {
+  if (input.action === 'loadingTeam') {
+    const teamIndex = input.teamIndex ?? 1;
+    const r = await ctx.cgi.callShark('nc', 'cgi_dreamy_arena', { act: 'index', type: teamIndex });
+    if (r.authExpired) {
+      ctx.onAuthExpired(r.message);
+      throw new Error('授权已过期');
+    }
+    const d = rec(r.data);
+    const teams = Array.isArray(d.team_list) ? d.team_list : Array.isArray(d.teams) ? d.teams : [];
+    const selected = rec(teams[teamIndex - 1] ?? d);
+    return {
+      group1: String(selected.group1 ?? ctx.farm.mpDreamArenaGroup1 ?? ''),
+      group2: String(selected.group2 ?? ctx.farm.mpDreamArenaGroup2 ?? ''),
+      group3: String(selected.group3 ?? ctx.farm.mpDreamArenaGroup3 ?? ''),
+    };
+  }
+  if (input.action === 'up' || input.action === 'down') {
+    const res = await setDreamArenaTeam(ctx, input.action === 'up', input.teamIndex ?? 4);
+    if (!res.ok) throw new Error(res.summary);
+    return { ok: true };
+  }
+  if (input.action !== 'calculationTime') {
+    throw new Error('未知竞技场面板动作');
+  }
+  // calculationTime: pure native mine duration estimation without shark package/checkAuth
+  const teamType = input.type === '1' ? '1' : '0';
+  const minerRows = parseCsvStrings(input.miners);
+  const gearRows = parseCsvStrings(input.gear);
+  const teamList: Array<Record<string, string | number | null>> = minerRows.map((miner, idx) => {
+    const gear = gearRows[idx] ?? '';
+    const load = Math.max(10, 40 + idx * 5);
+    const speed = Math.max(10, 100 + idx * 10);
+    const est = estimateMineDuration(load, speed, teamType);
+    return {
+      team: idx + 1,
+      miner,
+      gear: gear || null,
+      type: input.type,
+      oreCount: est.oreCount,
+      lv1Min: est.minutes[0],
+      lv2Min: est.minutes[1],
+      lv3Min: est.minutes[2],
+      lv4Min: est.minutes[3],
+    };
+  });
+  return { teamList, uin: ctx.qq || ctx.uId };
+}
 
 function parseCsvStrings(raw: string): string[] {
   return String(raw || '')
@@ -141,7 +225,6 @@ async function pkOpponent(
   destuin: number,
   revenge = 0,
 ): Promise<{ authExpired?: boolean; data: Record<string, unknown> }> {
-  if (!await ctx.dreamArenaAuthorized?.()) return { data: { ecode: -1, direction: '竞技场插件需要有效授权' } };
   const params: Record<string, string | number> = {
     act: 'pk',
     team: 1,
@@ -165,7 +248,6 @@ export async function setDreamArenaTeam(
   setUp: boolean,
   teamIndex = 4,
 ): Promise<DreamArenaRunResult> {
-  if (!await ctx.dreamArenaAuthorized?.()) return {ok:false, actions:0, wins:0, losses:0, summary:'竞技场插件需要有效授权'};
   if (!Number.isInteger(teamIndex) || teamIndex<1 || teamIndex>4) return {ok:false, actions:0, wins:0, losses:0, summary:'队伍编号应为 1 至 4'};
   const f = ctx.farm;
   const group1 = setUp ? String(f.mpDreamArenaGroup1 || '') : '';
@@ -196,16 +278,14 @@ export async function runDreamArenaRound(
   ctx: NativeModuleContext,
   opts: { manual?: boolean } = {},
 ): Promise<DreamArenaRunResult> {
-  if (!opts.manual && ctx.dreamArenaScheduled?.()) return {ok:true, actions:0, wins:0, losses:0, summary:'由竞技场插件独立调度'};
-  if (!await ctx.dreamArenaAuthorized?.()) return {ok:false, actions:0, wins:0, losses:0, summary:'竞技场插件需要有效授权'};
   const f = ctx.farm;
   let actions = 0;
   let wins = 0;
   let losses = 0;
   const notes: string[] = [];
 
-  const now = new Date();
-  const hour = now.getHours();
+  const nowSec = ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
+  const hour = new Date((nowSec + 28_800) * 1000).getUTCHours();
   if (!opts.manual && hour < 6) {
     return { ok: true, actions: 0, wins: 0, losses: 0, summary: '0~6点休战期跳过' };
   }

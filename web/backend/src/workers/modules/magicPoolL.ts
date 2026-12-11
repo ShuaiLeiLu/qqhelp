@@ -16,6 +16,7 @@
  *    cgi_farm_family(sign/shaketree/task), cgi_farm_family_battle(index/getgift)
  */
 
+import type { SharedActivityClaims } from '../nativeContracts.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 import { setTimeout as delay } from 'node:timers/promises';
 import { isRetryableError } from '../../qq/cgi.js';
@@ -23,10 +24,12 @@ import { experienceDay, experienceInteger as integer, experienceReply } from '..
 import { claimYanlingSevenDay } from './magicPoolFull.js';
 import { buyAndReleaseSealShopGuards } from './magicPoolSealShop.js';
 import { runMagicGoldActivity } from './magicPoolGold.js';
-import { runMagicGemVault, withMagicEquipment } from './magicPoolGemVault.js';
+import { runMagicGemVault } from './magicPoolGemVault.js';
 import { runMagicFarmBoard } from './magicPoolFarmBoard.js';
 import { runMagicXingju } from './magicPoolXingju.js';
 import { runMagicDragonGate } from './magicPoolDragonGate.js';
+
+export type MagicPoolLContext = NativeModuleContext & { claims?: SharedActivityClaims };
 
 export interface MagicPoolLResult {
   actions: number;
@@ -250,7 +253,7 @@ export async function runMagicPoolDailyModules(
   if (treasure?.authExpired || treasure?.unresolved) return treasure;
   const gold = ctx.farm.mpGoldEnable ? await (ctx.runMagicGold ? ctx.runMagicGold() : runMagicGoldActivity(ctx)) : undefined;
   const vault = !gold?.authExpired && !gold?.unresolved && ctx.farm.mpGemVaultEnable
-    ? await (ctx.runMagicGemVault ? ctx.runMagicGemVault() : withMagicEquipment(ctx.cgi, () => runMagicGemVault(ctx))) : undefined;
+    ? await (ctx.runMagicGemVault ? ctx.runMagicGemVault() : runMagicGemVault(ctx)) : undefined;
   const board = !gold?.authExpired && !gold?.unresolved && !vault?.authExpired && !vault?.unresolved && ctx.farm.mpFarmBoardEnable
     ? await (ctx.runMagicFarmBoard ? ctx.runMagicFarmBoard() : runMagicFarmBoard(ctx)) : undefined;
   const rounds = [treasure, gold, vault, board];

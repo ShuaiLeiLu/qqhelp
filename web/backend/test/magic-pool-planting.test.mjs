@@ -208,7 +208,7 @@ test('异常成功码的库存、购种或播种回包不能确认扣款和落�
       state.input.onPlant = (...args) => planted.push(args);
       assert.equal((await plantDesktopMagicPool(state.input)).stopped, failure);
       assert.deepEqual(state.calls, [['NCMPCrop'], ...(stage === 'inventory' ? [] : [stage === 'purchase' ? buy(4) : plant(1, 4)])]);
-      assert.deepEqual(state.balances, []);
+      assert.deepEqual(state.purchases, []);
       assert.deepEqual(planted, []);
     }
   }

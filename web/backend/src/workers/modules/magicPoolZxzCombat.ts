@@ -220,10 +220,11 @@ export async function runZxzCombat(ctx: ZxzCombat): Promise<{ wake?: number; sum
     teams[index] = team;
     return trackProgress();
   };
+  const skipTeam1 = Boolean(farm.mpZxzNoAttackTeam1 || (farm as unknown as Record<string, unknown>).mpZxzSkipAttackTeam1);
   const canCenter = (index: number) => {
     const team = teams[index];
     return Boolean(team && team.life > 0 && formation?.lives[3] && formation.lives.slice(0, 3).some(life => life === 0)
-      && !(farm.mpZxzNoAttackTeam1 && index === 0 && team.revived === reviveMax));
+      && !(skipTeam1 && index === 0 && team.revived === reviveMax));
   };
   const canOuter = (index: number, target: number, ignoreMin: boolean) => {
     const team = teams[index];

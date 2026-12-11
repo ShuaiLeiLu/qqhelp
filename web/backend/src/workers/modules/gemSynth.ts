@@ -17,6 +17,7 @@
  */
 import type { FarmOptions } from '../../config.js';
 import { AutomaticWorkSuspended, type CgiClient, type CgiReply } from '../../qq/cgi.js';
+import { withMagicEquipment } from './magicPoolGemVault.js';
 
 export const GEM_TYPES = ['红玛瑙', '绿翡翠', '蓝水晶', '虎眼石'] as const;
 export type GemType = (typeof GEM_TYPES)[number];
@@ -446,7 +447,15 @@ function updateGemSlots(holes: number[], reply: Record<string, unknown> | null, 
   return holes.slice();
 }
 
-export async function embedHeroGems(
+export function embedHeroGems(
+  ctx: GemSynthCtx,
+  heroIndex: number | null,
+  fromPanel = false,
+): Promise<{ ok: boolean; authExpired?: boolean; done: number; summary: string }> {
+  return withMagicEquipment(ctx.cgi, () => embedHeroGemsUnlocked(ctx, heroIndex, fromPanel));
+}
+
+async function embedHeroGemsUnlocked(
   ctx: GemSynthCtx,
   heroIndex: number | null,
   fromPanel = false,
@@ -507,11 +516,33 @@ async function embedFromBag(ctx: GemSynthCtx, heroIndex: number | null, fromPane
       await sleep(OP_GAP_MS);
     }
   }
-  if (list.length && heroIndex !== null) panel.equipGems[heroIndex] = countEquippedGems(equips);
+  if (done > 0) {
+    const verify = await gemRequest(ctx, '装备刷新' + (heroIndex == null ? '' : `(守卫${heroIndex})`), 'magicquery?act=2010039', { ...baseData(ctx), heroindex: heroIndex });
+    if (verify.authExpired) {
+      ctx.onAuthExpired(verify.message);
+      return { ok: false, authExpired: true, done, summary: '授权已过期' };
+    }
+    const vd = verify.data && typeof verify.data === 'object' ? (verify.data as Record<string, unknown>) : null;
+    if (vd?.code === 1 && Array.isArray(vd.equip) && heroIndex !== null) {
+      const refreshed = vd.equip.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'));
+      panel.equipGems[heroIndex] = countEquippedGems(refreshed);
+    }
+  } else if (list.length && heroIndex !== null) {
+    panel.equipGems[heroIndex] = countEquippedGems(equips);
+  }
   return { ok: true, done, summary: `逐孔镶嵌完成，共镶入 ${done} 颗` };
 }
 
-export async function ungemHeroEquips(
+export function ungemHeroEquips(
+  ctx: GemSynthCtx,
+  heroIndex: number | null,
+  strictThreshold = false,
+  fromPanel = true,
+): Promise<{ ok: boolean; authExpired?: boolean; done: number; summary: string }> {
+  return withMagicEquipment(ctx.cgi, () => ungemHeroEquipsUnlocked(ctx, heroIndex, strictThreshold, fromPanel));
+}
+
+async function ungemHeroEquipsUnlocked(
   ctx: GemSynthCtx,
   heroIndex: number | null,
   strictThreshold = false,
@@ -559,7 +590,20 @@ export async function ungemHeroEquips(
       await sleep(OP_GAP_MS);
     }
   }
-  if (list.length && heroIndex !== null) panel.equipGems[heroIndex] = countEquippedGems(equips);
+  if (done > 0) {
+    const verify = await gemRequest(ctx, '装备刷新' + (heroIndex == null ? '' : `(守卫${heroIndex})`), 'magicquery?act=2010039', { ...baseData(ctx), heroindex: heroIndex });
+    if (verify.authExpired) {
+      ctx.onAuthExpired(verify.message);
+      return { ok: false, authExpired: true, done, summary: '授权已过期' };
+    }
+    const vd = verify.data && typeof verify.data === 'object' ? (verify.data as Record<string, unknown>) : null;
+    if (vd?.code === 1 && Array.isArray(vd.equip) && heroIndex !== null) {
+      const refreshed = vd.equip.filter((x): x is Record<string, unknown> => Boolean(x && typeof x === 'object'));
+      panel.equipGems[heroIndex] = countEquippedGems(refreshed);
+    }
+  } else if (list.length && heroIndex !== null) {
+    panel.equipGems[heroIndex] = countEquippedGems(equips);
+  }
   return { ok: true, done, summary: `逐孔卸载完成，共卸下 ${done} 颗` };
 }
 
@@ -680,7 +724,9 @@ async function runGemRound(
       if (snapshot.authExpired) return { ok: false, authExpired: true, totalSynth, embedded, summary: '授权已过期' };
     }
     for (const h of heroes) {
-      const er = source === 'shark' ? await embedFromBag(ctx, h, false, bag, ignoreNames, config) : await embedHeroGems(ctx, h, false);
+      const er = await withMagicEquipment(ctx.cgi, () => (
+        source === 'shark' ? embedFromBag(ctx, h, false, bag, ignoreNames, config) : embedHeroGemsUnlocked(ctx, h, false)
+      ));
       if (er.authExpired) return { ok: false, authExpired: true, totalSynth, embedded, summary: '授权已过期' };
       embedded += er.done;
       await sleep(2000);

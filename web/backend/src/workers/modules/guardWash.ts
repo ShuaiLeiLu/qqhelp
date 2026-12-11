@@ -193,6 +193,13 @@ function successfulWashReply(reply: CgiReply | null): reply is CgiReply & { data
     && !isRetryableError(reply.data) && ranchTextIsZero((reply.data as Record<string, unknown>).ecode));
 }
 
+function validWashDelta(value: unknown): boolean {
+  if (value === undefined || value === null) return true;
+  if (typeof value === 'number') return Number.isFinite(value);
+  if (typeof value === 'string') return /^[+-]?(?:\d+|\$[0-9a-f]+|0x[0-9a-f]+)$/i.test(value.trim());
+  return false;
+}
+
 function describeUnconfirmed(attempt: WashAttempt, state: WashState, mode: GuardWashMode): string {
   const stock = state.fruit.get(attempt.fruitId);
   const fruit = `洗练果 #${attempt.fruitId}`;
@@ -255,8 +262,12 @@ export async function washGuard(
         const message = replyError(reply, '守卫洗练', ctx);
         return { ok: false, message: rounds ? `已确认 ${rounds} 轮洗练。${message}` : message };
       }
-      if (!successfulWashReply(reply)) {
-        const code = ranchRosterName((reply?.data as Record<string, unknown> | undefined)?.ecode);
+      const rawData = reply?.data && typeof reply.data === 'object' ? (reply.data as Record<string, unknown>) : undefined;
+      const deltaValid = rawData
+        ? [rawData.addAttack, rawData.addDefend, rawData.addPhysical].every(validWashDelta)
+        : false;
+      if (!successfulWashReply(reply) || !deltaValid) {
+        const code = ranchRosterName(rawData?.ecode);
         if (code !== '' && code !== '0' && !isRetryableError(reply?.data)) {
           problem = replyError(reply, '守卫洗练', ctx);
         } else {
