@@ -20,6 +20,7 @@ export interface DesktopFarmAutoSaleContext {
   onFruitSaleLocked?: (id: number) => void;
   onSeedPricesRead?: (reply: CgiReply) => void;
   withFruitStorage?: <T>(run: () => Promise<T>) => Promise<T>;
+  withFishStorage?: <T>(run: () => Promise<T>) => Promise<T>;
   withSeedBag?: <T>(run: () => Promise<T>) => Promise<T>;
 }
 
@@ -176,7 +177,7 @@ export async function runDesktopFarmAutoSale(ctx: DesktopFarmAutoSaleContext): P
     if (sale.confirmed) ctx.log('farm', `自动出售成鱼：已确认 ${sale.confirmed} 项`);
     if (active() && !sale.stopped) ctx.onAutoSaleCompleted?.();
     return sale.stopped;
-  }, (run) => withFishStorage(cgi, run)));
+  }, ctx.withFishStorage ?? ((run) => withFishStorage(cgi, run))));
   for (const result of await Promise.allSettled(jobs)) {
     if (result.status === 'rejected' && !(result.reason instanceof AutomaticWorkSuspended && !active())) throw result.reason;
   }

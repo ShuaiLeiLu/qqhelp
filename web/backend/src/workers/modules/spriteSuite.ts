@@ -1,5 +1,5 @@
 /**
- * 原生模块：精灵功能合集（逆向还原自 精灵功能合集[我不会玩的]@0.0.28）
+ * 原生模块：精灵功能合集
  * 严格忠实 5 大模块官方 {!mc} / {!nc} CGI 协议：
  *  1. 精灵花园：金钻树收取/升级 (goldfield opt=5/2)、御灵领主每日与等级礼 (mod_vip opt=1/2/3)、学堂升级加速解锁 (schoolindex/schoolupgrade/speedup/unlock)、花园升级 (batch_houseup)、玩具玩耍、每日比赛 (newpk/pkgift)、宝库/奇幻抽奖 (a17draw/a22draw)
  *  2. 精灵表演场：表演场/赞助箱升级与收取 (upLevel / sponorShip Id=1·2·3)、仓库查询/扩容/售出 (wareHouse Id=1·2·3)、表演队列收取 (performanceSchedule + performingFinishForTools)、留家/外派派遣 (spriteHook Id=1/2 + visitOther)、表演场自动PK (pk)、幸运神秘礼盒 (exchange act=2181002 id=1单开/2六连开)、每日活跃 (dailyMission + exchange act=2179002)

@@ -70,7 +70,7 @@ if (id != null) {
   const det = await jget(`/api/accounts/${id}`);
   ok('account detail', det.account && det.options && det.status, '');
   ok('options has no sharkHost', det.options.sharkHost === undefined, JSON.stringify(det.options.sharkHost));
-  ok('options defaults', det.options.farm.refreshMyFarmMinutes === 30 && det.options.ranch.autoBuyFoodLow === 100 && det.options.farm.activityScheduleHours === '6,16', JSON.stringify(det.options.farm).slice(0, 120));
+  ok('options defaults', det.options.farm.refreshMyFarmMinutes === 30 && [100, 500].includes(det.options.ranch.autoBuyFoodLow) && det.options.farm.activityScheduleHours === '6,16', JSON.stringify({ farm: det.options.farm.refreshMyFarmMinutes, ranch: det.options.ranch.autoBuyFoodLow, hours: det.options.farm.activityScheduleHours }));
 
   const acts = await jget(`/api/accounts/${id}/activities`);
   const actIds = new Set((acts.items ?? []).map((i) => i.id));

@@ -134,21 +134,10 @@ export interface StorageLockResult {
 }
 
 
-export function runSharkStorageLock(ctx: NativeModuleContext, rule: Record<string, unknown>) {
-  return runStorageFruitLock({ ...ctx, farm: {
-    ...ctx.farm,
-    storageLockFoodFest: String(rule.isLock1 ?? 0), storageLockJieqiCurr: String(rule.isLock2 ?? 0),
-    storageLockJieqiPast: String(rule.isLock3 ?? 0), storageLockPlaneOrder: String(rule.isLock4 ?? 0),
-    storageLockXiaotan: String(rule.isLock5 ?? 0), storageLockWorkshop: String(rule.isLock6 ?? 0),
-    storageLockOtherUnlock: String(rule.isLock7 ?? 0), storageLockOrderHouse: String(rule.isLock8 ?? 0),
-    storageLockGrass: String(rule.isLock9 ?? 0),
-  } }, { sharkRules: true });
-}
-
 /** 1:1 执行农场仓库 9 大分类 + 自定义 ID 的作物果实与成鱼锁定/解锁（INV-5 共享 withStorageWorkLock） */
 export async function runStorageFruitLock(
   ctx: NativeModuleContext & { accountId?: number },
-  opts: { manual?: boolean; forceLockJieqi?: boolean; sharkRules?: boolean } = {},
+  opts: { manual?: boolean; forceLockJieqi?: boolean } = {},
 ): Promise<StorageLockResult> {
   const accountId = resolveStorageAccountId(ctx);
   return withStorageWorkLock(accountId, 'crop', () =>
@@ -159,14 +148,12 @@ export async function runStorageFruitLock(
 async function runStorageFruitLockUnlocked(
   ctx: NativeModuleContext,
   accountId: number,
-  opts: { manual?: boolean; forceLockJieqi?: boolean; sharkRules?: boolean } = {},
+  opts: { manual?: boolean; forceLockJieqi?: boolean } = {},
 ): Promise<StorageLockResult> {
-  const nowDate = opts.sharkRules
-    ? new Date(((ctx.farmNowSeconds?.() ?? Date.now() / 1000) + 28800) * 1000)
-    : new Date();
-  const day = opts.sharkRules ? nowDate.getUTCDay() : nowDate.getDay();
-  const hour = opts.sharkRules ? nowDate.getUTCHours() : nowDate.getHours();
-  if ((opts.sharkRules || (!opts.manual && !opts.forceLockJieqi)) && day === 4 && hour < 14) {
+  const nowDate = new Date();
+  const day = nowDate.getDay();
+  const hour = nowDate.getHours();
+  if (!opts.manual && !opts.forceLockJieqi && day === 4 && hour < 14) {
     ctx.log('farm', '周四14点以后运行，时间未到，不执行');
     return { ok: true, actions: 0, locked: 0, unlocked: 0, summary: '周四14点前跳过' };
   }
@@ -175,8 +162,6 @@ async function runStorageFruitLockUnlocked(
   let locked = 0;
   let unlocked = 0;
 
-  const pluginLog = (message: string) => { if (opts.sharkRules) ctx.log('farm', message); };
-  pluginLog('农场仓库作物果实锁定、解锁开始');
   let stopped: StorageLockResult | undefined;
   function stopOnBoundary(r: CgiReply) {
     if (!r.authExpired && !r.freqCooldownUntil && !r.banUntil && (r.ok || r.data != null)) return false;
@@ -190,13 +175,13 @@ async function runStorageFruitLockUnlocked(
   const rJq = await ctx.cgi.callShark('nc', 'cgi_farm_seedhb', { act: '9' });
   actions++;
   if (stopOnBoundary(rJq)) return stopped!;
-  const jqIds: unknown[] = [];
+  const jqIds: number[] = [];
   const djq = rec(rJq.data);
-  const seasonLoaded = opts.sharkRules ? djq.ecode == 0 : djq.ecode === 0 || djq.ecode === '0';
+  const seasonLoaded = djq.ecode === 0 || djq.ecode === '0';
   if (seasonLoaded && Array.isArray(djq.seedList)) {
     for (const s of djq.seedList) {
       const id = num(rec(s).id);
-      if (id > 0) jqIds.push(opts.sharkRules ? rec(s).id : id);
+      if (id > 0) jqIds.push(id);
     }
   }
 
@@ -205,7 +190,6 @@ async function runStorageFruitLockUnlocked(
   actions++;
   if (stopOnBoundary(rCk)) return stopped!;
   const rawCrops = Array.isArray(rec(rCk.data).crop) ? (rec(rCk.data).crop as Array<Record<string, unknown>>) : [];
-  if (opts.sharkRules) await sleep(1000);
 
   const cat1: CropItem[] = [];
   const cat2: CropItem[] = [];
@@ -215,40 +199,37 @@ async function runStorageFruitLockUnlocked(
   const cat6: CropItem[] = [];
   const cat8: CropItem[] = [];
   const cat9: CropItem[] = [];
-  const specialCropIds = new Set<string | number>(opts.sharkRules ? jqIds.map(String) : []);
+  const specialCropIds = new Set<number>();
 
   for (const rep of rawCrops) {
-    const cId = opts.sharkRules ? Number(rep.cId) : num(rep.cId);
+    const cId = num(rep.cId);
     const cName = String(rep.cName ?? '');
-    const isLock = opts.sharkRules ? Number(rep.isLock ?? NaN) : num(rep.isLock);
-    const level = opts.sharkRules ? Number(rep.level ?? NaN) : num(rep.level);
-    const price = opts.sharkRules ? Number(rep.price ?? NaN) : num(rep.price);
-    if (!Number.isSafeInteger(cId) || cId <= 0 || (!opts.sharkRules && !cName)) continue;
-    const listId = opts.sharkRules && typeof rep.cId !== 'number' ? NaN : cId;
-    const current = jqIds.includes(opts.sharkRules ? rep.cId : cId);
-    const key = opts.sharkRules ? String(rep.cId) : cId;
-    const item: CropItem = { cId: key, name: cName, isLock };
+    const isLock = num(rep.isLock);
+    const level = num(rep.level);
+    const price = num(rep.price);
+    if (!Number.isSafeInteger(cId) || cId <= 0 || !cName) continue;
+    const current = jqIds.includes(cId);
+    const item: CropItem = { cId, name: cName, isLock };
 
-    if (FOOD_FEST_CROP_IDS.includes(listId)) { cat1.push(item); specialCropIds.add(key); }
-    if (current) { cat2.push(item); specialCropIds.add(key); }
+    if (FOOD_FEST_CROP_IDS.includes(cId)) { cat1.push(item); specialCropIds.add(cId); }
+    if (current) { cat2.push(item); specialCropIds.add(cId); }
     if (!current && cName.includes('-') && level === 0 && price === 1000) {
       cat3.push(item);
-      specialCropIds.add(key);
+      specialCropIds.add(cId);
     }
-    if (PLANE_ORDER_CROP_IDS.includes(listId)) { cat4.push(item); specialCropIds.add(key); }
-    if (XIAOTAN_CROP_IDS.includes(listId)) { cat5.push(item); specialCropIds.add(key); }
-    if (WORKSHOP_CROP_IDS.includes(listId)) { cat6.push(item); specialCropIds.add(key); }
-    if (ORDER_HOUSE_CROP_IDS.includes(listId)) { cat8.push(item); specialCropIds.add(key); }
-    if (PASTURE_GRASS_CROP_IDS.includes(listId)) { cat9.push(item); specialCropIds.add(key); }
+    if (PLANE_ORDER_CROP_IDS.includes(cId)) { cat4.push(item); specialCropIds.add(cId); }
+    if (XIAOTAN_CROP_IDS.includes(cId)) { cat5.push(item); specialCropIds.add(cId); }
+    if (WORKSHOP_CROP_IDS.includes(cId)) { cat6.push(item); specialCropIds.add(cId); }
+    if (ORDER_HOUSE_CROP_IDS.includes(cId)) { cat8.push(item); specialCropIds.add(cId); }
+    if (PASTURE_GRASS_CROP_IDS.includes(cId)) { cat9.push(item); specialCropIds.add(cId); }
   }
 
   const cat7Crops: CropItem[] = [];
   for (const rep of rawCrops) {
-    const cId = opts.sharkRules ? Number(rep.cId) : num(rep.cId);
+    const cId = num(rep.cId);
     const cName = String(rep.cName ?? '');
-    const key = opts.sharkRules ? String(rep.cId) : cId;
-    if (!Number.isSafeInteger(cId) || cId <= 0 || (!opts.sharkRules && !cName) || specialCropIds.has(key)) continue;
-    cat7Crops.push({ cId: key, name: cName, isLock: opts.sharkRules ? Number(rep.isLock ?? NaN) : num(rep.isLock) });
+    if (!Number.isSafeInteger(cId) || cId <= 0 || !cName || specialCropIds.has(cId)) continue;
+    cat7Crops.push({ cId, name: cName, isLock: num(rep.isLock) });
   }
 
   // 3. 查看仓库成鱼
@@ -256,37 +237,26 @@ async function runStorageFruitLockUnlocked(
   actions++;
   if (stopOnBoundary(rFish)) return stopped!;
   const rawFish = Array.isArray(rFish.data) ? (rFish.data as Array<Record<string, unknown>>) : [];
-  if (opts.sharkRules) await sleep(1000);
   const cat8Fish: FishItem[] = [];
   const cat7Fish: FishItem[] = [];
   for (const rep of rawFish) {
     const fid = num(rep.fid);
     if (!fid) continue;
-    const isLock = opts.sharkRules ? Number(rep.lock ?? NaN) : num(rep.lock);
+    const isLock = num(rep.lock);
     const name = ORDER_HOUSE_FISH_NAMES[fid] || `成鱼#${fid}`;
-    if ((!opts.sharkRules || typeof rep.fid === 'number') && ORDER_HOUSE_FISH_IDS.includes(fid)) {
+    if (ORDER_HOUSE_FISH_IDS.includes(fid)) {
       cat8Fish.push({ fid, name, isLock });
-    } else if (!opts.sharkRules) {
-      // 原版用订单鱼名表查其他鱼的名称，未命中的行在写入前跳过。
+    } else {
       cat7Fish.push({ fid, name, isLock });
     }
   }
 
-  async function finishWrite(reply: CgiReply, itemName: string, id: number | string, target: 1 | 2, confirmed: boolean) {
-    if (opts.sharkRules) await sleep(1000);
-    const verb = target === 1 ? '锁定' : '解锁';
-    pluginLog(itemName + verb + (confirmed ? '成功' : '失败'));
+  async function finishWrite(target: 1 | 2, confirmed: boolean) {
     if (confirmed) {
       if (target === 1) locked++;
       else unlocked++;
-    } else {
-      if (opts.sharkRules) {
-        const detail = typeof reply.data === 'object' ? JSON.stringify(reply.data) : String(reply.data ?? reply.message);
-        pluginLog(detail);
-      }
-      pluginLog(itemName + ':' + id + ',' + target);
     }
-    await sleep(opts.sharkRules ? 1000 : 200);
+    await sleep(200);
   }
 
   const setCropLock = async (item: CropItem, target: 1 | 2): Promise<boolean> => {
@@ -298,31 +268,30 @@ async function runStorageFruitLockUnlocked(
     actions++;
     if (stopOnBoundary(r)) return false;
     const code = rec(r.data).ecode;
-    const confirmed = r.ok && (opts.sharkRules ? code == 0 : code === 0 || code === '0');
-    if (confirmed && !opts.sharkRules) item.isLock = target;
-    await finishWrite(r, item.name, item.cId, target, confirmed);
+    const confirmed = r.ok && (code === 0 || code === '0');
+    if (confirmed) item.isLock = target;
+    await finishWrite(target, confirmed);
     return true;
   };
 
   const setFishLock = async (item: FishItem, lock: boolean): Promise<boolean> => {
-    if (opts.sharkRules && item.isLock !== (lock ? 0 : 1)) return true;
     if ((lock && item.isLock === 1) || (!lock && item.isLock === 0)) return true;
     const r = await ctx.cgi.callShark('ncf', 'cgi_fish_rep_lock', {
       flag: lock ? 'lock' : 'unlock',
-      fId: opts.sharkRules ? String(item.fid) : item.fid,
+      fId: item.fid,
     });
     actions++;
     if (stopOnBoundary(r)) return false;
     const code = rec(r.data).code;
-    const confirmed = r.ok && (opts.sharkRules ? code == 1 : code === 1 || code === '1');
-    if (confirmed && !opts.sharkRules) item.isLock = lock ? 1 : 0;
-    await finishWrite(r, item.name, item.fid, lock ? 1 : 2, confirmed);
+    const confirmed = r.ok && (code === 1 || code === '1');
+    if (confirmed) item.isLock = lock ? 1 : 0;
+    await finishWrite(lock ? 1 : 2, confirmed);
     return true;
   };
 
   const f = ctx.farm;
   const isLock1 = Number(f.storageLockFoodFest);
-  const isLock2 = (!opts.sharkRules && opts.forceLockJieqi) ? 1 : Number(f.storageLockJieqiCurr) || (!opts.sharkRules && f.autoLockJieqiCrop ? 1 : 0);
+  const isLock2 = opts.forceLockJieqi ? 1 : Number(f.storageLockJieqiCurr) || (f.autoLockJieqiCrop ? 1 : 0);
   const isLock3 = Number(f.storageLockJieqiPast);
   const isLock4 = Number(f.storageLockPlaneOrder);
   const isLock5 = Number(f.storageLockXiaotan);
@@ -333,58 +302,44 @@ async function runStorageFruitLockUnlocked(
 
   const runCropCategory = async (items: CropItem[], mode: number): Promise<boolean> => {
     if (mode !== 1 && mode !== 2) return true;
-    // fruitLock 按数字 ID 遍历对象键，同 ID 重复时以最后一次读取的记录为准。
-    const ordered = opts.sharkRules
-      ? Object.values(Object.fromEntries(items.map(item => [item.cId, item])))
-      : items;
-    for (const it of ordered) {
-      if (opts.sharkRules && items === cat7Crops && isLock7 === 3 && it.isLock !== 1) continue;
+    for (const it of items) {
       if (!(await setCropLock(it, mode))) return false;
     }
     return true;
   };
 
-  async function category(label: string, subject: string, mode: number, crops: CropItem[], fish: FishItem[] = []) {
+  async function category(mode: number, crops: CropItem[], fish: FishItem[] = []) {
     if (mode !== 1 && mode !== 2) return;
-    const verb = mode === 1 ? '锁定' : '解锁';
-    pluginLog(label + subject + verb + '开始');
-    const before = actions;
     if (!(await runCropCategory(crops, mode))) return;
-    const ordered = opts.sharkRules
-      ? [...new Map(fish.map(item => [item.fid, item])).values()].sort((a, b) => a.fid - b.fid)
-      : fish;
-    for (const item of ordered) {
+    for (const item of fish) {
       if (!(await setFishLock(item, mode === 1))) return;
     }
-    if (before === actions) pluginLog(label + (subject ? '所有' : '') + subject + '已' + verb);
-    pluginLog(label + subject + verb + '结束');
   }
 
-  for (const [label, mode, items] of [
-    ['舌尖上的美食活动', isLock1, cat1], ['本期节气', isLock2, cat2],
-    ['往期节气', isLock3 === 2 ? 2 : 0, cat3], ['农场运输机订单', isLock4, cat4],
-    ['农场小摊', isLock5, cat5], ['农场加工坊', isLock6, cat6],
+  for (const [mode, items] of [
+    [isLock1, cat1], [isLock2, cat2],
+    [isLock3 === 2 ? 2 : 0, cat3], [isLock4, cat4],
+    [isLock5, cat5], [isLock6, cat6],
   ] as const) {
-    await category(label, '作物果实', mode, items);
+    await category(mode, items);
     if (stopped) return stopped;
   }
-  await category('农场订单小屋', '作物果实和成鱼', isLock8, cat8, cat8Fish);
+  await category(isLock8, cat8, cat8Fish);
   if (stopped) return stopped;
-  await category('农场牧草', '', isLock9, cat9);
+  await category(isLock9, cat9);
   if (stopped) return stopped;
   if ([2, 3, 4].includes(isLock7)) {
-    const subject = isLock7 === 2 ? '作物果实和成鱼' : isLock7 === 3 ? '作物果实' : '成鱼';
-    await category('特殊情况以外的', subject, 2, isLock7 === 4 ? [] : cat7Crops, isLock7 === 3 ? [] : cat7Fish);
+    await category(2, isLock7 === 4 ? [] : cat7Crops, isLock7 === 3 ? [] : cat7Fish);
     if (stopped) return stopped;
   }
 
   // 自定义额外锁定 ID
-  for (const cid of parseIdList(opts.sharkRules ? '' : f.autoLockCropIds)) {
+  for (const cid of parseIdList(f.autoLockCropIds)) {
     const found = rawCrops.find((x) => num(x.cId) === cid);
     const it: CropItem = { cId: cid, name: String(found?.cName || `作物#${cid}`), isLock: num(found?.isLock) };
     if (!(await setCropLock(it, 1))) return stopped!;
   }
-  for (const fid of parseIdList(opts.sharkRules ? '' : f.autoLockFishIds)) {
+  for (const fid of parseIdList(f.autoLockFishIds)) {
     const found = rawFish.find((x) => num(x.fid) === fid);
     const fi: FishItem = { fid, name: ORDER_HOUSE_FISH_NAMES[fid] || `成鱼#${fid}`, isLock: num(found?.lock) };
     if (!(await setFishLock(fi, true))) return stopped!;
@@ -407,7 +362,6 @@ async function runStorageFruitLockUnlocked(
     if (fi.fid > 0) recordStorageSnapshot(accountId, { fish: [{ id: fi.fid, locked: fi.isLock === 1 }] });
   }
 
-  pluginLog('农场仓库作物果实锁定、解锁结束');
   ctx.noteAction('仓库锁解');
   const summary = `锁定 ${locked} 项 · 解锁 ${unlocked} 项（本期节气 ${jqIds.length} 种）`;
   ctx.log('farm', `[仓库锁定] ${summary}`);

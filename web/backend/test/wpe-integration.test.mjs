@@ -7,6 +7,7 @@ import test from 'node:test';
 import { FARM_DEFAULTS, GLOBAL_DEFAULTS, RANCH_DEFAULTS, mergeOptions, nativeOptionRangeError } from '../src/config.ts';
 import { loadAllOptions, loadOptions, openDb, saveOptions } from '../src/db.ts';
 import { withStorageWorkLock } from '../src/workers/nativeLocks.ts';
+import { runStorageFruitLock } from '../src/workers/modules/storageLock.ts';
 import { AccountWorker } from '../src/workers/scheduler.ts';
 import { createPersistentActivityJournal } from '../src/workers/modules/activitiesJournal.ts';
 
@@ -140,6 +141,149 @@ test('INV-5 withStorageWorkLock 串行化同账号同分区仓库锁与自动出
   releaseFirst();
   assert.deepEqual(await Promise.all([first, second]), ['locked', 'sold']);
   assert.deepEqual(order, ['lock:start', 'fish:parallel', 'lock:end', 'sale:start', 'sale:end']);
+});
+
+test('INV-5 runStorageFruitLock 与 AccountWorker.runDesktopFarmAutoSale(crop + fish 双链)真实并发互斥', async () => {
+  const accountId = 77;
+  const events = [];
+  let lockEntered;
+  const onLockEntered = new Promise((resolve) => { lockEntered = resolve; });
+  let releaseLock;
+  const lockGate = new Promise((resolve) => { releaseLock = resolve; });
+
+  const session = {
+    qq: '9000077', uId: '8000077', nickname: 'INV-5并发验收', loggedIn: true, authExpired: false,
+    authMode: () => 'oauth', now: Date.now, hasCredentials: () => true,
+    markExpired() { this.loggedIn = false; this.authExpired = true; },
+  };
+  const gamedata = { crop: () => undefined, fish: () => undefined };
+  const farm = {
+    ...FARM_DEFAULTS,
+    autoSaleCrops: true,
+    autoSaleFruitIds: '1',
+    autoSaleCropsKeep: 0,
+    autoSaleFishes: true,
+  };
+  const cgi = {
+    setPacing() {},
+    resetCropWarehouse() {},
+    async callShark(_host, action) {
+      if (action === 'cgi_farm_seedhb') {
+        events.push('lock:start');
+        lockEntered();
+        await lockGate;
+        return { ok: true, data: { ecode: 0, seedList: [] } };
+      }
+      if (action === 'cgi_farm_getusercrop') {
+        return { ok: true, data: { ecode: 0, crop: [] } };
+      }
+      if (action === 'cgi_fish_user_rep') {
+        events.push('lock:end');
+        return { ok: true, data: [] };
+      }
+      return { ok: true, data: { ecode: 0 } };
+    },
+    async getUserCrop() {
+      events.push('sale:crop');
+      return { ok: true, data: { crop: [] } };
+    },
+    async fishUserRep() {
+      events.push('sale:fish');
+      return { ok: true, data: [] };
+    },
+  };
+
+  const worker = new AccountWorker(accountId, session, cgi, gamedata, { push() {} },
+    farm, RANCH_DEFAULTS, GLOBAL_DEFAULTS);
+
+  const lockPromise = runStorageFruitLock({
+    accountId,
+    uId: session.uId,
+    qq: session.qq,
+    cgi,
+    gamedata,
+    farm,
+    global: GLOBAL_DEFAULTS,
+    nowSec: () => 1_800_000_000,
+    log() {},
+    noteAction() {},
+    onAuthExpired() {},
+  }, { manual: true });
+
+  await onLockEntered;
+  const salePromise = worker.runDesktopFarmAutoSale(true);
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.deepEqual(events, ['lock:start'], '仓库锁未释放前 crop/fish 自动出售均不得并发进入');
+
+  releaseLock();
+  const [lockRes, saleOk] = await Promise.all([lockPromise, salePromise]);
+  assert.equal(lockRes.ok, true);
+  assert.equal(saleOk, true);
+  const lockEndIdx = events.indexOf('lock:end');
+  const cropSaleIdx = events.indexOf('sale:crop');
+  const fishSaleIdx = events.indexOf('sale:fish');
+  assert.ok(lockEndIdx > 0, `expected lock:end in ${JSON.stringify(events)}`);
+  assert.ok(cropSaleIdx > lockEndIdx, `crop auto-sale entered before lock finished: ${JSON.stringify(events)}`);
+  assert.ok(fishSaleIdx > lockEndIdx, `fish auto-sale entered before lock finished: ${JSON.stringify(events)}`);
+
+  // Reverse direction: while fish auto-sale holds the fish lock, runStorageFruitLock cannot enter until fish sale finishes
+  const revEvents = [];
+  let fishSaleEntered;
+  const onFishSaleEntered = new Promise((resolve) => { fishSaleEntered = resolve; });
+  let releaseFishSale;
+  const fishSaleGate = new Promise((resolve) => { releaseFishSale = resolve; });
+
+  const revCgi = {
+    setPacing() {},
+    resetCropWarehouse() {},
+    async callShark(_host, action) {
+      if (action === 'cgi_farm_seedhb') {
+        revEvents.push('rev-lock:start');
+        return { ok: true, data: { ecode: 0, seedList: [] } };
+      }
+      if (action === 'cgi_farm_getusercrop') return { ok: true, data: { ecode: 0, crop: [] } };
+      if (action === 'cgi_fish_user_rep') return { ok: true, data: [] };
+      return { ok: true, data: { ecode: 0 } };
+    },
+    async getUserCrop() {
+      return { ok: true, data: { crop: [] } };
+    },
+    async fishUserRep(_bypass, buyway) {
+      if (!buyway) {
+        revEvents.push('rev-fish-sale:start');
+        fishSaleEntered();
+        await fishSaleGate;
+        revEvents.push('rev-fish-sale:end');
+      }
+      return { ok: true, data: [] };
+    },
+  };
+  const revWorker = new AccountWorker(accountId + 1, session, revCgi, gamedata, { push() {} },
+    { ...FARM_DEFAULTS, autoSaleCrops: false, autoSaleFishes: true }, RANCH_DEFAULTS, GLOBAL_DEFAULTS);
+
+  const revSalePromise = revWorker.runDesktopFarmAutoSale(true);
+  await onFishSaleEntered;
+  const revLockPromise = runStorageFruitLock({
+    accountId: accountId + 1,
+    uId: session.uId,
+    qq: session.qq,
+    cgi: revCgi,
+    gamedata,
+    farm: FARM_DEFAULTS,
+    global: GLOBAL_DEFAULTS,
+    nowSec: () => 1_800_000_000,
+    log() {},
+    noteAction() {},
+    onAuthExpired() {},
+  }, { manual: true });
+  await new Promise((resolve) => setTimeout(resolve, 25));
+  assert.deepEqual(revEvents, ['rev-fish-sale:start'], 'fish 自动出售持有 fish 锁期间，仓库锁不得并发进入');
+
+  releaseFishSale();
+  const [revSaleOk, revLockRes] = await Promise.all([revSalePromise, revLockPromise]);
+  assert.equal(revSaleOk, true);
+  assert.equal(revLockRes.ok, true);
+  assert.deepEqual(revEvents, ['rev-fish-sale:start', 'rev-fish-sale:end', 'rev-lock:start']);
 });
 
 test('精灵昨日榜位与结算奖励 64 位精度回显且授权切换即清空', async () => {

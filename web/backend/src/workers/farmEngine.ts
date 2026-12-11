@@ -80,7 +80,6 @@ export interface FarmEngineContext {
   canCleanFriends?: () => boolean;
   canAcceptFriends?: () => boolean;
   canManageVipLands?: () => boolean;
-  pluginOwnsOrdinaryLands?: () => boolean;
   canManageOwnLands?: () => boolean;
   refreshWorkshopWallet?: (check: (reply: CgiReply) => boolean) => Promise<unknown>;
   isCurrentFarmSession?: () => boolean;
@@ -142,7 +141,7 @@ export interface FarmEngineContext {
 type FarmTimeLandState = Pick<FarmEngineContext, 'timeFarmAvailable' | 'rawTimeLands' | 'rawTimeHome' | 'rawTimeMoney' | 'rawTimeTasks'>;
 
 type FarmLandDevelopmentContext = Pick<FarmEngineContext, 'cgi' | 'gamedata' | 'farm' | 'farmLevel' | 'rawFarmIndex'
-  | 'farmNowSec' | 'nowSec' | 'canManageOwnLands' | 'pluginOwnsOrdinaryLands' | 'noteAction' | 'log'> & {
+  | 'farmNowSec' | 'nowSec' | 'canManageOwnLands' | 'noteAction' | 'log'> & {
   checkLandConfirmation?: (reply: CgiReply) => boolean;
   refreshFarmAfterLandChange?: (check: (reply: CgiReply) => boolean) => Promise<Record<string, unknown> | undefined>;
 };
@@ -897,7 +896,6 @@ export class FarmEngine {
     readSeasonHome: () => Promise<CgiReply>, check: (reply: CgiReply) => boolean): Promise<boolean | undefined> {
     const f = ctx.farm;
     const farmHome: Record<string, unknown> = ctx.rawFarmIndex ?? { farmlandStatus: fl };
-    if (ctx.pluginOwnsOrdinaryLands?.()) fl = [];
     const hasNativeVipSlots = Array.isArray(farmHome.newland);
     const legacyVip = (land: Record<string, unknown> | undefined) => isLegacyVipLand(land, hasNativeVipSlots);
     const emptyPlaces: number[] = [];
@@ -1196,7 +1194,7 @@ export class FarmEngine {
       return true;
     };
     for (const [option, act, label, params] of scopedLandUpgrades(scope)) {
-      if (ctx.canManageOwnLands?.() === false || ctx.pluginOwnsOrdinaryLands?.()) break;
+      if (ctx.canManageOwnLands?.() === false) break;
       if (!f[option]) continue;
       const currency = act === 'OpenPurpleLand' ? 'coupon' : 'money';
       if (act === 'OpenLand') {
@@ -1310,7 +1308,7 @@ export class FarmEngine {
             }
           }
           pendingReads++;
-          if (!(blue ? ctx.farm.openBlueLand : ctx.farm.openBlackGoldLand) || ctx.pluginOwnsOrdinaryLands?.()) break;
+          if (!(blue ? ctx.farm.openBlueLand : ctx.farm.openBlackGoldLand)) break;
         }
         let refreshed = true;
         for (let read = 0; read < pendingReads; read++) refreshed = await refreshLand();

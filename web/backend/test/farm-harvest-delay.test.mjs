@@ -41,7 +41,6 @@ async function harvest(lands, options = {}, vipData = {}, scenario = {}) {
     farm: { ...FARM_DEFAULTS, closeLoginSign: true, myHelp: false, noHarvest: true, ...options },
     global: { ...GLOBAL_DEFAULTS, safeMode: true },
     canManageVipLands: scenario.canManageVipLands,
-    pluginOwnsOrdinaryLands: scenario.pluginOwnsOrdinaryLands,
     whiteList: new Set(),
     rawFarmIndex: { farmlandStatus: lands, ...vipData },
     rawTimeLands: [], rawFishList: [], rawMussel: null, rawHive: null, rawWish: null, rawEssence: null,
@@ -62,13 +61,6 @@ test('导入原版延迟收获后按土地加成和成熟秒数，到期普通�
     mature({ b: 5, q: now - 3720 }),
   ], farmOptions);
   assert.deepEqual(calls, [['Harvest', { place: '0,2', ownerId }]]);
-});
-
-test('土地插件托管后普通地让给插件，桌面仍处理独立 VIP 区', async () => {
-  const actions = await harvest([mature({}), { a: 101, b: 7 }], { noHarvest: false, openLand: true }, {
-    user: { last_t: now + 60 }, newland: [{ cropId: 101, cropStatus: 6 }],
-  }, { pluginOwnsOrdinaryLands: () => true });
-  assert.deepEqual(actions, [['HarvestVIP', {}]]);
 });
 
 test('普通地先批量收获，VIP 只发一次独立请求且跳过等待', async () => {

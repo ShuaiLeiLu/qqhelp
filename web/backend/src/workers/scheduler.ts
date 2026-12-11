@@ -2472,7 +2472,8 @@ export class AccountWorker {
       },
       onFruitSaleLocked: (id) => this.removeLockedFruitFromSale(id, revision),
       onSeedPricesRead: (reply) => { if (active()) this.rememberSeedSalePrices(reply); },
-      withFruitStorage: (run) => this.withFruitStorageWork(run),
+      withFruitStorage: (run) => this.withStorageWork('crop', run),
+      withFishStorage: (run) => this.withStorageWork('fish', run),
       withSeedBag: (run) => this.withSeedBagWork(run),
     })).then((keep) => {
       if (keep && resumed && active() && this.canWork('farm')) void this.smallLoop(['farm'], true);
