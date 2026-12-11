@@ -10,9 +10,10 @@
  *
  * 精确常量：22 项完整 TECH_MAP（id 1..22, code 52700..52714 & 53790..53796, max），MAX_ROUND=60, DEFAULT_RESERVE=30000
  */
-import { sharkHostRestartAt } from '../../shark/hostRestart.js';
+import { createHash } from 'node:crypto';
 import type { FarmOptions } from '../../config.js';
 import { AutomaticWorkSuspended, withAutomaticWork, type CgiClient, type CgiReply } from '../../qq/cgi.js';
+import type { FamilyTechPanel } from '../nativeContracts.js';
 
 export interface FamilyTechDef {
   name: string;
@@ -185,6 +186,34 @@ export function getFamilyTechShowData(cgi: CgiClient) {
   return structuredClone({ ...state, levels: state.levels.map(({ code, ...row }) => row) });
 }
 
+export function readFamilyTechPanel(cgi: CgiClient): FamilyTechPanel {
+  const state = stateFor(cgi);
+  const tp = state.techpoint;
+  const techpoint = typeof tp === 'number' || typeof tp === 'string' ? tp : null;
+  const items = FAMILY_TECH_LIST.map((def) => {
+    const row = state.levels.find((entry) => entry.id === def.id);
+    const level = row ? Number(row.lv) || 0 : 0;
+    const cost = row && !row.full ? (Number.isFinite(row.needPt) ? row.needPt : null) : null;
+    return { id: def.id, name: def.name, level, maxLevel: def.max, cost };
+  });
+  return {
+    status: state.status,
+    techpoint,
+    coupon: state.coupon,
+    lastResult: state.lastResult,
+    items,
+  };
+}
+
+function nativeFamilyTechRestartAt(account: string, loadedAt: number): number {
+  const hourMs = 3600_000;
+  const timestamp = Buffer.alloc(8);
+  timestamp.writeBigInt64LE(BigInt(Math.trunc(loadedAt)));
+  const digest = createHash('md5').update(account).update('\0family_tech\0').update(timestamp).digest();
+  const jitter = Number(digest.readBigUInt64LE() % BigInt(hourMs));
+  return loadedAt + 6 * hourMs + jitter;
+}
+
 export function resetFamilyTechStartupRetry(cgi: CgiClient) {
   startupFailures.delete(cgi);
 }
@@ -297,11 +326,11 @@ export async function runFamilyTechPlugin(ctx: FamilyTechCtx, opts: UpgradeOptio
 }> {
   if (manual) return runFamilyTechUpgrade(ctx, opts, 'manual');
   const previous = startupFailures.get(ctx.cgi);
-  const restartAt = previous?.restartAt ?? sharkHostRestartAt(ctx.qq || ctx.uId, '家族科技升级[佚名]@1.0.0', 'random', Date.now());
+  const restartAt = previous?.restartAt ?? nativeFamilyTechRestartAt(ctx.qq || ctx.uId, Date.now());
   try {
     if (!previous && stateFor(ctx.cgi).status !== 'running') states.delete(ctx.cgi);
-    ctx.log('farm', `家族科技自动升级 v1.1.0 启动, 账号: ${ctx.qq}`);
-    recordLog(stateFor(ctx.cgi), `插件启动, 账号: ${ctx.qq}`);
+    ctx.log('farm', `家族科技自动升级启动, 账号: ${ctx.qq}`);
+    recordLog(stateFor(ctx.cgi), `家族科技自动升级启动, 账号: ${ctx.qq}`);
   } catch (err) {
     if (err instanceof AutomaticWorkSuspended) throw err;
     const attempt = (previous?.attempt ?? 0) + 1;
@@ -394,13 +423,15 @@ export async function runFamilyTechUpgrade(ctx: FamilyTechCtx, opts?: UpgradeOpt
           break techs;
         }
         let coupon = -1;
+        const minCoupons = Number((ctx.farm as unknown as Record<string, unknown>).familyTechMinCoupons ?? 0) || 0;
         if (needVp > 0) {
           try { coupon = Number((await request(ctx, 'coupon', recordPluginLog)).coupon || 0); }
           catch (err) { log(`点券查询失败：${errorText(err)}，由服务端校验`, `⚠️ 点券查询${err instanceof RequestTimeout ? '超时' : '失败'}, 跳过本地点券校验`); }
           if (coupon >= 0) state.coupon = coupon;
-          if (coupon >= 0 && coupon < needVp) {
-            summary = `点券不足(拥有${coupon} < 需${needVp})`;
-            log(summary, `🛑 点券不足: 拥有${coupon} < 需${needVp}, 停止`);
+          const requiredCoupon = needVp + Math.max(0, minCoupons);
+          if (coupon >= 0 && coupon < requiredCoupon) {
+            summary = `点券不足(拥有${coupon} < 需${requiredCoupon})`;
+            log(summary, `🛑 点券不足: 拥有${coupon} < 需${requiredCoupon}, 停止`);
             break techs;
           }
         }

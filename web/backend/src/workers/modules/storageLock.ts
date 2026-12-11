@@ -9,7 +9,43 @@
  *  - {!ncf}cgi_fish_rep_lock { flag: 'lock'|'unlock', fId }（code===1 成功）
  */
 import type { CgiReply } from '../../qq/cgi.js';
+import type { StorageLockChange, StorageLockInput, StorageLockResponse } from '../nativeContracts.js';
+import { withStorageWorkLock } from '../nativeLocks.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
+
+export interface StorageLockSnapshot {
+  updatedAt: number;
+  crops: Map<number, boolean>;
+  fish: Map<number, boolean>;
+}
+
+const lockSnapshots = new Map<number, StorageLockSnapshot>();
+
+export function readStorageLockSnapshot(accountId: number): StorageLockSnapshot | undefined {
+  return lockSnapshots.get(accountId);
+}
+
+function resolveStorageAccountId(ctx: NativeModuleContext & { accountId?: number }): number {
+  if (typeof ctx.accountId === 'number' && Number.isSafeInteger(ctx.accountId)) return ctx.accountId;
+  const parsed = Number.parseInt(String(ctx.uId || ctx.qq || '0'), 10);
+  return Number.isSafeInteger(parsed) ? parsed : 0;
+}
+
+function recordStorageSnapshot(accountId: number, patch: { crops?: Array<{ id: number; locked: boolean }>; fish?: Array<{ id: number; locked: boolean }> }) {
+  const existing = lockSnapshots.get(accountId) ?? {
+    updatedAt: Date.now(),
+    crops: new Map<number, boolean>(),
+    fish: new Map<number, boolean>(),
+  };
+  if (patch.crops) {
+    for (const row of patch.crops) existing.crops.set(row.id, row.locked);
+  }
+  if (patch.fish) {
+    for (const row of patch.fish) existing.fish.set(row.id, row.locked);
+  }
+  existing.updatedAt = Date.now();
+  lockSnapshots.set(accountId, existing);
+}
 
 /** 1. 舌尖上的美食活动（31 项） */
 export const FOOD_FEST_CROP_IDS = [
@@ -110,9 +146,20 @@ export function runSharkStorageLock(ctx: NativeModuleContext, rule: Record<strin
   } }, { sharkRules: true });
 }
 
-/** 1:1 执行农场仓库 9 大分类 + 自定义 ID 的作物果实与成鱼锁定/解锁 */
+/** 1:1 执行农场仓库 9 大分类 + 自定义 ID 的作物果实与成鱼锁定/解锁（INV-5 共享 withStorageWorkLock） */
 export async function runStorageFruitLock(
+  ctx: NativeModuleContext & { accountId?: number },
+  opts: { manual?: boolean; forceLockJieqi?: boolean; sharkRules?: boolean } = {},
+): Promise<StorageLockResult> {
+  const accountId = resolveStorageAccountId(ctx);
+  return withStorageWorkLock(accountId, 'crop', () =>
+    withStorageWorkLock(accountId, 'fish', () => runStorageFruitLockUnlocked(ctx, accountId, opts)),
+  );
+}
+
+async function runStorageFruitLockUnlocked(
   ctx: NativeModuleContext,
+  accountId: number,
   opts: { manual?: boolean; forceLockJieqi?: boolean; sharkRules?: boolean } = {},
 ): Promise<StorageLockResult> {
   const nowDate = opts.sharkRules
@@ -344,9 +391,164 @@ export async function runStorageFruitLock(
     if (!(await setFishLock(fi, true))) return stopped!;
   }
 
+  // Refresh authoritative lock-state snapshot after batch lock/unlock
+  recordStorageSnapshot(accountId, {
+    crops: rawCrops
+      .map((rep) => ({ id: num(rep.cId), locked: num(rep.isLock) === 1 }))
+      .filter((row) => row.id > 0),
+    fish: rawFish
+      .map((rep) => ({ id: num(rep.fid), locked: num(rep.lock) === 1 }))
+      .filter((row) => row.id > 0),
+  });
+  for (const it of [...cat1, ...cat2, ...cat3, ...cat4, ...cat5, ...cat6, ...cat7Crops, ...cat8, ...cat9]) {
+    const id = num(it.cId);
+    if (id > 0) recordStorageSnapshot(accountId, { crops: [{ id, locked: it.isLock === 1 }] });
+  }
+  for (const fi of [...cat8Fish, ...cat7Fish]) {
+    if (fi.fid > 0) recordStorageSnapshot(accountId, { fish: [{ id: fi.fid, locked: fi.isLock === 1 }] });
+  }
+
   pluginLog('农场仓库作物果实锁定、解锁结束');
   ctx.noteAction('仓库锁解');
   const summary = `锁定 ${locked} 项 · 解锁 ${unlocked} 项（本期节气 ${jqIds.length} 种）`;
   ctx.log('farm', `[仓库锁定] ${summary}`);
   return { ok: true, actions, locked, unlocked, summary };
+}
+
+/** 单项与批选仓库锁（INV-5：与分类锁共用 withStorageWorkLock 并刷新锁态快照） */
+export async function executeStorageLockAction(
+  ctx: NativeModuleContext & { accountId?: number },
+  input: StorageLockInput,
+): Promise<StorageLockResponse> {
+  const accountId = resolveStorageAccountId(ctx);
+  const tab = input.tab ?? 'crop';
+  return withStorageWorkLock(accountId, tab, async () => {
+    if ('items' in input) {
+      const changes: StorageLockChange[] = [];
+      let lockedCount = 0;
+      let unlockedCount = 0;
+      if (tab === 'crop') {
+        const rep = await ctx.cgi.callShark('nc', 'cgi_farm_getusercrop', { f: 1 });
+        if (rep.authExpired) {
+          ctx.onAuthExpired(rep.message);
+          return { message: '授权已过期', changes };
+        }
+        const rows = Array.isArray(rec(rep.data).crop) ? (rec(rep.data).crop as Array<Record<string, unknown>>) : [];
+        const currentById = new Map<number, boolean>();
+        for (const row of rows) {
+          const id = num(row.cId);
+          if (id > 0) currentById.set(id, num(row.isLock) === 1);
+        }
+        recordStorageSnapshot(accountId, {
+          crops: [...currentById.entries()].map(([id, locked]) => ({ id, locked })),
+        });
+        for (const item of input.items) {
+          const currentlyLocked = currentById.get(item.id) ?? Boolean(item.displayLocked);
+          const nextLocked = !currentlyLocked;
+          const r = await ctx.cgi.callShark('ncf', 'cgi_farm_set_lock', {
+            crop: `${item.id}:${nextLocked ? 1 : 2}`,
+            uin: ctx.qq,
+          });
+          if (r.authExpired) {
+            ctx.onAuthExpired(r.message);
+            return { message: '授权已过期', changes };
+          }
+          const code = rec(r.data).ecode;
+          if (r.ok && (code === 0 || code === '0')) {
+            currentById.set(item.id, nextLocked);
+            recordStorageSnapshot(accountId, { crops: [{ id: item.id, locked: nextLocked }] });
+            changes.push({ ...item, locked: nextLocked });
+            if (nextLocked) lockedCount++;
+            else unlockedCount++;
+          }
+        }
+        return { message: `批选作物锁态已更新（锁定 ${lockedCount} / 解锁 ${unlockedCount}）`, changes };
+      }
+      if (tab === 'fish') {
+        const rep = await ctx.cgi.callShark('ncf', 'cgi_fish_user_rep', {});
+        if (rep.authExpired) {
+          ctx.onAuthExpired(rep.message);
+          return { message: '授权已过期', changes };
+        }
+        const rows = Array.isArray(rep.data) ? (rep.data as Array<Record<string, unknown>>) : [];
+        const currentById = new Map<number, boolean>();
+        for (const row of rows) {
+          const fid = num(row.fid);
+          if (fid > 0) currentById.set(fid, num(row.lock) === 1);
+        }
+        recordStorageSnapshot(accountId, {
+          fish: [...currentById.entries()].map(([id, locked]) => ({ id, locked })),
+        });
+        for (const item of input.items) {
+          const currentlyLocked = currentById.get(item.id) ?? Boolean(item.displayLocked);
+          const nextLocked = !currentlyLocked;
+          const r = await ctx.cgi.callShark('ncf', 'cgi_fish_rep_lock', {
+            flag: nextLocked ? 'lock' : 'unlock',
+            fId: item.id,
+          });
+          if (r.authExpired) {
+            ctx.onAuthExpired(r.message);
+            return { message: '授权已过期', changes };
+          }
+          const code = rec(r.data).code;
+          if (r.ok && (code === 1 || code === '1')) {
+            currentById.set(item.id, nextLocked);
+            recordStorageSnapshot(accountId, { fish: [{ id: item.id, locked: nextLocked }] });
+            changes.push({ ...item, locked: nextLocked });
+            if (nextLocked) lockedCount++;
+            else unlockedCount++;
+          }
+        }
+        return { message: `批选成鱼锁态已更新（锁定 ${lockedCount} / 解锁 ${unlockedCount}）`, changes };
+      }
+      // product (ranch) batch lock
+      for (const item of input.items) {
+        const nextLocked = !Boolean(item.displayLocked);
+        const r = await ctx.cgi.callShark('mc', 'cgi_pasture_lock_product', {
+          cId: item.id,
+          lock: nextLocked ? 1 : 0,
+        });
+        if (r.authExpired) {
+          ctx.onAuthExpired(r.message);
+          return { message: '授权已过期', changes };
+        }
+        if (r.ok && (rec(r.data).ecode === 0 || rec(r.data).code === 1)) {
+          changes.push({ ...item, locked: nextLocked });
+          if (nextLocked) lockedCount++;
+          else unlockedCount++;
+        }
+      }
+      return { message: `批选产物锁态已更新（锁定 ${lockedCount} / 解锁 ${unlockedCount}）`, changes };
+    }
+
+    // Single item lock/unlock
+    const { itemId, lock } = input;
+    if (!Number.isSafeInteger(itemId) || itemId <= 0) {
+      return { message: '无效的物品编号' };
+    }
+    if (tab === 'fish') {
+      const r = await ctx.cgi.callShark('ncf', 'cgi_fish_rep_lock', {
+        flag: lock ? 'lock' : 'unlock',
+        fId: itemId,
+      });
+      if (r.authExpired) {
+        ctx.onAuthExpired(r.message);
+        return { message: '授权已过期' };
+      }
+      const ok = r.ok && (rec(r.data).code === 1 || rec(r.data).code === '1');
+      if (ok) recordStorageSnapshot(accountId, { fish: [{ id: itemId, locked: lock }] });
+      return { message: ok ? `成鱼 #${itemId} 已${lock ? '锁定' : '解锁'}` : String(rec(r.data).direction || r.message || '操作失败') };
+    }
+    const r = await ctx.cgi.callShark('ncf', 'cgi_farm_set_lock', {
+      crop: `${itemId}:${lock ? 1 : 2}`,
+      uin: ctx.qq,
+    });
+    if (r.authExpired) {
+      ctx.onAuthExpired(r.message);
+      return { message: '授权已过期' };
+    }
+    const ok = r.ok && (rec(r.data).ecode === 0 || rec(r.data).ecode === '0');
+    if (ok) recordStorageSnapshot(accountId, { crops: [{ id: itemId, locked: lock }] });
+    return { message: ok ? `物品 #${itemId} 已${lock ? '锁定' : '解锁'}` : String(rec(r.data).direction || r.message || '操作失败') };
+  });
 }

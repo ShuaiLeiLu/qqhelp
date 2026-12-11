@@ -1,8 +1,11 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { isRetryableError, type CgiReply } from '../../qq/cgi.js';
 import { experienceDay, experienceInteger as integer, experienceReply } from '../experience.js';
+import type { SharedActivityClaims } from '../nativeContracts.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 import type { MagicPoolLResult } from './magicPoolL.js';
+
+export type MagicDragonGateContext = NativeModuleContext & { claims?: SharedActivityClaims };
 
 export const EMPTY_DRAGON_GATE_STATE = {
   owner: '', event: 0, day: '', invited: [] as string[], tasks: [] as string[], inviteLimit: 0,
@@ -73,7 +76,7 @@ export function readDragonGateHelp(ctx: NativeModuleContext) {
 
 /** 魔法池 L 保留五次高度目标及日常辅助任务，互动活动保留 10 点起及体力耗尽策略。 */
 export async function runMagicDragonGate(
-  ctx: NativeModuleContext, mode: 'magic' | 'activities' = 'magic', wait: (ms: number) => Promise<unknown> = delay,
+  ctx: MagicDragonGateContext, mode: 'magic' | 'activities' = 'magic', wait: (ms: number) => Promise<unknown> = delay,
 ): Promise<DragonGateRound> {
   const farm = ctx.farm;
   const plugin = mode === 'magic';
@@ -336,14 +339,47 @@ export async function runMagicDragonGate(
       for (const gift of period.heights) {
         if (!active() || mark === undefined) break;
         if (height < gift.height || mark.at(-gift.id) === '1') continue;
-        const received = (await request(2231005, { id: gift.id }, `鱼跃龙门领取 ${gift.height} 米奖励`)).data;
-        if (received) mark = digits(received.getDoorGiftFlag) ?? mark;
-        else if (!plugin) return finish('鱼跃龙门高度奖励未确认');
+        const doClaim = async () => {
+          const received = (await request(2231005, { id: gift.id }, `鱼跃龙门领取 ${gift.height} 米奖励`)).data;
+          if (received) {
+            mark = digits(received.getDoorGiftFlag) ?? mark;
+            return true;
+          }
+          return false;
+        };
+        if (ctx.claims) {
+          const rewardKey = `FarmYuYueLongMen:${period.start}:height:${gift.id}`;
+          await ctx.claims.execute(
+            rewardKey,
+            async () => (mark?.at(-gift.id) === '1' ? 'claimed' : 'available'),
+            async () => {
+              const ok = await doClaim();
+              return { ok, actions: ok ? 1 : 0, summary: ok ? `鱼跃龙门${gift.height}米奖励` : '鱼跃龙门高度奖励跳过', authExpired };
+            },
+          );
+        } else if (!await doClaim() && !plugin) {
+          return finish('鱼跃龙门高度奖励未确认');
+        }
       }
     }
     if (plugin ? farm.mpDragonRankGift : farm.actYylmAutoGetRankGift) {
       const rank = (await request(2231004)).data;
-      if (integer(rank?.getRankGiftFlag) === 0) await request(2231008, {}, '鱼跃龙门领取助力排行奖励');
+      if (integer(rank?.getRankGiftFlag) === 0) {
+        if (ctx.claims) {
+          const rewardKey = `FarmYuYueLongMen:${period.start}:rank`;
+          await ctx.claims.execute(
+            rewardKey,
+            async () => (integer(rank?.getRankGiftFlag) === 0 ? 'available' : 'claimed'),
+            async () => {
+              const res = await request(2231008, {}, '鱼跃龙门领取助力排行奖励');
+              const ok = Boolean(res.data);
+              return { ok, actions: ok ? 1 : 0, summary: ok ? '鱼跃龙门助力排行奖励' : '鱼跃龙门排行奖励跳过', authExpired };
+            },
+          );
+        } else {
+          await request(2231008, {}, '鱼跃龙门领取助力排行奖励');
+        }
+      }
     }
     return finish('鱼跃龙门巡检完成');
   } finally {

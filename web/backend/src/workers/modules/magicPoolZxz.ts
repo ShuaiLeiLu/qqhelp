@@ -1,9 +1,9 @@
 import { isRetryableError } from '../../qq/cgi.js';
 import { experienceDay, experienceInteger as integer, experienceReply } from '../experience.js';
+import { withMagicEquipment } from './magicPoolGemVault.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 import type { MagicPoolLResult } from './magicPoolL.js';
 import { runZxzCombat, XIANZHEN, zxzRecord as record } from './magicPoolZxzCombat.js';
-import { withMagicEquipment } from './magicPoolGemVault.js';
 import { createZxzOutfits, type ZxzOutfitJournal } from './magicPoolZxzOutfits.js';
 
 const DAY = 86_400;
@@ -23,11 +23,7 @@ function nextOpening(direction: unknown): number | undefined {
 }
 
 export function runMagicZxz(ctx: NativeModuleContext, manual = false, restoreOnly = false, outfitAction?: OutfitAction): Promise<MagicPoolLResult & { nextAt: number }> {
-  const snapshot = ctx.magicZxzOutfit?.load();
-  const journal = snapshot?.owner === `${ctx.qq}/${ctx.uId}` && snapshot.rows.length ? snapshot : undefined;
-  return ctx.farm.mpZxzOutfitEnable || journal || restoreOnly || outfitAction
-    ? withMagicEquipment(ctx.cgi, () => runZxzRound(ctx, manual, restoreOnly, ctx.magicZxzOutfit?.load(), outfitAction))
-    : runZxzRound(ctx, manual, false);
+  return withMagicEquipment(ctx.cgi, () => runZxzRound(ctx, manual, restoreOnly, ctx.magicZxzOutfit?.load(), outfitAction));
 }
 
 async function runZxzRound(ctx: NativeModuleContext, manual: boolean, restoreOnly: boolean, outfitState?: ZxzOutfitJournal, outfitAction?: OutfitAction) {

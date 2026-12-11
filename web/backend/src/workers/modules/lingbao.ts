@@ -11,9 +11,21 @@
  *  - {!nc}magicexchange { act: 2010093, index }（卸下灵宝）
  */
 import { AutomaticWorkSuspended, type CgiReply } from '../../qq/cgi.js';
-import { activityRewardText } from '../../shark/activityHost.js';
-import type { NativeModuleContext, NativeMetric, NativeRow } from '../nativeSubsystems.js';
+import type { LingbaoPanelResponse } from '../nativeContracts.js';
 import { withMagicEquipment } from './magicPoolGemVault.js';
+import type { NativeModuleContext, NativeMetric, NativeRow } from '../nativeSubsystems.js';
+
+function activityRewardText(items: unknown): string {
+  return Array.isArray(items)
+    ? items
+        .map((v) =>
+          typeof v === 'object' && v
+            ? `${String((v as Record<string, unknown>).name ?? (v as Record<string, unknown>).id ?? '道具')}x${String((v as Record<string, unknown>).num ?? 1)}`
+            : String(v),
+        )
+        .join('、')
+    : String(items ?? '');
+}
 
 export const LB_QUALITY_NAME: Record<number, string> = {
   1: '精良(蓝)',
@@ -246,13 +258,62 @@ export function organizeSharkLingbao(ctx: LingbaoContext, rule: Record<string, u
   return runWithRule(ctx, rule, organize);
 }
 
+type LingbaoPanelCache = {
+  revision: number;
+  generation: number;
+  counts?: { gold: number; purple: number; blue: number };
+  pending: boolean;
+};
+const lingbaoPanels = new WeakMap<NativeModuleContext['cgi'], LingbaoPanelCache>();
+
+function panelCacheFor(cgi: NativeModuleContext['cgi']): LingbaoPanelCache {
+  let state = lingbaoPanels.get(cgi);
+  if (!state) {
+    state = { revision: 0, generation: 1, pending: false };
+    lingbaoPanels.set(cgi, state);
+  }
+  return state;
+}
+
+function updateLingbaoPanelCounts(cgi: NativeModuleContext['cgi'], lingbaos: readonly LingbaoItem[]) {
+  const state = panelCacheFor(cgi);
+  const count = (quality: number) => lingbaos.filter((item) => item.quality == quality && item.heroIndex == 0).length;
+  state.counts = { gold: count(3), purple: count(2), blue: count(1) };
+  state.revision++;
+  state.pending = false;
+  return state.counts;
+}
+
+export async function readLingbaoPanelState(
+  ctx: NativeModuleContext,
+  since?: number,
+  checkOnly = false,
+): Promise<LingbaoPanelResponse> {
+  const state = panelCacheFor(ctx.cgi);
+  if (checkOnly) {
+    const pending = since !== undefined ? state.revision <= since && state.pending : state.pending;
+    return { revision: state.revision, generation: state.generation, pending, ...(state.counts ? { counts: state.counts } : {}) };
+  }
+  const counts = await readSharkLingbaoPanel(ctx);
+  if (counts) {
+    state.counts = counts;
+    state.revision++;
+    state.pending = false;
+  }
+  return {
+    revision: state.revision,
+    generation: state.generation,
+    pending: state.pending,
+    ...(state.counts ? { counts: state.counts } : {}),
+  };
+}
+
 export async function readSharkLingbaoPanel(ctx: NativeModuleContext) {
   const pool = await actpost(ctx, 'magicquery', { act: 2010058 });
   if (pool.reply.authExpired || pool.reply.banUntil || pool.reply.freqCooldownUntil) throw new Error(pool.reply.message);
   if (pool.data.ecode !== 0) return undefined;
   const { lingbaos } = parsePackagePool(pool.data);
-  const count = (quality: number) => lingbaos.filter(item => item.quality == quality && item.heroIndex == 0).length;
-  return { gold: count(3), purple: count(2), blue: count(1) };
+  return updateLingbaoPanelCounts(ctx.cgi, lingbaos);
 }
 
 export function runSharkLingbao(ctx: LingbaoContext, rule: Record<string, unknown>, changed?: () => void): Promise<LingbaoRunResult> {
@@ -438,12 +499,16 @@ export async function fetchLingbaoSnapshot(ctx: NativeModuleContext): Promise<{
     return { ok: false, authExpired: true, message: '授权已过期', metrics: [], rows: [] };
   }
   const { lingbaos } = parseManaPoolLingbaos(rec(rPool.data));
+  updateLingbaoPanelCounts(ctx.cgi, lingbaos);
   const dsz = rec(rSz.data);
   const dtx = rec(rTx.data);
 
   const freeGold = lingbaos.filter((a) => a.quality === 3 && a.heroIndex === 0).length;
   const freePurple = lingbaos.filter((a) => a.quality === 2 && a.heroIndex === 0).length;
   const freeBlue = lingbaos.filter((a) => a.quality === 1 && a.heroIndex === 0).length;
+  const totalGold = lingbaos.filter((a) => a.quality === 3).length;
+  const totalPurple = lingbaos.filter((a) => a.quality === 2).length;
+  const totalBlue = lingbaos.filter((a) => a.quality === 1).length;
   const lingcui = num(dsz.vt2991 || dtx.vt2991);
   const chip = num(dsz.vt12001 || dtx.vt12001);
   const freeDaily = (num(dsz.dailyTool) === 0 ? 1 : 0) + (num(dtx.ecode, 1) === 0 && num(dtx.l_dailyTool) === 0 ? 1 : 0);
@@ -465,7 +530,7 @@ export async function fetchLingbaoSnapshot(ctx: NativeModuleContext): Promise<{
       id: 'lb-summary',
       name: '神铸灵宝 & 自动穿戴',
       col1: `仙铸灵粹 ${lingcui} · 晶片 ${chip}`,
-      col2: `未穿 橙${freeGold}/紫${freePurple}/蓝${freeBlue}`,
+      col2: `未穿 金${freeGold}/紫${freePurple}/蓝${freeBlue}`,
       status: rPool.ok ? '已同步' : rPool.message,
     });
   }
@@ -474,7 +539,8 @@ export async function fetchLingbaoSnapshot(ctx: NativeModuleContext): Promise<{
     ok: num(rec(rPool.data).ecode) === 0 || rPool.ok,
     metrics: [
       { label: '仙铸灵粹 / 晶片', value: `${lingcui} / ${chip}`, tone: 'orange' },
-      { label: '未穿 橙/紫/蓝', value: `${freeGold} / ${freePurple} / ${freeBlue}`, tone: 'accent' },
+      { label: '金/紫/蓝灵宝(未穿)', value: `${freeGold} / ${freePurple} / ${freeBlue}`, tone: 'accent' },
+      { label: '金/紫/蓝灵宝(总计)', value: `${totalGold} / ${totalPurple} / ${totalBlue}` },
       { label: '今日免费神铸', value: `${freeDaily} 次`, tone: 'green' },
       { label: '总灵宝数量', value: `${lingbaos.length} 件` },
     ],
@@ -643,7 +709,9 @@ export async function runLingbaoAutoEquip(
     return { ok: true, actions: 0, summary: '自动穿戴未开启' };
   }
   const effectiveOrder = setorder === 1 ? 30 : setorder;
-  if (!packaged) return equipRounds(ctx, effectiveOrder, false);
+  if (!packaged) {
+    return withMagicEquipment(ctx.cgi, () => equipRounds(ctx, effectiveOrder, false));
+  }
   // The button checked timeLock before its pre-read. dayManage sets it
   // unconditionally, even if another admitted call has entered meanwhile.
   ctx.setPanelLock?.(true);
@@ -655,6 +723,91 @@ export async function runLingbaoAutoEquip(
     ctx.setPanelLock?.(false);
     throw error;
   }
+}
+
+/** 单件手动穿戴灵宝（INV-7：强制串行装备锁 + 穿前核验 + 穿后刷新快照） */
+export function equipLingbaoOne(
+  ctx: LingbaoContext,
+  input: { lingbaoId: number; heroIndex: number; slot: number },
+): Promise<LingbaoRunResult> {
+  const { lingbaoId, heroIndex, slot } = input;
+  if (!Number.isSafeInteger(lingbaoId) || lingbaoId <= 0 || !Number.isSafeInteger(heroIndex) || heroIndex <= 0
+    || !Number.isSafeInteger(slot) || slot < 1 || slot > 12) {
+    return Promise.resolve({ ok: false, actions: 0, summary: '灵宝编号、守卫编号或槽位无效' });
+  }
+  return withMagicEquipment(ctx.cgi, async () => {
+    let actions = 0;
+    const pool = await actpost(ctx, 'magicquery', { act: 2010058 });
+    actions++;
+    if (pool.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(pool.data.ecode, 1) !== 0) return { ok: false, actions, summary: String(pool.data.direction || pool.reply.message || '读取灵宝列表失败') };
+    const { heroes, lingbaos } = parseManaPoolLingbaos(pool.data);
+    updateLingbaoPanelCounts(ctx.cgi, lingbaos);
+    const hero = heroes.find((h) => h.heroIndex === heroIndex);
+    if (!hero) return { ok: false, actions, summary: `守卫 #${heroIndex} 不存在` };
+    const lb = lingbaos.find((item) => item.lingbaoIndex === lingbaoId);
+    if (!lb) return { ok: false, actions, summary: `灵宝 #${lingbaoId} 不存在` };
+    if (lb.heroIndex > 0) return { ok: false, actions, summary: `灵宝 #${lingbaoId} 已穿戴在守卫 #${lb.heroIndex} 身上` };
+    if (lb.place > 0 && lb.place !== slot) return { ok: false, actions, summary: `灵宝 #${lingbaoId} 槽位(${lb.place})与目标槽位(${slot})不匹配` };
+    if (hero.lbList[slot - 1] > 0) return { ok: false, actions, summary: `守卫 #${heroIndex} 槽位 ${slot} 已有灵宝 #${hero.lbList[slot - 1]}，请先卸下` };
+
+    const up = await actpost(ctx, 'magicexchange', { act: 2010092, heroindex: heroIndex, index: lb.lingbaoIndex });
+    actions++;
+    if (up.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(up.data.ecode, 1) !== 0) {
+      return { ok: false, actions, summary: String(up.data.direction || up.reply.message || '穿戴灵宝失败') };
+    }
+    const refreshed = await actpost(ctx, 'magicquery', { act: 2010058 });
+    actions++;
+    if (refreshed.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(refreshed.data.ecode, 1) === 0) {
+      updateLingbaoPanelCounts(ctx.cgi, parseManaPoolLingbaos(refreshed.data).lingbaos);
+    }
+    ctx.noteAction(`穿戴灵宝#${lb.lingbaoIndex}`);
+    const summary = `已将灵宝 #${lb.lingbaoIndex} 穿戴到守卫 #${heroIndex} 槽位 ${slot}`;
+    ctx.log('farm', `[灵宝穿戴] ${summary}`);
+    return { ok: true, actions, summary };
+  });
+}
+
+/** 单件手动卸下灵宝（INV-7：强制串行装备锁 + 卸前核验 + 卸后刷新快照） */
+export function unequipLingbaoOne(
+  ctx: LingbaoContext,
+  input: { lingbaoId: number },
+): Promise<LingbaoRunResult> {
+  const { lingbaoId } = input;
+  if (!Number.isSafeInteger(lingbaoId) || lingbaoId <= 0) {
+    return Promise.resolve({ ok: false, actions: 0, summary: '灵宝编号无效' });
+  }
+  return withMagicEquipment(ctx.cgi, async () => {
+    let actions = 0;
+    const pool = await actpost(ctx, 'magicquery', { act: 2010058 });
+    actions++;
+    if (pool.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(pool.data.ecode, 1) !== 0) return { ok: false, actions, summary: String(pool.data.direction || pool.reply.message || '读取灵宝列表失败') };
+    const { lingbaos } = parseManaPoolLingbaos(pool.data);
+    updateLingbaoPanelCounts(ctx.cgi, lingbaos);
+    const lb = lingbaos.find((item) => item.lingbaoIndex === lingbaoId);
+    if (!lb) return { ok: false, actions, summary: `灵宝 #${lingbaoId} 不存在` };
+    if (lb.heroIndex <= 0) return { ok: false, actions, summary: `灵宝 #${lingbaoId} 当前未穿戴` };
+
+    const down = await actpost(ctx, 'magicexchange', { act: 2010093, index: lb.lingbaoIndex });
+    actions++;
+    if (down.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(down.data.ecode, 1) !== 0) {
+      return { ok: false, actions, summary: String(down.data.direction || down.reply.message || '卸下灵宝失败') };
+    }
+    const refreshed = await actpost(ctx, 'magicquery', { act: 2010058 });
+    actions++;
+    if (refreshed.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(refreshed.data.ecode, 1) === 0) {
+      updateLingbaoPanelCounts(ctx.cgi, parseManaPoolLingbaos(refreshed.data).lingbaos);
+    }
+    ctx.noteAction(`卸下灵宝#${lb.lingbaoIndex}`);
+    const summary = `已卸下守卫 #${lb.heroIndex} 的灵宝 #${lb.lingbaoIndex}`;
+    ctx.log('farm', `[灵宝卸下] ${summary}`);
+    return { ok: true, actions, summary };
+  });
 }
 
 async function equipRounds(ctx: LingbaoContext, effectiveOrder: number, packaged: boolean): Promise<LingbaoRunResult> {
@@ -752,6 +905,14 @@ async function equipRounds(ctx: LingbaoContext, effectiveOrder: number, packaged
     }
   }
 
+  if (!packaged && (equipped > 0 || unequipped > 0)) {
+    const verify = await actpost(ctx, 'magicquery', { act: 2010058 });
+    actions++;
+    if (verify.reply.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+    if (num(verify.data.ecode, 1) === 0) {
+      updateLingbaoPanelCounts(ctx.cgi, parseManaPoolLingbaos(verify.data).lingbaos);
+    }
+  }
   ctx.noteAction('灵宝一键整理');
   if (packaged) {
     ctx.markPanelChanged?.();
