@@ -1,11 +1,10 @@
 /**
- * 活动[戒]@2.7.1 魔法池周期任务与专项互动活动
+ * 魔法池周期任务（2245）与专项多步骤互动活动原生辅助模块。
  *
- * 魔法池周期任务按以下接口处理。
- * 魔法池周期任务活动（FarmMoFaChi.js）：
- *    - {!nc}query { act: '2245001', appid: '353' }
- *    - 精确阈值表 gift_limit (l1..l52) + 任务领奖 {!nc}exchange { act: '2245002', id: completeTimes + i * 10, appid: '353' }
- *    - 累进阶段 [4, 8, 12] 位掩码 (score_ex_flag & (1 << i)) === 0 领奖 {!nc}exchange { act: '2245003', id: i + 1, appid: '353' }
+ * 魔法池周期任务活动（FarmMoFaChi）：
+ *   - {!nc}query { act: '2245001', appid: '353' }
+ *   - 精确阈值表 GIFT_LIMIT_2245 (l1..l52) + 任务领奖 {!nc}exchange { act: '2245002', id: completeTimes + i * 10, appid: '353' }
+ *   - 累进阶段 [4, 8, 12] 位掩码 (score_ex_flag & (1 << i)) === 0 领奖 {!nc}exchange { act: '2245003', id: i + 1, appid: '353' }
  */
 
 import type { NativeModuleContext } from '../nativeSubsystems.js';
@@ -34,7 +33,7 @@ function arr<T = any>(v: unknown): T[] {
   return Array.isArray(v) ? (v as T[]) : [];
 }
 
-/** 执行活动[戒]的魔法池周期任务。 */
+/** 执行魔法池周期任务（2245001 / 2245002 / 2245003）。 */
 export async function runActivitiesExtRound(ctx: NativeModuleContext): Promise<ActivitiesExtResult> {
   let actions = 0;
   let authExpired = false;
@@ -130,7 +129,7 @@ function parseNums(raw: string): number[] {
     .filter((n) => Number.isFinite(n) && n > 0);
 }
 
-/** 执行 9 个重度多步骤互动活动完整协议状态机（严格忠实 农•活动[番茄] + 活动[戒] 逆向 CGI） */
+/** 执行重度多步骤互动活动完整协议状态机（纯原生官方 *.qq.com CGI）。 */
 export async function runSpecialInteractiveActivity(
   ctx: NativeModuleContext,
   key: SpecialActivityHandlerKey,
