@@ -262,7 +262,7 @@ test('第二次晶地确认期间保存新设置后结束报价，两次已提�
     const ctx = {
       farm: { ...FARM_DEFAULTS, openLand: false, openRedLand: false, openBlueLand: act === 'OpenBlueLand',
         openBlackGoldLand: true, myHelp: false },
-      farmLevel: 40, rawFarmIndex: { farmlandStatus: plots }, nowSec: () => 100, log() {}, noteAction() {},
+      farmLevel: 40, rawFarmIndex: { farmlandStatus: plots }, gamedata: { crop() {} }, nowSec: () => 100, log() {}, noteAction() {},
       canManageOwnLands: () => writes < 2,
       refreshFarmAfterLandChange: async () => { calls.push('首页'); return { farmlandStatus: plots }; },
       cgi: {
@@ -324,7 +324,7 @@ test('两笔蓝晶确认后的最后一份首页决定是否接着查黑晶报�
     const plots = Array.from({ length: 2 }, () => ({ a: 1, b: 1, bitmap2: 8 }));
     const ctx = {
       farm: { ...FARM_DEFAULTS, openLand: false, openRedLand: false, openBlueLand: true, openBlackGoldLand: true, myHelp: false },
-      farmLevel: 40, rawFarmIndex: { farmlandStatus: plots }, nowSec: () => 100, log() {}, noteAction() {},
+      farmLevel: 40, rawFarmIndex: { farmlandStatus: plots }, gamedata: { crop() {} }, nowSec: () => 100, log() {}, noteAction() {},
       refreshFarmAfterLandChange: async () => {
         calls.push('首页');
         return { farmlandStatus: plots, newland: [{ bitmap: 16 }], user: { last_t: expiries.shift() } };

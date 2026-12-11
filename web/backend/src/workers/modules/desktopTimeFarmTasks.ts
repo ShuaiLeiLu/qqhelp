@@ -2,9 +2,9 @@ import type { CgiClient, CgiReply } from '../../qq/cgi.js';
 import type { GameData } from '../../qq/gamedata.js';
 import { readFishBag } from './fishStock.js';
 import { readFriendSeasonSeeds } from './friendCrops.js';
-import { getsTimeLandBonus, type TimePlantingLand } from './timePlanting.js';
+import { getsTimeLandBonus, readDesktopTimeSeedShop, type TimePlantingLand } from './timePlanting.js';
 import { timeYardBlocked, timeFarmReplyOutcome } from './timeYard.js';
-import { ranchInventoryInt32, ranchInventoryInt64, ranchRosterName, ranchTextIsZero } from './ranchInventoryFields.js';
+import { ranchInventoryInt32, ranchInventoryInt64, ranchOptionalInt32, ranchRosterName, ranchTextIsZero } from './ranchInventoryFields.js';
 
 interface TimeFarmTasks {
   cgi: Pick<CgiClient, 'getUserSeed' | 'callNC' | 'callNCOnce' | 'timeFertilize'>;
@@ -14,18 +14,31 @@ interface TimeFarmTasks {
   fertilize: boolean;
   claimRewards: boolean;
   readSeasonHome: () => Promise<CgiReply>;
+  readSeedShop?: () => Promise<CgiReply>;
+  hasLimitedTimeCrop?: (id: number) => boolean;
   canWrite: () => boolean;
   onAction: (label: string, message?: string) => void;
 }
 
+const RICE_ID = 6085;
+
 /** 0x74bbc0 uses a separate two-pass fertilizer selection for the daily task. */
-async function fertilizeForTask({ cgi, catalog, lands, readSeasonHome, canWrite, onAction }: TimeFarmTasks,
+async function fertilizeForTask({ cgi, catalog, lands, readSeasonHome, readSeedShop, hasLimitedTimeCrop, canWrite, onAction }: TimeFarmTasks,
   remaining: number): Promise<CgiReply | undefined> {
-  const growing = lands.flatMap((land) => {
+  const candidates = lands.flatMap((land) => {
     if (land.cropId <= 0 || land.stage === 0 || land.stage === 6 || land.stage === 7) return [];
     const crop = catalog?.crop(land.cropId);
-    return crop && !getsTimeLandBonus(crop) && (crop.seedCouponPrice ?? 0) <= 0 ? [{ land, crop }] : [];
+    return crop && !getsTimeLandBonus(crop) && !hasLimitedTimeCrop?.(land.cropId) && land.cropId !== RICE_ID
+      && (crop.seedCouponPrice ?? 0) <= 0 ? [{ land, crop }] : [];
   });
+  if (candidates.length === 0) return;
+
+  // 0x7465ac marks silver-coin time-seed shop items at crop +0x25, which 0x74bbc0 excludes in both passes.
+  const shopReply = await (readSeedShop ? readSeedShop() : cgi.callNC('NCCheckTimeSeed', { shopid: 1 }));
+  if (timeYardBlocked(shopReply)) return shopReply;
+  if (!canWrite()) return;
+  const shopCrops = new Set((readDesktopTimeSeedShop(shopReply) ?? []).map((item) => item.id));
+  const growing = candidates.filter(({ land }) => !shopCrops.has(land.cropId));
   if (growing.length === 0) return;
 
   const bag = await cgi.getUserSeed();
@@ -82,14 +95,15 @@ export async function runDesktopTimeFarmTasks(ctx: TimeFarmTasks): Promise<CgiRe
     if (!ctx.canWrite()) return;
     const task = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : undefined;
     if (!task) continue;
-    const id = ranchInventoryInt32(task.id);
+    const rawId = ranchOptionalInt32(task.id);
+    const id = rawId ?? 0;
     const status = ranchInventoryInt32(task.status);
     if (status === 1 && ranchInventoryInt64(task.id) === 7n && ctx.fertilize) {
       const remaining = (3 - ranchInventoryInt32(task.count)) | 0;
       if (remaining <= 0) continue;
       const stopped = await fertilizeForTask(ctx, remaining);
       if (stopped) return stopped;
-    } else if (status === 2 && ctx.claimRewards) {
+    } else if (status === 2 && ctx.claimRewards && rawId !== undefined && rawId > 0) {
       const { reply, message } = await claimTimeFarmTask(ctx.cgi, id);
       if (timeYardBlocked(reply)) return reply;
       if (ctx.canWrite() && message) ctx.onAction('领取时光农场任务奖励', message);

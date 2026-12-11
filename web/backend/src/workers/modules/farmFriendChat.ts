@@ -23,12 +23,22 @@ function displayValue(value: unknown): string | number | undefined {
   return typeof value === 'string' || typeof value === 'number' ? value : undefined;
 }
 
-const endpoint: TcpNetConnectOpts = { host: 'chat.qqhelper.net', port: 8888 };
 const announcementInterval = 300_000;
 const maxPacketSize = 65_536;
-const defaultNotice = '如果看到这段文字\n说明你可能无法与互加好友平台连接\n或者服务器正在维护';
+const defaultNotice = '互加好友外部中转服务已默认禁连（纯本地离线模式）\n已移除非官方第三方外连\n如需添加好友，请使用官方 QQ 号直加功能';
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 const gbk = new TextDecoder('gbk');
+
+function isLoopbackHost(host: string | undefined): boolean {
+  if (!host) return false;
+  const normalized = host.trim().toLowerCase();
+  if (normalized === 'localhost' || normalized === '::1' || normalized === '127.0.0.1') return true;
+  return /^127\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)\.(?:25[0-5]|2[0-4]\d|1?\d?\d)$/.test(normalized);
+}
+
+function isLoopbackEndpoint(target: TcpNetConnectOpts | undefined): target is TcpNetConnectOpts {
+  return Boolean(target && Number.isInteger(target.port) && target.port > 0 && target.port <= 65535 && isLoopbackHost(target.host));
+}
 
 function jsonEnd(data: Buffer): number {
   let depth = 0;
@@ -99,6 +109,7 @@ export class FarmFriendChat {
     private readonly profile: () => FarmFriendChatProfile | undefined,
     private readonly canAutoAccept: () => boolean,
     private readonly dial: (options: TcpNetConnectOpts) => Socket = createConnection,
+    private readonly endpoint?: TcpNetConnectOpts,
   ) {}
 
   snapshot() {
@@ -161,7 +172,12 @@ export class FarmFriendChat {
 
   private connect(): void {
     if (!this.receiving || this.socket || !this.profile()) return;
-    const socket = this.dial(endpoint);
+    if (!isLoopbackEndpoint(this.endpoint)) {
+      this.connection = 'offline';
+      this.notice = defaultNotice;
+      return;
+    }
+    const socket = this.dial(this.endpoint);
     this.socket = socket;
     this.connection = 'connecting';
     socket.unref();
@@ -190,6 +206,7 @@ export class FarmFriendChat {
   }
 
   private send(): string | undefined {
+    if (!isLoopbackEndpoint(this.endpoint)) return '互加好友平台已默认禁连（离线模式）';
     if (this.connection !== 'online' || !this.socket) return '互加好友平台未连接';
     const now = Date.now();
     const profile = this.profile();

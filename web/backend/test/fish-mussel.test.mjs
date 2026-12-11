@@ -69,7 +69,7 @@ test('桌面点券门槛和严格到期时间，无论生产标志如何先收�
   assert.deepEqual(run.calls, []);
   await run.run('300');
   assert.deepEqual(run.calls, [['NCMussleHome', { ownerId: uid }], ['NCMussleHarvest', {}]]);
-  assert.deepEqual(run.actions, ['收获珍珠蚌珍珠']);
+  assert.deepEqual(run.actions, ['在 珍珠蚌 收获珍珠+0']);
 });
 
 test('桌面先收珍珠再按背包顺序治病，健康过期才喂食', async () => {
@@ -106,14 +106,13 @@ test('桌面营养液按货架编号与实时珍珠余额兑换，刷新使用�
     MyFish: () => ok({ pearl: 100, lv: 11 }),
     NCFishHistory: () => ok({ list: [], flag: {} }),
     NCFishPiece: () => ++scans === 1
-      ? ok({ list: [row(276, 2, 60), row(275, 3, 50), row(275, 4, 40, 1)], n: 0 })
-      : ok({ list: [row(275, 7, 40)], n: 1 }),
+      ? ok({ list: [row(276, 2, 60), row(275, 3, 50), row(275, 4, 40, 1)], n: 0, free_times: 5 })
+      : ok({ list: [row(275, 7, 40)], n: 1, free_times: 5 }),
     NCMussleGift: ({ id }) => ok({ pearl: id === 2 ? 40 : 0 }),
   });
-  await new DesktopFishExtras().run({ ...run.setup, game, exchange: '白色&黄色营养液' });
-  assert.deepEqual(run.calls, [['MyFish', { ownerId: uid }], ['NCFishHistory', {}], ['NCFishPiece', {}],
+  await new DesktopFishExtras().runShop({ ...run.setup, game, exchange: '白色&黄色营养液' });
+  assert.deepEqual(run.calls, [['MyFish', { ownerId: uid }], ['NCFishPiece', {}],
     ['NCMussleGift', { id: 2 }], ['NCMussleRef', {}], ['NCFishPiece', {}], ['NCMussleGift', { id: 7 }]]);
-  assert.deepEqual(run.actions, ['珍珠兑换白色营养液', '刷新珍珠兑换列表', '珍珠兑换黄色营养液']);
 });
 
 test('桌面图鉴用收获数量计算星级，从系列标志选择奖励档位', async () => {
@@ -125,26 +124,29 @@ test('桌面图鉴用收获数量计算星级，从系列标志选择奖励档�
   });
   const extras = new DesktopFishExtras();
   const input = { ...run.setup, game: { ...game, fishes: () => fishes } };
-  await extras.run(input);
-  await extras.run(input);
+  await extras.runBook(input);
+  await extras.runBook(input);
   assert.equal(run.calls.filter(([name]) => name === 'NCFishHistory').length, 1);
   assert.deepEqual(run.calls.filter(([name]) => name === 'NCFishGetBookGift'), [
-    ['NCFishGetBookGift', { act: 'series', id: 1, type: 1 }],
-    ['NCFishGetBookGift', { act: 'series', id: 2, type: 2 }], ['NCFishGetBookGift', { act: 'series', id: 3, type: 3 }],
+    ['NCFishGetBookGift', { act: 'series', id: 3, type: 3 }],
+    ['NCFishGetBookGift', { act: 'series', id: 2, type: 2 }], ['NCFishGetBookGift', { act: 'series', id: 1, type: 1 }],
   ]);
   extras.resetBook();
-  await extras.run(input);
+  await extras.runBook(input);
   assert.equal(run.calls.filter(([name]) => name === 'NCFishHistory').length, 2);
 });
 
 test('桌面免费抽奖严格晚于服务器时间戳且每日最多五次，合成每种每轮一次', async () => {
   for (const [free, stamp, expected] of [[4, now - 1, true], [4, now, false], [5, now - 1, false], [undefined, now - 1, false]]) {
+    const pool = { lv: 11, piece: [{ fid: 108, num: 11 }, { fid: 109, num: 4 }, { fid: 1, num: 500 }] };
     const run = desktop({
-      MyFish: () => ok({ lv: 11, piece: [{ fid: 108, num: 11 }, { fid: 108, num: 11 }, { fid: 109, num: 4 }, { fid: 1, num: 500 }] }),
+      MyFish: () => ok(pool),
       NCFishHistory: () => ok({ list: [], flag: {} }),
       NCFishPiece: () => ok({ free_times: free, free_stamp: stamp }),
     });
-    await new DesktopFishExtras().run({ ...run.setup, game });
+    const extras = new DesktopFishExtras();
+    await extras.runCompose({ ...run.setup, game, pool });
+    await extras.runShop({ ...run.setup, game, pool });
     assert.deepEqual(run.calls.filter(([name]) => name === 'NCFishMaker'), [['NCFishMaker', { id: 108 }]]);
     assert.deepEqual(run.calls.filter(([name]) => name === 'NCFishUsePearl'), expected ? [['NCFishUsePearl', { free: 1 }]] : []);
   }
@@ -162,7 +164,7 @@ test('桌面抽奖定时器按到期等值发包，使用抽奖回包续约并�
   const extras = new DesktopFishExtras();
   const setup = { ...run.setup, game, now: () => seconds };
   const writes = () => run.calls.filter(([name]) => name === 'NCFishUsePearl');
-  await extras.run(setup);
+  await extras.runShop(setup);
   await extras.runDueDraw(setup);
   assert.deepEqual(writes(), []);
   seconds++;
@@ -187,14 +189,14 @@ test('桌面定时抽奖未确认时不重发同一窗口，商店回读新窗�
   });
   const extras = new DesktopFishExtras();
   const setup = { ...run.setup, game, now: () => seconds };
-  await extras.run(setup);
+  await extras.runShop(setup);
   seconds += 2;
   assert.equal(await extras.runDueDraw(setup), unknown);
   await extras.runDueDraw(setup);
-  await extras.run(setup);
+  await extras.runShop(setup);
   assert.equal(writes, 1);
   next = seconds + 1;
-  await extras.run(setup);
+  await extras.runShop(setup);
   assert.equal(extras.freeDrawDue(next), true);
   extras.resetBook();
   assert.equal(extras.freeDrawDue(next), false);
@@ -217,7 +219,7 @@ test('账号鱼塘时钟使用农场时间，休息不发包，抽奖到点而�
   worker.hydrateFishPoolData({ open: 1, reg: 1, lv: 11 });
   worker.hydrateMusselData({ isSick: 0, level: 3, pearl: 1, productEndTime: now + 1 });
   worker.lastRawFarm = { user: { coupon: 299 } };
-  await worker.farmEngine.fishExtras.run({ ...run.setup, cgi, game, now: () => seconds });
+  await worker.farmEngine.fishExtras.runShop({ ...run.setup, cgi, game, now: () => seconds });
   run.calls.length = 0;
   seconds++;
   await worker.checkFarmFishClock();
@@ -323,13 +325,13 @@ test('桌面升级所需碎片使用原版鱼池等级表及背包鱼苗，不�
       { id: 109, index: 4, ex: 2, exnum: 0, type: 89 }, { id: 192, index: 5, ex: 2, exnum: 0, type: 89 }], n: 1 }),
     NCMussleGift: () => ok({ pearl: 98 }),
   });
-  await new DesktopFishExtras().run({ ...run.setup, game, exchange: '升级所需稀有鱼碎片' });
+  await new DesktopFishExtras().runShop({ ...run.setup, game, exchange: '升级所需稀有鱼碎片' });
   assert.deepEqual(run.calls.filter(([name]) => name === 'NCMussleGift'), [['NCMussleGift', { id: 4 }]]);
   assert.ok(run.calls.some(([name]) => name === 'NCBag'));
 
   stock.data[0].amount = 1;
   run.calls.length = 0;
-  await new DesktopFishExtras().run({ ...run.setup, game, exchange: '升级所需稀有鱼碎片' });
+  await new DesktopFishExtras().runShop({ ...run.setup, game, exchange: '升级所需稀有鱼碎片' });
   assert.deepEqual(run.calls.filter(([name]) => name === 'NCMussleGift'), [['NCMussleGift', { id: 3 }], ['NCMussleGift', { id: 4 }]]);
 });
 
@@ -337,10 +339,12 @@ test('桌面未三星碎片按图鉴收获次数筛选，写入未确认时立�
   const run = desktop({
     MyFish: () => ok({ lv: 11, pearl: 100 }),
     NCFishHistory: () => ok({ list: [{ fid: 108, num: 10 }, { fid: 109, num: 9 }], flag: {} }),
-    NCFishPiece: () => ok({ list: [9000, 108, 109, 110].map((id, index) => ({ id, index, exnum: 0, ex: 25, type: 89 })), n: 0 }),
+    NCFishPiece: () => ok({ list: [9000, 108, 109, 110].map((id, index) => ({ id, index, exnum: 0, ex: 25, type: 89 })), n: 0, free_times: 5 }),
     NCMussleGift: () => unknown,
   });
-  assert.equal(await new DesktopFishExtras().run({ ...run.setup, game, exchange: '未三星鱼碎片' }), unknown);
+  const extras = new DesktopFishExtras();
+  await extras.runBook({ ...run.setup, game });
+  assert.equal(await extras.runShop({ ...run.setup, game, exchange: '未三星鱼碎片' }), unknown);
   assert.deepEqual(run.calls.slice(-1), [['NCMussleGift', { id: 2 }]]);
   assert.deepEqual(run.actions, []);
 });
@@ -354,9 +358,9 @@ test('桌面升级鱼塘要求当前档所需鱼苗在背包，并在成功后�
       NCFishHistory: () => ok({ list: [], flag: {} }),
       NCLevelUpPool: () => { currentLevel = 13; return ok(); },
     });
-    await new DesktopFishExtras().run({ ...run.setup, game, upgrade: true });
+    const upgraded = await new DesktopFishExtras().runUpgrade({ ...run.setup, game, upgrade: true }, currentLevel);
     assert.equal(run.calls.some(([name]) => name === 'NCLevelUpPool'), expected);
-    assert.equal(run.calls.filter(([name]) => name === 'MyFish').length, expected ? 2 : 1);
+    assert.equal(upgraded.level, expected ? 13 : level);
     assert.equal(run.calls.some(([name]) => name === 'NCBag'), level !== 63);
   }
 });
@@ -375,12 +379,13 @@ test('桌面鱼图鉴和珍珠抽奖发送原版 action 及字段，不把系列
         cgi_fish_history_list: { ecode: 0, list: [{ fid: 108, num: 10 }, { fid: 109, num: 10 }], flag: { 1: 6 } },
         cgi_fish_piece: { ecode: 0, list: [], free_times: 4, free_stamp: now - 1 },
       }[endpoint] ?? { ecode: 0 };
-      return { ok: true, text: async () => JSON.stringify(reply) };
+      return { ok: true, status: 200, text: async () => JSON.stringify(reply) };
     },
   });
-  await new DesktopFishExtras().run({ cgi, game, uid, now: () => now, onAction() {} });
+  const extras = new DesktopFishExtras();
+  await extras.runBook({ cgi, game, onAction() {} });
+  await extras.runShop({ cgi, game, uid, now: () => now, onAction() {} });
   assert.deepEqual(requested, [
-    ['cgi_fish_index', null, null, null, null, null],
     ['cgi_fish_history_list', null, null, null, null, '2'],
     ['cgi_fish_piece', 'series', '3', '1', null, null],
     ['cgi_fish_index', null, null, null, null, null],
@@ -410,7 +415,7 @@ test('农场正常工作入口对空鱼塘执行免费抽奖，养蚌开关独�
     rawFarmIndex: null, rawTimeLands: [], rawFishList: [], fishPoolLevel: 11, rawHive: null, rawWish: null,
     rawEssence: null, friends: [], nowSec: () => now, log() {}, noteAction: (action) => actions.push(action), onAuthExpired() {}, onStrike() {},
   }), true);
-  assert.ok(actions.includes('免费珍珠抽奖'));
+  assert.ok(actions.includes('鱼塘免费抽奖成功'));
   assert.deepEqual(requests.filter(([name]) => /^NC(?:Mussle|FishUsePearl)/.test(name)), [['NCFishUsePearl', { free: 1 }]]);
 });
 

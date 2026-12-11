@@ -6,6 +6,7 @@ import { GameData } from '../src/qq/gamedata.ts';
 import { DailyExperienceLimits, experienceDay } from '../src/workers/experience.ts';
 import { FarmEngine } from '../src/workers/farmEngine.ts';
 import { FarmOperationFrequency } from '../src/workers/modules/farmOperationFrequency.ts';
+import { runDesktopTimeFarmTasks } from '../src/workers/modules/desktopTimeFarmTasks.ts';
 import { runDesktopTimeTraining } from '../src/workers/modules/timeFarmTraining.ts';
 import { runDesktopTimeFertilizer, runDesktopTimePlanting, saveTimeLandInheritance } from '../src/workers/modules/timePlanting.ts';
 import { runTransportOrders, TransportOrderDemandCache } from '../src/workers/modules/transportOrders.ts';
@@ -1176,9 +1177,11 @@ test('目录读取原版最后生长阶段，普通农场工作轮使用无目�
   assert.equal(game.crop(6085).lastGrowthStage, 5);
   const calls = [];
   const cgi = new Proxy({
-    async timeBatchDig(...args) { calls.push(['dig', ...args]); return ok(); },
+    // 0x6d3239 clears only land IDs acknowledged in res.farmlandstatus.
+    async timeBatchDig(...args) { calls.push(['dig', ...args]); return ok({ res: { farmlandstatus: [{ landid: 30 }] } }); },
     async callNC(name) {
-      if (name === 'NCCheckTimeSeed') return ok({ shop: [] });
+      // 0x7465ac marks silver-coin shop crops at +0x25 so 0x74bbc0 skips crop 13 in both passes.
+      if (name === 'NCCheckTimeSeed') return ok({ shop: [shop(1, 13, 1, 0, 10)] });
       return timeOut;
     },
     async getUserSeed() { calls.push(['bag']); return array([seed(6, 1)]); },
@@ -1207,9 +1210,11 @@ test('时光任务按首页顺序领奖和施肥，任务 7 先普通肥后有�
     if (action === '9') return Response.json({ ecode: 0, seedList: [{ id: 11, count: 1 }] });
     if (action === 'getUserSeed') return Response.json([18, 4, 12, 2].map(tId => ({ tId, type: 3, amount: 1 })));
     if (action === 'getTools') {
+      // 0x7018e8 loads fertilizer definitions with type === 3 and skips non-type-3 entries.
       return Response.json([
-        { tId: 2, tName: '普通化肥' }, { tId: 4, tName: '有机化肥' },
-        { tId: 12, tName: '高速化肥' }, { tId: 18, tName: '点券有机肥' },
+        { tId: 2, type: 3, tName: '普通化肥' }, { tId: 4, type: 3, tName: '有机化肥' },
+        { tId: 12, type: 3, tName: '高速化肥' }, { tId: 18, type: 3, tName: '点券有机肥' },
+        { tId: 99, type: 24, tName: '普通鱼食' },
       ]);
     }
     if (action === 'gettaskaward') calls.push(['reward', fields.get('appid'), fields.get('taskid')]);
@@ -1254,9 +1259,11 @@ test('缺普通肥时任务仍计入普通候选，开启领奖时不重跑同�
   const calls = [];
   const cgi = new Proxy({
     async callNC(name) {
-      if (name === 'NCCheckTimeSeed') return ok({ shop: [] });
+      // 0x7465ac marks silver-coin shop crops at +0x25 so 0x74bbc0 skips crop 13 in both passes.
+      if (name === 'NCCheckTimeSeed') return ok({ shop: [shop(1, 13, 1, 0, 10)] });
       if (name === 'NCHBHome') return ok({ seedList: [{ id: 11 }] });
-      if (name === 'NCTool') return array([{ tId: 4, tName: '有机肥' }]);
+      // 0x7018e8 filters fertilizer tools by type === 3.
+      if (name === 'NCTool') return array([{ tId: 4, type: 3, tName: '有机肥' }, { tId: 2, type: 24, tName: '鱼食' }]);
       return ok();
     },
     async getUserSeed() { return array([{ type: 3, tId: 4, amount: 1 }]); },
@@ -1285,6 +1292,29 @@ test('缺普通肥时任务仍计入普通候选，开启领奖时不重跑同�
   ctx.farm = { ...ctx.farm, timeAutoClaimTask: true };
   assert.equal(await engine.runCycle(ctx), true);
   assert.deepEqual(calls, [[4, 4], ['reward', 83]]);
+
+  // Direct check that hasLimitedTimeCrop excludes crop 13 even when NCCheckTimeSeed returns empty shop.
+  const directCalls = [];
+  await runDesktopTimeFarmTasks({
+    cgi: {
+      ...cgi,
+      async callNC(name) {
+        if (name === 'NCCheckTimeSeed') return ok({ shop: [] });
+        return cgi.callNC(name);
+      },
+      async timeFertilize(id, toolId) { directCalls.push([id, toolId]); return ok(); },
+    },
+    catalog,
+    lands: [{ id: 3, cropId: 13, stage: 1, bitmap: 0 }, { id: 4, cropId: 11, stage: 1, bitmap: 0 }, { id: 2, cropId: 12, stage: 1, bitmap: 0 }],
+    tasks: [{ id: 7, status: 1, count: 1 }],
+    fertilize: true,
+    claimRewards: false,
+    readSeasonHome: async () => ok({ seedList: [{ id: 11 }] }),
+    hasLimitedTimeCrop: id => id === 13,
+    canWrite: () => true,
+    onAction() {},
+  });
+  assert.deepEqual(directCalls, [[4, 4]]);
 });
 
 test('时光工作轮优先播限购种，选第一个启用的剩余空地连续训练，刷满回读后按设置补种', async () => {

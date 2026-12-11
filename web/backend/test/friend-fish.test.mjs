@@ -102,7 +102,6 @@ test('农场工作入口从农场名单读取好友 MyFish，一笔提交两个�
     ['GetFriend'],
     ['MyFish', owner, actor, String(qq)],
     ['FishSteal', { ownerId: owner, uIdx: actor, uinX: String(qq), place: '', index: '0,6', flag: 2 }],
-    ['NCInvitList'], ['GetFriend'],
   ]);
   assert.deepEqual(fixture.actions, ['偷取好友的鱼']);
   assert.ok(fixture.logs.some((message) => message.includes('偷取 1 次')));
@@ -144,7 +143,7 @@ test('好友 MyFish 和 FishSteal 实际 CGI 保留身份参数，写入超时�
     const form = Object.fromEntries(new URLSearchParams(init.body));
     attempts.push([url, form.ownerId, form.uIdx, form.uinX, form.place, form.index, form.flag]);
     const data = url.endsWith('cgi_fish_index') ? { open: 1, fish: [] } : { ecode: -10000 };
-    return { ok: true, text: async () => JSON.stringify(data) };
+    return { ok: true, status: 200, text: async () => JSON.stringify(data) };
   } });
   assert.equal((await cgi.getFriendFishIndex(owner, actor, String(qq))).ok, true);
   const reply = await cgi.callNCOnce('FishSteal', { ownerId: owner, uIdx: actor, uinX: qq, place: '', index: '0,6', flag: 2 });

@@ -35,7 +35,7 @@ test('农场操作数保留原版的动作排除表和普通种植的上一次�
     'NCTimeExCrop', 'NCTimeDig', 'NCTimeDigAll', 'NCTimeOpenLand', 'NCTimeUpgradeCheck', 'NCAddFri',
     'NCQTLevelUpQT', 'NCMPHome', 'NCMPAddFood', 'NCMPPKHome', 'NCMPPKExchangeHome', 'NCMPCrop',
     'NCMPHero', 'NCMPMissionHome', 'NCMPTowerDig', 'NCXTHome']) observe(action);
-  observe('Planting', [{ code: 1, exp: 3 }, { code: 1, exp: 0 }]);
+  observe('Planting', [{ code: 1, exp: 0 }, { code: 1, exp: 3 }]);
   observe('Scarify');
   assert.equal(frequency.count, 0);
   observe('Planting', { '0.code': '1', '0.exp': '0', '1.code': 0, '1.exp': 10 });

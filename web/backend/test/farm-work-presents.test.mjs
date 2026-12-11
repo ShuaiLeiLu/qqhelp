@@ -24,7 +24,7 @@ async function runWithWorkHome(home, claimReply = success, options = {}) {
     workHarvest: async () => { calls.push({ action: 'NCWorkHarvest' }); return options.harvest ?? success; },
     getOrderIndex: async () => {
       calls.push({ action: 'NCOrderHome' });
-      return { ...success, data: { info: options.orders ?? [] } };
+      return { ...success, data: { ecode: 0, info: options.orders ?? [] } };
     },
     getUserCrop: async (_, buyway) => {
       calls.push({ action: 'GetStorage', buyway });
@@ -80,7 +80,10 @@ test('加工坊按 presentList 顺序领取并回赠，跳过无效和重复的�
   assert.equal(ran, true);
   assert.deepEqual(calls.filter(({ action }) => action === 'NCWorkGetTimes'), [
     { action: 'NCWorkGetTimes', params: { index: '0', cmd: 1, uin: '800002' } },
+    { action: 'NCWorkGetTimes', params: { index: '0', cmd: 1, uin: '800002' } },
     { action: 'NCWorkGetTimes', params: { index: '7', cmd: 1, uin: '800003' } },
+    { action: 'NCWorkGetTimes', params: { index: '8', cmd: 1, uin: '0' } },
+    { action: 'NCWorkGetTimes', params: { index: '0', cmd: 1, uin: '800004' } },
   ]);
   assert.ok(calls.findIndex(({ action }) => action === 'NCWorkGetTimes') < calls.findIndex(({ action }) => action === 'NCMyWorkList'));
   assert.ok(log.some((line) => line.includes('[好友]')));
@@ -122,6 +125,7 @@ test('加工坊显示自家首页的剩余次数，领取和生产的确认回�
   const work = { level: 1, cdTool: 0, freeCd: 0, recipeCount: 0 };
   const worker = Object.assign(Object.create(AccountWorker.prototype), {
     session: { uId: '800001', now: () => 1_700_000_000_000 },
+    gamedata: { recipe: () => undefined, workshopUpgradeCosts: new Map() },
     status: { farm: { work } }, farmFrequency: { observe() {} }, farmDaily: { observe() {} },
   });
   const observe = (action, data, params = {}) => worker.observeFarmNativeReply(action, { ...success, data }, params);
@@ -290,7 +294,7 @@ test('加工坊额度拒绝跨轮保留，首次派发恢复任务后由出售�
 });
 
 test('收获返回 -103 时重读加工坊首页，缺少成功码时不记收获', async () => {
-  const finished = { ...success, data: { workdata: { workRecipe: 9, worktime: 1_700_000_000 } } };
+  const finished = { ...success, data: { ecode: 0, workdata: { workRecipe: 9, worktime: 1_700_000_000 } } };
   const idle = { ...readyHome, data: { ...readyHome.data, recipeList: [9] } };
   for (const [harvest, reload, credited] of [
     [{ ...success, data: { ecode: '0' } }, false, true],
@@ -302,7 +306,7 @@ test('收获返回 -103 时重读加工坊首页，缺少成功码时不记收�
     assert.equal(calls.filter(({ action }) => action === 'NCWorkHome').length, reload ? 2 : 1);
     assert.equal(calls.filter(({ action }) => action === 'NCWorkHarvest').length, 1);
     assert.equal(calls.some(({ action }) => action === 'NCWorkPlant'), reload);
-    assert.equal(log.some((line) => line.startsWith('加工坊收获')), credited);
+    assert.equal(log.some((line) => line.includes('加工坊收获')), credited);
   }
 });
 

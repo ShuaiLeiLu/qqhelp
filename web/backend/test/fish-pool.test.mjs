@@ -127,14 +127,14 @@ test('自动批量收鱼仅收仍有产量的原鱼种槽位，随后回读两�
   const old = [{ i: 0, fid: 4, o: 2 }, { i: 1, fid: 4, o: 1 }, { i: 2, fid: 1, o: 10 }, { i: 3, fid: 108, o: 10 }];
   const fixture = pond({ open: 1, reg: 1, lv: 11, fish: [
     { i: 0, fid: 4, o: 0 }, { i: 1, fid: 4, o: 1 }, { i: 2, fid: 2, o: 10 }, { i: 3, fid: 108, o: 10 },
-  ] }, { FishHarvest: () => ({ ...ok(), data: [{ index: 1, code: 1 }] }) });
-  const game = { fish: (id) => ({ rare: id === 108 }) };
+  ] }, { FishHarvest: () => ({ ...ok(), data: [{ index: 1, fid: 4, code: 1 }] }) });
+  const game = { fish: (id) => ({ name: `鱼${id}`, rare: id === 108 }) };
   await harvestDesktopFishBatch({ ...fixture.setup, game }, old, true);
   assert.deepEqual(fixture.requests, [
     ['MyFish', { ownerId: uid }], ['FishHarvest', { place: '', index: '1', flag: 2 }],
     ['FishStore', {}], ['FishStore', { buyway: 1 }],
   ]);
-  assert.deepEqual(fixture.actions, ['收获鱼塘槽位 2']);
+  assert.deepEqual(fixture.actions, ['在渔场收获 [鱼4]×0  金币+0  经验+0']);
 });
 
 test('自动收鱼已返回明确拒绝仍刷新仓库，无法解码或过期回包结束收鱼批次', async () => {
@@ -193,7 +193,7 @@ test('点券选苗为空仍在同轮收鱼并依次刷新普通和购入仓库',
   assert.deepEqual(fixture.requests.filter(([name]) => actions.has(name)), [
     ['MyFish', { ownerId: uid }], ['NCBag', {}], ['MyFish', { ownerId: uid }],
     ['FishHarvest', { place: '', index: '0', flag: 2 }], ['FishStore', {}], ['FishStore', { buyway: 1 }],
-    ['MyFish', { ownerId: uid }],
+    ['MyFish', { ownerId: uid }], ['MyFish', { ownerId: uid }],
   ]);
 });
 
@@ -210,7 +210,7 @@ test('实际 CGI 包装将鱼塘归属、注册和 xs 初始化分别发往原�
     if (path === 'cgi_fish_index') body = { open: +opened, reg: +registered, lv: registered ? 11 : 0 };
     if (path === 'cgi_fish_register') { opened = true; body = { code: 1 }; }
     if (path === 'cgi_fish_lvup') registered = true;
-    return { ok: true, text: async () => JSON.stringify(body) };
+    return { ok: true, status: 200, text: async () => JSON.stringify(body) };
   } });
   assert.equal((await openDesktopFishPool({ cgi, uid, onHome() {} })).ok, true);
   assert.deepEqual(requests, [

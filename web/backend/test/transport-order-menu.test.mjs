@@ -10,7 +10,7 @@ const purchasedFruits = { ok: true, data: { crop: [{ cId: 40, amount: '2' }] } }
 const storedProducts = { ok: true, data: { ecode: 0, product: [{ id: 55, num: '6' }] } };
 const orders = {
   ok: true,
-  data: { info: [{ level: 8, status: 0, timestamp: 2, condition: [{ itemid: 40, num: 2 }], reward: [{ type: 39, num: 23 }] }] },
+  data: { ecode: 0, info: [{ level: 8, status: 0, timestamp: 2, condition: [{ type: 5, itemid: 40, num: 2 }], reward: [{ type: 39, num: 23 }] }] },
 };
 const preflight = { ok: true, data: { ecode: 0, info: [null, { level: 6, timestamp: 1, condition: [], reward: [{ type: 39, num: 9 }] }] } };
 const submitCall = ['NCOrderCommit', { level: 2 }];
@@ -83,7 +83,7 @@ test('运输机提交后顺序更新果实、成品与订单，查询沿用冷�
   assert.equal(worker.cachedStorage.get('crop')[1].buyway, 1);
   assert.equal(worker.cachedStorage.get('made')[0].num, 6);
   assert.deepEqual(worker.status.farm.orders.map(({ idx, level, status, needs, reward }) => ({ idx, level, status, needs, reward })), [
-    { idx: 1, level: 8, status: '冷却中', needs: '样本果实×2', reward: '点券+23' },
+    { idx: 1, level: 8, status: '冷却中', needs: '样本果实×2', reward: '点券+23(+0)' },
   ]);
 });
 
@@ -135,7 +135,7 @@ test('运输机、仓库和秘方共用原版自动出售后的缓存，拒绝�
   const products = { ok: true, data: { ecode: 0, product: [{ id: 55, num: 6 }, { id: 56, num: 12, isLock: '1' }, { id: 57, num: 3 }] } };
   const nextOrder = { ...orders.data.info[0], condition: [{ type: 81, itemid: 56, num: 4 }] };
   const running = fixture({ autoSaleRecipe: true, farmWorking: true, products,
-    readOrders: () => ({ ok: true, data: { info: [nextOrder] } }),
+    readOrders: () => ({ ok: true, data: { ecode: 0, info: [nextOrder] } }),
     sale: ({ id, num }) => id === 56 ? { ok: true, data: { code: -1 }, message: '库存已锁定' } : { ok: true, data: { code: 1, num } } });
   await running.worker.storageData('made');
   assert.deepEqual(running.calls.splice(0), [['NCMyWorkList', true]]);
@@ -362,7 +362,7 @@ test('真实仓库 CGI 查询参数只在购买分区加入 buyway=1', async () 
     gtk: () => '',
     async fetch(url, init) {
       requests.push([new URL(url), new URLSearchParams(init.body)]);
-      return { ok: true, text: async () => '{"ecode":0,"crop":[]}' };
+      return { ok: true, status: 200, text: async () => '{"ecode":0,"crop":[]}' };
     },
   });
   await client.getUserCrop(false);
@@ -386,10 +386,28 @@ test('后台同步先发出的旧订单响应不会覆盖手动提交后的新�
       return orders;
     },
   });
+  worker.status.farm.magicPool = { heroes: [] };
+  Object.assign(worker, {
+    ranchAuthRevision: 1, farmHomeRequestId: 0, farmHomeAppliedId: 0,
+    farmNowSec: () => 1,
+    refreshTimeLandHome: async () => {},
+    refreshWishHome: async () => null,
+    refreshStallHome: async () => null,
+    readMagicPoolHome: async () => undefined,
+    readMagicTowerHome: async () => undefined,
+    withDeepSea: async (fn) => fn(),
+    refreshDeepSeaHome: async () => {},
+    hydrateHiveData() {},
+    hydrateEssenceData() {},
+    rememberEssenceHistory() {},
+    isDesktopSeedLocked: () => false,
+    hiveCouponWallet: () => undefined,
+    refreshHiveWallet: async () => undefined,
+  });
   const background = worker.refreshFarmData();
   await backgroundReached;
   assert.equal((await submit()).ok, true);
-  release({ ok: true, data: { info: [{ level: 1, status: 0 }] } });
+  release({ ok: true, data: { ecode: 0, info: [{ level: 1, status: 0 }] } });
   assert.equal(await background, true);
   assert.equal(worker.status.farm.orders[0].level, 8);
 });

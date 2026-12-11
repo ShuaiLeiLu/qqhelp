@@ -3,7 +3,7 @@ import type { FarmOptions } from '../../config.js';
 import { isRetryableError, type CgiClient, type CgiReply } from '../../qq/cgi.js';
 import type { NcActionName } from '../../qq/actionRegistry.js';
 import { experienceDay, experienceInteger as integer } from '../experience.js';
-import { ranchInventoryInt32, ranchInventoryInt64, ranchTextIsZero } from './ranchInventoryFields.js';
+import { ranchInventoryInt32, ranchInventoryInt64, ranchOptionalInt64, ranchTextIsZero } from './ranchInventoryFields.js';
 
 type Row = Record<string, unknown>;
 type FamilyOptions = Pick<FarmOptions, 'autoJoinFamily' | 'autoOutFamily' | 'autoAcceptFamily' | 'autoFamilySignJs'
@@ -256,25 +256,27 @@ export async function runDesktopFarmFamily(ctx: FamilyRound, scope: 'home' | 'ta
     }
   }
 
-  const shop = await read('NCJZXBHome');
-  if (shop && options.familyXianBiExchange.length > 0) {
-    const prices = list(shop?.pool_price);
-    const claimed = list(shop?.ts);
-    const selected = new Set(options.familyXianBiExchange);
-    let balance = ranchInventoryInt32(shop?.xianbi);
-    for (const [index, raw] of list(shop?.pool_gift).entries()) {
-      const gift = row(raw);
-      if (index >= prices.length || index >= claimed.length) break;
-      const cost = ranchInventoryInt32(prices[index]);
-      const name = String(gift?.name ?? '');
-      const itemId = ranchInventoryInt32(gift?.id);
-      const claimStamp = ranchInventoryInt64(claimed[index]);
-      if (cost > balance || claimStamp > 0n
-        || !xianbiSelected(itemId, name, selected)) continue;
-      balance = (balance - cost) | 0;
-      await write('NCJZXBExchange', { id: index + 1 },
-        `家族仙币商店兑换：${name}[${itemId}]×${ranchInventoryInt32(gift?.num)} 仙币-${cost} 剩余仙币：${balance}`);
-      if (stopped || !active()) return stopped;
+  if (options.familyXianBiExchange.length > 0) {
+    const shop = await read('NCJZXBHome');
+    if (shop) {
+      const prices = list(shop?.pool_price);
+      const claimed = list(shop?.ts);
+      const selected = new Set(options.familyXianBiExchange);
+      let balance = ranchInventoryInt32(shop?.xianbi);
+      for (const [index, raw] of list(shop?.pool_gift).entries()) {
+        const gift = row(raw);
+        if (index >= prices.length || index >= claimed.length) break;
+        const cost = ranchInventoryInt32(prices[index]);
+        const name = String(gift?.name ?? '');
+        const itemId = ranchInventoryInt32(gift?.id);
+        const claimStamp = ranchOptionalInt64(claimed[index]);
+        if (cost > balance || claimStamp === undefined || claimStamp > 0n
+          || !xianbiSelected(itemId, name, selected)) continue;
+        balance = (balance - cost) | 0;
+        await write('NCJZXBExchange', { id: index + 1 },
+          `家族仙币商店兑换：${name}[${itemId}]×${ranchInventoryInt32(gift?.num)} 仙币-${cost} 剩余仙币：${balance}`);
+        if (stopped || !active()) return stopped;
+      }
     }
   }
   return stopped;

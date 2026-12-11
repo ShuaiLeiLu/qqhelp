@@ -87,7 +87,7 @@ export async function runDesktopMussel(input: DesktopMusselRound): Promise<CgiRe
       }
     }
 
-    const sick = Boolean(data.isSick);
+    const sick = ranchInventoryInt64(data.isSick) !== 0n;
     if (!sick && BigInt(Math.floor(input.now())) <= ranchInventoryInt64(data.productEndTime)) return;
 
     const stock: MusselInventory = input.inventory ?? {};

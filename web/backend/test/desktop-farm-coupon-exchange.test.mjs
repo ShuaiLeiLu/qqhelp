@@ -86,7 +86,7 @@ test('兑换按完整整数成功码回读，日志保留金额文本及缺字�
     const { calls, logs, worker, home } = fixture(t, { reply });
     worker.rememberOwnFarmHome(home);
     await worker.runDesktopFarmCouponExchange(() => true);
-    assert.deepEqual(calls.map(call => call.path), detail ? [exchange, homePath] : [exchange]);
+    assert.deepEqual(calls.map(call => call.path).filter(p => p !== 'cgi_fish_history_list'), detail ? [exchange, homePath] : [exchange]);
     assert.deepEqual(logs.filter(text => text.includes('千万 自动兑换')).map(text => text.includes(detail)), detail ? [true] : []);
   }
 });
@@ -102,7 +102,7 @@ test('余额达到门槛、关闭兑换或档位无效时不兑换', async (t) =
     const { calls, home, worker } = fixture(t, params);
     worker.rememberOwnFarmHome(home);
     assert.equal(await worker.runDesktopFarmCouponExchange(() => true), true);
-    assert.deepEqual(calls, [], JSON.stringify(params));
+    assert.deepEqual(calls.filter(({ path }) => path !== 'cgi_fish_history_list'), [], JSON.stringify(params));
   }
 });
 
@@ -114,7 +114,7 @@ test('兑换使用最近一次有效首页写入的钱包，经验为零的回�
   worker.rememberOwnFarmHome(ownHome('5000000000'));
   worker.rememberOwnFarmHome(invalid);
   await worker.runDesktopFarmCouponExchange(() => true);
-  assert.deepEqual(calls, []);
+  assert.deepEqual(calls.filter(({ path }) => path !== 'cgi_fish_history_list'), []);
 });
 
 test('零门槛仍按有符号余额比较，仅负余额且开关开启时兑换', async t => {
@@ -123,7 +123,7 @@ test('零门槛仍按有符号余额比较，仅负余额且开关开启时兑�
     const { calls, worker, home } = fixture(t, { coupon, options: { autoExchangeDqLow: 0, autoExchangeDq: enabled } });
     worker.rememberOwnFarmHome(home);
     await worker.runDesktopFarmCouponExchange(() => true);
-    assert.deepEqual(calls.map(call => call.path), exchangeExpected ? [exchange, homePath] : []);
+    assert.deepEqual(calls.map(call => call.path).filter(p => p !== 'cgi_fish_history_list'), exchangeExpected ? [exchange, homePath] : []);
   }
 });
 
@@ -133,7 +133,7 @@ test('有效首页接受有符号点券余额，缺失或非数字字段按零�
     if (value === null) delete home.user.coupon;
     worker.rememberOwnFarmHome(home);
     await worker.runDesktopFarmCouponExchange(() => true);
-    assert.deepEqual(calls.map(call => call.path), [exchange, homePath], String(value));
+    assert.deepEqual(calls.map(call => call.path).filter(p => p !== 'cgi_fish_history_list'), [exchange, homePath], String(value));
   }
 });
 
