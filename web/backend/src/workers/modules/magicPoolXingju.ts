@@ -130,7 +130,7 @@ export async function runMagicXingju(ctx: MagicXingjuContext, mode: 'magic' | 'a
     };
     const draw = async () => {
       let tickets = integer(home.tool) ?? 0;
-      // 活动[戒]逐次单抽，魔法池 L 优先耗用十张。
+      // 互动活动分支逐次单抽，魔法池分支优先耗用十张。
       for (let tries = 0; tickets > 0 && active() && (plugin || tries < 100); tries++) {
         const ten = plugin && tickets >= 10;
         const drawn = await write({ act: 'ncslqy_draw', type: ten ? 2 : 1 }, `汴梁星聚${ten ? '十连抽' : '单抽'}`, 'tool');

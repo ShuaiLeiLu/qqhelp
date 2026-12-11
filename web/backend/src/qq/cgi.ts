@@ -777,7 +777,8 @@ export class CgiClient {
         || actionKey === 'MCVIP' || actionKey === 'MCVIPGift' || actionKey === 'MCHitCan'
         || actionKey === 'MCFreeSPGet' || actionKey === 'MCSpriteBuyTool'
         || spriteRegistration || spriteContest || actionKey === 'MCGetPKGift' || actionKey === 'MCSpriteUseTool' || actionKey === 'MCSpritePlay'
-        || actionKey === 'SignDayMC' || actionKey === 'SignDrawMC' || actionKey === 'MCSign' || actionKey === 'MCFullBag');
+        || actionKey === 'SignDayMC' || actionKey === 'SignDrawMC' || actionKey === 'MCSign' || actionKey === 'MCFullBag'
+        || actionKey === 'MCGetBooksGift' || actionKey === 'MCBooksShare');
     const ranchLock = channel === 'mc' && attemptLimit === undefined && actionKey === 'LockAnimal';
     const ranchWrite = ranchSale || ranchMutation || ranchLock;
     const ranchAcceptDecoded = ranchFriendEnter || ranchRead || ranchWrite;
@@ -1582,7 +1583,7 @@ export class CgiClient {
   }
   mcClaimAtlasSeries(sid: number) {
     const gtk = this.sess.gtk();
-    return this.callMCOnce('MCGetBooksGift', { sid, platform: 1, ...(gtk ? { g_tk: gtk } : {}) });
+    return this.callMC('MCGetBooksGift', { sid, platform: 1, ...(gtk ? { g_tk: gtk } : {}) });
   }
   mcPostPasture(uIdx: string, uId = '') {
     const params: Record<string, string | number> = { serial: -1, uIdx };

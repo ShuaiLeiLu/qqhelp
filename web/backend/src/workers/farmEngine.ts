@@ -1992,7 +1992,7 @@ export class FarmEngine {
           if (claimRewards) this.claimedTimeTaskSnapshot = timeTasks;
           const task = await runDesktopTimeFarmTasks({
             cgi: ctx.cgi, catalog: ctx.gamedata, lands: timeLands, tasks: timeTasks, fertilize, claimRewards,
-            readSeasonHome, canWrite, onAction: onTimeAction,
+            readSeasonHome, readSeedShop, hasLimitedTimeCrop: ctx.hasLimitedTimeCrop, canWrite, onAction: onTimeAction,
           });
           if (task && !check(task)) return false;
           if (task?.banUntil || task?.freqCooldownUntil) return true;

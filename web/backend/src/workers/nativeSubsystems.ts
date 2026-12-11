@@ -1,29 +1,36 @@
-import { RanchFamilySchedule } from '../shark/ranchFamily/host.js';
 /**
- * 原生业务子系统执行引擎（由 25 个扩展模块逆向还原，彻底去除插件壳与第三方外连，仅走 *.qq.com 官方 HTTPS CGI）：
+ * 原生业务子系统执行引擎（彻底去除插件壳与第三方外连，仅走 *.qq.com 官方 HTTPS CGI）：
  *
  *   农场 2.0 原生板块：
  *     - mine          矿山 & 矿工装备组套（cgi_ios_mine / cgi_distant_mine / cgi_mine_cooperation / cgi_equip_mine）
  *     - magic_ext     魔法池增强：宝石合成 / 守卫装备 / 言灵升星 / 梦幻竞技场 / 牧野争霸 / 玄元奖励
  *     - lingbao       灵宝系统（query/exchange 2291xxx, 2288xxx / magicquery 2010092）
  *     - family        农场家族科技升级 & 神兽材料供奉（cgi_farm_family / query 2010047）
- *     - activities    限时与常驻活动中心（cgi_common_activity / act_ios_* / mobile_vip / pasture_vip）
  *
  *   农场 1.0 原生增强：
  *     - storage_lock  仓库本期节气果实自动锁定 & 自定义作物/成鱼批量锁定
- *     - farm_ext      菜地/时光/庭院/小仙/营养液增强执行
+ *     - farm_ext      菜地/时光/庭院/小仙/营养液/功能增强执行
+ *     - jieqi         节气控分/阳光商店/技能升级
  *
  *   牧场 2.0 原生板块：
  *     - ranch_family  牧场家族签到 / 任务 / 商店 / 福袋 / 赞助箱（cgi_pasture_family / cgi_pasture_altas_fudai）
+ *     - ranch_ext     牧场图鉴 / 黄金动物卡 / 福袋 / 好友互动增强
  *     - dreamland     老农梦境大殿 / 军营 / 兵法 / 装备 / 竞技场 / 礼包（cgi_pasture_kingdoms*）
  *     - sprite_ext    精灵花园金钻树 / 领主礼包 / 表演场派遣与PK / 神秘礼盒（cgi_pasture_sprite_garden / cgi_pasture_performe）
  */
 import type { FarmOptions, RanchOptions } from '../config.js';
-import type { SharkTransportRunner } from '../shark/transport.js';
-import type { SharkSeedEssenceRunner } from '../shark/seedEssence.js';
-import type { SharkHiveRunner } from '../shark/hive.js';
-import type { SharkFishRunner } from '../shark/fish.js';
+import { GameData } from '../qq/gamedata.js';
 import { AutomaticWorkSuspended, withAutomaticWork, type CgiClient, type CgiReply, type CgiWorkDomain } from '../qq/cgi.js';
+import type {
+  FarmGroup,
+  FarmNativeAction,
+  FarmWorkContext,
+  MagicWorkContext,
+  RanchGroup,
+  RanchNativeAction,
+  RanchWorkContext,
+  SharedActivityClaims,
+} from './nativeContracts.js';
 import { farmTimeYardTreasures, timeYardTreasuresEnabled } from './modules/timeYard.js';
 import {
   BEAST_SPRITE,
@@ -66,71 +73,23 @@ import {
   fetchSubmarineSnapshot,
   runSubmarineAutoRound,
   runSubmarineSkillOp,
-} from './modules/submarineAuto.js';
+} from './modules/deepSea.js';
 import { runStorageFruitLock } from './modules/storageLock.js';
 import {
+  equipLingbaoOne,
   fetchLingbaoSnapshot,
   runLingbaoAutoEquip,
   runLingbaoLottery,
+  unequipLingbaoOne,
 } from './modules/lingbao.js';
 import {
+  queryDreamArenaRank,
   queryDreamArenaSummary,
   runDreamArenaRound,
   setDreamArenaTeam,
 } from './modules/dreamArena.js';
-import {
-  fetchDreamlandSnapshot,
-  runDreamlandActivities,
-  runDreamlandArena,
-  runDreamlandDailyGifts,
-  runDreamlandForgeAndCamp,
-  runDreamlandStudy,
-  runDreamlandUpgrade,
-} from './modules/dreamland.js';
-import {
-  fetchRanchFamilySnapshot,
-  runRanchFamilyCompanionSuite,
-  runRanchFamilyShop,
-  runRanchFamilySign,
-  runRanchFamilyTasks,
-} from './modules/ranchFamily.js';
-import {
-  fetchSpriteSuiteSnapshot,
-  runSpriteFamilyBattle,
-  runSpriteGardenGoldTree,
-  runSpriteLordAndMatch,
-  runSpriteNurtureAndShop,
-  runSpritePerformManage,
-  runSpritePerformPk,
-  runSpriteSecretBox,
-} from './modules/spriteSuite.js';
-import {
-  fetchRanchEnhancedSnapshot,
-  runRanchAquaEnhanced,
-  runRanchFriendInteractions,
-} from './modules/ranchEnhanced.js';
-import { runFarmLandPlantRound } from './modules/farmLandPlant.js';
-import {
-  fetchJieqiSnapshot,
-  runJieqiControl,
-  runTimeFarmRound,
-  type TimeFarmSuiteResult,
-} from './modules/timeFarmSuite.js';
 import { timeLandGrowthEnabled, type TimeLandGrowthResult } from './modules/timeLandGrowth.js';
-import {
-  runFarmHelperDaily,
-} from './modules/farmHelperSuite.js';
-import {
-  fetchFarmExtSnapshot,
-  runFishAndPkgRound,
-  runHiveRound,
-  runOrderHouseRound,
-  runSeedEssenceRound,
-  runTransportOrderRound,
-  runWishTreeRound,
-  runWorkshopExtRound,
-  runXiaotanRound,
-} from './modules/farmFuncSuite.js';
+import type { TimeFarmSuiteResult } from './modules/timeFarmSuite.js';
 import {
   buildMinerEquipSets,
   formatMinerPlanIds,
@@ -156,14 +115,10 @@ import {
   runExploreSecretRealmRound,
   runMagicPoolFullExtras,
 } from './modules/magicPoolFull.js';
-import {
-  getActivitiesSnapshot,
-  runActivitiesByDomain,
-  runActivitiesCatalog,
-  type ActivitiesSnapshotView,
-  type ActivitySuiteResult,
-} from './modules/activitiesSuite.js';
-import { runActivitiesExtRound } from './modules/activitiesExt.js';
+import { actFarmNative, readFarmNative } from './modules/farmNative.js';
+import { readMagicNative } from './modules/magicPoolNative.js';
+import { actRanchNative, readRanchNative } from './modules/ranchNative.js';
+import { createActivityClaims, createMemoryActivityJournal } from './modules/activitiesCenter.js';
 
 export type NativeModuleId =
   | 'mine'
@@ -180,7 +135,6 @@ export type NativeModuleId =
   | 'deepsea'
   | 'lingbao'
   | 'family'
-  | 'activities'
   | 'storage_lock'
   | 'jieqi'
   | 'farm_ext'
@@ -190,20 +144,17 @@ export type NativeModuleId =
   | 'sprite_ext';
 
 export interface NativeModuleContext {
-  checkGuardHost?: () => void;
-  readGuardRule?: () => { excludeQualities?: unknown } | undefined;
-  /** Total attempts for activity plugin reads whose original request declares retryCount: 3. */
+  accountId?: number;
+  gamedata?: GameData;
+  claims?: SharedActivityClaims;
+  active?: () => boolean;
+  /** Total attempts for activity reads whose original request declares retryCount: 3. */
   activityQueryAttempts?: 4;
   readGuardPlayerVersion?: () => string;
   activityPlayerClient?: { platform: number; version: string };
   readActivityPlayerClient?: () => { platform: number; version: string };
-  dreamArenaAuthorized?: () => Promise<boolean>;
-  dreamArenaScheduled?: () => boolean;
-  runLegacyLandPlant(rule: Record<string, unknown>): Promise<import('../shark/landPlant.js').LandResult>;
   submarineOilCache?: { load(): { startIndex: number; cacheUntil: number }; save(index: number, until: number): void };
   withDeepSea?: <T>(run: () => Promise<T>) => Promise<T>;
-  storageLockPluginEnabled?: boolean;
-  pasturePluginEnabled?: boolean;
   uId: string;
   qq: string;
   cgi: CgiClient;
@@ -235,21 +186,13 @@ export interface NativeModuleContext {
   magicSealShopActive?: () => boolean;
   magicSaleOfferActive?: () => boolean;
   farm: FarmOptions;
-  runTransport: SharkTransportRunner['run'];
-  runSeedEssence: SharkSeedEssenceRunner['run'];
-  runHive: SharkHiveRunner['run'];
-  runFish: SharkFishRunner['run'];
-  runTimeYard: () => Promise<TimeFarmSuiteResult>;
+  runTimeYard?: () => Promise<TimeFarmSuiteResult>;
   runTimeLandGrowth: () => Promise<TimeLandGrowthResult>;
-  runJieqiClaims: (seed: boolean, rewards: boolean, maintenance?: 'read' | 'run') => Promise<import('./modules/desktopJieqi.js').DesktopJieqiClaimsResult>;
-  runJieqiUpgrades: (mode: 'shop' | 'skills') => Promise<import('./modules/desktopJieqiUpgrades.js').DesktopJieqiUpgradeResult>;
+  runJieqiClaims?: (seed: boolean, rewards: boolean, maintenance?: 'read' | 'run') => Promise<import('./modules/desktopJieqi.js').DesktopJieqiClaimsResult>;
+  runJieqiUpgrades?: (mode: 'shop' | 'skills') => Promise<import('./modules/desktopJieqiUpgrades.js').DesktopJieqiUpgradeResult>;
   runJieqiOrders: () => Promise<import('./modules/desktopJieqiOrders.js').DesktopJieqiOrdersResult>;
-  runNutrientTasks: () => Promise<import('./modules/nutrientTasks.js').NutrientTaskResult>;
-  runFarmHelperImmortals: () => ReturnType<import('../shark/farmHelperImmortals.js').HelperImmortals['run']>;
-  runHelperDailyRules: () => ReturnType<import('../shark/farmHelper/host.js').FarmHelperWork['step']>;
-  runNativeHelperFriends: () => ReturnType<typeof import('../shark/farmHelperFriends.js').runHelperFriends>;
-  runFarmHelperGarden: () => ReturnType<import('../shark/farmHelperGarden.js').HelperGarden['step']>;
-  runFarmHelperVip: () => Promise<import('./modules/farmHelperVipLand.js').FarmHelperVipResult>;
+  runNutrientTasks?: () => Promise<import('./modules/nutrientTasks.js').NutrientTaskResult>;
+  runFarmHelperVip?: () => Promise<import('./modules/farmHelperVipLand.js').FarmHelperVipResult>;
   runFarmHelperExperience?: () => Promise<import('./modules/farmHelperExperience.js').FarmHelperExpResult | undefined>;
   ranch: RanchOptions;
   log: (channel: 'farm' | 'ranch' | 'system', text: string) => void;
@@ -353,6 +296,44 @@ async function callCgi(
     ctx.log(logCh, `[${label}] ${msg}`);
   }
   return r;
+}
+
+let emptyGameDataSingleton: GameData | undefined;
+function fallbackGameData(): GameData {
+  return (emptyGameDataSingleton ??= new GameData());
+}
+
+function baseWorkCtx(ctx: NativeModuleContext) {
+  const nowSeconds = () => ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
+  return {
+    accountId: ctx.accountId ?? 0,
+    uid: ctx.uId,
+    qq: ctx.qq,
+    cgi: ctx.cgi,
+    gamedata: ctx.gamedata ?? fallbackGameData(),
+    nowSeconds,
+    active: () => ctx.active?.() ?? true,
+    log: (scope: 'farm' | 'ranch' | 'system', message: string) => ctx.log(scope, message),
+    onAuthExpired: (message: string) => ctx.onAuthExpired(message),
+  };
+}
+
+function resolveClaims(ctx: NativeModuleContext): SharedActivityClaims {
+  if (ctx.claims) return ctx.claims;
+  const base = baseWorkCtx(ctx);
+  return createActivityClaims(base, createMemoryActivityJournal(base.nowSeconds));
+}
+
+function toFarmWorkCtx(ctx: NativeModuleContext): FarmWorkContext {
+  return { ...baseWorkCtx(ctx), options: ctx.farm };
+}
+
+function toRanchWorkCtx(ctx: NativeModuleContext): RanchWorkContext {
+  return { ...baseWorkCtx(ctx), options: ctx.ranch, claims: resolveClaims(ctx) };
+}
+
+function toMagicWorkCtx(ctx: NativeModuleContext): MagicWorkContext {
+  return { ...baseWorkCtx(ctx), options: ctx.farm, claims: resolveClaims(ctx) };
 }
 
 /** 读取指定原生子模块的实时游戏数据快照（直接供前端各板块表格与指标带渲染） */
@@ -864,116 +845,16 @@ export async function fetchNativeModuleSnapshot(
     };
   }
 
-  if (module === 'activities') {
-    const [rNcAct, rMcAct, rVip, rMcVip, rBuling] = await Promise.all([
-      callCgi(ctx, 'nc', 'cgi_common_activity?act=index', { uIdx }, '扫描农场活动', 'farm', true),
-      callCgi(ctx, 'mc', 'cgi_common_activity?act=index', { uIdx }, '扫描牧场活动', 'ranch', true),
-      callCgi(ctx, 'nc', 'cgi_farm_mobile_vip?act=index', { uIdx }, '检查手机VIP活动', 'farm', true),
-      callCgi(ctx, 'mc', 'cgi_pasture_vip_score?act=index', { uIdx }, '检查牧场VIP积分', 'ranch', true),
-      callCgi(ctx, 'nc', 'cgi_farm_buling?act=shopIndex', { uIdx }, '检查补领商店', 'farm', true),
-    ]);
-    if ([rNcAct, rMcAct, rVip, rMcVip, rBuling].some((x) => x.authExpired)) {
-      return { ok: false, module, updatedAt: now, message: '授权已过期', metrics: [], rows: [], columns: ['活动模块', '来源域', '说明', '状态'] };
-    }
-    const rows: NativeRow[] = [
-      { id: 'act-nc-common', name: '农场通用限时活动', col1: '农场', col2: '自动扫描当期限时活动任务与签到', status: rNcAct.ok ? '已连接' : pickMsg(rNcAct), action: { label: '执行领取', actionId: 'claim_nc' } },
-      { id: 'act-mc-common', name: '牧场通用限时活动', col1: '牧场', col2: '自动扫描牧场限时与老农常驻活动', status: rMcAct.ok ? '已连接' : pickMsg(rMcAct), action: { label: '执行领取', actionId: 'claim_mc' } },
-      { id: 'act-mobile-vip', name: '手农星爵 / 手机VIP礼包', col1: '农场', col2: '星爵每日/周礼包与转盘', status: rVip.ok ? '已连接' : pickMsg(rVip), action: { label: '领取礼包', actionId: 'claim_vip' } },
-      { id: 'act-mc-vip', name: '牧场 VIP 积分活动', col1: '牧场', col2: '牧场 VIP 积分签到与奖励', status: rMcVip.ok ? '已连接' : pickMsg(rMcVip), action: { label: '领取积分', actionId: 'claim_mc_vip' } },
-      { id: 'act-buling', name: '补领商店 / 周商店 / 周一特惠', col1: '农场', col2: 'act_ios_monday / act_ios_weekshop / cgi_farm_buling', status: rBuling.ok ? '已连接' : pickMsg(rBuling), action: { label: '巡检商店', actionId: 'claim_weekly' } },
-      { id: 'act-mine-ev', name: '矿山常驻活动（幸运彩币/考古时代/矿工糖果）', col1: '矿山', col2: 'act_ios_xyb / act_ios_kgsd / act_ios_kgtg', status: '待执行', action: { label: '激活领取', actionId: 'claim_mine_act' } },
-    ];
-    return {
-      ok: true,
-      module,
-      updatedAt: now,
-      metrics: [
-        { label: '农场活动通道', value: rNcAct.ok ? '在线' : '待登录', tone: 'green' },
-        { label: '牧场活动通道', value: rMcAct.ok ? '在线' : '待登录', tone: 'green' },
-        { label: '自动抽奖', value: ctx.farm.activityAutoLottery ? '已开启' : '关闭' },
-        { label: '自动兑换', value: ctx.farm.activityAutoExchange ? (ctx.farm.activityLastDayOnly ? '末日兑换' : '即时兑换') : '关闭', tone: 'accent' },
-      ],
-      rows,
-      columns: ['活动名称', '所属域', '包含协议 / 功能', '状态'],
-    };
+  if (module === 'storage_lock') {
+    return readMagicNative(toMagicWorkCtx(ctx), 'storage_lock');
   }
 
-  if (module === 'farm_ext') {
-    const snap = await fetchFarmExtSnapshot(ctx);
-    return {
-      ok: snap.ok,
-      module,
-      updatedAt: now,
-      message: snap.message,
-      metrics: snap.metrics,
-      rows: snap.rows,
-      columns: ['功能 / 包裹项目', '实时库存 / 状态', '策略说明', '状态'],
-    };
+  if (module === 'farm_ext' || module === 'jieqi') {
+    return readFarmNative(toFarmWorkCtx(ctx), module as FarmGroup);
   }
 
-  if (module === 'jieqi') {
-    const snap = await fetchJieqiSnapshot(ctx);
-    return {
-      ok: snap.ok,
-      module,
-      updatedAt: now,
-      message: snap.message,
-      metrics: snap.metrics,
-      rows: snap.rows,
-      columns: ['节气项目', '实时数值', '规则 / 详情', '状态'],
-    };
-  }
-
-  if (module === 'ranch_family') {
-    const snap = await fetchRanchFamilySnapshot(ctx);
-    return {
-      ok: snap.ok,
-      module,
-      updatedAt: now,
-      message: snap.message,
-      metrics: snap.metrics,
-      rows: snap.rows,
-      columns: ['家族任务 / 商品', '进度 / 价格', '说明', '状态'],
-    };
-  }
-
-  if (module === 'ranch_ext') {
-    const snap = await fetchRanchEnhancedSnapshot(ctx);
-    return {
-      ok: snap.ok,
-      module,
-      updatedAt: now,
-      message: snap.message,
-      metrics: snap.metrics,
-      rows: snap.rows,
-      columns: ['牧场增强模块', '实时数据', '协议能力', '状态'],
-    };
-  }
-
-  if (module === 'dreamland') {
-    const snap = await fetchDreamlandSnapshot(ctx);
-    return {
-      ok: snap.ok,
-      module,
-      updatedAt: now,
-      message: snap.message,
-      metrics: snap.metrics,
-      rows: snap.rows,
-      columns: ['老农梦境模块', '等级 / 进度', '对应协议与功能', '状态'],
-    };
-  }
-
-  if (module === 'sprite_ext') {
-    const snap = await fetchSpriteSuiteSnapshot(ctx);
-    return {
-      ok: snap.ok,
-      module,
-      updatedAt: now,
-      message: snap.message,
-      metrics: snap.metrics,
-      rows: snap.rows,
-      columns: ['精灵扩展模块', '实时状态', '功能说明', '状态'],
-    };
+  if (module === 'ranch_family' || module === 'ranch_ext' || module === 'dreamland' || module === 'sprite_ext') {
+    return readRanchNative(toRanchWorkCtx(ctx), module as RanchGroup);
   }
 
   return { ok: true, module, updatedAt: now, metrics: [], rows: [], columns: ['名称', '数据', '详情', '状态'] };
@@ -1102,7 +983,7 @@ export async function executeNativeModuleAction(
       return { module, action, ...result, actions: result.ok ? 1 : 0 };
     }
     if (action === 'gem_synth' || (action === 'run' && ctx.farm.mpAutoGemSynth)) {
-      const gr = await withMagicEquipment(ctx.cgi, () => runGemSynthRound(ctx, action === 'gem_synth'));
+      const gr = await runGemSynthRound(ctx, action === 'gem_synth');
       actions += gr.totalSynth + gr.embedded;
       if (gr.authExpired) authExpired = true;
       notes.push(`宝石合成:${gr.summary}`);
@@ -1116,7 +997,7 @@ export async function executeNativeModuleAction(
       const raw = String(payload.heroIndex ?? '').trim();
       const parsed = Number.parseInt(raw, 10);
       const hero = parsed > 0 ? parsed : null;
-      const result = await withMagicEquipment(ctx.cgi, () => action === 'gem_embed_all'
+      const result = await (action === 'gem_embed_all'
         ? embedHeroGems(ctx, hero, true) : ungemHeroEquips(ctx, hero, false, true));
       return { module, action, ok: result.ok, authExpired: result.authExpired, actions: result.done, message: result.summary };
     }
@@ -1148,6 +1029,10 @@ export async function executeNativeModuleAction(
       actions += tr.actions;
       if (tr.authExpired) authExpired = true;
       notes.push(`竞技场队伍:${tr.summary}`);
+    }
+    if (action === 'rank_query') {
+      const qr = await queryDreamArenaRank(ctx, num(payload.maxRank) || 200);
+      return { ok: qr.ok, module, action, actions: qr.actions, authExpired: qr.authExpired, message: qr.summary };
     }
     if (action === 'pasture_battle' || (action === 'run' && ctx.farm.mpPastureBattleEnable)) {
       const pb = await runPastureBattleRound(ctx, { manual: action === 'pasture_battle' });
@@ -1227,20 +1112,30 @@ export async function executeNativeModuleAction(
       return { ok: false, module, action, actions: 0, message: '未知潜艇操作' };
     }
   } else if (module === 'lingbao') {
-    await withMagicEquipment(ctx.cgi, async () => {
-      if (action === 'lottery' || action === 'run') {
-        const lottery = await runLingbaoLottery(ctx);
-        actions += lottery.actions;
-        notes.push(`灵宝抽奖：${lottery.summary}`);
-        if (lottery.authExpired) { authExpired = true; return; }
-      }
-      if (action === 'equip' || action === 'organize' || action === 'run') {
-        const equip = await runLingbaoAutoEquip(ctx, action !== 'run');
-        actions += equip.actions;
-        authExpired = Boolean(equip.authExpired);
-        notes.push(`灵宝穿戴：${equip.summary}`);
-      }
-    });
+    if (action === 'equip_one') {
+      const r = await equipLingbaoOne(ctx, {
+        lingbaoId: num(payload.lingbaoId),
+        heroIndex: num(payload.heroIndex),
+        slot: num(payload.slot),
+      });
+      return { ok: r.ok, module, action, actions: r.actions, authExpired: r.authExpired, message: r.summary };
+    }
+    if (action === 'unequip_one') {
+      const r = await unequipLingbaoOne(ctx, { lingbaoId: num(payload.lingbaoId) });
+      return { ok: r.ok, module, action, actions: r.actions, authExpired: r.authExpired, message: r.summary };
+    }
+    if (action === 'lottery' || action === 'run') {
+      const lottery = await runLingbaoLottery(ctx);
+      actions += lottery.actions;
+      notes.push(`灵宝抽奖：${lottery.summary}`);
+      if (lottery.authExpired) { authExpired = true; }
+    }
+    if (!authExpired && (action === 'equip' || action === 'organize' || action === 'run')) {
+      const equip = await runLingbaoAutoEquip(ctx, action !== 'run');
+      actions += equip.actions;
+      authExpired = Boolean(equip.authExpired);
+      notes.push(`灵宝穿戴：${equip.summary}`);
+    }
   } else if (module === 'family') {
     if (action === 'sign_task' || action === 'run') {
       await step('nc', 'cgi_farm_family?act=index', { uIdx }, '同步家族主页');
@@ -1249,7 +1144,8 @@ export async function executeNativeModuleAction(
     }
     if (authExpired) return { module, action, ok: false, actions, authExpired, message: '账号授权已过期' };
     if (action === 'tech_up' || (action === 'run' && ctx.farm.familyTechAutoUpgrade)) {
-      const singleId = payload.id === undefined ? undefined : Number(payload.id);
+      const rawId = payload.techId ?? payload.id;
+      const singleId = rawId === undefined ? undefined : Number(rawId);
       const tr = await runFamilyTechUpgrade(ctx, { singleTechId: singleId });
       actions += tr.upgraded;
       if (!tr.ok) return { module, action, ok: false, actions, authExpired: Boolean(tr.authExpired), message: tr.summary };
@@ -1261,41 +1157,16 @@ export async function executeNativeModuleAction(
       if (br.authExpired) authExpired = true;
       notes.push(`神兽供奉:${br.summary}`);
     }
-  } else if (module === 'activities') {
-    const domain =
-      action === 'claim_mc' || action === 'claim_mc_vip'
-        ? 'ranch'
-        : action === 'claim_nc' || action === 'claim_vip' || action === 'claim_weekly' || action === 'claim_mine_act'
-          ? 'farm'
-          : 'all';
-    const activityId = typeof payload.activityId === 'string' && payload.activityId ? payload.activityId : undefined;
-    const ar = await runActivitiesByDomain(ctx, domain, { activityId, manual: action !== 'run' });
-    actions += Math.max(1, ar.actions);
-    if (ar.authExpired) authExpired = true;
-    notes.push(`互动活动:${ar.summary}`);
-  } else if (module === 'jieqi') {
-    if (action === 'daily_seed' || action === 'score_reward' || action === 'run') {
-      const claim = await ctx.runJieqiClaims(action !== 'score_reward', action === 'score_reward' || (action === 'run' && ctx.farm.jieqiScoreReward),
-        action === 'run' ? 'run' : undefined);
-      actions += claim.actions;
-      if (claim.stopped?.authExpired) { authExpired = true; ctx.onAuthExpired(claim.stopped.message); }
-      notes.push(claim.stopped?.message || claim.summary);
-      if (claim.stopped) return { ok: false, module, action, actions, message: claim.stopped.message, authExpired };
-    }
-    if (action === 'orders' || action === 'run') {
-      const jr = await runJieqiControl(ctx);
-      actions += Math.max(1, jr.actions);
-      if (jr.authExpired) authExpired = true;
-      notes.push(jr.summary);
-      if (!jr.ok) return { ok: false, module, action, actions, message: jr.summary, authExpired };
-    }
-    if (action === 'sun_exchange' || action === 'skill_up') {
-      const result = await ctx.runJieqiUpgrades(action === 'sun_exchange' ? 'shop' : 'skills');
-      actions += result.actions;
-      if (result.stopped?.authExpired) { authExpired = true; ctx.onAuthExpired(result.stopped.message); }
-      if (result.stopped) return { ok: false, module, action, actions, message: result.summary, authExpired };
-      notes.push(result.summary);
-    }
+  } else if (module === 'jieqi' || module === 'farm_ext') {
+    const res = await actFarmNative(toFarmWorkCtx(ctx), ...( [module, action, payload] as unknown as FarmNativeAction ));
+    return {
+      ok: res.ok,
+      module,
+      action,
+      actions: res.actions,
+      authExpired: res.authExpired,
+      message: res.authExpired ? '账号授权已过期，请重新扫码授权' : res.summary,
+    };
   } else if (module === 'storage_lock') {
     const lr = await runStorageFruitLock(ctx, {
       manual: action === 'run' || action === 'lock_jieqi',
@@ -1304,283 +1175,16 @@ export async function executeNativeModuleAction(
     actions += lr.actions;
     if (!lr.ok) return { ok: false, module, action, actions, message: lr.summary, authExpired: lr.authExpired };
     notes.push(`仓库锁解:${lr.summary}`);
-  } else if (module === 'farm_ext') {
-    if (action === 'land_plant' || (action === 'run' && (ctx.farm.plantingRules.trim() || ctx.farm.priorityMissingFruit || ctx.farm.farmLandPurchaseJieqi))) {
-      const fr = await runFarmLandPlantRound(ctx);
-      actions += fr.actions;
-      if (!fr.ok) {
-        if (fr.authExpired) ctx.onAuthExpired(fr.summary);
-        return { ok: false, module, action, actions, authExpired: fr.authExpired, message: fr.summary };
-      }
-      if (fr.authExpired) authExpired = true;
-      notes.push(`土地种植:${fr.summary}`);
-    }
-    if (action === 'time_farm' || (action === 'run' && (ctx.farm.autoPlantTimeSeed || ctx.farm.timeAutoSellRice
-      || ctx.farm.timeAutoClaimTask || timeLandGrowthEnabled(ctx.farm)))) {
-      const tr = await runTimeFarmRound(ctx);
-      actions += Math.max(1, tr.actions);
-      if (tr.authExpired) authExpired = true;
-      notes.push(`时光农地:${tr.summary}`);
-    }
-    if (action === 'time_yard' || (action === 'run' && (ctx.farm.yardAutoVisitorTasks
-      || timeYardTreasuresEnabled(farmTimeYardTreasures(ctx.farm))))) {
-      const yr = await ctx.runTimeYard();
-      actions += yr.actions;
-      if (yr.authExpired) authExpired = true;
-      notes.push(`时光庭院:${yr.summary}`);
-    }
-    if (action === 'jieqi') {
-      const jr = await runJieqiControl(ctx);
-      actions += Math.max(1, jr.actions);
-      if (jr.authExpired) authExpired = true;
-      notes.push(`节气控分:${jr.summary}`);
-    }
-    if (
-      action === 'farm_helper' ||
-      (action === 'run' &&
-        (ctx.farm.farmJudgeScore ||
-          Boolean(ctx.farm.moneyCouponChange) ||
-          ctx.farm.vipBuyFertilizer ||
-          ctx.farm.couponBuyFertilizerMin > 0 ||
-          ctx.farm.farmUpgradeLands.length > 0))
-    ) {
-      const fh = await runFarmHelperDaily(ctx, action === 'farm_helper');
-      actions += fh.actions;
-      if (!fh.ok) return { ok:false, module, action, actions, authExpired:fh.authExpired, message:fh.summary };
-      if (fh.authExpired) authExpired = true;
-      notes.push(`农场助手:${fh.summary}`);
-    }
-    if (!authExpired && (action === 'farm_helper' || action === 'run')) {
-      const experience = await ctx.runFarmHelperExperience?.();
-      if (experience) {
-        actions += experience.actions;
-        notes.push(experience.summary);
-        if (!experience.ok) return { ok: false, module, action, actions, message: experience.summary,
-          authExpired: experience.authExpired };
-      }
-    }
-    if (!authExpired && (action === 'farm_helper' || action === 'run')) {
-      const vip = await ctx.runFarmHelperVip();
-      actions += vip.actions;
-      if (vip.authExpired) authExpired = true;
-      if (vip.actions || !vip.ok) notes.push(vip.summary);
-      if (!vip.ok && (authExpired || action === 'farm_helper')) {
-        return { ok: false, module, action, actions, message: vip.summary, authExpired };
-      }
-    }
-    if (!authExpired && (action === 'vip_garden' || (action === 'run' && ctx.farm.vipGardenEnable))) {
-      const vg = await ctx.runFarmHelperGarden();
-      actions += vg.actions;
-      if (!vg.ok) return { ok: false, module, action, actions, authExpired: vg.authExpired, message: vg.summary };
-      if (vg.authExpired) authExpired = true;
-      notes.push(`VIP花园:${vg.summary}`);
-    }
-    if (!authExpired && (action === 'friend_farm' || (action === 'run' && ctx.farm.friendFarmScanEnable))) {
-      const ff = await ctx.runNativeHelperFriends();
-      actions += ff.actions;
-      if (!ff.ok) return { ok:false, module, action, actions, authExpired:ff.authExpired, message:ff.summary };
-      if (ff.authExpired) authExpired = true;
-      notes.push(`好友农场:${ff.summary}`);
-    }
-    if (!authExpired && (action === 'xiaoxian' || (action === 'run' && ctx.farm.xiaoxianEnable))) {
-      const xx = await ctx.runFarmHelperImmortals();
-      actions += xx.actions;
-      if (!xx.ok) return { ok: false, module, action, actions, authExpired: xx.authExpired, message: xx.summary };
-      if (xx.authExpired) authExpired = true;
-      notes.push(`小仙:${xx.summary}`);
-    }
-    if (action === 'transport' || (action === 'run' && ctx.farm.funcTransportEnable)) {
-      const r = await runTransportOrderRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`运输机:${r.summary}`);
-    }
-    if (action === 'seed_essence' || (action === 'run' && ctx.farm.funcSeedEssenceEnable)) {
-      const r = await runSeedEssenceRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`种子精华:${r.summary}`);
-    }
-    if (action === 'hive' || (action === 'run' && ctx.farm.funcBeeEnable)) {
-      const r = await runHiveRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`蜂巢:${r.summary}`);
-    }
-    if (action === 'xiaotan' || (action === 'run' && ctx.farm.funcXiaotanEnable)) {
-      const r = await runXiaotanRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`路边小摊:${r.summary}`);
-    }
-    if (action === 'workshop_ext' || (action === 'run' && ctx.farm.funcWorkshopEnable)) {
-      const r = await runWorkshopExtRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`加工坊:${r.summary}`);
-    }
-    if (action === 'wish_tree' || (action === 'run' && ctx.farm.funcWishEnable)) {
-      const r = await runWishTreeRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`许愿树:${r.summary}`);
-    }
-    if (action === 'order_house' || (action === 'run' && ctx.farm.funcOrderHouseEnable)) {
-      const r = await runOrderHouseRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`订单小屋:${r.summary}`);
-    }
-    if (
-      action === 'fish_pkg' ||
-      (action === 'run' &&
-        (ctx.farm.funcFishEnable ||
-          ctx.farm.funcOpenLuckyBags ||
-          ctx.farm.funcPkgAutoOpen ||
-          Boolean(ctx.farm.funcBulingExchangeIds.trim())))
-    ) {
-      const r = await runFishAndPkgRound(ctx);
-      actions += Math.max(1, r.actions);
-      if (r.authExpired) authExpired = true;
-      notes.push(`鱼塘包裹:${r.summary}`);
-    }
-  } else if (module === 'ranch_family') {
-    if (action === 'open_fudai' || action === 'sponsor_and_daily') {
-      const result = await new RanchFamilySchedule().run({}, {
-        cgi: ctx.cgi, qq: ctx.qq, now: Date.now, animals: {}, tools: {},
-        log: text => ctx.log('ranch', text), delay: seconds => new Promise(resolve => setTimeout(resolve, seconds * 1000)),
-      }, action);
-      if (result.authExpired) ctx.onAuthExpired(result.summary);
-      return { ok: result.ok, module, action, actions: result.actions, authExpired: result.authExpired, message: result.summary };
-    }
-    if (action === 'sign' || action === 'run') {
-      const r1 = await runRanchFamilySign(ctx);
-      actions += r1.actions;
-      if (r1.authExpired || (!r1.ok && (action === 'sign' || !/已.*签/.test(r1.summary)))) {
-        return { ok: false, module, action, actions, authExpired: r1.authExpired, message: r1.summary };
-      }
-      notes.push(`签到:${r1.summary}`);
-    }
-    if (action === 'task_claim' || (action === 'run' && ctx.ranch.mcFamilyAutoTask)) {
-      const r2 = await runRanchFamilyTasks(ctx, num(payload.id) || undefined);
-      actions += r2.actions;
-      if (!r2.ok || r2.authExpired) {
-        if (r2.authExpired) ctx.onAuthExpired(r2.summary);
-        return { ok: false, module, action, actions, authExpired: r2.authExpired, message: r2.summary };
-      }
-      notes.push(`任务:${r2.summary}`);
-    }
-    if (action === 'shop_buy' || (action === 'run' && ctx.ranch.mcFamilyShopItems.trim())) {
-      const r3 = await runRanchFamilyShop(ctx, num(payload.id) || undefined);
-      actions += r3.actions;
-      if (!r3.ok || r3.authExpired) {
-        if (r3.authExpired) ctx.onAuthExpired(r3.summary);
-        return { ok: false, module, action, actions, authExpired: r3.authExpired, message: r3.summary };
-      }
-      notes.push(`商店:${r3.summary}`);
-    }
-    if (action === 'run') {
-      const r4 = await runRanchFamilyCompanionSuite(ctx);
-      actions += r4.actions;
-      if (!r4.ok || r4.authExpired) {
-        if (r4.authExpired) ctx.onAuthExpired(r4.summary);
-        return { ok: false, module, action, actions, authExpired: r4.authExpired, message: r4.summary };
-      }
-      notes.push(`联动:${r4.summary}`);
-    }
-  } else if (module === 'ranch_ext') {
-    if (action === 'aqua' || action === 'run') {
-      const r1 = await runRanchAquaEnhanced(ctx);
-      actions += Math.max(1, r1.actions);
-      if (r1.authExpired) authExpired = true;
-      notes.push(`养殖增强:${r1.summary}`);
-    }
-    if (action === 'friends' || action === 'run') {
-      const r2 = await runRanchFriendInteractions(ctx);
-      actions += Math.max(1, r2.actions);
-      if (r2.authExpired) authExpired = true;
-      notes.push(`好友互动:${r2.summary}`);
-    }
-  } else if (module === 'dreamland') {
-    if (action === 'gift' || (action === 'run' && ctx.ranch.dreamlandAutoGift)) {
-      const r1 = await runDreamlandDailyGifts(ctx);
-      actions += Math.max(1, r1.actions);
-      if (r1.authExpired) authExpired = true;
-      notes.push(`梦境日常:${r1.summary}`);
-    }
-    if (action === 'upgrade' || (action === 'run' && ctx.ranch.dreamlandAutoUpgrade)) {
-      const r2 = await runDreamlandUpgrade(ctx);
-      actions += Math.max(1, r2.actions);
-      if (r2.authExpired) authExpired = true;
-      notes.push(`建筑升级:${r2.summary}`);
-    }
-    if (action === 'study' || (action === 'run' && ctx.ranch.dreamlandAutoStudy)) {
-      const r3 = await runDreamlandStudy(ctx);
-      actions += Math.max(1, r3.actions);
-      if (r3.authExpired) authExpired = true;
-      notes.push(`学府兵法:${r3.summary}`);
-    }
-    if (action === 'forge' || (action === 'run' && ctx.ranch.dreamlandAutoForge)) {
-      const r4 = await runDreamlandForgeAndCamp(ctx);
-      actions += Math.max(1, r4.actions);
-      if (r4.authExpired) authExpired = true;
-      notes.push(`军营锻造:${r4.summary}`);
-    }
-    if (action === 'arena' || (action === 'run' && ctx.ranch.dreamlandAutoArena)) {
-      const r5 = await runDreamlandArena(ctx);
-      actions += Math.max(1, r5.actions);
-      if (r5.authExpired) authExpired = true;
-      notes.push(`演武竞技:${r5.summary}`);
-    }
-    if (action === 'activities' || (action === 'run' && ctx.ranch.dreamlandAutoActivities)) {
-      const r6 = await runDreamlandActivities(ctx);
-      actions += Math.max(1, r6.actions);
-      if (r6.authExpired) authExpired = true;
-      notes.push(`梦境活动:${r6.summary}`);
-    }
-  } else if (module === 'sprite_ext') {
-    if (action === 'gold_tree' || (action === 'run' && ctx.ranch.spriteGoldTree)) {
-      const r1 = await runSpriteGardenGoldTree(ctx);
-      actions += r1.actions;
-      if (r1.authExpired) authExpired = true;
-      notes.push(`花园:${r1.summary}`);
-    }
-    if (action === 'lord_gift' || (action === 'run' && (ctx.ranch.spriteLordDailyGift || ctx.ranch.spriteAutoDailyMatch))) {
-      const r2 = await runSpriteLordAndMatch(ctx);
-      actions += r2.actions;
-      if (r2.authExpired) authExpired = true;
-      notes.push(`领主/比赛:${r2.summary}`);
-    }
-    if (action === 'perform_home' || (action === 'run' && (ctx.ranch.spritePerformHome || ctx.ranch.spritePerformAway))) {
-      const r3 = await runSpritePerformManage(ctx);
-      actions += r3.actions;
-      if (r3.authExpired) authExpired = true;
-      notes.push(`表演场:${r3.summary}`);
-    }
-    if (action === 'perform_pk' || (action === 'run' && ctx.ranch.spritePerformAutoPk)) {
-      const r4 = await runSpritePerformPk(ctx);
-      actions += r4.actions;
-      if (r4.authExpired) authExpired = true;
-      notes.push(`表演PK:${r4.summary}`);
-    }
-    if (action === 'secret_box' || (action === 'run' && ctx.ranch.spriteSecretBox)) {
-      const r5 = await runSpriteSecretBox(ctx);
-      actions += r5.actions;
-      if (r5.authExpired) authExpired = true;
-      notes.push(`神秘礼盒:${r5.summary}`);
-    }
-    if (action === 'family_battle' || (action === 'run' && ctx.ranch.spriteFamilyBattle)) {
-      const r6 = await runSpriteFamilyBattle(ctx);
-      actions += r6.actions;
-      if (r6.authExpired) authExpired = true;
-      notes.push(`精灵家族战:${r6.summary}`);
-    }
-    if (action === 'nurture_shop' || (action === 'run' && (ctx.ranch.spriteNurtureEnable || ctx.ranch.spriteShopEnable))) {
-      const r7 = await runSpriteNurtureAndShop(ctx);
-      actions += r7.actions;
-      if (r7.authExpired) authExpired = true;
-      notes.push(`养成商店:${r7.summary}`);
-    }
+  } else if (module === 'ranch_family' || module === 'ranch_ext' || module === 'dreamland' || module === 'sprite_ext') {
+    const res = await actRanchNative(toRanchWorkCtx(ctx), ...( [module, action, payload] as unknown as RanchNativeAction ));
+    return {
+      ok: res.ok,
+      module,
+      action,
+      actions: res.actions,
+      authExpired: res.authExpired,
+      message: res.authExpired ? '账号授权已过期，请重新扫码授权' : res.summary,
+    };
   }
 
   return {
@@ -1591,18 +1195,6 @@ export async function executeNativeModuleAction(
     authExpired,
     message: authExpired ? '账号授权已过期，请重新扫码授权' : (notes.length ? notes.join('；') : '操作完成'),
   };
-}
-
-export function getAccountActivitiesSnapshot(ctx: NativeModuleContext): ActivitiesSnapshotView {
-  return getActivitiesSnapshot(ctx);
-}
-
-export async function runAccountActivities(
-  ctx: NativeModuleContext,
-  domain: 'farm' | 'ranch' | 'all' = 'all',
-  activityId?: string,
-): Promise<ActivitySuiteResult> {
-  return runActivitiesByDomain(ctx, domain, { activityId, manual: true });
 }
 
 /** 供后台大循环调用：自动运行所有在原生设置中开启的扩展子系统 */
@@ -1631,10 +1223,8 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWo
     },
     { enabled: ctx.farm.lingbaoAutoEnable, module: 'lingbao', domain: 'farm' },
     { enabled: ctx.farm.familyTechAutoUpgrade || ctx.farm.familyBeastAutoDonate, module: 'family', domain: 'farm' },
-    { enabled: true, module: 'activities', action: 'claim_nc', domain: 'farm' },
-    // Pasture login and the daily dispatcher own the desktop rewards. The activity panel and enabled plugins have their own entry points.
     {
-      enabled: !ctx.storageLockPluginEnabled && (ctx.farm.autoLockJieqiCrop || Boolean(ctx.farm.autoLockCropIds.trim()) || Boolean(ctx.farm.autoLockFishIds.trim())),
+      enabled: ctx.farm.autoLockJieqiCrop || Boolean(ctx.farm.autoLockCropIds.trim()) || Boolean(ctx.farm.autoLockFishIds.trim()),
       action: 'auto',
       module: 'storage_lock',
       domain: 'farm',
@@ -1666,11 +1256,13 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWo
     { enabled: ctx.ranch.mcFamilyEnable, module: 'ranch_family', domain: 'ranch' },
     {
       enabled:
-        !ctx.pasturePluginEnabled && (ctx.ranch.mcAutoBookExchange ||
+        ctx.ranch.mcAutoBookExchange ||
         ctx.ranch.mcAutoGoldCard ||
         ctx.ranch.mcStealHelpProduce ||
         ctx.ranch.mcHallFriendHelp ||
-        Boolean(ctx.ranch.mcJingzuanExchangeTypes.trim())),
+        Boolean(ctx.ranch.mcJingzuanExchangeTypes.trim()) ||
+        Boolean(ctx.ranch.ranchEnhancements?.birdFriendHelp) ||
+        Boolean(ctx.ranch.ranchEnhancements?.friendProduceHelp),
       module: 'ranch_ext',
       domain: 'ranch',
     },
@@ -1704,7 +1296,6 @@ export async function runEnabledNativeSubsystems(ctx: NativeModuleContext, canWo
     mp_battles: '塔与家族战事',
     lingbao: '灵宝',
     family: '家族',
-    activities: '互动活动',
     storage_lock: '仓库锁定',
     jieqi: '节气系统',
     farm_ext: '农场扩展',

@@ -197,6 +197,8 @@ export function openDb(dataDir: string): DatabaseSync {
   ensureColumn(db, 'ranch_friend_observations', 'farm_wake_attempt_at', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'ranch_friend_observations', 'selected_animal', 'INTEGER');
   ensureColumn(db, 'ranch_friend_observations', 'animal_read_at', 'REAL');
+  // 幂等清理旧插件配置节与活动缓存（按冻结约束不做一次性自动迁移）
+  db.exec(`DELETE FROM settings WHERE section IN ('shark', 'sharkHost') OR section LIKE 'sharkActivityCache:%';`);
   return db;
 }
 
@@ -470,16 +472,6 @@ export function removeRanchFriendObservation(accountId: number, actor: string, f
     .run(accountId, actor, friend);
 }
 
-export function validSharkTimeDelta(value: unknown): value is number {
-  return typeof value === 'number' && Number.isInteger(value) && Math.abs(value) <= 5000;
-}
-
-// Account IDs start at 1. The host settings row belongs to the installation.
-export function readSharkHostSettings() {
-  const stored = db?.isOpen ? loadOptions(0, 'sharkHost', { time_delta: 0 }) : undefined;
-  return { time_delta: validSharkTimeDelta(stored?.time_delta) ? stored.time_delta : 0 };
-}
-
 export function loadAllOptions(accountId: number) {
   const farm = loadOptions(accountId, 'farm', FARM_DEFAULTS);
   const ranch = loadOptions(accountId, 'ranch', RANCH_DEFAULTS);
@@ -489,7 +481,6 @@ export function loadAllOptions(accountId: number) {
     farm,
     ranch,
     global: loadOptions(accountId, 'global', GLOBAL_DEFAULTS),
-    sharkHost: readSharkHostSettings(),
   };
 }
 

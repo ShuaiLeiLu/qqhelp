@@ -1,6 +1,5 @@
-import { createPasture } from '../shark/pasture/runtime.js';
 /**
- * 单账号隔离工作器（参考鲨鱼 Next AccountActor 隔离语义）：
+ * 单账号隔离工作器：
  *   - 状态机：空闲 / 工作中 / 休息中 / 监控中 / 罢工
  *   - 单账号定时循环完全独立，支持热更新授权凭据（applyAuth），不影响其余账号
  *   - 任一 CGI 检测到 authExpired 时，仅停本账号并触发 onAuthExpired 回调推送 SSE 事件
@@ -11,7 +10,6 @@ import { AutomaticWorkSuspended, CgiClient, extractServerTimeSec, isRetryableErr
 import type { McActionName, NcActionName } from '../qq/actionRegistry.js';
 import { QqSession } from '../qq/session.js';
 import type { SharkAuthData } from '../qq/authStore.js';
-import { RanchFamilySchedule, type FamilyEnvironment } from '../shark/ranchFamily/host.js';
 import { desktopDescendingLevels, GameData } from '../qq/gamedata.js';
 import { ranchSpeciesCatalog } from '../qq/ranchSpeciesCatalog.js';
 import { CROP_NAMES } from '../cropNames.js';
@@ -39,11 +37,6 @@ import {
 } from './modules/ranchCubBag.js';
 import { ranchInventoryInt32, ranchInventoryInt64, ranchNonnegativeInt32, ranchOptionalInt32, ranchOptionalInt64, ranchRosterName, ranchTextIsZero } from './modules/ranchInventoryFields.js';
 import { readMagicGuardSnapshots, washGuard, type MagicGuardSnapshot } from './modules/guardWash.js';
-import { HelperImmortals } from '../shark/farmHelperImmortals.js';
-import { FarmHelperPanel } from '../shark/farmHelper/panel.js';
-import { FarmHelperWork, EMPTY_HELPER_CACHE, type HelperCache, type HelperLane } from '../shark/farmHelper/host.js';
-import { HelperGarden } from '../shark/farmHelperGarden.js';
-import { runHelperFriends } from '../shark/farmHelperFriends.js';
 import { farmHelperExpMode, farmHelperExpPlot, runFarmHelperExperience, type FarmHelperExpMode, type FarmHelperExpResult } from './modules/farmHelperExperience.js';
 import { feedDesktopMagicGuards } from './modules/guardFeeding.js';
 import { magicPoolPlantings, type MagicPoolPlanting } from './modules/magicPoolHarvest.js';
@@ -54,12 +47,10 @@ import { runDesktopMagicArena, type MagicPoolArenaStatus } from './modules/magic
 import { claimDesktopMagicHistory, claimDesktopMagicMissions, claimDesktopMagicVip } from './modules/magicPoolDaily.js';
 import { runMagicPoolTreasureRound, type MagicPoolLResult, type MagicTreasurePending, type MagicTreasureRound } from './modules/magicPoolL.js';
 import { runMagicGoldActivity } from './modules/magicPoolGold.js';
-import { EMPTY_GEM_VAULT_JOURNAL, runMagicGemVault, withMagicEquipment } from './modules/magicPoolGemVault.js';
-import { sharkHostRestartAt } from '../shark/hostRestart.js';
-import { runSharkStorageLock, storageLockPluginId } from '../shark/storageLock.js';
-import { GUARD_PLUGIN_ID, reloadGuardWhenIdle, resetGuardSnapshot } from './modules/guardEquip.js';
-import { gemPanelSnapshot, gemPanelTypes, nextGemRoundAt, setGemEmbedConfig, resetSharkGemSession, runGemSynthRound } from './modules/gemSynth.js';
-import { getFamilyTechShowData, resetFamilyTechSession, resetFamilyTechStartupRetry, runFamilyTechPlugin } from './modules/familyTech.js';
+import { EMPTY_GEM_VAULT_JOURNAL, runMagicGemVault } from './modules/magicPoolGemVault.js';
+import { resetGuardSnapshot } from './modules/guardEquip.js';
+import { gemPanelSnapshot, gemPanelTypes, resetSharkGemSession } from './modules/gemSynth.js';
+import { getFamilyTechShowData, resetFamilyTechSession } from './modules/familyTech.js';
 import { EMPTY_ZXZ_EQUIPMENT, type ZxzEquipmentCache } from './modules/magicPoolZxzEquipment.js';
 import { EMPTY_ZXZ_STATE, runMagicZxz } from './modules/magicPoolZxz.js';
 import { EMPTY_ZXZ_OUTFIT, type ZxzOutfitJournal } from './modules/magicPoolZxzOutfits.js';
@@ -71,7 +62,7 @@ import { openDesktopMagicLands, upgradeDesktopMagicLands } from './modules/magic
 import { isGrowing, ordinaryCropMaturesAt, readFarmWithOutput, vipMaturesAt } from './modules/farmOutput.js';
 import { DesktopFarmFertilizer } from './modules/desktopFarmFertilizer.js';
 import { farmTimeYardTreasures, farmTimeYardVisitors, nextTimeYardFavor, parseTimeYard, parseTimeYardStalls,
-  parseTimeYardTasks, parseTimeYardTreasureInventory, pluginYardLists, pluginYardMetrics, pluginYardVisitorsSnapshot, readYardTreasure, sharkTimeYardTreasures, sharkTimeYardVisitors,
+  parseTimeYardTasks, parseTimeYardTreasureInventory, pluginYardLists, pluginYardMetrics, pluginYardVisitorsSnapshot, readYardTreasure,
   timeFarmReplyOutcome, timeYardBlocked, timeYardReply, timeYardWriteUnknown, type TimeYardTreasureOptions, type TimeYardVisitorOptions } from './modules/timeYard.js';
 import { FarmFriendChat } from './modules/farmFriendChat.js';
 import { farmFriendId, farmSmallHandStatus, nativeSmallHandFriends, parseFarmFriendRoster, type FarmFriendObservationStore, type FriendListTiming } from './modules/farmFriends.js';
@@ -86,7 +77,7 @@ import { FarmOperationFrequency } from './modules/farmOperationFrequency.js';
 import { getsTimeLandBonus, timeMaturityDuration } from './modules/timePlanting.js';
 import type { OperationFrequencyWarning } from './modules/operationFrequency.js';
 import { RanchOperationFrequency } from './modules/ranchOperationFrequency.js';
-import { RanchAtlas, ranchBookShareConfirmed, ranchHarvestBookShare } from './modules/ranchAtlas.js';
+import { RanchAtlas, ranchHarvestBookShare, sendRanchBookShare } from './modules/ranchAtlas.js';
 import { RanchTreasure } from './modules/ranchTreasure.js';
 import { RanchTasks } from './modules/ranchTasks.js';
 import { FarmTasks } from './modules/farmTasks.js';
@@ -128,7 +119,7 @@ import { DesktopFishFeeding } from './modules/fishFood.js';
 import { desktopFishStockChoices, readFishBag } from './modules/fishStock.js';
 import { canMaintainMussel, desktopMusselReply, musselCouponBalance, musselFeedingDeadline, runDesktopMussel } from './modules/mussel.js';
 import { canCoverDeepSeaOrder, deepSeaExperienceTarget, deepSeaFleetSnapshot, deepSeaOreCount, deepSeaReplyData, dispatchDesktopDeepSea, exchangeDesktopDeepSeaShop,
-  nextDeepSeaDeparture, planDeepSeaOrders, planDeepSeaUpgrade, readDeepSeaOrders,
+  nextDeepSeaDeparture, planDeepSeaOrders, planDeepSeaUpgrade, readDeepSeaOrders, resetSubmarineSession,
   syncDesktopDeepSea, timedDeepSeaArrivals, unlockDesktopDeepSea, upgradeDesktopDeepSea, type DeepSeaArrival, type DeepSeaOrder } from './modules/deepSea.js';
 import { executeSeedMixPlan, parseSeedMixStock, planSeedMix, seedMixBookStars, seedMixCatalogRows, seedMixHistory, type SeedMixRequest, type SeedMixResult } from './modules/seedMix.js';
 import {
@@ -139,58 +130,47 @@ import { buyRanchShopAnimal, buyRanchShopDecor, ranchCubBalances, ranchShopAccou
 import {
   executeNativeModuleAction,
   fetchNativeModuleSnapshot,
-  getAccountActivitiesSnapshot,
-  runAccountActivities,
   runEnabledNativeSubsystems,
   type NativeActionResult,
   type NativeModuleId,
   type NativeModuleSnapshot,
 } from './nativeSubsystems.js';
+import { withStorageWorkLock } from './nativeLocks.js';
+import type {
+  DreamArenaPanelInput,
+  FarmHelperPanelInput,
+  FarmWorkContext,
+  LandPanelInput,
+  MagicWorkContext,
+  NativeWorkContext,
+  SharedActivityClaims,
+  TimeFarmActionInput,
+} from './nativeContracts.js';
 import {
-  resolveSharkConfig,
-  resolveStoredSharkRule,
-  runSharkPlugin,
-  type SharkAccountConfig,
-  type SharkRunResult,
-} from '../shark/engine.js';
-import { sharkPluginById } from '../shark/catalog.js';
-import { SharkActivitySchedule } from '../shark/activitySchedule.js';
-import { cachedTomatoConverterNames } from '../shark/activityHost.js';
-import { flushActivityCache } from '../shark/activityCache.js';
-import { organizeSharkLingbao, readSharkLingbaoPanel, runSharkLingbao } from './modules/lingbao.js';
-import { isSharkSubmarineEnabled, resetSubmarineSession, runSharkSubmarine } from './modules/submarineAuto.js';
-import { runSharkActivity } from './modules/activitiesSuite.js';
-import { DreamArenaPlugin, type ArenaHost } from '../shark/dreamArena.js';
-import { arenaAuthorized } from '../shark/dreamArenaPackage.js';
-import { SharkTransportRunner } from '../shark/transport.js';
-import { SharkSeedEssenceRunner } from '../shark/seedEssence.js';
-import { SharkHiveRunner } from '../shark/hive.js';
-import { createFarmPlugin, farmPluginGateEnabled, type FarmCache } from '../shark/farmPlugin/runtime.js';
-import { SharkFishRunner } from '../shark/fish.js';
-import { emptyLandPlantCache, LandAuthorizationExpired, LandPlantSession, type LandCommand, type LandResult } from '../shark/landPlant.js';
-import { EMPTY_SHARK_TIME_FARM_STATE, SHARK_TIME_FARM_TICK_MS, SharkTimeFarmRunner } from '../shark/timeFarm.js';
-import { SharkJieqiSkillRunner } from '../shark/jieqiSkills.js';
-import { EMPTY_JIEQI_STEAL_STATE, SharkJieqiStealRunner, type JieqiStealResult } from '../shark/jieqiSteal.js';
+  actFarmHelperPanel,
+  actLandPanel,
+  actTimeFarm,
+  readTimeFarmStatus,
+} from './modules/farmNative.js';
+import {
+  actDreamArenaPanel,
+  actMagicNative,
+  readFamilyTech,
+  readLingbaoPanel,
+} from './modules/magicPoolNative.js';
+import {
+  createActivityClaims,
+  createMemoryActivityJournal,
+  createPersistentActivityJournal,
+  readActivities,
+  resetActivityCenterState,
+  runActivities,
+  type ActivityCenterContext,
+  type ManagedActivityJournal,
+} from './modules/activitiesCenter.js';
 import {
   EMPTY_FARM_HELPER_VIP_STATE, farmHelperVipRule, legacyFarmHelperVipRule, runFarmHelperVipRound, type FarmHelperVipResult,
 } from './modules/farmHelperVipLand.js';
-
-const guardPlugin = sharkPluginById(GUARD_PLUGIN_ID)!;
-const gemPlugin = sharkPluginById('宝石合成[佚名]@1.1.0')!;
-const sharkFamilyTech = sharkPluginById('家族科技升级');
-const landPlantPlugin = sharkPluginById('农场土地种植[戒]@1.6.3');
-const submarinePlugin = sharkPluginById('潜艇自动化[柠檬]@1.0.8')!;
-const familyMissionPlugin = sharkPluginById('牧场家族任务与商店[朝暮夕阳]@6.5')!;
-const pasturePlugin = sharkPluginById('牧•功能[番茄]@0.0.1')!;
-const sharkTimeFarmPlugin = sharkPluginById('农•时光[番茄]@0.0.1');
-const sharkLingbaoPlugin = sharkPluginById('灵宝自动处理[王叔]@1.6.1')!;
-const sharkFarmHelperPlugin = sharkPluginById('农场助手[毛巴马]@0.7.5');
-const farmFunctionsPlugin = sharkPluginById('农•功能[番茄]@0.0.1')!;
-const sharkActivityPlugins = ['农•活动[番茄]@0.0.1', '活动[戒]@2.7.1'].map(id => sharkPluginById(id)!);
-const sharkArenaPlugin = sharkPluginById('梦幻竞技场[戒]@1.3.2')!;
-function arenaInstance(plugin = new DreamArenaPlugin()) {
-  return { plugin, restartAt: 0, pending: 0, retiring: false };
-}
 
 /** 解析普通农地（bitmap / bitmap2 / vip）与时光农地（bitmap 2^n 位掩码）土地颜色与等级 */
 function resolveFarmLandMeta(l: Record<string, unknown>, isTimeLand = false, separateVipSlots = false): {
@@ -497,6 +477,8 @@ export interface RanchSnapshot {
   goldDiamondExact?: string;
   sprites: Array<{ id: number; optId?: number; name: string; lv: number; star: number; mood: number; close: number; playTime: number; stats?: string; specialty?: string }>;
   spriteRank?: number;
+  spriteYesterdayRank?: string | null;
+  spriteRankReward?: { exp: string; gold: string; popularity: string } | null;
   spritePotions?: { small: number; medium: number; large: number };
   friends: Array<{ qq?: number; exactQq?: string; uid?: string; position: number; nick: string; level: number; rushIn: number | null;
     inWhiteList?: boolean; timing?: import('./modules/ranchProducts.js').RanchFriendTiming }>;
@@ -639,17 +621,6 @@ export class AccountWorker {
   private farmTasks = new FarmTasks();
   private ranchDailyDay = '';
   private ranchToyDueAt?: number;
-  private pastureRunner?: ReturnType<typeof createPasture>;
-  private pastureRevision = 0;
-  private readonly sharkTransport: SharkTransportRunner;
-  private readonly sharkSeedEssence: SharkSeedEssenceRunner;
-  private readonly sharkHive: SharkHiveRunner;
-  private farmPlugin?: ReturnType<typeof createFarmPlugin>;
-  private farmPluginRestartAt?: number;
-  private farmPluginCalls = 0;
-  private farmPluginRevision = 0;
-  private readonly sharkFish: SharkFishRunner;
-  private readonly sharkTimeFarm: SharkTimeFarmRunner;
   private lastRawFarm: Record<string, unknown> | null = null;
   private farmCouponExchangeHome?: Record<string, unknown>;
   private transportOrderHome?: Record<string, unknown>;
@@ -758,17 +729,6 @@ export class AccountWorker {
   private readonly timedMagicActivities = new Map<TimedMagicActivity, TimedMagicState>();
   private vipLandMenuRevision?: number;
   private ordinaryLandMenuRevision?: number;
-  private helperImmortals = new HelperImmortals();
-  private helperGardenQueued = false;
-  private helperGardenTimer?: ReturnType<typeof setTimeout>;
-  private helperPanel = new FarmHelperPanel();
-  private helperRule: Record<string,unknown> | null | undefined;
-  private helperRestartAt = 0;
-  private helperWork = new FarmHelperWork();
-  private helperQueued = new Set<HelperLane>();
-  private helperGarden = new HelperGarden();
-  private farmHelperFriendWake = 0;
-  private farmHelperFriendBusy = false;
   private farmHelperVipRevision = 0;
   private farmHelperVipWriteRevision = 0;
   private farmHelperVipWake = 0;
@@ -779,43 +739,9 @@ export class AccountWorker {
   private warehouseStartupEnabled = false;
   private onAuthExpiredCb?: (accountId: number, qq: string, reason: string) => void;
   private friendListsProvider?: () => FriendsLists;
-  private sharkConfigProvider?: () => SharkAccountConfig;
-  private onSharkRunResult?: (pluginId: string, res: SharkRunResult) => void;
-  private sharkTimeFarmRevision = 0;
-  private sharkTimeFarmWork = 0;
-  private landPlant?: LandPlantSession;
-  private landPlantBusy = false;
-  private landPlantCallbackRunning = false;
-  private readonly landPlantCallbacks = new Set<NodeJS.Timeout>();
-  private landPlantRevision = 0;
-  private landPlantDue = 0;
-  private landPlantRule?: Record<string, unknown> | null;
-  private ranchFamilySchedule = new RanchFamilySchedule();
-  private ranchFamilyHost?: {
-    restartAt: number;
-    data: Pick<FamilyEnvironment, 'activities' | 'animals' | 'tools' | 'harvest' | 'party' | 'ventures'>;
-  };
-  private ranchFamilyRevision = 0;
-  private submarineBusy = false;
-  private submarineRevision = 0;
-  private storageLockEpoch = 0;
-  private familyTechEpoch = 0;
-  private gemRoundBusy = false;
-  private gemRuleRevision = 0;
-  private guardEnabled?: boolean;
-  private readonly sharkRestartAt = new Map<string, number>();
-  private lingbaoInFlight = 0;
-  private lingbaoRoundBusy = false;
-  private lingbaoHost?: { restartAt: number; rule: Record<string, unknown> };
-  private lingbaoPanelLocked = false;
-  private lingbaoRevision = Date.now();
-  private lingbaoReadRevision?: number;
-  private lingbaoRuleEpoch = 0;
-  private readonly activitySchedules = new Map<string, SharkActivitySchedule>();
-  private dreamArena = arenaInstance();
-  private arenaConfig?: SharkAccountConfig[string] | null;
-  private readonly sharkJieqiSkills: SharkJieqiSkillRunner;
-  private readonly sharkJieqiSteal: SharkJieqiStealRunner;
+  private activityJournalState?: { owner: string; journal: ManagedActivityJournal; claims: SharedActivityClaims };
+  private activityScheduledBusy = false;
+  private activityNextWakeAt = 0;
   private desktopJieqiHome?: Record<string, unknown>;
   private desktopJieqiRefresh?: Promise<void>;
   private desktopFarmFamilyRefresh?: Promise<void>;
@@ -857,8 +783,8 @@ export class AccountWorker {
     public global: GlobalOptions,
     onAuthExpired?: (accountId: number, qq: string, reason: string) => void,
     friendListsProvider?: () => FriendsLists,
-    sharkConfigProvider?: () => SharkAccountConfig,
-    onSharkRunResult?: (pluginId: string, res: SharkRunResult) => void,
+    _reserved1?: unknown,
+    _reserved2?: unknown,
     private readonly ranchDaily?: RanchDailyLedger,
     private readonly readFarmWeeklyGiftKey?: () => Promise<string | undefined>,
     private readonly onRanchExperience?: (level: number, progress: NonNullable<RanchSnapshot['experience']>) => void,
@@ -876,57 +802,6 @@ export class AccountWorker {
     });
     this.onAuthExpiredCb = onAuthExpired;
     this.friendListsProvider = friendListsProvider;
-    this.sharkConfigProvider = sharkConfigProvider;
-    this.onSharkRunResult = onSharkRunResult;
-    this.sharkTransport = new SharkTransportRunner({
-      cgi, now: () => Math.floor(this.session.now() / 1000),
-      log: (message) => this.log('farm', `[农·功能] ${message}`),
-      noteAction: (label) => this.noteAction(label),
-      loadCount: () => loadOptions(accountId, 'sharkTransport', { day: '', count: 0 }),
-      saveCount: (value) => saveOptions(accountId, 'sharkTransport', value),
-    });
-    this.sharkSeedEssence = new SharkSeedEssenceRunner({
-      cgi, now: () => Math.floor(this.session.now() / 1000),
-      owner: () => ({ uid: this.session.uId || this.session.qq, qq: this.session.qq }),
-      crops: () => this.gamedata.crops,
-      log: (message) => this.log('farm', `[农·功能] ${message}`),
-      noteAction: (label) => this.noteAction(label),
-    });
-    this.sharkHive = new SharkHiveRunner({
-      cgi, gamedata, owner: () => this.session.uId || this.session.qq,
-      now: () => Math.floor(this.session.now() / 1000),
-      log: (message) => this.log('farm', `[农·功能] ${message}`),
-      noteAction: (label) => this.noteAction(label),
-    });
-    this.sharkFish = new SharkFishRunner({
-      cgi: this.cgi,
-      gamedata: this.gamedata,
-      owner: () => this.session.uId || this.session.qq,
-      now: () => Math.floor(this.session.now() / 1000),
-      log: (message) => this.log('farm', message),
-      noteAction: (label) => this.noteAction(label),
-    });
-    this.sharkTimeFarm = new SharkTimeFarmRunner({
-      cgi, now: () => this.farmNowSec(), owner: () => ({ qq: this.session.qq, uid: this.session.uId || this.session.qq }),
-      isFarmVip: () => farmShopPrivileges(this.lastRawFarm, this.farmNowSec()).vipLevel > 0,
-      cropGrowth: (id) => this.gamedata.crop(id)?.growthStageSeconds,
-      readState: () => loadOptions(accountId, 'sharkTimeFarm', EMPTY_SHARK_TIME_FARM_STATE),
-      saveState: (state) => saveOptions(accountId, 'sharkTimeFarm', state),
-      onHome: (data) => this.hydrateTimeFarmHome(data, this.farmNowSec()),
-      onHomeInvalidated: () => { this.timeLandNeedsRefresh = true; },
-      onAction: (label) => { this.noteAction(label); this.log('farm', `[农·时光] ${label}`); },
-      runYard: (rule, manual) => this.runYardMaintenance(sharkTimeYardTreasures(rule), sharkTimeYardVisitors(rule, this.farm), manual, false),
-    });
-    this.sharkJieqiSkills = new SharkJieqiSkillRunner({
-      cgi, now: () => this.farmNowSec(), owner: () => ({ qq: this.session.qq, uid: this.session.uId || this.session.qq }),
-      onAction: (label) => { this.noteAction(label); this.log('farm', `[农·时光] ${label}`); },
-    });
-    this.sharkJieqiSteal = new SharkJieqiStealRunner({
-      cgi, now: () => this.farmNowSec(), owner: () => ({ qq: this.session.qq, uid: this.session.uId || this.session.qq }),
-      readState: () => loadOptions(accountId, 'sharkJieqiSteal', EMPTY_JIEQI_STEAL_STATE),
-      saveState: (state) => saveOptions(accountId, 'sharkJieqiSteal', state),
-      onAction: (label) => { this.noteAction(label); this.log('farm', `[农·时光] ${label}`); },
-    });
     this.cgi.setPacing(Boolean(global.enablePacing));
     this.status = {
       accountId, qq: session.qq, nickname: session.nickname,
@@ -962,7 +837,7 @@ export class AccountWorker {
     this.logs.push(this.accountId, channel, text);
   }
 
-  /** 热更新本账号授权（参考鲨鱼 Next：正在运行直接应用新授权数据，不影响其他账号） */
+  /** 热更新本账号授权（正在运行直接应用新授权数据，不影响其他账号） */
   applyAuth(auth: SharkAuthData, meta?: { qq?: string; uId?: string; nickname?: string; headsrc?: string }): void {
     this.session.applyAuth(auth, meta);
     this.clearRanchSession();
@@ -1097,12 +972,8 @@ export class AccountWorker {
     this.farmEngine.timeQuiz.reset();
     resetGuardSnapshot(this.cgi);
     resetSharkGemSession(this.cgi);
-    this.sharkTimeFarm.reset();
-    this.sharkJieqiSkills.resetClock();
-    this.sharkJieqiSteal.invalidateScan();
     this.timeFarmAvailable = false;
     this.timeLandNeedsRefresh = false;
-    this.timePanelYard = undefined;
     this.lastRawTimeLands = [];
     this.status.farm.timeLands = [];
     this.lastRawTimeTasks = undefined;
@@ -1146,13 +1017,6 @@ export class AccountWorker {
     this.essenceHistoryReadAt = -Infinity;
     this.farmEssenceTimerRequest = undefined;
     this.lastFarmEssencePoll = -Infinity;
-    this.farmHelperFriendWake = 0;
-    this.helperGarden = new HelperGarden();
-    this.helperImmortals = new HelperImmortals();
-    this.helperWork = new FarmHelperWork();
-    this.helperRule = undefined;
-    this.helperRestartAt = 0;
-    this.helperPanel = new FarmHelperPanel();
     this.farmHelperVipWake = 0;
     this.status.farm.essence = { num: 0, boxes: [], compose: [] };
     clearInterval(this.ranchDailyClock);
@@ -1192,26 +1056,9 @@ export class AccountWorker {
     this.ranchHouseUpgradeWork = Promise.resolve(true);
     this.ranchAuthRevision++;
     this.magicCropNames = undefined;
-    this.pastureRunner = undefined;
-    this.pastureRevision++;
-    this.landPlantRule = undefined;
-    this.landPlant = undefined;
-    this.invalidateLandPlantCallbacks();
-    this.ranchFamilyRevision++;
-    this.ranchFamilyHost = undefined;
-    this.guardEnabled = undefined;
-    this.sharkRestartAt.clear();
-    this.farmPluginRetryAt = 0;
-    this.farmPluginRestartAt = undefined;
-    this.farmPlugin = undefined;
-    this.farmPluginRevision++;
-    this.submarineRevision++;
     resetSubmarineSession(this.cgi);
     resetFamilyTechSession(this.cgi);
-    this.resetLingbaoHost();
-    this.activitySchedules.clear();
-    this.dreamArena = arenaInstance();
-    this.arenaConfig = undefined;
+    this.resetActivityJournal();
     this.farmEngine.smallHandJobs.reset();
     this.ranchEngine.smallHandJobs.reset();
     this.experienceLimits.reload();
@@ -1255,6 +1102,8 @@ export class AccountWorker {
     this.lastRawSpriteGarden = null;
     this.lastRawSpriteStock = undefined;
     this.status.ranch.spriteRank = undefined;
+    this.status.ranch.spriteYesterdayRank = undefined;
+    this.status.ranch.spriteRankReward = undefined;
     this.status.ranch.spritePotions = undefined;
     this.status.ranch.sprites = [];
     this.ranchSpriteRefresh = undefined;
@@ -1773,500 +1622,160 @@ export class AccountWorker {
     }
   }
 
+  private resetActivityJournal(): void {
+    if (this.activityJournalState) {
+      try { this.activityJournalState.journal.flush(this.farmNowSec(), true); } catch { /* ignore */ }
+    }
+    this.activityJournalState = undefined;
+    this.activityNextWakeAt = 0;
+    resetActivityCenterState(this.accountId, this.session.qq, this.session.uId || this.session.qq);
+  }
+
+  private buildBaseWorkCtx(manual = false): NativeWorkContext {
+    const revision = this.ranchAuthRevision;
+    const canWork = this.workGate();
+    return {
+      accountId: this.accountId,
+      uid: this.session.uId || this.session.qq,
+      qq: this.session.qq,
+      cgi: this.cgi,
+      gamedata: this.gamedata,
+      nowSeconds: () => this.farmNowSec(),
+      active: () => revision === this.ranchAuthRevision && this.session.loggedIn && (manual || canWork('farm') || canWork('ranch')),
+      log: (scope, message) => this.log(scope, message),
+      onAuthExpired: (reason) => this.handleAuthExpired(reason),
+    };
+  }
+
+  private ensureActivityJournal(): { journal: ManagedActivityJournal; claims: SharedActivityClaims } {
+    const uid = this.session.uId || this.session.qq;
+    const owner = `${this.accountId}:${this.session.qq}:${uid}`;
+    if (this.activityJournalState?.owner === owner) return this.activityJournalState;
+    const baseCtx = this.buildBaseWorkCtx(true);
+    let journal: ManagedActivityJournal;
+    try {
+      getDb();
+      journal = createPersistentActivityJournal(
+        this.accountId,
+        this.session.qq,
+        uid,
+        () => this.farmNowSec(),
+        {
+          load: (accId, section) => {
+            try { return loadOptions(accId, section, { entries: [] }); }
+            catch { return { entries: [] }; }
+          },
+          save: (accId, section, payload) => {
+            try {
+              if (getAccountById(accId)) saveOptions(accId, section, payload);
+            } catch { /* ignore when db closed */ }
+          },
+        },
+        { debounceSeconds: 10 },
+      );
+    } catch {
+      journal = createMemoryActivityJournal(() => this.farmNowSec());
+    }
+    const claims = createActivityClaims(baseCtx, journal);
+    this.activityJournalState = { owner, journal, claims };
+    return this.activityJournalState;
+  }
+
+  private buildFarmWorkCtx(manual = false): FarmWorkContext {
+    const revision = this.ranchAuthRevision;
+    const canWork = this.workGate();
+    return {
+      ...this.buildBaseWorkCtx(manual),
+      active: () => revision === this.ranchAuthRevision && this.session.loggedIn && (manual || canWork('farm')),
+      options: this.farm,
+    };
+  }
+
+  private buildMagicWorkCtx(manual = false): MagicWorkContext {
+    const { claims } = this.ensureActivityJournal();
+    return {
+      ...this.buildFarmWorkCtx(manual),
+      claims,
+    };
+  }
+
+  private buildActivityCenterCtx(manual = false): ActivityCenterContext {
+    const { journal, claims } = this.ensureActivityJournal();
+    return {
+      ...this.buildBaseWorkCtx(manual),
+      options: this.farm,
+      claims,
+      journal,
+      farmVipExpiresAt: () => Number((this.lastRawFarm?.user as Record<string, unknown> | undefined)?.last_t) || 0,
+      ranchActivityVip: () => this.ranchRewardProfile?.uid === this.session.uId ? this.ranchRewardProfile : undefined,
+      farmLevel: () => this.status.farm.level,
+      playerClient: this.session.activityPlayerClient,
+      nativeCtx: this.nativeCtx(manual),
+    };
+  }
+
   getFamilyTechShowData() { return getFamilyTechShowData(this.cgi); }
 
-  /** 手动立即运行单个鲨鱼插件 */
-  private timePanelYard?: { revision: number; syncAt: number; direction: string; ok: boolean; level: number; silver: number; visitors?: ReturnType<typeof pluginYardVisitorsSnapshot>; lists?: ReturnType<typeof pluginYardLists>; metrics?: ReturnType<typeof pluginYardMetrics> };
-  private updateTimePanelYard(home?: { level: number; silver: number; visitors?: ReturnType<typeof pluginYardVisitorsSnapshot>; lists?: ReturnType<typeof pluginYardLists>; metrics?: ReturnType<typeof pluginYardMetrics> }, direction = '庭院信息获取失败') {
-    const previous = this.timePanelYard;
-    const lists = home ? home.lists : previous?.lists;
-    const metrics = home?.metrics ? { ...home.metrics,
-      prosperityMax: home.metrics.prosperityMax ?? previous?.metrics?.prosperityMax ?? 0,
-      compasses: home.metrics.compasses ?? previous?.metrics?.compasses ?? 0, draws: home.metrics.draws ?? previous?.metrics?.draws ?? 0,
-    } : previous?.metrics;
-    this.timePanelYard = { ...(metrics && { metrics }), ...(lists && { lists }), visitors: home ? home.visitors : previous?.visitors, revision: (previous?.revision ?? 0) + 1, syncAt: this.farmNowSec(), ok: !!home,
-      direction: home ? '' : direction, level: home?.level ?? previous?.level ?? 0, silver: home?.silver ?? previous?.silver ?? 0 };
-  }
-  getTimePluginState() {
-    return { ...this.sharkTimeFarm.snapshot(), panelBusy: this.timePanelBusy, now: this.farmNowSec(), lands: this.status.farm.timeLands,
-      yard: this.timePanelYard, steal: this.sharkJieqiSteal.panelSnapshot('plugin') };
+  getFamilyTechPanel() {
+    return readFamilyTech(this.buildMagicWorkCtx(true));
   }
 
-  private timePanelActions?: Set<string>;
-  private get timePanelBusy() { return !!this.timePanelActions?.size; }
-
-  async runTimePanelAction(action: string, landid?: number, acknowledgeStart = false) {
-    const idle = (summary: string) => ({ ok: false, actions: 0, summary });
-    if (!this.session.loggedIn) return idle('账号未登录，请先授权');
-    const plugin = sharkTimeFarmPlugin;
-    const saved = plugin && this.sharkConfigProvider?.()[plugin.id];
-    if (!plugin || !saved?.enabled) return idle('请先启用农•时光插件');
-    if (landid !== undefined && (!Number.isSafeInteger(landid) || landid < 1)) return idle('无效地块编号');
-    const rule = resolveStoredSharkRule(plugin, saved);
-    const auth = this.ranchAuthRevision;
-    const config = this.sharkTimeFarmRevision;
-    const active = () => this.session.loggedIn && auth === this.ranchAuthRevision && config === this.sharkTimeFarmRevision;
-    if (action === 'steal') {
-      const started = this.sharkJieqiSteal.start(rule, active, true, 'plugin');
-      if (!started) return idle('今日偷取已完成或正在执行中');
-      void started.then(result => this.reportJieqiSteal(result, active)).catch(error => {
-        if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `[节气偷种] 巡检失败：${error}`);
-      });
-      return { ok: true, actions: 0, summary: '偷取周期已开始，稍后自动刷新' };
-    }
-    if (action !== 'yard' && action !== 'harvest' && action !== 'dig' && action !== 'ripen' && action !== 'score' && action !== 'refresh' && action !== 'sync')
-      return idle('未知时光面板动作');
-    const key = action === 'score' ? action : [action === 'sync' ? 'refresh' : action, landid ?? 'all'].join(':');
-    const startReply = { ok: true, actions: 0, summary: action === 'score' ? '节气控分已开始执行，稍后自动刷新' : '时光面板动作已启动' };
-    const pending = this.timePanelActions ??= new Set<string>();
-    if (pending.has(key)) {
-      // The score handler acknowledges invocation even when its running business loop returns early.
-      if (action === 'score' && acknowledgeStart) return startReply;
-      return idle('时光面板动作正在执行');
-    }
-    pending.add(key);
-    const run = async () => {
-      try {
-        if (action === 'yard') {
-          const yard = await withAutomaticWork(domain => domain === 'farm' && active(), () => this.getTimeYardData(true));
-          if (!active()) return idle('授权或配置已变更');
-          if (!yard.ok) {
-            const direction = ('message' in yard && yard.message) || '庭院信息获取失败';
-            this.updateTimePanelYard(undefined, direction);
-            return idle(direction);
-          }
-          this.updateTimePanelYard(yard);
-          return { ok: true, actions: 0, summary: '已刷新庭院' };
-        }
-        const result = await this.farmEngine.withTimeLands(() => withAutomaticWork(
-          domain => domain === 'farm' && active(), () => this.sharkTimeFarm.panel(action, rule, landid),
-        ));
-        if (result.authExpired && active()) this.handleAuthExpired(result.summary);
-        return result;
-      } catch (error) {
-        if (error instanceof AutomaticWorkSuspended) return idle('授权或配置已变更');
-        if (action === 'yard' && active()) {
-          const reason = error instanceof Error && error.message ? error.message : '执行异常';
-          this.updateTimePanelYard(undefined, reason);
-          return idle(reason);
-        }
-        throw error;
-      } finally { pending.delete(key); }
-    };
-    const completion = run();
-    if (!acknowledgeStart) return completion;
-    void completion.then(result => {
-      if (!result.ok && active()) this.log('farm', `[时光面板] ${result.summary}`);
-    }).catch(error => { if (active()) this.log('farm', `[时光面板] ${error}`); });
-    return startReply;
+  getTimeFarmStatus() {
+    const status = readTimeFarmStatus(this.buildFarmWorkCtx(false));
+    return { ...status, lands: status.lands.length ? status.lands : this.status.farm.timeLands };
   }
 
-  getTomatoActivityPanel() {
-    const schedule = this.activitySchedules.get(sharkPluginById('农•活动[番茄]@0.0.1')!.id);
-    const rows = this.gamedata.magicPoolRewards.activityData;
-    return schedule?.tomatoPanel(activeActivityModules(makeActivityRows(rows?.farm ?? [], rows?.ranch ?? []), this.farmNowSec()));
+  async runTimeFarmAction(input: TimeFarmActionInput) {
+    if (!this.session.loggedIn) return { ok: false, actions: 0, summary: '账号未登录，请先授权' };
+    return this.farmEngine.withTimeLands(() => actTimeFarm(this.buildFarmWorkCtx(true), input));
   }
 
-  getCachedTomatoConverterNames() {
-    return cachedTomatoConverterNames(this.cgi, this.session.qq, this.session.uId || this.session.qq, this.farmNowSec());
-  }
-
-  getRingActivityPanel() {
-    return this.activitySchedules.get(sharkPluginById('活动[戒]@2.7.1')!.id)?.getShowData() ?? null;
-  }
-
-  async runSharkPluginNow(pluginId: string, ruleOverride?: Record<string, unknown>): Promise<SharkRunResult> {
-    if (!this.session.loggedIn) {
-      return { ok: false, pluginId, pluginName: pluginId, actions: 0, summary: '账号未登录，请先扫码授权' };
-    }
-    const cfg = resolveSharkConfig(this.sharkConfigProvider?.());
-    if (sharkPluginById(pluginId)?.dir.startsWith('农•活动') && !cfg[pluginId]?.enabled) {
-      return { ok: false, pluginId, pluginName: '农•活动', actions: 0, summary: '请先启用番茄活动插件' };
-    }
-    if (pluginId === pasturePlugin.id && !cfg[pluginId]?.enabled) {
-      return {ok: false, pluginId, pluginName: pasturePlugin.plugin, actions: 0, summary: '请先启用牧场插件'};
-    }
-    const rule = { ...(cfg[pluginId]?.rule ?? {}), ...(ruleOverride ?? {}) };
-    if (pluginId === sharkFamilyTech?.id) {
-      for (const key of ['techName', 'reservePoint']) {
-        if (ruleOverride?.[key] === null) rule[key] = cfg[pluginId]?.rule[key];
-      }
-    }
-    if (pluginId === GUARD_PLUGIN_ID) this.checkGuardRestart(true, false);
-    const result = await this.runShark(pluginId, rule, true, ruleOverride);
-    this.onSharkRunResult?.(result.pluginId, result);
+  async runLandPanel(input: LandPanelInput) {
+    if (!this.session.loggedIn) return { ok: false, actions: 0, wake: 1, summary: '账号未登录，请先授权' };
+    const work = () => actLandPanel(this.buildFarmWorkCtx(true), input);
+    const result = await (input.time ? this.farmEngine.withTimeLands(work) : this.farmEngine.withOrdinaryLands(work));
+    if (result.authExpired) this.handleAuthExpired(result.summary);
     return result;
   }
 
+  async farmHelperPanelAction(input: FarmHelperPanelInput) {
+    if (!this.session.loggedIn) return { ok: false, blocked: true, summary: '请先授权登录' };
+    const result = await actFarmHelperPanel(this.buildFarmWorkCtx(true), input);
+    if (result.authExpired) this.handleAuthExpired(result.summary);
+    return result;
+  }
+
+  async dreamArenaPanel(input: DreamArenaPanelInput) {
+    if (!this.session.loggedIn) throw Error('账号未登录');
+    return actDreamArenaPanel(this.buildMagicWorkCtx(true), input);
+  }
+
   async lingbaoPanel(since?: number, checkOnly = false) {
-    const ctx = this.nativeCtx(true);
     if (!this.session.loggedIn) throw new Error('账号未登录');
-    const revision = this.lingbaoRevision;
-    const generation = this.lingbaoRuleEpoch;
-    if (checkOnly) return { revision, generation, pending: revision !== this.lingbaoReadRevision };
-    if (since === revision) return { revision, generation };
-    this.lingbaoReadRevision = revision;
-    const counts = await withAutomaticWork(() => ctx.magicRewardsActive() && generation === this.lingbaoRuleEpoch,
-      () => readSharkLingbaoPanel(ctx));
-    if (generation !== this.lingbaoRuleEpoch) return { revision: this.lingbaoRevision, generation: this.lingbaoRuleEpoch };
-    return { revision, generation, counts };
+    return readLingbaoPanel(this.buildMagicWorkCtx(true), since, checkOnly);
   }
 
   async organizeLingbao() {
-    if (this.session.loggedIn && this.lingbaoPanelLocked) return { ok: false, actions: 0, summary: '已有任务正在执行' };
-    const rule = this.lingbaoHost?.rule ?? this.sharkConfigProvider?.()?.[sharkLingbaoPlugin.id]?.rule ?? {};
-    return this.withLingbao(true, () => organizeSharkLingbao(this.lingbaoContext(true), rule));
-  }
-
-  private lingbaoContext(manual: boolean) {
-    const epoch = this.lingbaoRuleEpoch;
-    return { ...this.nativeCtx(manual), markPanelChanged: () => {
-      if (epoch === this.lingbaoRuleEpoch) this.lingbaoRevision++;
-    }, setPanelLock: (locked: boolean) => {
-      if (epoch === this.lingbaoRuleEpoch) this.lingbaoPanelLocked = locked;
-    } };
-  }
-
-  private async withLingbao(manual: boolean, run: () => ReturnType<typeof runSharkLingbao>) {
     if (!this.session.loggedIn) return { ok: false, actions: 0, summary: '账号未登录' };
-    this.lingbaoInFlight++;
-    const epoch = this.lingbaoRuleEpoch;
-    try {
-      const ctx = this.nativeCtx(manual);
-      return await withAutomaticWork(
-        domain => domain === 'farm' && ctx.magicRewardsActive() && epoch === this.lingbaoRuleEpoch, run);
-    } finally {
-      this.lingbaoInFlight--;
-    }
-  }
-
-  onSharkConfigChanged(pluginId: string, pluginToggled = false): void {
-    this.activitySchedules.get(pluginId)?.invalidateRules();
-    if (pluginToggled && pluginId === storageLockPluginId) this.storageLockEpoch++;
-    if (pluginToggled && pluginId === sharkFamilyTech?.id) {
-      this.familyTechEpoch++;
-      resetFamilyTechStartupRetry(this.cgi);
-    }
-    if (pluginId === pasturePlugin.id) {
-      this.pastureRevision++;
-      if (pluginToggled) this.pastureRunner = undefined;
-    }
-    if (pluginId === sharkArenaPlugin.id) {
-      this.dreamArena = arenaInstance();
-      this.arenaConfig = undefined;
-    }
-    if (pluginToggled && pluginId === sharkLingbaoPlugin.id) this.resetLingbaoHost();
-    if (pluginToggled && pluginId === GUARD_PLUGIN_ID) {
-      this.guardEnabled = undefined;
-      resetGuardSnapshot(this.cgi);
-    }
-    if (pluginToggled && pluginId === gemPlugin.id) {
-      this.gemRuleRevision++;
-      resetSharkGemSession(this.cgi);
-    } else if (pluginId === gemPlugin.id) {
-      setGemEmbedConfig(this.cgi, this.sharkConfigProvider?.()?.[pluginId]?.rule ?? {});
-    }
-    if (pluginId === submarinePlugin.id) {
-      this.submarineRevision++;
-      this.sharkRestartAt.delete(pluginId);
-      resetSubmarineSession(this.cgi);
-    }
-    if (pluginId === landPlantPlugin?.id) {
-      this.landPlantRule = undefined;
-      this.invalidateLandPlantCallbacks();
-      if (pluginToggled) this.landPlant = undefined;
-    }
-    if (sharkPluginById(pluginId)?.plugin === '牧场家族任务与商店') {
-      this.ranchFamilyRevision++;
-      if (pluginToggled) this.ranchFamilyHost = undefined;
-      this.sharkRestartAt.delete(pluginId);
-    }
-    if (sharkPluginById(pluginId)?.dir.startsWith('农•功能')) {
-      this.farmPluginRevision++;
-      if (pluginToggled) {
-        this.farmPlugin = undefined;
-        this.farmPluginRestartAt = undefined;
-        this.farmPluginRetryAt = 0;
-      } else if (this.configuredSharkFarmRule()?.pkg_auto_open !== true) this.farmPlugin?.resetPackageClock();
-    }
-    if (pluginToggled) this.sharkRestartAt.delete(pluginId);
-    if (pluginToggled) this.activitySchedules.delete(pluginId);
-    if (pluginId === sharkFarmHelperPlugin?.id) {
-      this.farmHelperVipRevision++;
-      this.farmHelperFriendWake = 0;
-      this.helperGarden = new HelperGarden();
-      this.helperImmortals = new HelperImmortals();
-      this.helperWork = new FarmHelperWork();
-      this.helperRule = undefined;
-      this.helperRestartAt = 0;
-      this.helperPanel = new FarmHelperPanel();
-      this.farmHelperVipWake = 0;
-      this.farmLandClockScan = undefined;
-    }
-    if (pluginId !== sharkTimeFarmPlugin?.id) return;
-    this.sharkTimeFarmRevision++;
-    this.sharkTimeFarm.reset();
-    this.sharkJieqiSteal.rulesChanged(pluginToggled);
-    if (pluginToggled) this.sharkJieqiSkills.resetClock();
-  }
-
-  private invalidateLandPlantCallbacks() {
-    this.landPlant?.resetPendingRead();
-    this.landPlantRevision++;
-    this.landPlantDue = 0;
-    for (const timer of this.landPlantCallbacks) clearTimeout(timer);
-    this.landPlantCallbacks.clear();
-  }
-
-  private loadLandPlantSession(owner: string) {
-    const cache = loadOptions(this.accountId, 'sharkLandPlantCache', emptyLandPlantCache);
-    return new LandPlantSession(cache.owner === owner ? cache : undefined);
-  }
-
-  async runLandPlant(rule: Record<string, unknown>, manual: boolean, command?: LandCommand): Promise<LandResult> {
-    const gate = this.workGate();
-    if (!this.session.loggedIn || this.landPlantBusy || (!manual && !gate('farm'))) {
-      return { ok: false, actions: 0, wake: 1, summary: '账号未就绪或已有土地操作' };
-    }
-    const enabled = this.enabledLandPlantRule();
-    const now = Date.now();
-    if (enabled && !this.checkLandPlantHost(enabled, now)) {
-      return { ok: false, actions: 0, wake: 1, summary: '延迟收获结算中，稍后重载' };
-    }
-    if (!manual && !command && enabled?.planting && now < this.landPlantDue) {
-      return { ok: true, actions: 0, wake: Math.ceil((this.landPlantDue - now) / 1000), summary: '等待土地种植唤醒' };
-    }
-    const revision = this.landPlantRevision;
-    const active = () => this.session.loggedIn && revision === this.landPlantRevision && (manual || gate('farm'));
-    const owner = this.session.qq + '/' + this.session.uId;
-    const session = this.landPlant ??= this.loadLandPlantSession(owner);
-    let before = JSON.stringify(session.snapshot(owner));
-    const persist = () => {
-      const cache = session.snapshot(owner);
-      const encoded = JSON.stringify(cache);
-      if (encoded !== before) {
-        saveOptions(this.accountId, 'sharkLandPlantCache', cache);
-        before = encoded;
-      }
-    };
-    this.landPlantBusy = true;
-    const work = () => withAutomaticWork(domain => domain === 'farm' && active(), () => session.run({
-      cgi: this.cgi, qq: this.session.qq, uid: this.session.uId || this.session.qq,
-      now: () => this.farmNowSec(), crop: id => this.gamedata.crop(id),
-      readPlayerVersion: () => this.session.farmClientVersion,
-      defer: (seconds, callback) => {
-        // Persist the host's TTL marker, never a replayable write.
-        if (!active()) throw new AutomaticWorkSuspended();
-        persist();
-        const timer = setTimeout(() => {
-          this.landPlantCallbacks.delete(timer);
-          void this.farmEngine.withOrdinaryLands(async () => {
-            if (!active()) return;
-            const deadline = landPlantPlugin && this.sharkRestartAt.get(landPlantPlugin.id);
-            if (deadline !== undefined && Date.now() >= deadline) return;
-            this.landPlantCallbackRunning = true;
-            try {
-              await withAutomaticWork(domain => domain === 'farm' && active(), callback);
-            } finally {
-              this.landPlantCallbackRunning = false;
-              if (active()) persist();
-            }
-          }).catch(error => {
-            if (error instanceof LandAuthorizationExpired && active()) this.handleAuthExpired(error.message);
-            else if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', '延迟收获失败：'+String(error));
-          });
-        }, seconds * 1000);
-        this.landPlantCallbacks.add(timer);
-        timer.unref();
-      },
-      wait: seconds => new Promise(resolve => setTimeout(resolve, seconds * 1000)),
-      log: message => this.log('farm', message),
-    }, rule, command));
-    try {
-      const r = await (command?.time ? this.farmEngine.withTimeLands(work) : this.farmEngine.withOrdinaryLands(work));
-      if (!command && active()) {
-        this.landPlantDue = Date.now() + r.wake * 1000;
-        persist();
-      }
-      if (command && r.authExpired) this.handleAuthExpired(r.summary);
-      return r;
-    } finally {
-      if (revision !== this.landPlantRevision) session.resetPendingRead();
-      this.landPlantBusy = false;
-    }
-  }
-
-  private runShark(pluginId: string, rule: Record<string, unknown>, manual = false, ruleOverride?: Record<string, unknown>): Promise<SharkRunResult> {
-    const uId = this.session.uId || this.session.qq;
-    const revision = this.ranchAuthRevision;
-    const allowed = this.workGate();
-    const submarineRevision = this.submarineRevision;
-    const gemRevision = this.gemRuleRevision;
-    const familyTechEpoch = this.familyTechEpoch;
-    const storageLockEpoch = this.storageLockEpoch;
-    const storageLockAllowed = () => revision === this.ranchAuthRevision && this.session.loggedIn
-      && (manual || (storageLockEpoch === this.storageLockEpoch && allowed('farm')));
-    const run = () => runSharkPlugin(pluginId, rule, {
-      runLandPlant: options => this.runLandPlant(options, manual),
-      uId,
-      qq: this.session.qq,
-      cgi: this.cgi,
-      runRanchFamily: async (rule) => {
-        const epoch = this.ranchFamilyRevision;
-        const now = Date.now();
-        if (!manual && !this.ranchFamilySchedule.running && (!this.ranchFamilyHost || now >= this.ranchFamilyHost.restartAt)) {
-          this.ranchFamilySchedule = new RanchFamilySchedule();
-          this.ranchFamilyHost = {
-            restartAt: sharkHostRestartAt(this.session.qq || uId, familyMissionPlugin.dir, 'newday', now),
-            data: this.ranchFamilyData(),
-          };
-        }
-        const result = await withAutomaticWork(domain => this.session.loggedIn && revision === this.ranchAuthRevision
-          && epoch === this.ranchFamilyRevision && (manual || allowed(domain)), () => this.ranchFamilySchedule.run(rule, {
-          cgi: this.cgi, qq: this.session.qq, now: () => this.ranchNowSec() * 1000,
-          delay: seconds => new Promise(resolve => setTimeout(resolve, seconds * 1000)),
-          log: text => this.log('ranch', '[牧场家族] ' + text),
-          loadCache: () => loadOptions(this.accountId, 'sharkRanchFamilyDaily', { day: '', values: {} }),
-          saveCache: (day, values) => saveOptions(this.accountId, 'sharkRanchFamilyDaily', { day, values }),
-          ...(this.ranchFamilyHost?.data ?? this.ranchFamilyData()),
-        }));
-        if (epoch === this.ranchFamilyRevision && result.nextWakeAt) this.sharkRestartAt.set(pluginId, result.nextWakeAt);
-        return result;
-      },
-      runFarmPluginExtras: options => {
-        const { runtime, active } = this.farmPluginContext(manual);
-        return runtime.run(options, active, manual);
-      },
-      runTransport: (options) => this.farmPluginContext(manual).observe('transport', first => this.farmEngine.withTransportOrders(() => withAutomaticWork(
-        domain => domain === 'farm' && revision === this.ranchAuthRevision && this.session.loggedIn,
-        () => this.sharkTransport.run(options, manual || first),
-      ))),
-      runSeedEssence: (options) => this.farmPluginContext(manual).observe('sfm', first => this.sharkSeedEssence.run(options, manual || first, 'shark01')),
-      runDreamArena: options => this.withDreamArena(manual, (plugin, host) => plugin.run(options, host)),
-      runHive: (options) => this.farmPluginContext(manual).observe('bee', first => this.sharkHive.run(options, manual || first)),
-      runFish: (options) => this.farmPluginContext(manual).observe('fish', first => this.sharkFish.run(options, manual || first)),
-      runPasture: options => this.runPasture(options, manual),
-      runSubmarine: options => this.withDeepSea(() => withAutomaticWork(
-        domain => submarineRevision === this.submarineRevision && revision === this.ranchAuthRevision && this.session.loggedIn && (manual || allowed(domain)),
-        () => runSharkSubmarine({ ...this.nativeCtx(manual), submarineOilCache: {
-          load: () => loadOptions(this.accountId, 'sharkSubmarineOil', { startIndex: 0, cacheUntil: 0 }),
-          save: (startIndex, cacheUntil) => saveOptions(this.accountId, 'sharkSubmarineOil', { startIndex, cacheUntil }),
-        } }, options),
-      )),
-      runLingbao: options => this.withLingbao(manual, async () => {
-        if (this.lingbaoRoundBusy) return { ok: false, actions: 0, summary: '已有任务正在执行' };
-        this.lingbaoRoundBusy = true;
-        try {
-          const ctx = this.lingbaoContext(manual);
-          const result = await runSharkLingbao(ctx, options, ctx.markPanelChanged);
-          if (!result.authExpired && !result.retryAfterMinutes) ctx.markPanelChanged();
-          return result;
-        } finally {
-          this.lingbaoRoundBusy = false;
-        }
-      }),
-      runActivities: options => {
-        let schedule = this.activitySchedules.get(pluginId);
-        if (!schedule) {
-          const edition = sharkPluginById(pluginId)?.dir.startsWith('农•活动') ? 'tomato' : 'ring';
-          schedule = new SharkActivitySchedule(edition, this.session.qq || uId);
-          this.activitySchedules.set(pluginId, schedule);
-        }
-        const ctx = this.nativeCtx(manual);
-        const currentRules = schedule.currentRules();
-        return withAutomaticWork(domain => currentRules() && revision === this.ranchAuthRevision && this.session.loggedIn
-          && this.activitySchedules.get(pluginId) === schedule && (manual || allowed(domain)),
-        () => schedule.run(options, () => this.farmNowSec(), id => id === 'Farm30ZhouKouLing'
-          ? schedule.weeklyCommand.run(ctx, sharkPluginById(pluginId)!.dir) : runSharkActivity(ctx, id, options, pluginId),
-          detail => this.log('farm', String(detail))));
-      },
-      runFamilyTech: async rule => {
-        const manualReserve = ruleOverride?.reservePoint;
-        const current = () => revision === this.ranchAuthRevision && this.session.loggedIn
-          && (manual || familyTechEpoch === this.familyTechEpoch);
-        const result = await withAutomaticWork(domain => domain === 'farm' && current() && (manual || allowed('farm')),
-          () => runFamilyTechPlugin({ ...this.nativeCtx(manual), readPlayerVersion: () => this.session.farmClientVersion }, {
-            techNameOverride: String(rule.techName ?? ''), reserveOverride: Number.parseInt(String(rule.reservePoint), 10),
-            manualReserve: manualReserve == null || typeof manualReserve === 'string' ? manualReserve ?? undefined : Number(manualReserve),
-            manualName: ruleOverride?.techName == null ? undefined : String(ruleOverride.techName),
-          }, manual));
-        if (!manual && current() && result.nextWakeAt) this.sharkRestartAt.set(pluginId, result.nextWakeAt);
-        return result;
-      },
-      runGemSynth: rule => withMagicEquipment(this.cgi, () => withAutomaticWork(
-        domain => domain === 'farm' && gemRevision === this.gemRuleRevision && revision === this.ranchAuthRevision && this.session.loggedIn && (manual || allowed('farm')),
-        () => {
-          if (gemRevision !== this.gemRuleRevision || revision !== this.ranchAuthRevision || !this.session.loggedIn) throw new AutomaticWorkSuspended();
-          const ctx = this.nativeCtx(manual);
-          return runGemSynthRound({ ...ctx, farm: {
-            ...ctx.farm, mpGemTypes: Array.isArray(rule.gemTypes) ? rule.gemTypes.map(String) : [],
-            mpGemTargetLevel: Number.parseInt(String(rule.gemTargetLv), 10), mpGemRoundGap: Number(rule.roundGap),
-            mpGemUngemThreshold: Number(rule.ungemThreshold), mpGemEmbedOn: rule.embedOn !== false, mpGemEmbedLv: Number(rule.embedLv),
-            mpGemFallbackLowLv: rule.fallbackToLowLv === true, mpGemIgnoreEquipNames: String(rule.ignoreNames ?? ''),
-            mpGemPriorityHeroes: String(rule.priorityHeroes ?? ''),
-          } }, manual, 'shark');
-        },
-      )),
-      runStorageLock: (rule) => this.withFruitStorageWork(() => withFishStorage(this.cgi, () => withAutomaticWork(
-        domain => domain === 'farm' && storageLockAllowed(),
-        async () => {
-          if (!storageLockAllowed()) throw new AutomaticWorkSuspended();
-          if (!manual) {
-            // The package starts fruitLock once per load, independently of its completion.
-            this.sharkRestartAt.set(pluginId, sharkHostRestartAt(this.session.qq || uId,
-              '农场仓库作物果实锁定、解锁[朝暮夕阳]@5.0', 'random&newday', Date.now()));
-          }
-          return runSharkStorageLock(this.nativeCtx(manual), () => {
-            if (!storageLockAllowed()) throw new AutomaticWorkSuspended();
-            const saved = this.sharkConfigProvider?.()[storageLockPluginId];
-            return saved ? { ...saved.rule, ...ruleOverride } : rule;
-          });
-        },
-      ))),
-      runTimeFarm: async (options) => {
-        this.sharkTimeFarmWork++;
-        try {
-          return await this.farmEngine.withTimeLands(() => withAutomaticWork(
-            domain => domain === 'farm' && revision === this.ranchAuthRevision && this.session.loggedIn,
-            () => this.sharkTimeFarm.run(options, manual, manual ? 'onChange' : 'heartbeat'),
-          ));
-        } finally { this.sharkTimeFarmWork--; }
-      },
-      runFarmHelperImmortals: options => this.runHelperImmortals(options, manual),
-      runFarmHelperWork: (lane, options) => this.runHelperLane(lane, options, manual),
-      runFarmHelperGarden: options => this.runHelperGarden(options, manual),
-      runFarmHelperFriends: options => this.runHelperFriendRound(options, manual),
-      runFarmHelperVip: (options) => this.runFarmHelperVip(manual, options),
-      log: (ch, txt) => this.log(ch, txt),
-      noteAction: (lbl) => this.noteAction(lbl),
-      onAuthExpired: (reason) => this.handleAuthExpired(reason),
-    });
-    if (pluginId !== farmFunctionsPlugin.id && pluginId !== farmFunctionsPlugin.dir) return run();
-    this.prepareFarmPluginHost();
-    return this.withFarmPluginCall(run);
+    return actMagicNative(this.buildMagicWorkCtx(true), 'lingbao', 'organize', {});
   }
 
   private nativeCtx(manual = false) {
     const revision = this.ranchAuthRevision;
     const canWork = this.workGate();
+    const { claims } = this.ensureActivityJournal();
     return {
+      accountId: this.accountId,
+      gamedata: this.gamedata,
+      claims,
+      active: () => revision === this.ranchAuthRevision && this.session.loggedIn && (manual || canWork('farm') || canWork('ranch')),
       uId: this.session.uId || this.session.qq,
       qq: this.session.qq,
       cgi: this.cgi,
-      checkGuardHost: () => this.checkGuardRestart(true),
-      readGuardRule: () => this.sharkConfigProvider?.()?.[GUARD_PLUGIN_ID]?.rule,
       readGuardPlayerVersion: () => this.session.farmClientVersion,
       readActivityPlayerClient: () => this.session.activityPlayerClient,
       withDeepSea: <T>(run: () => Promise<T>) => this.withDeepSea(() => withAutomaticWork(
         domain => domain === 'farm' && this.session.loggedIn && revision === this.ranchAuthRevision && (manual || canWork(domain)), run)),
-      dreamArenaAuthorized: () => arenaAuthorized(this.sharkConfigProvider?.()[sharkArenaPlugin.id]?.rule.encrypted,
-        this.session.qq,this.farmNowSec()),
-      dreamArenaScheduled: () => Boolean(this.sharkConfigProvider?.()[sharkArenaPlugin.id]?.enabled),
-      runLegacyLandPlant: (options: Record<string, unknown>) => {
-        const saved = landPlantPlugin && this.sharkConfigProvider?.()[landPlantPlugin.id];
-        if (saved?.enabled && saved.rule?.planting && !manual) return Promise.resolve({ ok: true, actions: 0, wake: 1, summary: '由土地种植插件调度' });
-        return this.runLandPlant(saved?.enabled && saved.rule?.planting ? saved.rule : options, manual);
-      },
       magicPoolRewards: this.gamedata.magicPoolRewards,
       fruitWarehouseCatalog: this.gamedata,
       timeFarmActive: () => revision === this.ranchAuthRevision && this.session.loggedIn && (manual || canWork('farm')),
@@ -2316,74 +1825,13 @@ export class AccountWorker {
       magicSealShopActive: () => this.farm.mpAutoDailyModules && this.farm.mpDailySealShop,
       magicSaleOfferActive: () => this.farm.mpAutoDailyModules && this.farm.mpDailySaleOffer,
       farm: this.farm,
-      runFarmHelperImmortals: () => {
-        const saved = sharkFarmHelperPlugin && this.sharkConfigProvider?.()?.[sharkFarmHelperPlugin.id];
-        const ids = (list: string[]) => list.map(v => Number(v) || ['小仙女','土地公','财神爷','仙皇'].indexOf(v) + 1);
-        const rule = saved?.enabled ? resolveStoredSharkRule(sharkFarmHelperPlugin!, saved) : {
-          xiaoxian_enable: this.farm.xiaoxianEnable, xiaoxian_modules: [2,1],
-          xiaoxian_dedicate: ids(this.farm.xiaoxianTargets), xiaoxian_add_friends: ids(this.farm.xiaoxianAddFriends),
-          xiaoxian_delete_friend: this.farm.xiaoxianDeleteFriend,
-        };
-        return this.runHelperImmortals(rule, manual);
-      },
-      runHelperDailyRules: () => {
-        const saved = this.configuredHelperRule();
-        if (saved?.farm_enable && !manual) return Promise.resolve({ ok:true, actions:0, summary:'插件工作轮已接管日常', authExpired:false });
-        return this.runHelperLane('ordinary',{
-          ...sharkFarmHelperPlugin!.defaultRule, harvest_refuse:true, scarify_refuse:true, farm_exp_mode:'off',
-          farm_judge_score:this.farm.farmJudgeScore, money_coupon_change:this.farm.moneyCouponChange,
-          vip_buy_fertilizer:this.farm.vipBuyFertilizer, coupon_buy_fertilizer:this.farm.couponBuyFertilizerMin,
-          reclaim_upgrade_land:this.farm.farmUpgradeLands.map(Number),
-        },manual,true);
-      },
-      runNativeHelperFriends: () => {
-        const rule=this.configuredHelperRule();
-        return this.runHelperFriendRound(rule?.friend_farm_enable ? rule : {
-          friend_farm_enable:this.farm.friendFarmScanEnable,friend_farm_scan_modes:this.farm.friendFarmScanModes,
-          friend_farm_friends:this.farm.friendFarmPriorityUins,friend_farm_interval:1800,
-        },manual);
-      },
-      runFarmHelperGarden: () => {
-        const saved = sharkFarmHelperPlugin && this.sharkConfigProvider?.()?.[sharkFarmHelperPlugin.id];
-        const rule = saved?.enabled ? resolveStoredSharkRule(sharkFarmHelperPlugin!, saved) : {
-          ...sharkFarmHelperPlugin?.defaultRule, garden_enable: this.farm.vipGardenEnable,
-          garden_auto_calculate: this.farm.vipGardenSmartMode, garden_auto_upgrade: this.farm.vipGardenAutoUpgrade,
-          garden_auto_show: this.farm.vipGardenAutoShow,
-          garden_upgrade_level_max: this.farm.vipGardenMaxLevel, garden_save_vcoin_amount: this.farm.vipGardenSaveVcoin,
-          garden_sale_max_ml: this.farm.vipGardenSaleMaxMl, garden_save_amount: this.farm.vipGardenSaveAmount,
-          garden_leaf_tool_id: this.farm.vipGardenLeafToolId, garden_max_count: this.farm.vipGardenMaxToolCount,
-        };
-        return this.runHelperGarden(rule, manual, saved?.enabled ? true : this.farm.vipGardenAutoSale !== false);
-      },
       runFarmHelperVip: () => this.runFarmHelperVip(manual),
       runFarmHelperExperience: async () => {
         const mode = this.configuredFarmHelperExpMode();
         if (manual && mode) return this.queueFarmHelperExperience(mode, true);
       },
-      runTransport: (options: Record<string, unknown>) => {
-        const selected = options.enable_transport ? this.configuredSharkFarmRule() : undefined;
-        return this.farmEngine.withTransportOrders(() => withAutomaticWork(
-          domain => domain === 'farm' && revision === this.ranchAuthRevision && this.session.loggedIn,
-          () => this.sharkTransport.run(selected?.enable_transport ? selected : options, manual),
-        ));
-      },
-      runSeedEssence: (options: Record<string, unknown>) => {
-        const selected = options.enable_sfm ? this.configuredSharkFarmRule() : undefined;
-        return this.sharkSeedEssence.run(selected?.enable_sfm ? selected : options, manual);
-      },
-      runHive: (options: Record<string, unknown>) => {
-        const selected = options.enable_bee ? this.configuredSharkFarmRule() : undefined;
-        return this.sharkHive.run(selected?.enable_bee ? selected : options, manual);
-      },
-      runFish: (options: Record<string, unknown>) => {
-        const selected = options.enable_fish ? this.configuredSharkFarmRule() : undefined;
-        return this.sharkFish.run(selected?.enable_fish ? selected : options, manual);
-      },
       runTimeYard: async () => {
-        const rule = this.configuredSharkTimeRule();
-        const treasures = rule ? sharkTimeYardTreasures(rule) : farmTimeYardTreasures(this.farm);
-        const visitors = rule ? sharkTimeYardVisitors(rule, this.farm) : farmTimeYardVisitors(this.farm);
-        return this.runYardMaintenance(treasures, visitors, manual, true);
+        return this.runYardMaintenance(farmTimeYardTreasures(this.farm), farmTimeYardVisitors(this.farm), manual, true);
       },
       runTimeLandGrowth: () => {
         const farm = this.farm;
@@ -2569,11 +2017,10 @@ export class AccountWorker {
     const options = this.farm;
     const revision = this.ranchAuthRevision;
     const active = () => allowed('farm') && revision === this.ranchAuthRevision && this.session.loggedIn && this.farm === options;
-    const pluginOwnsLands = () => Boolean(this.configuredLandPlantRule() || this.configuredHelperRule()?.farm_enable);
-    if (!active() || !hasFarmLandDevelopment(options, scope) || pluginOwnsLands()) return Promise.resolve(active());
+    if (!active() || !hasFarmLandDevelopment(options, scope)) return Promise.resolve(active());
     return this.farmEngine.withOrdinaryLands(async () => {
       if (!active()) return false;
-      if (this.ordinaryLandMenuRevision === revision || pluginOwnsLands()) return true;
+      if (this.ordinaryLandMenuRevision === revision) return true;
       return withAutomaticWork(active, async () => {
         const { cgi, check } = this.desktopDailyContext('farm', active);
         let home = this.lastRawFarm ?? undefined;
@@ -2586,7 +2033,7 @@ export class AccountWorker {
         const result = await this.farmEngine.runLandDevelopment({
           cgi, gamedata: this.gamedata, farm: options, rawFarmIndex: home,
           nowSec: () => this.farmNowSec(), noteAction: label => this.noteAction(label), log: (channel, message) => this.log(channel, message),
-          canManageOwnLands: current, pluginOwnsOrdinaryLands: pluginOwnsLands, checkLandConfirmation,
+          canManageOwnLands: current, checkLandConfirmation,
           refreshFarmAfterLandChange: async (check) => {
             if (!canReconcile('farm')) return;
             const refreshed = await withIndependentAutomaticWork((domain, action) => action === 'GetMyFarm' && canReconcile(domain),
@@ -2882,14 +2329,9 @@ export class AccountWorker {
     this.desktopFarmCalendar = setInterval(() => {
       if (!this.session.loggedIn) return;
       try {
-        this.farmPlugin?.tickCache();
+        this.activityJournalState?.journal.flush(this.farmNowSec());
       } catch (err) {
-        this.log('farm', '保存农·功能缓存失败：' + String(err));
-      }
-      try {
-        flushActivityCache(this.cgi, this.farmNowSec());
-      } catch (err) {
-        this.log('farm', '保存活动插件缓存失败：' + String(err));
+        this.log('farm', '保存活动账本缓存失败：' + String(err));
       }
       this.checkDesktopWarehouseAutoSaleClock();
       if (Date.now() >= checkTimeDueAt) {
@@ -2950,10 +2392,11 @@ export class AccountWorker {
     // 0x7326a6 clears the dispatch flag. The early routine also posts the three farm sale tasks.
     this.farmRecoverySaleQueued = false;
     this.farmEngine.resetDailyFriendLimits(day);
+    void this.runDesktopFarmAutoSale();
     const revision = this.ranchAuthRevision;
     const allowed = (domain: CgiWorkDomain) => domain === 'farm' && revision === this.ranchAuthRevision && this.session.loggedIn;
     void this.refreshDesktopJieqi(this.canWork('farm')).then(async () => {
-      if (!allowed('farm') || !await this.runDesktopFarmDaily() || !await this.runDesktopFarmLandDevelopment('basic', allowed)) return;
+      if (!allowed('farm') || !await this.runDesktopFarmDaily(false) || !await this.runDesktopFarmLandDevelopment('basic', allowed)) return;
       this.queueFarmTraining(undefined, allowed);
       await this.runDesktopFarmLandDevelopment('advanced', allowed);
     });
@@ -3208,15 +2651,10 @@ export class AccountWorker {
     force: boolean, desktop: boolean) {
     if (!force && !this.timeFarmAvailable) return { ok: true, actions: 0, summary: '等待时光农场状态' };
     const notes: string[] = [];
-    const auth = this.ranchAuthRevision;
-    const config = this.sharkTimeFarmRevision;
     const stopped = await this.farmEngine.timeYard.run({
       cgi: this.cgi, catalog: this.gamedata.timeGarden, now: this.farmNowSec(), timeFarmSnapshot: this.lastRawTimeLands,
       force, desktop, treasureOptions, visitorOptions, giftOptions: this.farm, autoClaimBadge: this.farm.yardAutoClaimBadge,
       onInfo: (label) => this.log('farm', label),
-      onPluginHome: home => {
-        if (this.session.loggedIn && auth === this.ranchAuthRevision && config === this.sharkTimeFarmRevision) this.updateTimePanelYard(home);
-      },
       onAction: (label) => { notes.push(label); this.noteAction(label); this.log('farm', label); },
     });
     return {
@@ -3225,316 +2663,12 @@ export class AccountWorker {
     };
   }
 
-  private loadedSharkTimeRule(): Record<string, unknown> | undefined {
-    const plugin = sharkTimeFarmPlugin;
-    const saved = plugin ? this.sharkConfigProvider?.()[plugin.id] : undefined;
-    if (!plugin || !saved?.enabled) return;
-    return resolveStoredSharkRule(plugin, saved);
-  }
-
-  private configuredSharkTimeRule(): Record<string, unknown> | undefined {
-    const rule = this.loadedSharkTimeRule();
-    return rule?.enable_time === false ? undefined : rule;
-  }
-
-  private legacyJieqiStealRule(): Record<string, unknown> {
-    return {
-      jq_steal_enable: this.farm.jqStealEnable,
-      jq_steal_plans: sharkTimeFarmPlugin?.defaultRule.jq_steal_plans,
-      jq_steal_friends: String(this.farm.jqStealFriends || '').replace(/[;；/|]+/g, ','),
-      jq_steal_other_hour: this.farm.jqStealOtherHour,
-    };
-  }
-
-  private timeYardUsesPluginVisitorRules(): boolean {
-    return this.farm?.yardUsePluginVisitorRules === true || this.configuredSharkTimeRule() !== undefined;
-  }
-
-  private async withFarmPluginCall<T>(run: () => Promise<T>): Promise<T> {
-    this.farmPluginCalls++;
-    try { return await run(); }
-    finally { this.farmPluginCalls--; }
-  }
-
-  private prepareFarmPluginHost(): boolean {
-    const now = Date.now();
-    const reloaded = this.farmPluginRestartAt !== undefined;
-    if (this.farmPluginRestartAt !== undefined && now < this.farmPluginRestartAt) return true;
-    if (reloaded && (this.farmPluginCalls || this.farmPlugin?.shopSyncing())) return false;
-    this.farmPlugin = this.loadFarmPlugin(reloaded);
-    this.farmPluginRestartAt = sharkHostRestartAt(this.session.qq || this.session.uId, farmFunctionsPlugin.dir, 'newday', now);
-    this.farmPluginRetryAt = 0;
-    return true;
-  }
-
-  private loadFarmPlugin(reloaded = false) {
-    return createFarmPlugin({
-      cgi: this.cgi, now: () => this.farmNowSec(),
-      identity: () => ({ uid: this.session.uId || this.session.qq, qq: this.session.qq,
-        vipLevel: farmShopPrivileges(this.lastRawFarm, this.farmNowSec()).vipLevel }),
-      log: text => this.log('farm', text),
-      expired: reason => this.handleAuthExpired(reason),
-      readCache: () => loadOptions(this.accountId, 'farmPlugin01', { data: {} as FarmCache }).data,
-      saveCache: data => saveOptions(this.accountId, 'farmPlugin01', { data }),
-      crops: () => this.gamedata.crops,
-      otherConfig: key => this.gamedata.farmPluginConfig(key),
-      itemName: (type, id) => type === 37 ? this.gamedata.familyToolNames[id]
-        : type === 25 ? this.gamedata.fish(id)?.name : [1, 5].includes(type) ? this.gamedata.crop(id)?.name : undefined,
-      lock: (key, run) => key === 'qt' ? this.withDeepSea(run) : key === 'wish' ? this.withWishTree(run) : key === 'xiaotan' ? this.farmEngine.withStall(run) : run(),
-    }, reloaded);
-  }
-
-  private farmPluginContext(manual: boolean) {
-    const runtime = this.farmPlugin ??= this.loadFarmPlugin();
-    const revision = this.farmPluginRevision, allowed = this.workGate();
-    const active = () => this.session.loggedIn && revision === this.farmPluginRevision
-      && this.farmPlugin === runtime && (manual || allowed('farm'));
-    return {runtime,active,observe:(key:string,work:Parameters<typeof runtime.observe>[2])=>runtime.observe(key,active,work)};
-  }
-
-  async farmPluginAction(action: string, key?: string) {
-    if (!this.session.loggedIn) throw Error('账号未登录');
-    const p = farmFunctionsPlugin;
-    const saved = this.sharkConfigProvider?.()[p.id];
-    if (!saved?.enabled && !['status','history','crops','formulas'].includes(action)) throw Error('请先启用插件');
-    if (saved?.enabled) this.prepareFarmPluginHost();
-    const rule = resolveStoredSharkRule(p, saved);
-    const {runtime, active} = this.farmPluginContext(true);
-    if (action === 'start') {
-      if (!key || !runtime.resetManualClock(key)) return {ok:false, msg:'未知模块'};
-      void this.farmPluginAction('run', key).catch(error => this.log('farm', `农•功能[${key}]手动执行异常[${error}]`));
-      return {ok:true, started:true};
-    }
-    if (action === 'run') {
-      if (key === 'transport' || key === 'sfm' || key === 'bee' || key === 'fish') {
-        const switchKey = {transport:'enable_transport',sfm:'enable_sfm',bee:'enable_bee',fish:'enable_fish'}[key];
-        const isolated: Record<string, unknown> = {...rule};
-        for (const name of Object.keys(isolated)) if (name.startsWith('enable_') || name === 'pkg_auto_open') isolated[name] = false;
-        isolated[switchKey] = rule[switchKey];
-        return this.runShark(p.id, isolated, true);
-      }
-      if (!key) throw Error('请选择模块');
-      return this.withFarmPluginCall(() => runtime.run(rule, active, true, key));
-    }
-    return this.withFarmPluginCall(() => runtime.panel(rule, active, action, key));
-  }
-
-  private configuredSharkFarmRule(): Record<string, unknown> | undefined {
-    const saved = this.sharkConfigProvider?.()[farmFunctionsPlugin.id];
-    if (saved?.enabled) return resolveStoredSharkRule(farmFunctionsPlugin, saved);
-  }
-
-  async farmHelperPanelAction(view:string,input:unknown) {
-    const panel=this.helperPanel, auth=this.ranchAuthRevision, now=()=>this.farmNowSec();
-    const active=()=>panel===this.helperPanel && auth===this.ranchAuthRevision && this.session.loggedIn;
-    if(!active())return {ok:false,blocked:true,summary:'请先授权登录'};
-    return withAutomaticWork(domain=>domain==='farm' && active(),()=>panel.run(view,input,{
-      call:async(path,data)=>{
-        const reply=await this.cgi.callShark('nc',path,data);
-        if(reply.authExpired && active()) this.handleAuthExpired(reply.message);
-        return reply;
-      }, now, qq:this.session.qq,
-      farm:this.helperWork.farmPanel ?? null, seasonal:this.helperWork.seasonalPanel, crops:this.gamedata.crops,tools:this.gamedata.gardenTools,
-      gardenSnapshot:() => this.configuredHelperRule()?.garden_enable ? this.helperGarden.panelSnapshot : undefined,
-      rule:this.configuredHelperRule() ?? sharkFarmHelperPlugin!.defaultRule, cache:{get:k=>{
-        const item=loadOptions<HelperCache>(this.accountId,'farmHelperCache.'+(this.session.uId || this.session.qq),EMPTY_HELPER_CACHE)[k];
-        return item && now()<item.until?item.value:undefined;
-      }},
-    }));
-  }
-
-  private checkGuardRestart(manual = false, report = true) {
-    if (this.guardEnabled === false || !this.session.loggedIn
-      || Date.now() < (this.sharkRestartAt.get(GUARD_PLUGIN_ID) ?? 0)
-      || (!manual && !this.workGate()('farm'))) return;
-    this.guardEnabled ??= Boolean(this.sharkConfigProvider?.()?.[GUARD_PLUGIN_ID]?.enabled);
-    if (!this.guardEnabled) return;
-    reloadGuardWhenIdle(this.cgi, () => {
-      const next = sharkHostRestartAt(this.session.qq || this.session.uId, guardPlugin.dir, 'random', Date.now());
-      this.sharkRestartAt.set(GUARD_PLUGIN_ID, next);
-      if (report) {
-        const rule = this.sharkConfigProvider?.()?.[GUARD_PLUGIN_ID]?.rule ?? {};
-        void this.runShark(GUARD_PLUGIN_ID, rule, true).then(result => this.onSharkRunResult?.(GUARD_PLUGIN_ID, result))
-          .catch(error => this.log('farm', '守卫装备启动失败：' + String(error)));
-      }
-    });
-  }
-
-  private checkHelperRestart() {
-    const plugin = sharkFarmHelperPlugin;
-    if (!plugin || !this.configuredHelperRule() || !this.workGate()('farm')) return;
-    const now = Date.now();
-    if (this.helperRestartAt && now < this.helperRestartAt) return;
-    if (this.helperRestartAt) {
-      if (this.helperQueued.size || this.helperGardenQueued || this.farmHelperFriendBusy ||
-          this.farmHelperVipRunning || this.helperImmortals.running) return;
-      this.onSharkConfigChanged(plugin.id);
-    }
-    this.helperRestartAt = sharkHostRestartAt(this.session.qq || this.session.uId, plugin.dir, 'random', now);
-  }
-
-  private configuredHelperRule() {
-    if (this.helperRule === undefined) {
-      const plugin = sharkFarmHelperPlugin, saved = plugin && this.sharkConfigProvider?.()?.[plugin.id];
-      this.helperRule = plugin && saved?.enabled ? resolveStoredSharkRule(plugin, saved) : null;
-    }
-    return this.helperRule ?? undefined;
-  }
-
-  private async runHelperLane(lane: HelperLane, rule: Record<string, unknown>, manual: boolean, dailyOnly = false) {
-    const idle = { ok:true, actions:0, summary:'', authExpired:false };
-    if (this.helperQueued.has(lane) || (!manual && !this.helperWork.due(lane,this.farmNowSec()))) return idle;
-    this.helperQueued.add(lane);
-    const runner = this.helperWork, auth = this.ranchAuthRevision, allowed = this.workGate();
-    const active = () => runner === this.helperWork && auth === this.ranchAuthRevision && this.session.loggedIn && (manual || allowed('farm'));
-    const now = () => this.farmNowSec(), day = experienceDay(now());
-    const run = () => withAutomaticWork(domain => domain === 'farm' && active(), () => runner.step(lane, rule, {
-      cgi:this.cgi, qq:this.session.qq, uid:this.session.uId || this.session.qq, now, active,
-      vipLevel:() => farmShopPrivileges(this.lastRawFarm,now()).vipLevel,
-      vipUntil:() => Number((this.lastRawFarm?.user as Record<string,unknown> | undefined)?.last_t) || 0,
-      dailyOnly, crops:this.gamedata.crops, timeCropIds:this.gamedata.timeCropIds,
-      readCache:() => loadOptions<HelperCache>(this.accountId,'farmHelperCache.'+(this.session.uId || this.session.qq),EMPTY_HELPER_CACHE),
-      saveCache:state => { if(active()) saveOptions(this.accountId,'farmHelperCache.'+(this.session.uId || this.session.qq),state); },
-      nutrients:() => this.nutrientTasks.run({ cgi:this.cgi, source:'shark', tasks:!!rule.farm_yingyangye_task,
-        free:!!rule.farm_yingyangye_freebuy, active, now, onAction:s => this.noteAction(s) }),
-      train:async (land,home) => {
-        const seedLocked = () => this.isDesktopSeedLocked('plant',40);
-        if (seedLocked() || this.experienceLimits.isFull('farmHelper',day) || this.ordinaryLandMenuRevision === auth) return;
-        return runFarmHelperExperience({ cgi:this.cgi, owner:this.session.uId || this.session.qq, home,
-          plot:{ place:Number(land.landid), crop:Number(land.a), stage:Number(land.b) },
-          active:() => active() && experienceDay(now()) === day, seedLocked, seedPrice:this.gamedata.crop(40)?.seedPrice,
-          check:r => active() && !r.authExpired && !r.banUntil && !r.freqCooldownUntil,
-          onCap:() => { if(active()) this.experienceLimits.set('farmHelper',day,true); } });
-      },
-      log:s => this.log('farm',s),
-    },manual));
-    try {
-      return lane === 'ordinary' ? await this.withFruitStorageWork(() => this.farmEngine.withOrdinaryLands(run)) : await run();
-    } finally { this.helperQueued.delete(lane); }
-  }
-
-  private async checkHelperLane(lane: HelperLane) {
-    if (this.helperQueued.has(lane) || !this.helperWork.due(lane,this.farmNowSec()) || !this.workGate()('farm')) return;
-    const rule = this.configuredHelperRule();
-    if (!rule || !(lane === 'ordinary' ? rule.farm_enable : rule.jieqi_enable && (lane !== 'steal' || rule.steal_seed))) return;
-    try {
-      const round = await this.runHelperLane(lane,rule,false);
-      if (round.authExpired) this.handleAuthExpired(round.summary);
-      else if (!round.ok) this.log('farm',round.summary);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `农场助手运行失败：${error}`);
-    }
-  }
-
-  private runHelperImmortals(rule: Record<string, unknown>, manual: boolean) {
-    const runner = this.helperImmortals, auth = this.ranchAuthRevision, allowed = this.workGate();
-    const active = () => this.session.loggedIn && runner === this.helperImmortals &&
-      auth === this.ranchAuthRevision && (manual || allowed('farm'));
-    return withAutomaticWork(domain => domain === 'farm' && active(), () =>
-      runner.run(rule, this.cgi, () => this.farmNowSec(), manual, undefined, message => {
-        if (active()) this.log('farm', message);
-      }));
-  }
-
-  private async checkHelperImmortals() {
-    const rule = this.configuredHelperRule();
-    if (!rule?.xiaoxian_enable || !this.helperImmortals.due(this.farmNowSec()) || !this.workGate()('farm')) return;
-    try {
-      const round = await this.runHelperImmortals(rule, false);
-      if (round.authExpired) this.handleAuthExpired(round.summary);
-      else if (!round.ok && round.summary) this.log('farm', round.summary);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `小仙巡检失败：${error}`);
-    }
-  }
-
-  private async runHelperGarden(rule: Record<string, unknown>, manual: boolean, allowWarehouseSale = true) {
-    if (this.helperGardenQueued) return {ok:true,actions:0,summary:'',authExpired:false};
-    this.helperGardenQueued = true;
-    const garden = this.helperGarden, version = this.farmHelperVipRevision, auth = this.ranchAuthRevision;
-    const allowed = this.workGate();
-    const active = () => this.session.loggedIn && version === this.farmHelperVipRevision &&
-      garden === this.helperGarden && auth === this.ranchAuthRevision && (manual || allowed('farm'));
-    try { return await this.farmEngine.withVipLands(() => withAutomaticWork(domain => domain === 'farm' && active(), () => garden.step(rule, {
-      active, allowWarehouseSale,
-      call: (path, data) => this.cgi.callShark('nc', path, data), now: () => this.helperGardenNowMs() / 1000,
-      vipUntil: () => Number((this.lastRawFarm?.user as Record<string, unknown> | undefined)?.last_t) || 0,
-      tools: this.gamedata.gardenTools, log: msg => this.log('farm', msg),
-    }, manual))); } finally { this.helperGardenQueued = false; }
-  }
-
-  private helperGardenNowMs() { return this.session.farmNow?.() ?? this.session.now(); }
-
-  private async checkHelperGarden() {
-    const allowed = this.workGate();
-    const garden = this.helperGarden;
-    if (this.helperGardenTimer || this.helperGardenQueued || !allowed('farm') || !garden.due(this.helperGardenNowMs() / 1000)) return;
-    const rule = this.configuredHelperRule();
-    if (!rule?.garden_enable) return;
-    try {
-      const result = await this.runHelperGarden(rule, false);
-      if (result.ok && result.actions && garden === this.helperGarden && allowed('farm')) {
-        const delayMs = Math.max(0, Math.round(garden.nextWakeSeconds * 1000) - this.helperGardenNowMs());
-        this.helperGardenTimer = setTimeout(() => {
-          this.helperGardenTimer = undefined;
-          if (garden === this.helperGarden && allowed('farm')) void this.checkHelperGarden();
-        }, delayMs);
-      }
-      if (result.authExpired) this.handleAuthExpired(result.summary);
-      else if (result.actions || !result.ok) this.log('farm', result.summary);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `VIP 花园巡检失败：${error}`);
-    }
-  }
-
-  private async runHelperFriendRound(rule: Record<string, unknown>, manual: boolean): ReturnType<typeof runHelperFriends> {
-    const idle = { ok: true, actions: 0, summary: '好友农场等待下轮' };
-    if (this.farmHelperFriendBusy || (!manual && Date.now() < this.farmHelperFriendWake)) return idle;
-    const version = this.farmHelperVipRevision, auth = this.ranchAuthRevision;
-    const allowed = this.workGate();
-    const current = () => version === this.farmHelperVipRevision && auth === this.ranchAuthRevision && this.session.loggedIn;
-    const interval = Number(rule.friend_farm_interval) || 1800;
-    this.farmHelperFriendBusy = true;
-    let backoff = 0;
-    try {
-      return await withAutomaticWork(domain => current() && domain === 'farm' && (manual || allowed('farm')),
-        () => runHelperFriends(this.cgi, this.session.qq, rule));
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) backoff = 900;
-      throw error;
-    } finally {
-      this.farmHelperFriendBusy = false;
-      if (current()) this.farmHelperFriendWake = Date.now() + (Math.max(1, interval) + backoff) * 1000;
-    }
-  }
-
-  private async checkHelperFriendRound() {
-    if (this.farmHelperFriendBusy || Date.now() < this.farmHelperFriendWake || !this.workGate()('farm')) return;
-    const rule = this.configuredHelperRule();
-    if (!rule?.friend_farm_enable) return;
-    try {
-      const result = await this.runHelperFriendRound(rule, false);
-      if (result.authExpired) this.handleAuthExpired(result.summary);
-      else this.log('farm', result.summary);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `好友农场执行失败：${error}`);
-    }
-  }
-
   private configuredFarmHelperVipRule() {
-    const plugin = sharkFarmHelperPlugin;
-    const saved = plugin ? this.sharkConfigProvider?.()[plugin.id] : undefined;
-    return (plugin && saved?.enabled ? farmHelperVipRule(resolveStoredSharkRule(plugin, saved)) : undefined)
-      ?? legacyFarmHelperVipRule(this.farm);
+    return legacyFarmHelperVipRule(this.farm);
   }
 
   private configuredFarmHelperExpMode(): FarmHelperExpMode | undefined {
-    const plugin = sharkFarmHelperPlugin;
-    const saved = plugin ? this.sharkConfigProvider?.()[plugin.id] : undefined;
-    if (!plugin || !saved?.enabled) return farmHelperExpMode(this.farm.farmExpMode);
-    const rule = resolveStoredSharkRule(plugin, saved);
-    const mode = farmHelperExpMode(rule.farm_exp_mode);
-    if (rule.farm_enable !== false && !(mode === 'after_scarify' && rule.scarify_refuse === true)) return mode;
+    return farmHelperExpMode(this.farm.farmExpMode);
   }
 
   private async runFarmHelperVip(manual: boolean, options?: Record<string, unknown>): Promise<FarmHelperVipResult> {
@@ -3596,42 +2730,7 @@ export class AccountWorker {
     }
   }
 
-  private readonly farmPluginPending = new Set<string>();
-  private farmPluginRetryAt = 0;
-  private farmPluginTick() {
-    void this.scanSharkFarmFunctions().catch(error=>{
-      this.farmPluginRetryAt = this.farmNowSec()+600;
-      this.log('farm','农·功能主循环异常，600秒后重试 '+error);
-    });
-  }
-
-  private async scanSharkFarmFunctions(): Promise<void> {
-    const rule = this.configuredSharkFarmRule();
-    if (!rule || !this.workGate()('farm') || !this.session.loggedIn) return;
-    if (!this.prepareFarmPluginHost() || this.farmNowSec() < this.farmPluginRetryAt) return;
-    const plugin = farmFunctionsPlugin;
-    const gates = ['pkg_auto_open','enable_stat','enable_transport','enable_sfm','enable_bee','enable_xiaotan','enable_sm','enable_wish',
-      'enable_xiaowu','enable_exchange','enable_fish','enable_xiaoxian','enable_qt'];
-    if (rule.pkg_auto_open !== true) this.farmPlugin?.resetPackageClock();
-    const started: Promise<unknown>[] = [];
-    for (const gate of gates) {
-      if (!farmPluginGateEnabled(rule, gate) || this.farmPluginPending.has(gate)) continue;
-      const selected = {...rule};
-      for (const other of gates) selected[other] = gate === other;
-      this.farmPluginPending.add(gate);
-      const {active} = this.farmPluginContext(false);
-      const task = withAutomaticWork(domain => active() && this.workGate()(domain), () => this.runShark(plugin.id, selected))
-        .catch(error => {
-          if (active() && !(error instanceof AutomaticWorkSuspended)) {
-            this.log('farm', '农·功能调度异常 '+gate+' '+error);
-          }
-        }).finally(() => this.farmPluginPending.delete(gate));
-      started.push(task);
-    }
-    await Promise.all(started);
-  }
-
-  /** 读取原生融合板块（矿山 / 魔法池扩展 / 灵宝 / 家族 / 活动 / 牧场家族 / 老农梦境 / 精灵扩展）实时数据 */
+  /** 读取原生融合板块（矿山 / 魔法池扩展 / 灵宝 / 家族 / 牧场家族 / 老农梦境 / 精灵扩展）实时数据 */
   getGemPanel() { return gemPanelSnapshot(this.cgi); }
 
   getGemPanelTypes() { return gemPanelTypes(this.cgi); }
@@ -3648,19 +2747,7 @@ export class AccountWorker {
         columns: ['项目', '数据', '详情', '状态'],
       };
     }
-    const snapshot = await fetchNativeModuleSnapshot(module, this.nativeCtx());
-    if (module === 'jieqi') {
-      const rule = this.configuredSharkTimeRule() ?? this.legacyJieqiStealRule();
-      const item = snapshot.rows.find(({ id }) => id === 'jq-steal');
-      if (item) {
-        const steal = this.sharkJieqiSteal.snapshot('desktop');
-        item.col1 = `今日已确认 ${steal.confirmed} 颗`;
-        item.col2 = `已扫描 ${steal.scanned} 位 · 监视 ${steal.watching} 块`
-          + (steal.remaining.length ? ` · 剩余额度 ${steal.remaining.join('/')}` : '');
-        item.status = steal.complete ? '今日完成' : steal.running ? '正在巡检' : rule.jq_steal_enable ? '待自动巡检' : '待手动启动';
-      }
-    }
-    return snapshot;
+    return fetchNativeModuleSnapshot(module, this.nativeCtx());
   }
 
   async getZxzPanel(view: ZxzPanelView) {
@@ -3694,47 +2781,55 @@ export class AccountWorker {
         message: '账号未登录，请先扫码授权',
       };
     }
-    if (module === 'jieqi' && action === 'steal') {
-      const started = this.startManualJieqiSteal(true);
-      return { module, action, ok: started, actions: 0, message: started ? '节气偷种巡检已启动' : '今日已完成或正在巡检' };
-    }
     const revision = this.ranchAuthRevision;
     const perform = () => executeNativeModuleAction(module, action, this.nativeCtx(true), payload);
-    const result = module === 'mp_gem_yanling' && action.startsWith('gem_')
+    return module === 'mp_gem_yanling' && action.startsWith('gem_')
       ? await withAutomaticWork(() => this.session.loggedIn && revision === this.ranchAuthRevision, perform)
       : await perform();
-    if (result.ok && ((module === 'jieqi' && action === 'run')
-      || (module === 'farm_ext' && (action === 'run' || action === 'jieqi'))) && this.startManualJieqiSteal(false)) {
-      result.message += ' · 节气偷种巡检已启动';
-    }
-    return result;
-  }
-
-  private startManualJieqiSteal(force: boolean): boolean {
-    const rule = this.configuredSharkTimeRule() ?? this.legacyJieqiStealRule();
-    const revision = this.sharkTimeFarmRevision;
-    const active = () => this.session.loggedIn && revision === this.sharkTimeFarmRevision;
-    const task = this.sharkJieqiSteal.start(rule, active, force);
-    if (!task) return false;
-    void task.then((result) => this.reportJieqiSteal(result, active)).catch((error) => {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `[节气偷种] 手动巡检失败：${error}`);
-    });
-    return true;
   }
 
   /** 读取「互动活动」112 项农牧活动实时快照 */
   getActivitiesSnapshot() {
-    return getAccountActivitiesSnapshot(this.nativeCtx());
+    return readActivities(this.buildActivityCenterCtx(false));
   }
 
   /** 执行农场活动 / 牧场活动 / 全部活动或单项活动 */
-  async runActivities(domain: 'farm' | 'ranch' | 'all' = 'all', activityId?: string) {
+  async runActivities(domain: 'farm' | 'ranch' | 'all' = 'all', activityId?: string, manual = true) {
     if (!this.session.loggedIn) {
       return { actions: 0, summary: '账号未登录，请先扫码授权', claimedNames: [], authExpired: false };
     }
-    const res = await runAccountActivities(this.nativeCtx(true), domain, activityId);
+    const res = await runActivities(this.buildActivityCenterCtx(manual), {
+      reason: manual || activityId ? 'manual' : 'scheduled',
+      domain,
+      activityId,
+    });
+    if (res.nextWakeAt) this.activityNextWakeAt = res.nextWakeAt;
     if (res.authExpired) this.handleAuthExpired(res.summary);
     return res;
+  }
+
+  private async checkNativeActivities(): Promise<void> {
+    if (this.activityScheduledBusy || !this.session.loggedIn || !this.farm.activityAutoEnable) return;
+    if (!this.canWork('farm') && !this.canWork('ranch')) return;
+    const now = this.farmNowSec();
+    if (this.activityNextWakeAt > 0 && now < this.activityNextWakeAt) return;
+    this.activityScheduledBusy = true;
+    const allowed = this.workGate();
+    try {
+      const res = await withAutomaticWork(allowed, () => runActivities(this.buildActivityCenterCtx(false), {
+        reason: 'scheduled',
+        domain: 'all',
+      }));
+      if (res.nextWakeAt) this.activityNextWakeAt = res.nextWakeAt;
+      if (res.authExpired) this.handleAuthExpired(res.summary);
+    } catch (error) {
+      if (!(error instanceof AutomaticWorkSuspended)) {
+        this.activityNextWakeAt = this.farmNowSec() + 600;
+        this.log('farm', `互动活动中心调度失败：${error}`);
+      }
+    } finally {
+      this.activityScheduledBusy = false;
+    }
   }
 
   clearYesterdayStats(): void {
@@ -3817,7 +2912,7 @@ export class AccountWorker {
       void this.smallLoop([domain], true);
       return;
     }
-    this.endScheduledWork({ keepJieqiSteal: this.status.state === 'idle' });
+    this.endScheduledWork();
     if (domain) this.manualWork = { farm: domain === 'farm', ranch: domain === 'ranch' };
     if (domain !== 'ranch') {
       delete this.status.farm.plantingStopReason;
@@ -3839,11 +2934,6 @@ export class AccountWorker {
   }
 
   stop(domain?: CgiWorkDomain): void {
-    if (domain !== 'ranch') {
-      clearTimeout(this.helperGardenTimer);
-      this.helperGardenTimer = undefined;
-    }
-    if (domain !== 'ranch') this.invalidateLandPlantCallbacks();
     if (domain !== 'ranch') this.farmFrequency.dismissWarning();
     if (domain !== 'farm') {
       this.ranchFrequency.dismissWarning();
@@ -3852,15 +2942,9 @@ export class AccountWorker {
     if (domain === 'farm') this.farmResourceBlock = undefined;
     if (domain === 'ranch') this.ranchResourceBlock = undefined;
     if (domain && !this.workPhase[domain]) {
-      if (domain === 'farm') this.sharkJieqiSteal.invalidateScan();
       return;
     }
     if (domain && WORK_DOMAINS.some((other) => other !== domain && this.workPhase[other])) {
-      if (domain === 'farm') {
-        this.sharkTimeFarm.invalidateWake();
-        this.sharkJieqiSkills.resetClock();
-        this.sharkJieqiSteal.invalidateScan();
-      }
       this.manualWork[domain] = false;
       this.pendingDomains.delete(domain);
       this.advanceWorkSchedule();
@@ -4015,10 +3099,8 @@ export class AccountWorker {
       ? result : { message: '账号会话已变化，请刷新背包确认' };
   }
 
-  private endScheduledWork({ keepJieqiSteal = false } = {}): void {
-    this.sharkTimeFarm.invalidateWake();
-    this.sharkJieqiSkills.resetClock();
-    if (!keepJieqiSteal) this.sharkJieqiSteal.invalidateScan();
+  private endScheduledWork(): void {
+    try { this.activityJournalState?.journal.flush(this.farmNowSec(), true); } catch { /* ignore */ }
     for (const timer of this.timers) clearInterval(timer);
     this.timers = [];
     this.pendingDomains.clear();
@@ -4199,14 +3281,6 @@ export class AccountWorker {
       void this.checkMagicPoolPlantClock();
       void this.checkFarmWishClock();
       void this.checkFarmHelperVip();
-      this.checkHelperRestart();
-      this.checkGuardRestart();
-      void this.checkHelperFriendRound();
-      void this.checkHelperLane('ordinary');
-      void this.checkHelperLane('seasonal');
-      void this.checkHelperLane('steal');
-      void this.checkHelperGarden();
-      void this.checkHelperImmortals();
       void this.checkDesktopJieqiOrders();
       void this.checkRanchHighClock();
       void this.checkRanchBirdClock();
@@ -4217,21 +3291,9 @@ export class AccountWorker {
     this.timers.push(setInterval(() => {
       void this.smallLoop();
     }, 60_000));
-    this.farmPluginTick();
-    this.timers.push(setInterval(() => this.farmPluginTick(), 20_000));
     this.timers.push(setTimeout(() => { void this.bigLoop(); }, 15_000));
     this.timers.push(setInterval(() => { void this.bigLoop(); }, 600_000));
-    this.timers.push(setInterval(() => { void this.checkLandPlant(); }, 1000));
-    this.timers.push(setInterval(() => { void this.checkSharkTimeFarm(); }, SHARK_TIME_FARM_TICK_MS));
-    void this.checkRanchFamily();
-    this.timers.push(setInterval(() => { void this.checkRanchFamily(); }, 1000));
-    void this.checkPasture();
-    this.timers.push(setInterval(() => { void this.checkPasture(); }, 20_000));
-    this.timers.push(setInterval(() => { void this.checkSharkActivities(); }, 20_000));
-    this.timers.push(setInterval(() => { void this.checkDreamArena(); }, 1000));
-    this.timers.push(setInterval(() => { void this.checkSharkGems(); }, 1000));
-    this.timers.push(setInterval(() => { void this.checkSharkSubmarine(); }, 1000));
-    this.timers.push(setInterval(() => { void this.checkSharkLingbao(); }, 5_000));
+    this.timers.push(setInterval(() => { void this.checkNativeActivities(); }, 20_000));
     if (this.farm.refreshMyFarm) {
       const minutes = Math.max(1, this.farm.refreshMyFarmMinutes);
       this.timers.push(setInterval(() => { void this.refreshFarm(minutes); }, minutes * 60_000));
@@ -4278,28 +3340,19 @@ export class AccountWorker {
       this.timers.push(shutdownTimer);
     }
     void this.smallLoop();
-    void this.checkSharkTimeFarm();
   }
 
   /** 用户保存配置后立即生效：清空子系统冷却并立刻触发执行 */
-  onOptionsChanged(domainLabel = '配置', exitChanges: readonly CgiWorkDomain[] = [], jieqiStealChanged = false,
+  onOptionsChanged(domainLabel = '配置', exitChanges: readonly CgiWorkDomain[] = [], _jieqiStealChanged = false,
     desktopJieqiChanged = false, nutrientOptionsChanged = false): void {
     const farmSettings = domainLabel.includes('农场设置');
-    const updateSteal = jieqiStealChanged && !this.configuredSharkTimeRule();
-    if (updateSteal) this.sharkJieqiSteal.invalidateScan();
     if (desktopJieqiChanged) this.desktopJieqiWorkInitialized = false;
     if (nutrientOptionsChanged) this.desktopNutrientsInitialized = false;
     if (farmSettings) {
       this.farmHelperVipRevision++;
-      this.farmHelperFriendWake = 0;
-      this.helperGarden = new HelperGarden();
-      this.helperImmortals = new HelperImmortals();
-      this.helperWork = new FarmHelperWork();
-      this.helperRule = undefined;
-      this.helperRestartAt = 0;
-      this.helperPanel = new FarmHelperPanel();
       this.farmHelperVipWake = 0;
       this.farmLandClockWakeAt = 0;
+      this.activityNextWakeAt = 0;
       this.farmEngine.waitingForPlantingSeason = false;
       this.resumeHiveFeeding();
       this.resumeFarmResource();
@@ -4328,7 +3381,6 @@ export class AccountWorker {
     }
     void this.smallLoop(WORK_DOMAINS, true);
     if (this.status.state === 'working') {
-      if (updateSteal) void this.checkSharkTimeFarm();
       setTimeout(() => { void this.bigLoop(); }, 1500);
     }
   }
@@ -5215,16 +4267,17 @@ export class AccountWorker {
     const revision = this.ranchAuthRevision;
     if (share.act === 2 && !await this.checkRanchAtlas(false)) return;
     if (!this.session.loggedIn || this.ranchAuthRevision !== revision) return;
-    const shared = await this.cgi.callMCOnce('MCBooksShare', { ...share });
-    if (this.ranchAuthRevision !== revision) return;
-    if (shared.authExpired) this.handleAuthExpired(shared.message);
-    if (!ranchBookShareConfirmed(shared)) return;
-    if (share.act === 2) {
-      this.log('ranch', '领取图鉴系列点亮奖励 金币+1000');
-    } else {
-      this.addRanchExperience(20);
-      this.log('ranch', share.act === 1 ? '领取动物点亮奖励 经验+20' : '领取动物(★★★)奖励 经验+20');
-    }
+    const outcome = await sendRanchBookShare(this.cgi, share, (shared) => {
+      if (this.ranchAuthRevision !== revision) return false;
+      if (shared.authExpired) {
+        this.handleAuthExpired(shared.message);
+        return false;
+      }
+      return true;
+    });
+    if (!outcome.confirmed || !outcome.reward) return;
+    if (outcome.reward.exp > 0) this.addRanchExperience(outcome.reward.exp);
+    this.log('ranch', outcome.reward.message);
   }
 
   observeFarmNativeReply(action: NcActionName, reply: CgiReply, params: Readonly<Record<string, string | number>>): void {
@@ -5758,7 +4811,7 @@ export class AccountWorker {
       if (activity === 'xingju') return runMagicXingju(context);
       if (activity === 'dragonGate') return runMagicDragonGate(context);
       if (activity === 'zxz') return runMagicZxz(context, manual);
-      return withMagicEquipment(this.cgi, async () => active() ? runMagicGemVault(context) : undefined);
+      return active() ? runMagicGemVault(context) : Promise.resolve(undefined);
     };
     const task = (manual ? run() : withAutomaticWork(domain => domain === 'farm' && active(), run)).then(outcome => {
       if (!outcome || !sameSession()) return outcome;
@@ -6182,7 +5235,6 @@ export class AccountWorker {
       const revision = this.ranchAuthRevision;
       const workAllowed = this.workGate();
       const cleanupSetting = this.farm.autoDelFriendsActive;
-      const timeYardRule = this.configuredSharkTimeRule();
       const rawFarmIndex = this.lastRawFarm;
       const timeLandMenuVersion = this.timeLandMenuVersion;
       const vipWriteRevision = this.farmHelperVipWriteRevision;
@@ -6200,7 +5252,6 @@ export class AccountWorker {
         canWorkFriends: () => this.farm === farmOptions && workAllowed('farm') && !this.global.safeMode,
         seedLocked: this.isDesktopSeedLocked,
         farmLevel: this.status.farm.level,
-        pluginOwnsOrdinaryLands: () => Boolean(this.configuredLandPlantRule() || this.configuredHelperRule()?.farm_enable),
         canManageOwnLands: () => this.farm === farmOptions && canReadLandSnapshot(),
         refreshWorkshopWallet: check => this.readOwnFarmHome(check),
         canManageVipLands: () => revision === this.ranchAuthRevision && workAllowed('farm')
@@ -6221,7 +5272,6 @@ export class AccountWorker {
           return workAllowed('farm');
         },
         timeFarmAvailable: this.timeFarmAvailable, rawTimeTasks: this.lastRawTimeTasks, rawTimeMoney: this.lastRawTimeMoney,
-        timeYardVisitors: timeYardRule ? sharkTimeYardVisitors(timeYardRule, this.farm) : undefined,
         rawTimeHome: this.lastRawTimeHome,
         readTimeLandState: async () => {
           if (this.timeLandNeedsRefresh) await this.refreshTimeLandHome(revision);
@@ -6364,11 +5414,6 @@ export class AccountWorker {
     }
   }
 
-  private reportJieqiSteal(result: JieqiStealResult, active: () => boolean): void {
-    if (result.stopped?.authExpired) this.handleAuthExpired(result.stopped.message);
-    else if (active()) this.log('farm', `[节气偷种] ${result.summary}`);
-  }
-
   private async checkDesktopJieqiOrders(): Promise<void> {
     const allowed = this.workGate();
     const home = this.desktopJieqiHome;
@@ -6378,333 +5423,6 @@ export class AccountWorker {
       if (result.stopped?.authExpired) this.handleAuthExpired(result.stopped.message);
     } catch (error) {
       if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', `节气订单到期检查失败：${error}`);
-    }
-  }
-
-  private async checkSharkGems() {
-    if (this.gemRoundBusy || !this.canWork('farm') || Date.now() < nextGemRoundAt(this.cgi)) return;
-    const saved = this.sharkConfigProvider?.()?.[gemPlugin.id];
-    if (!saved?.enabled) return;
-    const revision = this.gemRuleRevision;
-    const accountRevision = this.ranchAuthRevision;
-    this.gemRoundBusy = true;
-    try {
-      const result = await this.runShark(gemPlugin.id, saved.rule);
-      if (revision === this.gemRuleRevision && accountRevision === this.ranchAuthRevision) this.onSharkRunResult?.(gemPlugin.id, result);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', '宝石轮询失败：' + String(error));
-    } finally {
-      this.gemRoundBusy = false;
-    }
-  }
-
-  private async checkSharkSubmarine() {
-    const pid = submarinePlugin.id;
-    if (this.submarineBusy || !this.canWork('farm') || Date.now() < (this.sharkRestartAt.get(pid) ?? 0)) return;
-    const saved = this.sharkConfigProvider?.()?.[pid];
-    if (!saved?.enabled || !isSharkSubmarineEnabled(saved.rule?.mainSwitch)) {
-      this.sharkRestartAt.set(pid, Infinity); // Saving the plugin settings clears this deadline.
-      return;
-    }
-    this.submarineBusy = true;
-    const revision = this.submarineRevision;
-    try {
-      const result = await this.runShark(pid, saved.rule);
-      if (revision !== this.submarineRevision) return;
-      if (result.nextWakeAt) this.sharkRestartAt.set(pid, result.nextWakeAt);
-      this.onSharkRunResult?.(pid, result);
-    } catch (error) {
-      if (error instanceof AutomaticWorkSuspended || revision !== this.submarineRevision) return;
-      this.sharkRestartAt.set(pid, Date.now() + 30000);
-      this.log('farm', `潜艇插件异常，30 秒后重试：${error}`);
-    } finally {
-      this.submarineBusy = false;
-    }
-  }
-
-  private resetLingbaoHost(): void {
-    this.lingbaoHost = undefined;
-    this.lingbaoRuleEpoch++;
-    this.lingbaoPanelLocked = false;
-    this.lingbaoRevision++;
-    this.lingbaoReadRevision = undefined;
-    this.sharkRestartAt.delete(sharkLingbaoPlugin.id);
-  }
-
-  private async checkSharkLingbao(): Promise<void> {
-    const pid = sharkLingbaoPlugin.id;
-    if (this.lingbaoRoundBusy || !this.canWork('farm')) return;
-    const now = Date.now();
-    const load = !this.lingbaoHost || now >= this.lingbaoHost.restartAt;
-    if (load && this.lingbaoInFlight > 0) return;
-    if (!load && now < (this.sharkRestartAt.get(pid) ?? 0)) return;
-    const saved = this.sharkConfigProvider?.()?.[pid];
-    if (!saved?.enabled) return;
-    if (load) {
-      this.resetLingbaoHost();
-      // plugin.jsc initializes panelNeedRefresh to false before the first round.
-      this.lingbaoReadRevision = this.lingbaoRevision;
-      this.lingbaoHost = {
-        restartAt: sharkHostRestartAt(this.session.qq || this.session.uId, sharkLingbaoPlugin.dir, 'random', now),
-        rule: structuredClone(saved.rule),
-      };
-    }
-    const epoch = this.lingbaoRuleEpoch;
-    try {
-      const result = await this.runShark(pid, this.lingbaoHost!.rule);
-      if (epoch !== this.lingbaoRuleEpoch) return;
-      if (result.nextWakeAt) this.sharkRestartAt.set(pid, result.nextWakeAt);
-      this.onSharkRunResult?.(pid, result);
-    } catch (error) {
-      if (error instanceof AutomaticWorkSuspended || epoch !== this.lingbaoRuleEpoch) return;
-      this.sharkRestartAt.set(pid, Date.now() + 15 * 60_000);
-      this.log('farm', `灵宝插件异常，15 分钟后重试：${error}`);
-    }
-  }
-
-  private async withDreamArena<T>(manual: boolean, run: (plugin: DreamArenaPlugin, host: ArenaHost) => Promise<T>) {
-    const instance = this.dreamArena;
-    if (instance.retiring) throw Error('竞技场宿主正在重载');
-    instance.pending++;
-    try {
-      return await run(instance.plugin, {
-        qq: this.session.qq, uid: this.session.uId || this.session.qq, now: () => this.farmNowSec(),
-        active: () => this.dreamArena === instance && this.session.loggedIn && (manual || this.canWork('farm')),
-        acceptingRequests: () => !instance.retiring,
-        request: (path, params) => this.cgi.callShark('nc', path, params),
-        expired: reason => this.handleAuthExpired(reason), log: s => this.log('farm', '[梦幻竞技场] ' + s),
-      });
-    } finally { instance.pending--; }
-  }
-
-  async dreamArenaPanel(action: string, input: Record<string,unknown>) {
-    if (!this.session.loggedIn) throw Error('账号未登录');
-    const saved = this.sharkConfigProvider?.()[sharkArenaPlugin.id];
-    return this.withDreamArena(true, (plugin, host) =>
-      plugin.panel(host, resolveStoredSharkRule(sharkArenaPlugin, saved), action, input));
-  }
-
-  private async checkDreamArena() {
-    if (!this.canWork('farm')) return;
-    try {
-      const now = Date.now();
-      const instance = this.dreamArena;
-      const reload = instance.retiring || (instance.restartAt !== 0 && now >= instance.restartAt);
-      if (reload || this.arenaConfig === undefined) {
-        this.arenaConfig = this.sharkConfigProvider?.()[sharkArenaPlugin.id] ?? null;
-      }
-      if (reload || (!instance.restartAt && this.arenaConfig?.enabled)) {
-        instance.retiring = true;
-        if (instance.pending) return;
-        const plugin = instance.plugin.reloaded(this.farmNowSec(), this.arenaConfig?.rule ?? {});
-        this.dreamArena = arenaInstance(plugin);
-        if (this.arenaConfig?.enabled) {
-          this.dreamArena.restartAt = sharkHostRestartAt(this.session.qq || this.session.uId, sharkArenaPlugin.dir, 'newday', now);
-        }
-      }
-      if (!this.arenaConfig?.enabled) return;
-      const current = this.dreamArena;
-      const res = await this.runShark(sharkArenaPlugin.id,this.arenaConfig.rule);
-      if (this.dreamArena === current && res.ran) this.onSharkRunResult?.(res.pluginId,res);
-    } catch (err) {
-      if (!(err instanceof AutomaticWorkSuspended)) this.log('farm',String(err));
-    }
-  }
-
-  private getPastureRunner() {
-    const cacheKey = 'sharkPastureCache:' + (this.session.uId || this.session.qq);
-    return this.pastureRunner ??= createPasture({
-      readCache: () => loadOptions(this.accountId, cacheKey, {entries: []}).entries,
-      writeCache: (entries: unknown[]) => saveOptions(this.accountId, cacheKey, {entries}),
-      uid: this.session.uId || this.session.qq, uin: this.session.qq, timestamp: () => this.ranchNowSec(),
-      readPlayerVersion: () => this.session.farmClientVersion,
-      log: (text: string) => this.log('ranch', text),
-      call: (channel: 'nc' | 'mc', path: string, params: Record<string, string | number>) => this.cgi.callShark(channel, path, params),
-    });
-  }
-
-  private async runPasture(rule: Record<string, unknown>, manual: boolean, action = '', payload = {}) {
-    const revision = this.pastureRevision;
-    const allowed = this.workGate();
-    const active = () => this.session.loggedIn && this.pastureRevision === revision && (manual || allowed('ranch'));
-    const result = await withAutomaticWork(domain => active() && (manual || allowed(domain)),
-      () => this.getPastureRunner()(rule, active, action, payload, manual, (reason: string) => this.handleAuthExpired(reason)));
-    if (action !== 'runPastureModule' && result.authExpired && revision === this.pastureRevision) this.handleAuthExpired(result.summary);
-    return result;
-  }
-
-  async pasturePanel(action: string, payload: Record<string, unknown>) {
-    const state = this.sharkConfigProvider?.()?.[pasturePlugin.id];
-    if (!this.session.loggedIn || !state?.enabled) return {ok: false, summary: '请登录并启用牧场插件'};
-    return this.runPasture(resolveStoredSharkRule(pasturePlugin, state), true, action, payload);
-  }
-
-  private ranchFamilyData() {
-    return structuredClone({
-      tools: this.gamedata.familyToolNames,
-      animals: Object.fromEntries(this.gamedata.animals.map(a => [a.id, a.name])),
-      activities: this.gamedata.familyActivities ?? null,
-      ...this.gamedata.familyWindows,
-    });
-  }
-
-  private async checkRanchFamily(): Promise<void> {
-    const id = familyMissionPlugin.id;
-    if (!this.canWork('ranch') || this.ranchFamilySchedule.running) return;
-    const now = Date.now();
-    if (this.ranchFamilyHost && now < this.ranchFamilyHost.restartAt && now < (this.sharkRestartAt.get(id) ?? 0)) return;
-    const saved = this.sharkConfigProvider?.()?.[id];
-    if (!saved?.enabled) return;
-    const epoch = this.ranchFamilyRevision;
-    try {
-      const result = await this.runShark(id, resolveStoredSharkRule(familyMissionPlugin, saved));
-      if (epoch === this.ranchFamilyRevision && result.ran !== false) this.onSharkRunResult?.(id, result);
-    } catch (error) {
-      if (epoch === this.ranchFamilyRevision) this.sharkRestartAt.set(id, Date.now() + 600_000);
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('ranch', String(error));
-    }
-  }
-
-  private async checkPasture(): Promise<void> {
-    if (!this.canWork('ranch')) return;
-    try {
-      if (Date.now() < (this.sharkRestartAt.get(pasturePlugin.id) ?? 0)) {
-        this.pastureRunner?.prepare();
-        return;
-      }
-      const state = this.sharkConfigProvider?.()?.[pasturePlugin.id];
-      if (!state?.enabled) return;
-      if (!this.getPastureRunner().prepare()) return;
-      const result = await this.runShark(pasturePlugin.id, resolveStoredSharkRule(pasturePlugin, state));
-      if (result.ran) this.onSharkRunResult?.(pasturePlugin.id, result);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) {
-        this.sharkRestartAt.set(pasturePlugin.id, Date.now() + 600_000);
-        this.log('ranch', '牧场插件调度异常，600 秒后重试：' + String(error));
-      }
-    }
-  }
-
-  private async checkSharkActivities(): Promise<void> {
-    if (!this.canWork('farm')) return;
-    const stored = this.sharkConfigProvider?.();
-    for (const plugin of sharkActivityPlugins) {
-      const saved = stored?.[plugin.id];
-      if (!saved?.enabled) continue;
-      const wallMs = Date.now();
-      if (plugin.dir.startsWith('农•活动')) {
-        const current = this.activitySchedules.get(plugin.id);
-        const schedule = (current ?? new SharkActivitySchedule('tomato', this.session.qq || this.session.uId))
-          .forAutomaticTomatoTick(wallMs);
-        if (schedule !== current) {
-          this.activitySchedules.set(plugin.id, schedule);
-          if (current) this.sharkRestartAt.delete(plugin.id);
-        }
-      }
-      if (wallMs < (this.sharkRestartAt.get(plugin.id) ?? 0)) continue;
-      try {
-        const result = await this.runShark(plugin.id, resolveStoredSharkRule(plugin, saved));
-        if (result.ran) this.onSharkRunResult?.(plugin.id, result);
-        if (result.authExpired) return;
-      } catch (err) {
-        if (!(err instanceof AutomaticWorkSuspended)) {
-          if (plugin.dir.startsWith('农•活动')) this.sharkRestartAt.set(plugin.id, Date.now() + 600_000);
-          this.log('farm', `活动插件调度失败：${err}`);
-        }
-      }
-    }
-  }
-
-  private enabledLandPlantRule() {
-    if (this.landPlantRule === undefined) {
-      const saved = landPlantPlugin && this.sharkConfigProvider?.()?.[landPlantPlugin.id];
-      this.landPlantRule = saved?.enabled ? { ...landPlantPlugin!.defaultRule, ...saved.rule } : null;
-    }
-    return this.landPlantRule;
-  }
-
-  private configuredLandPlantRule() {
-    const rule = this.enabledLandPlantRule();
-    return rule?.planting ? rule : null;
-  }
-
-  private checkLandPlantHost(rule: Record<string, unknown>, now: number) {
-    if (!landPlantPlugin) return true;
-    const deadline = this.sharkRestartAt.get(landPlantPlugin.id);
-    if (deadline !== undefined && now < deadline) return true;
-    if (deadline !== undefined) {
-      if (this.landPlantCallbackRunning) return false;
-      this.invalidateLandPlantCallbacks();
-      this.landPlant = this.loadLandPlantSession(this.session.qq + '/' + this.session.uId);
-    }
-    this.sharkRestartAt.set(landPlantPlugin.id, sharkHostRestartAt(this.session.qq || this.session.uId,
-      landPlantPlugin.dir, 'newday', now));
-    // main.jsc waits one second before entering logic.main when planting is enabled.
-    if (rule.planting) this.landPlantDue = Math.max(this.landPlantDue, now + 1000);
-    return true;
-  }
-
-  private async checkLandPlant(): Promise<void> {
-    if (!landPlantPlugin || this.landPlantBusy || !this.canWork('farm')) return;
-    const rule = this.enabledLandPlantRule();
-    if (!rule) return;
-    const now = Date.now();
-    try {
-      if (!this.checkLandPlantHost(rule, now) || !rule.planting || now < this.landPlantDue) return;
-      const result = await this.runShark(landPlantPlugin.id, rule);
-      this.onSharkRunResult?.(landPlantPlugin.id, result);
-    } catch (error) {
-      if (!(error instanceof AutomaticWorkSuspended)) this.log('farm', '土地种植调度失败：'+String(error));
-    }
-  }
-
-  private async checkSharkTimeFarm(): Promise<void> {
-    const allowed = this.workGate();
-    const plugin = sharkTimeFarmPlugin;
-    if (!allowed('farm')) return;
-    const loaded = this.loadedSharkTimeRule();
-    if (plugin && loaded) {
-      const now = Date.now();
-      const deadline = this.sharkRestartAt.get(plugin.id);
-      if (deadline === undefined || now >= deadline) {
-        if (deadline !== undefined) {
-          // Let admitted work reconcile writes before discarding its transient caches.
-          if (this.sharkTimeFarmWork || this.timePanelBusy || this.sharkJieqiSkills.busy || this.sharkJieqiSteal.busy) return;
-          this.sharkTimeFarmRevision++;
-          this.sharkTimeFarm.reset();
-          this.sharkJieqiSkills.resetClock();
-          this.sharkJieqiSteal.resetHost();
-          this.farmEngine.timeYard.resetPluginBadge();
-          this.timePanelYard = undefined;
-        }
-        this.sharkRestartAt.set(plugin.id, sharkHostRestartAt(this.session.qq || this.session.uId, plugin.dir, 'newday', now));
-      }
-    }
-    const rule = loaded?.enable_time === false ? undefined : loaded;
-    const stealRule = rule ?? this.legacyJieqiStealRule();
-    if (!rule && !stealRule.jq_steal_enable) return;
-    const revision = this.sharkTimeFarmRevision;
-    const active = () => allowed('farm') && revision === this.sharkTimeFarmRevision;
-    const gate = (domain: CgiWorkDomain) => active() && allowed(domain);
-    const farmRound = rule && plugin && !this.sharkTimeFarmWork && this.sharkTimeFarm.due ? withAutomaticWork(gate, async () => {
-      const result = await this.runShark(plugin.id, rule);
-      if (active() || result.authExpired) this.onSharkRunResult?.(result.pluginId, result);
-    }) : undefined;
-    const skills = rule ? withAutomaticWork(gate, async () => {
-      const result = await this.sharkJieqiSkills.check(rule);
-      if (result?.stopped?.authExpired) this.handleAuthExpired(result.stopped.message);
-      else if (result && active()) this.log('farm', `[农·时光] ${result.summary}`);
-    }) : undefined;
-    const steal = withAutomaticWork(gate, async () => {
-      const result = await this.sharkJieqiSteal.start(stealRule, active, false, rule ? 'plugin' : 'desktop');
-      if (result) this.reportJieqiSteal(result, active);
-    });
-    const labels = ['农地', '节气技能', '节气偷种'];
-    const outcomes = await Promise.allSettled([farmRound, skills, steal]);
-    for (const [index, outcome] of outcomes.entries()) {
-      if (outcome.status === 'rejected' && !(outcome.reason instanceof AutomaticWorkSuspended)) {
-        this.log('farm', `[农·时光] ${labels[index]}执行失败：${outcome.reason}`);
-      }
     }
   }
 
@@ -6726,42 +5444,10 @@ export class AccountWorker {
         }
       }
 
-      // 执行原生配置中启用的融合子系统（矿山/宝石/守卫装备/言灵/梦幻竞技场/牧野争霸/灵宝/家族科技与神兽/活动/牧场家族/老农梦境/精灵扩展）
+      // 执行原生配置中启用的融合子系统（矿山/深海/魔法池/灵宝/家族/仓库锁/农场扩展/牧场家族/牧场扩展/老农梦境/精灵扩展）
       if (allowed('farm') || allowed('ranch')) {
-        const ctx = this.nativeCtx();
-        const stored = this.sharkConfigProvider?.();
-        if (stored?.[GUARD_PLUGIN_ID]?.enabled) ctx.farm = { ...ctx.farm, mpAutoGuardEquip: false };
-        if (stored?.[gemPlugin.id]?.enabled) ctx.farm = { ...ctx.farm, mpAutoGemSynth: false };
-        if (sharkFamilyTech && stored?.[sharkFamilyTech.id]?.enabled) ctx.farm = { ...ctx.farm, familyTechAutoUpgrade: false };
-        if (stored?.[familyMissionPlugin.id]?.enabled) ctx.ranch = { ...ctx.ranch, mcFamilyEnable: false };
-        const keep = await runEnabledNativeSubsystems({ ...ctx,
-          storageLockPluginEnabled: Boolean(stored?.[storageLockPluginId]?.enabled),
-          pasturePluginEnabled: Boolean(stored?.[pasturePlugin.id]?.enabled),
-        }, allowed);
+        const keep = await runEnabledNativeSubsystems(this.nativeCtx(), allowed);
         if (!keep) return;
-      }
-
-      // 执行已启用的鲨鱼助手插件
-      if (this.sharkConfigProvider && (allowed('farm') || allowed('ranch'))) {
-        const cfg = resolveSharkConfig(this.sharkConfigProvider());
-        const enabledIds = Object.entries(cfg).filter(([, s]) => s.enabled).map(([id]) => id);
-        for (const pid of enabledIds) {
-          if (pid === GUARD_PLUGIN_ID || pid === familyMissionPlugin.id) continue;
-          if (pid === sharkArenaPlugin.id) continue;
-          const plugin = sharkPluginById(pid);
-          if (pid === sharkLingbaoPlugin.id || pid === submarinePlugin.id) continue;
-          if (!plugin || plugin.dir.startsWith('农•功能') || plugin.id === gemPlugin.id || plugin.id === landPlantPlugin?.id || plugin.id === sharkTimeFarmPlugin?.id || plugin.id === pasturePlugin.id || sharkActivityPlugins.includes(plugin) || !allowed(plugin.domain)) continue;
-          if (Date.now() < (this.sharkRestartAt.get(pid) ?? 0)) continue;
-          try {
-            const res = await withAutomaticWork((requestDomain) => allowed(plugin.domain) && allowed(requestDomain),
-              () => this.runShark(pid, cfg[pid].rule));
-            if ((plugin.plugin === '灵宝自动处理' || plugin.plugin === '潜艇自动化') && res.nextWakeAt) this.sharkRestartAt.set(pid, res.nextWakeAt);
-            this.onSharkRunResult?.(res.pluginId, res);
-            if (res.authExpired) break;
-          } catch (error) {
-            if (!(error instanceof AutomaticWorkSuspended)) this.log(plugin.domain, `插件执行失败: ${error}`);
-          }
-        }
       }
     } catch (e) {
       if (!(e instanceof AutomaticWorkSuspended)) this.log('system', `后台任务失败: ${e}`);
@@ -6851,7 +5537,7 @@ export class AccountWorker {
   private initializeFarmFishBook(): void {
     const revision = this.ranchAuthRevision;
     const active = () => revision === this.ranchAuthRevision && this.session.loggedIn && this.global.loginFarm;
-    if (!active() || this.gamedata.fishes().length === 0) return;
+    if (!active() || !this.gamedata.fishes?.().length) return;
     void withIndependentAutomaticWork(domain => domain === 'farm' && active(), () => this.farmEngine.fishExtras.runBook({
       cgi: this.cgi, game: this.gamedata,
       onAction: (label) => { if (active()) this.userAction(label, 'farm'); },
@@ -7002,7 +5688,7 @@ export class AccountWorker {
     const options = this.farm;
     const timeLands = this.lastRawTimeLands;
     const allowed = this.workGate();
-    if (!this.configuredLandPlantRule() && !this.configuredHelperRule()?.farm_enable && this.queueDesktopFarmFertilizer(home, options, auth, allowed, training)) {
+    if (this.queueDesktopFarmFertilizer(home, options, auth, allowed, training)) {
       await this.farmLandClockRequest;
       return;
     }
@@ -7015,7 +5701,7 @@ export class AccountWorker {
     if (previous?.home === home && previous.options === options && previous.timeLands === timeLands
       && previous.waitingForSeason === waitingForSeason && now < previous.next) return;
     const inspect = () => desktopFarmLandWork(home, options, this.farmNowSec(), (crop) => this.gamedata.crop(crop),
-      mayUseVip, this.farmEngine.waitingForPlantingSeason, !(this.configuredLandPlantRule() || this.configuredHelperRule()?.farm_enable));
+      mayUseVip, this.farmEngine.waitingForPlantingSeason, true);
     const plan = inspect();
     // 0x707725 compares the elapsed whole minutes since the previous home refresh with 10.
     const refreshAt = this.lastOwnFarmHomeAt + 11 * 60;
@@ -8320,7 +7006,7 @@ export class AccountWorker {
     }, await loadHome());
     if (readOrders || (home && active() && this.farm.qtAutoOrder)) await this.readDeepSeaOrderHome(revision);
     if (!home || !active()) return home;
-    await exchangeDesktopDeepSeaShop({
+    const shopResult = await exchangeDesktopDeepSeaShop({
       cgi: this.cgi, balance: ranchInventoryInt32(home.coin), check,
       options: () => active() ? (this.farm.qtExchangeItems ?? []) : [],
       onPurchase: (coin, result) => {
@@ -8330,6 +7016,7 @@ export class AccountWorker {
       },
       log: (message) => this.log('farm', message),
     });
+    if (shopResult.unconfirmed && sameSession()) await loadHome();
     return this.lastDeepSeaHome;
   }
 
@@ -8605,7 +7292,15 @@ export class AccountWorker {
           if (reply.banUntil || reply.freqCooldownUntil || !active()) return;
           const result = deepSeaReplyData(reply);
           if (!result) {
-            current.retryBySlot.set(idx, this.farmNowSec() + 5);
+            const nowSec = this.farmNowSec();
+            const retryAt = nowSec + 5;
+            if (!reply.data || typeof reply.data !== 'object') {
+              for (const slot of current.rows) {
+                if (slot.status !== 1 && (slot.stamp ?? 0) <= nowSec) current.retryBySlot.set(slot.idx, retryAt);
+              }
+              break;
+            }
+            current.retryBySlot.set(idx, retryAt);
             continue;
           }
           if (!ranchTextIsZero(result.ecode)) continue;
@@ -9203,11 +7898,16 @@ export class AccountWorker {
     const bag = await this.loadRanchSpriteStock(revision);
     if (!this.checkRanchSpriteReply(revision, bag)) return bag;
     // 0x6b46da reports the previous day's rank reward already included in the home receipt.
+    const yesterdayRank = home.rankNo !== undefined && home.rankNo !== null ? ranchInventoryInt64(home.rankNo) : -1n;
+    this.status.ranch.spriteYesterdayRank = yesterdayRank >= 0n ? yesterdayRank.toString() : undefined;
+    const exp = ranchInventoryInt64(home.GiftMcexp);
     const gold = ranchInventoryInt64(home.GiftGold);
+    const popularity = ranchInventoryInt64(home.GiftRenqi);
+    this.status.ranch.spriteRankReward = (exp > 0n || gold > 0n || popularity > 0n)
+      ? { exp: exp.toString(), gold: gold.toString(), popularity: popularity.toString() }
+      : undefined;
     if (gold > 0n) {
       const rank = ranchInventoryInt64(home.rankNo);
-      const exp = ranchInventoryInt64(home.GiftMcexp);
-      const popularity = ranchInventoryInt64(home.GiftRenqi);
       this.log('ranch', `昨日获得第${rank}名 经验+${exp} 金钻+${gold} 人气+${popularity}`);
     }
     for (const id of ranchSpriteLeagueGiftIds(home)) {
@@ -10138,8 +8838,10 @@ export class AccountWorker {
   }
 
   private withStorageWork<T>(tab: 'crop' | 'fish' | 'product', run: () => Promise<T>): Promise<T> {
-    if (tab === 'crop') return this.withFruitStorageWork(run);
-    return tab === 'fish' ? withFishStorage(this.cgi, run) : withRanchStorage(this.cgi, run);
+    return withStorageWorkLock(this.accountId, tab, () => {
+      if (tab === 'crop') return this.withFruitStorageWork(run);
+      return tab === 'fish' ? withFishStorage(this.cgi, run) : withRanchStorage(this.cgi, run);
+    });
   }
 
   private writeStorageLock(tab: 'crop' | 'fish' | 'product', id: number, locked: boolean, fromWindow = false): Promise<CgiReply> {
@@ -10966,21 +9668,21 @@ export class AccountWorker {
     return { ok: r.ok, message: r.message };
   }
 
-  async getTimeYardData(forPluginPanel = false) {
+  async getTimeYardData(forCompactPanel = false) {
     const empty = { silver: 0, level: 0, rooms: [], npcs: [], stalls: [], tasks: [], treasures: [], canDraw: false, canClaimSilver: false };
     if (!this.session.loggedIn) return { ok: false, message: '未登录', ...empty };
-    if (forPluginPanel && (!this.gamedata.timeGarden.role || !this.gamedata.timeGarden.product)) {
+    if (forCompactPanel && (!this.gamedata.timeGarden.role || !this.gamedata.timeGarden.product)) {
       return { ok: false, message: '庭院配置解析失败', ...empty };
     }
-    const homeReply = forPluginPanel
+    const homeReply = forCompactPanel
       ? await this.cgi.callShark('nc', 'cgi_farm_time_yard', { act: 'index' })
       : await this.cgi.farmTimeYardHome();
     if (homeReply.authExpired) this.handleAuthExpired(homeReply.message);
     const home = timeYardReply(homeReply);
-    if (!home) return { ok: false, message: forPluginPanel ? '庭院信息获取失败' : homeReply.message, ...empty };
+    if (!home) return { ok: false, message: forCompactPanel ? '庭院信息获取失败' : homeReply.message, ...empty };
     const yard = parseTimeYard(home, this.gamedata.timeGarden);
     let tasks = parseTimeYardTasks(home);
-    if (!forPluginPanel && tasks === undefined) {
+    if (!forCompactPanel && tasks === undefined) {
       const reply = await this.cgi.farmTimeYardTaskHome();
       if (reply.authExpired) {
         this.handleAuthExpired(reply.message);
@@ -11010,15 +9712,13 @@ export class AccountWorker {
       return { npcId, name, hobby, giftCount, giftLimit, location };
     });
     const canClaimSilver = this.farmEngine.timeYard.canClaimFreeSilver(home, this.farmNowSec());
-    const rooms = this.timeYardUsesPluginVisitorRules() ? yard.rooms.map((room) => {
-      const npc = yard.npcs.find(({ npcId }) => npcId === room.npcId);
-      const giftId = npc && this.farmEngine.timeYard.pluginFavorTiers(npc.npcId, npc.favor, npc.flag, this.gamedata.timeGarden)[0];
-      return { ...room, giftId };
-    }) : yard.rooms;
-    return { ...yard, ok: true, prosperityMax, canClaimSilver, compasses, treasureDraws, npcs, stalls, rooms,
-      visitors: forPluginPanel ? pluginYardVisitorsSnapshot(home) : undefined,
-      metrics: forPluginPanel ? pluginYardMetrics(home, timeYardReply(badges), treasure.info) : undefined,
-      lists: forPluginPanel ? pluginYardLists(home, this.gamedata.timeGarden) : undefined, tasks: tasks ?? [], treasures };
+    return {
+      ...yard, ok: true, prosperityMax, canClaimSilver, compasses, treasureDraws, npcs, stalls, rooms: yard.rooms,
+      visitors: forCompactPanel ? pluginYardVisitorsSnapshot(home) : undefined,
+      metrics: forCompactPanel ? pluginYardMetrics(home, timeYardReply(badges), treasure.info) : undefined,
+      lists: forCompactPanel ? pluginYardLists(home, this.gamedata.timeGarden) : undefined,
+      tasks: tasks ?? [], treasures,
+    };
   }
 
   async executeTimeYardAction(
@@ -11064,13 +9764,8 @@ export class AccountWorker {
         if (action === 'talk' && room?.canTalk && npcId === room.npcId) send = () => this.cgi.farmTimeTalk(npcId, roomId);
         if (action === 'favorGift') {
           const npc = yard.npcs.find((entry) => entry.npcId === npcId);
-          if (npc && giftId > 0) {
-            if (this.timeYardUsesPluginVisitorRules()) {
-              const tier = this.farmEngine.timeYard.pluginFavorTiers(npcId, npc.favor, npc.flag, this.gamedata.timeGarden)[0];
-              if (giftId === tier) send = () => this.farmEngine.timeYard.claimPluginFavor(this.cgi, npcId, giftId);
-            } else if (giftId === nextTimeYardFavor(npc.favor, npc.flag, this.gamedata.timeGarden)) {
-              send = () => this.cgi.farmTimeNPCFavorGift(npcId, giftId);
-            }
+          if (npc && giftId > 0 && giftId === nextTimeYardFavor(npc.favor, npc.flag, this.gamedata.timeGarden)) {
+            send = () => this.cgi.farmTimeNPCFavorGift(npcId, giftId);
           }
         }
       }
@@ -11128,4 +9823,3 @@ export class AccountWorker {
     return this.status;
   }
 }
-import { activeActivityModules, makeActivityRows } from '../shark/activityConfig.js';

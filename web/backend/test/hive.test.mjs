@@ -7,8 +7,6 @@ import { test } from 'node:test';
 import { FARM_DEFAULTS, GLOBAL_DEFAULTS, RANCH_DEFAULTS } from '../src/config.ts';
 import { CgiClient } from '../src/qq/cgi.ts';
 import { parseOtherXml } from '../src/qq/gamedata.ts';
-import { sharkPluginById } from '../src/shark/catalog.ts';
-import { SharkHiveRunner } from '../src/shark/hive.ts';
 import { hiveTiming, refreshDesktopHive, runDesktopHive } from '../src/workers/modules/hive.ts';
 import { AccountWorker } from '../src/workers/scheduler.ts';
 
@@ -47,25 +45,6 @@ function desktop({ home = hiveHome(), options, wallet = {}, handle, gamedata = g
   };
 }
 
-function shark({ home, wallet = {}, handle, gamedata = game }) {
-  const calls = [];
-  const logs = [];
-  let seconds = now;
-  const cgi = {
-    setPacing() {},
-    async callShark(channel, path, params = {}) {
-      calls.push([channel, path, params]);
-      if (path === 'cgi_farm_hive_index') return ok(home);
-      if (path === 'cgi_farm_index') return ok({ user: wallet });
-      return handle?.(path, params) ?? ok();
-    },
-  };
-  return {
-    calls, logs, cgi, now: () => seconds, advance: (delta) => { seconds += delta; },
-    writes: () => calls.filter(([, path]) => /^cgi_farm_hive_(?!index)/.test(path)).map(([, path, params]) => [path, params]),
-    runner: new SharkHiveRunner({ cgi, gamedata, owner: () => '301', now: () => seconds, log: message => logs.push(message), noteAction() {} }),
-  };
-}
 
 test('原版 XML 提供蜂巢与蜂箱等级表，桌面和插件各自保留到期边界', () => {
   const xml = readFileSync(new URL('../../../xml/other.xml', import.meta.url), 'utf8');
@@ -359,101 +338,6 @@ test('桌面自动售蜜被拒绝后按已确认的新余额处理，未知结�
   }
 });
 
-test('插件收蜜确认后记录蜂蜜、蜂王浆、金币及神秘礼物，明确拒绝不记奖励', async () => {
-  const home = hiveHome({ status: 1, stamp: now - 14400 });
-  const payload = { stamp: now, addHoney: '10', add: '4', addTool: 2, addMoney: '500',
-    pkg: [{ itemid: 77, num: 3 }, { itemid: '88', num: '1' }] };
-  const harvested = shark({ home, handle: () => ok(payload) });
-  await harvested.runner.run({ enable_bee: true, hive_auto: true });
-  assert.deepEqual(harvested.logs, ['收蜜成功，蜂蜜 +14，蜂王浆 +2，金币 +500，神秘礼物 77×3 88×1']);
-
-  const rejected = shark({ home, handle: () => ({ ...unknown, data: { ...payload, ecode: -7, direction: '蜂巢未到期' } }) });
-  await rejected.runner.run({ enable_bee: true, hive_auto: true });
-  assert.deepEqual(rejected.logs, ['收取蜂蜜失败：蜂巢未到期']);
-});
-
-test('插件按 30 分钟边界使用花粉并派蜂，Gold 分支与 ownerId 参数各自匹配', async () => {
-  const home = hiveHome({ status: 2, stamp: now - 5400, freeCD: 10 });
-  const rules = { enable_bee: true, hive_auto: true, hive_pollen_use: true, hive_money_use: true };
-  const pollen = shark({ home });
-  await pollen.runner.run(rules);
-  assert.deepEqual(pollen.calls.slice(0, 2), [
-    ['nc', 'cgi_farm_hive_index', { ownerId: '301' }],
-    ['nc', 'cgi_farm_index', { act: 'run', mod: 'user', v_client: 1 }],
-  ]);
-  assert.deepEqual(pollen.writes(), [['cgi_farm_hive_restend', { free: 1 }], ['cgi_farm_hive_work', { ownerId: '301' }]]);
-  const coins = shark({ home: { ...home, freeCD: 0 }, wallet: { money: 200000 } });
-  await coins.runner.run(rules);
-  assert.deepEqual(coins.writes(), [['cgi_farm_hive_restend', {}], ['cgi_farm_hive_work', { ownerId: '301' }]]);
-  const tooLate = shark({ home: { ...home, stamp: now - 5401 } });
-  await tooLate.runner.run(rules);
-  assert.deepEqual(tooLate.writes(), []);
-});
-
-test('插件保留未开箱参与排序的原逻辑，进化不成功仍扣蜂王浆', async () => {
-  const mode = { enable_bee: true, hive_honey_sell: 2 };
-  const closed = shark({ home: hiveHome({ honey: 500 }) });
-  await closed.runner.run(mode);
-  assert.deepEqual(closed.writes(), []);
-  let attempts = 0;
-  const evolution = shark({
-    home: hiveHome({ level: 30, fwj: 200, beelevel: [bee(1, 11), bee(2, 10, 9), bee(3, 11), bee(4, 11), bee(5, 11), bee(6, 11)] }),
-    handle() { return ok({ isJinhua: ++attempts === 2 ? 1 : 0 }); },
-  });
-  await evolution.runner.run(mode);
-  assert.deepEqual(evolution.writes(), [
-    ['cgi_farm_hive_upgrade', { act: 'bee', id: 2 }], ['cgi_farm_hive_upgrade', { act: 'bee', id: 2 }],
-  ]);
-  assert.deepEqual(evolution.logs, [
-    '蜂箱 #2 进化未成，进度 9/10，已消耗蜂王浆 100',
-    '蜂箱 #2 进化成功，进度 10/10，消耗蜂王浆 100',
-  ]);
-  const limitedJelly = shark({
-    home: hiveHome({ level: 30, fwj: 100, beelevel: [bee(1, 10, 9), bee(2, 11), bee(3, 11), bee(4, 11), bee(5, 11), bee(6, 11)] }),
-    handle() { return ok({ isJinhua: 0 }); },
-  });
-  await limitedJelly.runner.run(mode);
-  assert.equal(limitedJelly.writes().length, 1);
-});
-
-test('插件仅工作期升级并保留一万点券，回包未知时停止同轮写入', async () => {
-  const tier = shark({ home: hiveHome({ level: 5 }), wallet: { coupon: 10100 } });
-  await tier.runner.run({ enable_bee: true, hive_upgrade: 10 });
-  assert.deepEqual(tier.writes(), [['cgi_farm_hive_upgrade', {}]]);
-  const paused = shark({ home: hiveHome({ level: 5, status: 2 }), wallet: { coupon: 20000 } });
-  await paused.runner.run({ enable_bee: true, hive_upgrade: 10 });
-  assert.deepEqual(paused.writes(), []);
-  const uncertain = shark({
-    home: hiveHome({ honey: 100, stamp: now - 14400 }), wallet: { coupon: 20000 }, handle: () => unknown,
-  });
-  assert.equal((await uncertain.runner.run({ enable_bee: true, hive_auto: true, hive_honey_sell: 1, hive_upgrade: 20 })).stopped, unknown);
-  assert.deepEqual(uncertain.writes(), [['cgi_farm_hive_harvest', { ownerId: '301' }]]);
-});
-
-test('融合设置、插件立即运行和独立定时轮询共用蜂巢规则', async t => {
-  const db = openDb(mkdtempSync(join(tmpdir(), 'qqhelper-hive-')));
-  t.after(() => db.close());
-  const fixture = shark({ home: hiveHome({ honey: 100 }) });
-  const plugin = sharkPluginById('农•功能[番茄]@0.0.1');
-  const saved = { [plugin.id]: { enabled: true, rule: { enable_bee: true, hive_honey_sell: 1, hive_interval: 1 } } };
-  const worker = new AccountWorker(200, {
-    qq: '901', uId: '301', nickname: '', loggedIn: true, authExpired: false, now: () => fixture.now() * 1000,
-    authMode: () => 'oauth',
-  }, fixture.cgi, game, { push() {} }, { ...FARM_DEFAULTS, funcBeeEnable: true }, RANCH_DEFAULTS, GLOBAL_DEFAULTS,
-  undefined, undefined, () => saved);
-  worker.workGate = () => () => true;
-  await worker.runNativeModuleAction('farm_ext', 'hive');
-  await worker.scanSharkFarmFunctions();
-  assert.equal(fixture.writes().length, 1);
-  fixture.advance(61);
-  await worker.scanSharkFarmFunctions();
-  await worker.runSharkPluginNow(plugin.id);
-  assert.deepEqual(fixture.writes(), Array.from({ length: 3 }, () => ['cgi_farm_hive_sale', { num: 100 }]));
-  worker.hydrateHiveData(hiveHome({ status: 2, stamp: fixture.now(), freeCD: 3, payCD: 8, beelevel: [bee(1, 10, 4)] }));
-  assert.equal(worker.snapshot().farm.hive.status, '休息中');
-  assert.equal(worker.snapshot().farm.hive.payCD, 8);
-  assert.deepEqual(worker.snapshot().farm.hive.bees[0], { id: 1, lv: 10, evolution: 4 });
-});
 
 test('桌面蜂巢首页及升级和喂养按原版成功码确认，并发送对应表单', async () => {
   const index = ['cgi_farm_hive_index', null, null, null, null];
@@ -534,39 +418,4 @@ test('桌面售蜜按有符号低 32 位库存派发，保留 JSON 大整数的�
     });
     assert.deepEqual(sales, expected);
   }
-});
-
-test('同一账号的桌面与插件不得重复收取同一批蜂蜜', async () => {
-  const writes = [];
-  let home = hiveHome({ stamp: now - 14401 });
-  let release;
-  const wait = new Promise((resolve) => { release = resolve; });
-  let writing;
-  const started = new Promise((resolve) => { writing = resolve; });
-  const cgi = {
-    async getHiveIndex() { return ok(home); },
-    async callNCOnce(action) {
-      writes.push(action);
-      writing();
-      await wait;
-      home = { ...home, status: 2, stamp: now };
-      return ok({ stamp: now });
-    },
-    async callShark(_channel, path) {
-      if (path === 'cgi_farm_hive_index') return ok(home);
-      if (path === 'cgi_farm_index') return ok({ user: {} });
-      writes.push(path);
-      return ok();
-    },
-  };
-  const native = runDesktopHive({
-    cgi, gamedata: game, snapshot: home, farmIndex: null, options: FARM_DEFAULTS, now: () => now, onAction() {},
-  });
-  await started;
-  const plugin = new SharkHiveRunner({
-    cgi, gamedata: game, now: () => now, owner: () => '301', log() {}, noteAction() {},
-  }).run({ enable_bee: true, hive_auto: true });
-  release();
-  await Promise.all([native, plugin]);
-  assert.deepEqual(writes, ['NCHiveHarvest']);
 });

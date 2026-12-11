@@ -1,5 +1,5 @@
 /**
- * 原生模块：魔法池种植与玄元自动/手动排期（逆向还原自 魔法池种植[柠檬]@1.0.3）
+ * 原生模块：魔法池种植与玄元自动/手动排期
  * 严格忠实原协议与算法：
  *  - {!nc}magicquery { act: '2010058' }（魔法池土地与种子库存）
  *  - {!nc}magicquery { act: '2010118', uinY, uIdx, farmTime, appid: 353, version: '0.1.430.0' }（绿液 vt2537）
@@ -411,7 +411,7 @@ export async function claimXuanyuanRewards(ctx: NativeModuleContext): Promise<Ma
   return { ok: true, actions, summary };
 }
 
-/** 完整执行一轮魔法池种植（1:1 还原 魔法池种植[柠檬]@1.0.3 mainLoop） */
+/** 完整执行一轮魔法池种植 */
 export async function runMagicPoolPlantRound(ctx: NativeModuleContext): Promise<MagicPoolPlantResult> {
   const uIdx = ctx.uId || ctx.qq;
   const acct = getAcctState(uIdx);

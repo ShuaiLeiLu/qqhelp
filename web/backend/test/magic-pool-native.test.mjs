@@ -389,7 +389,7 @@ test('INV-1：magicPoolXingju 与 magicPoolDragonGate 接入 ctx.claims 共享�
 
 test('WP-B 后端生产模块 0 src/shark/ import 且 0 违禁域名', () => {
   const files = [
-    'deepSea.ts', 'submarineAuto.ts', 'familyTech.ts', 'guardEquip.ts', 'gemSynth.ts',
+    'deepSea.ts', 'familyTech.ts', 'guardEquip.ts', 'gemSynth.ts',
     'lingbao.ts', 'storageLock.ts', 'dreamArena.ts', 'magicPoolXingju.ts',
     'magicPoolDragonGate.ts', 'magicPoolGemVault.ts', 'magicPoolZxz.ts', 'magicPoolNative.ts',
   ];

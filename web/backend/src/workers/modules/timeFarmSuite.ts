@@ -1,5 +1,5 @@
 /**
- * 原生模块：时光农场、时光庭院与节气控分（逆向还原自 农•时光[番茄]@0.0.1）
+ * 原生模块：时光农场、时光庭院与节气控分
  * 严格忠实官方 {!nc} CGI 协议：
  *  1. 时光农地 {!nc}cgi_farm_time_space：index / plant / harvest / fertilize / dig / newlandcond / newland / landupcond / landup / querytask / gettaskaward / sell(水稻6085)
  *  2. 时光庭院由账号级执行器处理房间、任务与赠礼。

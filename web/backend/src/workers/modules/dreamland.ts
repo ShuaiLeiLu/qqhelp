@@ -1,5 +1,5 @@
 /**
- * 原生模块：老农梦境全套系统（逆向还原自 老农梦境[婷婷]@9.8.0）
+ * 原生模块：老农梦境全套系统
  * 严格忠实官方 {!mc}cgi_pasture_kingdoms / cgi_pasture_kingdoms_arena / cgi_pasture_kingdoms_activity 协议：
  *  1. 资源收获与日常礼：modfield/modfeed/modmultifunc(opt=6)、modvip(opt=1/3)、dreamland(opt=1/2)、gift(g_index)、randevent(opt=1,id=2)、modtask(opt=1/2,taskid=0..8)、modshop(shopid=1/2,opt=2)
  *  2. 建筑升级：modhall/modschool/modcamp/modfield/modfeed/modmultifunc (opt=2)

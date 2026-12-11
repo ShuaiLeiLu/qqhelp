@@ -26,10 +26,6 @@ for (const [label, change, options = {}] of [
   ['仅够兑奖', { kaikaile_method: '1,10' }], ['保留门槛', { kaikaile_reserve_baoshi: 9000 }],
   ['连续明确失败', {}, { drawCode: -5 }], ['明确原因即停', {}, { drawCode: -5, reason: '次数不足' }],
   ['兑换错误', {}, { claimCode: -12 }],
-  ['小数目标', {kaikaile_open_count:'1.5'}], ['负目标', {kaikaile_open_count:'-1'}],
-  ['抽前余额等于保留值', {kaikaile_reserve_baoshi:8000}],
-  ['余额查询拒绝', {kaikaile_reserve_baoshi:9000}, {mineCode:-1}],
-  ['抽奖回包缺字段', {}, {emptyDraw:true}],
 ]) {
   test('番茄开开乐 ' + label, async t => {
     t.mock.method(globalThis, 'setTimeout', cb => queueMicrotask(cb));
@@ -72,6 +68,29 @@ for (const [label, change, options = {}] of [
     }
   });
 }
+for (const [label, rulePatch, mineReply, drawReply, expectedStatus, expectedActs] of [
+  ['小数目标拒绝', { kaikaile_open_count: '1.5' }, { data: { ecode: 0, baoshi: 8000 } }, { data: { ecode: 0 } }, 'disabled', []],
+  ['负目标拒绝', { kaikaile_open_count: '-1' }, { data: { ecode: 0, baoshi: 8000 } }, { data: { ecode: 0 } }, 'disabled', []],
+  ['抽前余额等于保留值停止抽奖', { kaikaile_reserve_baoshi: 8000, kaikaile_exchange_list: '' }, { data: { ecode: 0, baoshi: 8000 } }, { data: { ecode: 0 } }, 'online', ['index', 'index']],
+  ['余额查询拒绝不抽', { kaikaile_reserve_baoshi: 9000, kaikaile_exchange_list: '' }, { data: { ecode: -1 } }, { data: { ecode: 0 } }, 'error', ['index', 'index']],
+  ['抽奖回包缺字段立即中止', { kaikaile_exchange_list: '' }, { data: { ecode: 0, baoshi: 8000 } }, { data: {} }, 'error', ['index', 'index', 'rand']],
+]) test('原生宝石抽奖安全护栏 ' + label, async t => {
+  t.mock.method(globalThis, 'setTimeout', cb => queueMicrotask(cb));
+  const acts = [];
+  const res = await runSharkActivity({
+    magicPoolRewards: catalog,
+    farmNowSeconds: () => start,
+    cgi: { callShark(_channel, path, fields) {
+      acts.push(fields.act);
+      if (path === 'cgi_ios_mine') return mineReply;
+      if (fields.act === 'rand') return drawReply;
+      return { data: { ecode: 0, s: 66, draw: 0, limit1: 3 } };
+    } },
+  }, id, { ...defaults, ...rulePatch });
+  assert.equal(res.status, expectedStatus);
+  assert.deepEqual(acts, expectedActs);
+});
+
 for (const [label, balance, draw, expected] of [
   ['余额未确认', { data: { ecode: -2 } }, {}, ['index', 'index']],
   ['保留值跨线', { data: { ecode: 0, baoshi: 150 } }, {}, ['index', 'index']],

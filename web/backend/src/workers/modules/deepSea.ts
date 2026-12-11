@@ -1052,7 +1052,7 @@ async function runSubmarineSkillOpUnlocked(
   return { ok: !ecode, actions: 1, summary: ecode ? String(direction || '操作失败') : success };
 }
 
-/** 完整执行一轮深海潜艇自动化（1:1 还原 潜艇自动化[柠檬]@1.0.8） */
+/** 完整执行一轮深海潜艇自动化 */
 export function runSubmarineAutoRound(ctx: NativeModuleContext) {
   return withDeepSeaWorkLock(ctx.uId || ctx.qq || 'default', () => runRound(ctx, ctx.cgi.callShark.bind(ctx.cgi)));
 }

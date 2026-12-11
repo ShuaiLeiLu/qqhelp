@@ -1,6 +1,6 @@
 /**
  * 互动活动兼容桥接层：所有核心逻辑统一收敛至纯原生 activitiesCenter.ts。
- * 本文件零 src/shark/ 依赖，仅为既有调度入口提供过渡签名，待 WP-E 直接切换至 activitiesCenter.ts。
+ * 互动活动过渡适配层：路由至纯原生 activitiesCenter.ts 与 activitiesExecutors.ts。
  */
 
 import type { GameData } from '../../qq/gamedata.js';
@@ -44,27 +44,44 @@ export type {
 /** 原生互动活动 112 项唯一目录（与 activitiesCenter.ACTIVITY_CENTER_CATALOG 同一数组）。 */
 export const ACTIVITY_CATALOG: readonly ActivitySpec[] = ACTIVITY_CENTER_CATALOG;
 
-const bridgeJournals = new WeakMap<object, Map<string, ManagedActivityJournal>>();
+type BridgeJournalEntry = { journal: ManagedActivityJournal; clockRef: { now: () => number } };
+const bridgeJournals = new WeakMap<object, Map<string, BridgeJournalEntry>>();
+const nativeBridgeJournals = new Map<string, BridgeJournalEntry>();
 
-function getBridgeJournal(ctx: NativeModuleContext): ManagedActivityJournal {
+function getBridgeJournal(ctx: NativeModuleContext, scope = 'native'): ManagedActivityJournal {
+  const clock = () => ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
+  if (scope === 'native') {
+    const key = JSON.stringify([ctx.qq ?? '', ctx.uId ?? '']);
+    let entry = nativeBridgeJournals.get(key);
+    if (!entry) {
+      const clockRef = { now: clock };
+      entry = { journal: createMemoryActivityJournal(() => clockRef.now()), clockRef };
+      nativeBridgeJournals.set(key, entry);
+    } else {
+      entry.clockRef.now = clock;
+    }
+    return entry.journal;
+  }
   let byAccount = bridgeJournals.get(ctx.cgi);
   if (!byAccount) {
     byAccount = new Map();
     bridgeJournals.set(ctx.cgi, byAccount);
   }
-  const key = JSON.stringify([ctx.qq ?? '', ctx.uId ?? '']);
-  let journal = byAccount.get(key);
-  if (!journal) {
-    const clock = () => ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
-    journal = createMemoryActivityJournal(clock);
-    byAccount.set(key, journal);
+  const key = JSON.stringify([ctx.qq ?? '', ctx.uId ?? '', scope]);
+  let entry = byAccount.get(key);
+  if (!entry) {
+    const clockRef = { now: clock };
+    entry = { journal: createMemoryActivityJournal(() => clockRef.now()), clockRef };
+    byAccount.set(key, entry);
+  } else {
+    entry.clockRef.now = clock;
   }
-  return journal;
+  return entry.journal;
 }
 
-function toActivityCenterContext(ctx: NativeModuleContext): ActivityCenterContext {
+function toActivityCenterContext(ctx: NativeModuleContext, scope = 'native'): ActivityCenterContext {
   const clock = () => ctx.farmNowSeconds?.() ?? Math.floor(Date.now() / 1000);
-  const journal = getBridgeJournal(ctx);
+  const journal = getBridgeJournal(ctx, scope);
   const base = {
     accountId: 0,
     uid: ctx.uId ?? '',
@@ -130,21 +147,22 @@ export async function runActivitiesCatalog(
 
 /**
  * 过渡兼容入口：供未修改的 scheduler.ts 在 WP-E 集成前继续编译。
- * 已彻底断开 src/shark/ 依赖，直接路由至纯原生 executeNativeActivity。
+ * 路由至纯原生 executeNativeActivity。
  */
 export async function runSharkActivity(
   ctx: NativeModuleContext,
   id: string,
   rule: Record<string, unknown> = {},
-  _pluginId = 'native',
+  pluginId = 'native',
 ) {
   const spec = ACTIVITY_SPEC_BY_ID.get(id);
   if (!spec) throw new Error(`找不到活动 ${id}`);
-  const centerCtx = toActivityCenterContext(ctx);
+  const centerCtx = toActivityCenterContext(ctx, pluginId);
   const journal = centerCtx.journal!;
-  const mergedRule = {
+  const mergedRule: Record<string, unknown> = {
     ...buildNativeActivityRule(centerCtx.options, spec, true),
     ...rule,
+    ...(pluginId !== 'native' ? { _legacyReplayScope: pluginId } : {}),
   };
   return executeNativeActivity(
     {

@@ -13,7 +13,19 @@ export interface MagicGoldRound extends MagicPoolLResult {
 const claimedDayByQq = new Map<string, string>();
 const runningAccounts = new Set<string>();
 
-/** 魔法池 L 的精金商店与农·活动的守卫进阶一共用每日气韵领取动作。 */
+function magicGoldClaimKey(qq: string, uid = ''): string {
+  return `${qq}::${uid}`;
+}
+
+export function hasMagicGoldDailyClaim(qq: string, nowSec: number, uid = ''): boolean {
+  return Boolean(qq) && claimedDayByQq.get(magicGoldClaimKey(qq, uid)) === experienceDay(nowSec);
+}
+
+export function recordMagicGoldDailyClaim(qq: string, nowSec: number, uid = ''): void {
+  if (qq) claimedDayByQq.set(magicGoldClaimKey(qq, uid), experienceDay(nowSec));
+}
+
+/** 魔法池 L 的精金商店与互动活动守卫进阶一共用每日气韵领取动作。 */
 export async function runMagicGoldActivity(ctx: NativeModuleContext, mode: 'plugin' | 'daily' = 'plugin'): Promise<MagicGoldRound> {
   const now = ctx.farmNowSeconds ?? (() => Math.floor(Date.now() / 1000));
   const period = ctx.magicPoolRewards?.gold;
@@ -47,7 +59,7 @@ export async function runMagicGoldActivity(ctx: NativeModuleContext, mode: 'plug
     const raw = reply.data as Record<string, unknown> | null;
     const code = integer(raw?.ecode);
     if (fields.act === 2101010 && (code === -10 || (typeof raw?.direction === 'string' && raw.direction.includes('领取过了')))) {
-      claimedDayByQq.set(ctx.qq, day);
+      claimedDayByQq.set(magicGoldClaimKey(ctx.qq, ctx.uId ?? ''), day);
     }
     const confirmed = experienceReply(reply);
     if (code === undefined || isRetryableError(raw) || (code === 0 && !confirmed)) {
@@ -99,10 +111,10 @@ export async function runMagicGoldActivity(ctx: NativeModuleContext, mode: 'plug
   try {
     const home = await request('query', { act: 2101001 });
     if (!home) return outcome('精金活动首页未确认');
-    if ((mode === 'daily' || ctx.farm.mpGoldDailyGift) && claimedDayByQq.get(ctx.qq) !== day) {
+    if ((mode === 'daily' || ctx.farm.mpGoldDailyGift) && claimedDayByQq.get(magicGoldClaimKey(ctx.qq, ctx.uId ?? '')) !== day) {
       const gift = await request('exchange', { act: 2101010 }, '领取精金活动每日气韵');
       if (gift) {
-        claimedDayByQq.set(ctx.qq, day);
+        claimedDayByQq.set(magicGoldClaimKey(ctx.qq, ctx.uId ?? ''), day);
         if (gift.vt10009 !== undefined) home.vt10009 = gift.vt10009;
       }
     }

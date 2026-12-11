@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 const frontend = fileURLToPath(new URL('../../frontend/', import.meta.url));
 const require = createRequire(new URL('../../frontend/package.json', import.meta.url));
-const { chromium } = require(process.env.PLAYWRIGHT_CORE || 'playwright-core');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || process.env.PLAYWRIGHT_CORE || 'playwright-core');
 
 test('农场系统设置限幅保存及跨页快捷保存', async t => {
   const { outputFiles } = await require('esbuild').build({
@@ -19,7 +19,7 @@ test('农场系统设置限幅保存及跨页快捷保存', async t => {
       const status = { serverTime: Date.now(), farm: { lands: [] }, ranch: { animals: [], friends: [] } };
       function App() {
         const [options, setOptions] = React.useState(window.initial);
-        const props = { id: 1, options, status, onSavedOptions: setOptions };
+        const props = { id: 1, options, status, ranchTimeMode: [false, () => {}], onSavedOptions: setOptions };
         if (location.pathname === '/system20') return <System20View {...props}/>;
         if (location.pathname === '/workspace') return <MainWorkspace {...props} visible tab="NC"/>;
         if (location.pathname === '/activities') {

@@ -1,5 +1,3 @@
-import { RanchFamilyRules } from './RanchFamilyRules';
-import { SubmarineRules } from './SubmarineRules';
 import { formatDesktopListDate } from '../utils/desktopListSort';
 import { ranchCountdown, ranchDateText, ranchDayFromMilliseconds } from '../utils/friendListTime';
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -14,10 +12,9 @@ import {
 } from './Icons';
 import { ContextMenu, EmptyState, SegmentedControl, TablePager, useContextMenu, usePagination } from './MacControls';
 import { getLandStyle, LandBadge, magicLandColorByLevel } from './LandBadge';
-import { FamilyTechRules } from './FamilyTechRules';
 import { NativeModulePanel } from './NativeModulePanel';
-import { SharkLingbaoPanel } from './SharkLingbaoPanel';
 import { GuardEquipPanel } from './GuardEquipPanel';
+import { SpriteRankBadge } from './SpriteRankBadge';
 import { ZxzPanel } from './ZxzPanel';
 import { DragonGateHelpPanel } from './DragonGateHelpPanel';
 import { GearConfigButton, TabConfigModal, type TabConfigSpec } from './TabConfigModal';
@@ -166,7 +163,6 @@ export function System20View({
   const [mineSubTab, setMineSubTab] = useState<'mine' | 'mine_dream' | 'mine_furnace' | 'mine_coop_shop'>('mine');
   const [configSpec, setConfigSpec] = useState<TabConfigSpec | null>(null);
   const [showDeepSeaTime, setShowDeepSeaTime] = useState(false);
-  const [showLingbaoPlugin, setShowLingbaoPlugin] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const ranchGeneration = useRef(0);
@@ -985,13 +981,12 @@ export function System20View({
                       {(f.deepSea?.orders?.length ?? 0) > 20 && <TablePager pagination={dsOrdersPager} />}
                     </>
                   )}
-                  <SubmarineRules key={'rule-' + id} id={id} />
                   <NativeModulePanel
                     id={id}
                     key={id}
                     module="deepsea"
                     title="潜艇自动化扩展 · 五油桶/订单/海域派遣/技能合升/商店"
-                    subtitle="潜艇自动化[柠檬]的扩展策略"
+                    subtitle="原生潜艇扩展策略（五油桶智能、三类海域策略、零件升艇与空单重查）"
                     compactHeader
                     autoToggle={{
                       enabled: Boolean(options.farm.qtExtensionAuto),
@@ -1200,27 +1195,24 @@ export function System20View({
               )}
 
               {mpSubTab === 'lingbao' && (
-                <div>
-                <button onClick={() => setShowLingbaoPlugin(!showLingbaoPlugin)}>{showLingbaoPlugin ? '返回原生灵宝系统' : '打开王叔灵宝插件'}</button>
-                {showLingbaoPlugin ? <SharkLingbaoPanel key={id} id={id} /> :
                 <NativeModulePanel
                   id={id}
                   module="lingbao"
                   title="灵宝系统"
-                  subtitle="常驻与特选神铸抽奖、守卫灵宝装配"
+                  subtitle="金/紫/蓝灵宝统计、一键整理、常驻与特选神铸抽奖及守卫灵宝装配"
                   autoToggle={{
                     enabled: Boolean(options.farm.lingbaoAutoEnable),
                     label: '灵宝自动托管',
                     onToggle: (next) => toggleFarmOpt({ lingbaoAutoEnable: next }),
                   }}
                   quickActions={[
+                    { label: '一键整理', actionId: 'organize' },
                     { label: '神铸抽奖', actionId: 'lottery' },
                     { label: '守卫装配', actionId: 'equip' },
                     { label: '立即处理', actionId: 'run', primary: true },
                   ]}
                   onStatusUpdate={onStatusUpdate}
-                />}
-                </div>
+                />
               )}
 
               {mpSubTab === 'arena' && (
@@ -1406,7 +1398,6 @@ export function System20View({
             </>
           )}
 
-          {farmPage === 'Family' && <FamilyTechRules key={id} id={id} />}
           {farmPage === 'Family' && (
             <NativeModulePanel
               id={id}
@@ -1611,6 +1602,12 @@ export function System20View({
 
           {ranchPage === 'Sprite' && (
             <>
+              <SpriteRankBadge
+                spriteRank={r.spriteRank}
+                spriteYesterdayRank={r.spriteYesterdayRank}
+                spriteRankReward={r.spriteRankReward}
+                spriteCount={r.sprites?.length ?? 0}
+              />
               <div className="mac-table-wrap">
                 <table className="mac-table mac-table--compact" style={{ tableLayout: 'fixed' }}>
                   <thead>
@@ -1694,8 +1691,6 @@ export function System20View({
           )}
 
           {ranchPage === 'RanchFamily' && (
-            <>
-            <RanchFamilyRules key={id} id={id} />
             <NativeModulePanel
               id={id}
               module="ranch_family"
@@ -1715,7 +1710,6 @@ export function System20View({
               ]}
               onStatusUpdate={onStatusUpdate}
             />
-            </>
           )}
 
           {ranchPage === 'Dreamland' && (

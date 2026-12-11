@@ -311,6 +311,8 @@ export interface Status {
     goldDiamondExact?: string;
     sprites?: Array<{ id: number; optId?: number; name: string; lv: number; star: number; mood: number; close: number; playTime: number; stats?: string; specialty?: string }>;
     spriteRank?: number;
+    spriteYesterdayRank?: string | null;
+    spriteRankReward?: { exp: string; gold: string; popularity: string } | null;
     spritePotions?: { small: number; medium: number; large: number };
     friends: Array<{ qq?: number; exactQq?: string; uid?: string; position?: number; nick: string; level: number; rushIn: number | null;
       inWhiteList?: boolean; timing?: FriendListTiming & { stageDay?: number; baseStageLabel?: string | null } }>;
@@ -346,7 +348,6 @@ export interface AccountEvent {
   ranchExperience?: { level: number; current: number; target: number; revision: number };
 }
 export interface Options {
-  sharkHost?: { time_delta: number };
   farm: Record<string, unknown>;
   ranch: Record<string, unknown>;
   global: Record<string, unknown>;
@@ -405,7 +406,6 @@ export type NativeModuleId =
   | 'deepsea'
   | 'lingbao'
   | 'family'
-  | 'activities'
   | 'storage_lock'
   | 'jieqi'
   | 'farm_ext'
@@ -484,6 +484,8 @@ export interface ActivityItemView {
   lastRunAt: number;
   status: 'idle' | 'claimed' | 'online' | 'inactive' | 'disabled' | 'error';
   detail: string;
+  configActive?: boolean | null;
+  hasSpecialConfig?: boolean;
 }
 
 export interface ActivitiesSnapshotView {
@@ -496,6 +498,13 @@ export interface ActivitiesSnapshotView {
   autoExchange: boolean;
   lastDayOnly: boolean;
   scheduleHours: string;
+  running?: boolean;
+  eveningEnabled?: boolean;
+  retryMinutes?: 5 | 60;
+  nextRunAt?: number | null;
+  retryAt?: number | null;
+  warning?: string | null;
+  converters?: Array<{ activityId?: string; tools: string[]; prizes: string[] }>;
   lastFarmRunAt: number;
   lastRanchRunAt: number;
   farmTotal: number;
@@ -560,63 +569,7 @@ export interface FishStockChoice {
   expPerHour: number | null;
 }
 
-export interface TimePluginStatus {
-  panelBusy?: boolean;
-  counts?: { planted: number; harvested: number; ripened: number; dug: number; errors: number };
-  now?: number; homeAt?: number; homeRevision?: number; lands?: Land[];
-  yard?: { revision: number; syncAt?: number; ok?: boolean; direction?: string; level: number; silver: number;
-    metrics?: { prosperity: number; prosperityMax: number; listings: number; trades: number; compasses: number; draws: number };
-    lists?: { tasks: { name: string | number; type: string; progress: string; desc: string }[];
-      stands: { stand: string | number; up: string; want: string; status: string }[];
-      treasures: { name?: string; type: string; quality: string; num: number }[] };
-    visitors?: { rooms: { roomid: number | string; status: string; name: string; hobby: string }[];
-      npcs: { name: string | number; where: string; hobby: string; gift: string }[] } };
-  running: boolean; nextWakeAt?: number; round?: { at: number; actions: number; ok: boolean; summary: string };
-  logs: { at: number; text: string }[];
-  steal?: { syncRevision: number; confirmed: number; remaining: number[]; scanned: number; watching: number; complete: boolean; running: boolean;
-    plan?: { week: number; day: number; plan: string }; direction?: string; logs: string[] };
-  score?: {
-    plan: string; week: number; score: number; target: number; finished?: number; limit: number; special?: number; points?: number; sun?: number;
-    direction?: string;
-    crops: { id: number; amount: number | null }[]; orders: { slot: number; cropid: number; need: number; special: number; sun: number; score: number; extra?: number; skipped: boolean }[];
-    shop: { id: number | string; price: number; bought: number | string }[]; weekRule: string[];
-  };
-}
-
-export interface TimePluginSettings {
-  pluginId: string;
-  enabled: boolean;
-  rule: Record<string, unknown>;
-  defaults: Record<string, unknown>;
-}
-
 export interface PlantPanelRow { land: number; crop: string; level: string; planted: number; stage: string; seconds: number }
-export interface SharkRuleState {
-  enabled: boolean;
-  rule: Record<string, unknown>;
-}
-
-export interface LingbaoRule {
-  setorder: number;
-  setindex: string | null;
-  setindex_list: number[] | null;
-  time_interval: number;
-  xzlb_cj: number[];
-  txlb_cj: number[];
-  xzlb_lingcui_choice: number;
-  tx_szlb_pool: number;
-  forbid_1star: boolean;
-  forbid_1level: boolean;
-  forbid_same_quality: boolean;
-  forbid_locked: boolean;
-}
-
-const lingbaoId = '灵宝自动处理_王叔_1_6_1';
-export interface RingActivityState {
-  enabled: boolean;
-  rule: Record<string, unknown>;
-  panel: { warning: boolean; activityDatas: Array<{ id?: string; name: string; status: string }> } | null;
-}
 
 export interface FamilyField {
   key: string;
@@ -627,23 +580,14 @@ export interface FamilyField {
   help?: string;
 }
 export const api = {
-  tomatoActivity: (id: number) => jget<SharkRuleState & { pluginId: string; converters: {tools: string[]; prizes: string[]}[];
-    panel: { running: boolean; lastTs: number; activities: {module: string; name: string; type: string; status: string; configActive: boolean | null}[] } }>(`/api/accounts/${id}/shark-tomato`),
   activityConfigs: (query: URLSearchParams) => jget<{isok: true; total: number; rows: Record<string, unknown>[] } |
     {isok: false; msg: string}>(`/api/gamedata/activity-configs?${query}`),
-  familyFields: () => jget<FamilyField[]>('/api/shark/ranch-family/fields'),
-  arenaConfig: (id: number) => jget<{config:Record<string,{enabled:boolean;rule:Record<string,unknown>}>}>(`/api/accounts/${id}/shark`),
+  familyFields: () => jget<{ fields: FamilyField[] }>('/api/gamedata/ranch-family/fields'),
+  familyTechPanel: (id: number) =>
+    jget<{ status: 'idle' | 'running' | 'done' | 'error'; techpoint?: number | string | null; coupon: number; lastResult: string; items?: unknown[] }>(
+      `/api/accounts/${id}/native/family/tech`),
   arenaPanel: <T,>(id:number, action:string, body:Record<string,unknown> = {}) =>
     jsend<T>(`/api/accounts/${id}/dream-arena/${action}`,'POST',body),
-  ringActivity: (id: number) => jget<RingActivityState>(`/api/accounts/${id}/shark-ring`),
-  saveRingActivity: (id: number, change: { enabled?: boolean; rule?: Record<string, unknown> }) =>
-    jsend<{ok:boolean; state?:SharkRuleState}>(`/api/accounts/${id}/shark/${encodeURIComponent('活动_戒_2_7_1')}`, 'PUT', change),
-  lingbaoSettings: async (id: number) => {
-    const { config } = await jget<{ config: Record<string, { enabled: boolean; rule: Partial<LingbaoRule> }> }>(`/api/accounts/${id}/shark`);
-    return config[lingbaoId];
-  },
-  saveLingbao: (id: number, enabled: boolean, rule: LingbaoRule) =>
-    jsend(`/api/accounts/${id}/shark/${lingbaoId}`, 'PUT', { enabled, rule }),
   lingbaoPanel: (id: number, since?: number) =>
     jsend<{ revision: number; generation: number; counts?: { gold: number; purple: number; blue: number } }>(
       `/api/accounts/${id}/lingbao/panel${since === undefined ? '' : '?since=' + since}`, 'GET'),
@@ -651,24 +595,13 @@ export const api = {
   organizeLingbao: (id: number) => jsend<{ ok: boolean; summary: string }>(`/api/accounts/${id}/lingbao/organize`, 'POST'),
   landPlantPanel: (id: number, action: 'show' | 'dig' | 'ripe', time = false, land?: number, confirmed = false) =>
     jsend<{ ok: boolean; summary: string; refreshPanel?: boolean; rows?: PlantPanelRow[] }>(`/api/accounts/${id}/land-plant/panel`, 'POST', { action, time, land, confirmed }),
-  familyTechStatus: (id: number, plugin: string) =>
-    jget<{ status: 'idle' | 'running' | 'done' | 'error'; techpoint?: number | string | null; coupon: number; lastResult: string }>(
-      `/api/accounts/${id}/shark/${encodeURIComponent(plugin)}/show-data`),
-  farmPlugin: (id: number) => jget<TimePluginSettings & {labels:Record<string,string>}>(`/api/accounts/${id}/farm-plugin`),
-  farmPluginAction: <T,>(id:number, action:string, key?:string, startOnly?:boolean) => jsend<T>(`/api/accounts/${id}/farm-plugin/action`, 'POST', {action,key,startOnly}),
   farmHelperPanel: (id: number, view:string, input?:unknown) =>
     jsend<{ok:boolean;summary:string;rows?:unknown;pending?:boolean;blocked?:boolean}>(`/api/accounts/${id}/farm-helper/panel`, 'POST', {view,input}),
-  sharkRules: (id: number) => jget<{ config: Record<string, SharkRuleState> }>(`/api/accounts/${id}/shark`),
-  saveSharkRule: (id: number, plugin: string, changes: Partial<SharkRuleState>) =>
-    jsend<{ state: SharkRuleState }>(`/api/accounts/${id}/shark/${encodeURIComponent(plugin)}`, 'PUT', changes),
-  runSharkRule: (id: number, plugin: string) =>
-    jsend<{ result: { summary: string } }>(`/api/accounts/${id}/shark/${encodeURIComponent(plugin)}/run`, 'POST'),
-  saveTimePlugin: (id: number, plugin: string, enabled: boolean, rule: Record<string, unknown>) =>
-    api.saveSharkRule(id, plugin, { enabled, rule }),
-  timePluginStatus: (id: number, signal?: AbortSignal) => jget<TimePluginStatus>(`/api/accounts/${id}/time-plugin/status`, signal),
-  timePlugin: (id: number) => jget<TimePluginSettings>(`/api/accounts/${id}/time-plugin`),
-  timePluginAction: (id: number, action: string, landid?: number) =>
-    jsend<{ result: { ok: boolean; summary: string }; status: Status }>(`/api/accounts/${id}/time-plugin/action`, 'POST', { action, landid, acknowledgeStart: true }),
+  timeFarmStatus: (id: number, signal?: AbortSignal) =>
+    jget<{ running: boolean; panelBusy: boolean; now: number; lands: Land[]; logs: Array<{ ts: number; text: string }>; steal?: { running: boolean; lastRunAt: number; summary: string } }>(
+      `/api/accounts/${id}/time-farm/status`, signal),
+  timeFarmAction: (id: number, input: { action: string; landId?: number; confirmed?: boolean }) =>
+    jsend<{ result: { ok: boolean; summary: string }; status: Status }>(`/api/accounts/${id}/time-farm/action`, 'POST', input),
   accounts: () => jget<Account[]>('/api/accounts'),
   seedEssenceInventory: (id: number) =>
     jget<{ rows: EssenceSeedStockRow[]; error?: string }>(`/api/accounts/${id}/seed-essence/inventory`),
@@ -894,12 +827,8 @@ export const api = {
     crops: { id: number; name: string; isRed?: number }[];
     choices: Record<string, [string | number, string][]>;
   }>('/api/gamedata/farm-helper/rule-catalog'),
-  timePluginCrops: (name: string) => jget<{ items: { id: number; name: string }[] }>(
-    `/api/gamedata/time-plugin/crops?q=${encodeURIComponent(name)}`),
-  landPluginCrops: (name: string) => jget<{ items: { id: number; name: string; isRed: boolean }[] }>(
-    `/api/gamedata/land-plugin/crops?q=${encodeURIComponent(name)}`),
-  gamedataList: (kind: 'crops' | 'animals' | 'fishes' | 'recipes', q = '', limit = 150, house?: 'wo' | 'pe') =>
-    jget<{ kind: string; total: number; items: Array<{ id: number; name: string; level: number; extra: string; timeSeedMinimumBitmap?: number; farmSeedMinimumBitmap?: number }> }>(
-      `/api/gamedata/list?kind=${kind}&q=${encodeURIComponent(q)}&limit=${limit}${house ? `&house=${house}` : ''}`,
+  gamedataList: (kind: 'crops' | 'animals' | 'fishes' | 'recipes', q = '', limit = 150, house?: 'wo' | 'pe', exactName = false) =>
+    jget<{ kind: string; total: number; items: Array<{ id: number; name: string; level: number; extra: string; isRed?: boolean; timeSeedMinimumBitmap?: number; farmSeedMinimumBitmap?: number }> }>(
+      `/api/gamedata/list?kind=${kind}&q=${encodeURIComponent(q)}&limit=${limit}${house ? `&house=${house}` : ''}${exactName ? '&exactName=true' : ''}`,
     ),
 };

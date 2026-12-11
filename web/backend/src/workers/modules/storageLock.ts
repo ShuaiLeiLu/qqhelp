@@ -1,5 +1,5 @@
 /**
- * 原生模块：农场仓库作物果实与成鱼分类锁定/解锁（逆向还原自 农场仓库作物果实锁定、解锁[朝暮夕阳]@5.0）
+ * 原生模块：农场仓库作物果实与成鱼分类锁定/解锁
  * 严格忠实原协议与 9 大分类 ID 表：
  *  - 周四 14 点前自动跳过（手动执行可跳过此时间限制）
  *  - {!nc}cgi_farm_seedhb { act: '9' } → seedList[].id（本期节气作物）
@@ -133,7 +133,6 @@ export interface StorageLockResult {
   summary: string;
 }
 
-export const storageLockPluginId = '农场仓库作物果实锁定_解锁_朝暮夕阳_5_0';
 
 export function runSharkStorageLock(ctx: NativeModuleContext, rule: Record<string, unknown>) {
   return runStorageFruitLock({ ...ctx, farm: {

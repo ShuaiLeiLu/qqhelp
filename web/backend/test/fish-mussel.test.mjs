@@ -4,7 +4,6 @@ import { test } from 'node:test';
 import { FARM_DEFAULTS, GLOBAL_DEFAULTS, RANCH_DEFAULTS } from '../src/config.ts';
 import { CgiClient } from '../src/qq/cgi.ts';
 import { parseOtherXml } from '../src/qq/gamedata.ts';
-import { SharkFishRunner } from '../src/shark/fish.ts';
 import { FarmEngine } from '../src/workers/farmEngine.ts';
 import { confirmedFishHarvest, desktopFishHarvestSlots } from '../src/workers/modules/fishHarvest.ts';
 import { runDesktopFishPair } from '../src/workers/modules/fishPair.ts';
@@ -31,36 +30,6 @@ function desktop(responses) {
   };
   const setup = { cgi, uid, now: () => now, onAction: (label) => actions.push(label) };
   return { calls, actions, setup, run: (coupon = 300) => runDesktopMussel({ ...setup, farmIndex: { user: { coupon } } }) };
-}
-
-function plugin(overrides = {}) {
-  let seconds = now;
-  const calls = [];
-  const logs = [];
-  const replies = {
-    'cgi_farm_index:run': () => ok({ user: { coupon: 300, vip: 0, ...overrides.user } }),
-    'cgi_fish_index:': () => ok({ lv: 12, pearl: 199, fish: [], ...overrides.pool }),
-    'cgi_fish_piece:index': () => ok({ list: [], n: 1, free_times: 5, ...overrides.shop }),
-    'cgi_pearl_mussles:index': () => ok({ level: 1, exp: 0, canProduct: 1, isSick: 0, pearl: 0, ...overrides.mussel }),
-    'cgi_farm_get_virtualtools:': () => ok({ virtualtool: overrides.tools ?? [] }),
-    ...overrides.replies,
-  };
-  const runner = new SharkFishRunner({
-    cgi: { async callShark(channel, path, params) {
-      calls.push([channel, path, params]);
-      return replies[`${path}:${params.act ?? ''}`]?.(params) ?? ok();
-    } },
-    gamedata: { ...game, musselLevel: (level) => xml.musselLevels.get(level) },
-    owner: () => uid, now: () => seconds, log: (line) => logs.push(line), noteAction() {},
-  });
-  const inputs = new Set(['run', 'index', 'getUserSeed']);
-  return {
-    advance: (delta) => { seconds += delta; },
-    run: (rule, manual) => runner.run({ enable_fish: true, ...rule }, manual),
-    writes: () => calls.filter(([, path, params]) => !inputs.has(params.act) && !/(?:index|get_virtualtools)$/.test(path))
-      .map(([, path, params]) => [path, params]),
-    calls, logs,
-  };
 }
 
 test('桌面点券门槛和严格到期时间，无论生产标志如何先收已有珍珠', async () => {
@@ -447,138 +416,4 @@ test('桌面配对优先用稀有鱼，公鱼随机取候选，母鱼领取和�
   const noChoices = desktop({ NCFishPDHome: () => ok({ list: [{ fid: 108 }], pair_list: [], fish_pair: [] }) });
   await runDesktopFishPair({ ...noChoices.setup, random: () => 0.75, fish: [], rare: () => false });
   assert.deepEqual(noChoices.calls, [['NCFishPDHome', {}]]);
-});
-
-test('插件按原鱼塘阶段配对并选择最少礼物，VIP6 有三个母鱼槽', async () => {
-  const run = plugin({ user: { vip: 6 }, pool: { fish: [
-    { i: 0, fid: 1, g: 4, o: 1 }, { i: 1, fid: 108, g: 4, o: 1, sex: 1 },
-    { i: 2, fid: 108, g: 4, o: 1, sex: 2 }, { i: 3, fid: 1, g: 4, o: 0, l: 0 },
-  ] }, replies: {
-    'cgi_fish_harvest:': () => ok({ fid: 1 }),
-    'cgi_fish_pair:index': () => ok({ pair_list: [{ id: 44, gift: 20 }, { id: 45, gift: 1 }], fish_pair: [{ box: 2, id: 7, stamp: 0 }, { box: 3, id: 8, stamp: 0 }] }),
-  } });
-  const result = await run.run({ xyfish_pair: [4] });
-  assert.equal(result.actions, 6);
-  assert.deepEqual(run.writes(), [
-    ['cgi_fish_harvest', { index: 0 }], ['cgi_fish_pair', { act: 'putin', index: 1, type: 1 }],
-    ['cgi_fish_pair', { act: 'get', id: 45 }], ['cgi_fish_pair', { act: 'putin', index: 2, box: 1, type: 2 }],
-    ['cgi_fish_pair', { act: 'get', box: 2, type: 2 }], ['cgi_fish_pair', { act: 'get', box: 3, type: 2 }],
-  ]);
-});
-
-test('插件用蚌升级表、原有珍珠状态和降序蚌药优先级，不以点券门槛阻止收珠', async () => {
-  assert.deepEqual(xml.musselLevels.get(1), { requiredExperience: 100, upgradePearls: 200 });
-  const run = plugin({
-    user: { coupon: 0 }, pool: { pearl: 200 }, mussel: { pearl: 10, exp: 100, canProduct: 0, isSick: 2 },
-    tools: [tool(289), tool(291)],
-  });
-  const result = await run.run({ mussel_hungry: [1, 285] });
-  assert.equal(result.actions, 3);
-  assert.deepEqual(run.writes().map(([, args]) => args), [{ act: 'harvest' }, { act: 'levelup' }, { act: 'sick', id: 291 }]);
-});
-
-test('插件只在明确启用补买且回包确认后喂食，扫描间隔与手动运行独立', async () => {
-  const run = plugin({ mussel: { canProduct: 0 } });
-  assert.equal((await run.run({ mussel_hungry: [1] })).actions, 0);
-  assert.equal((await run.run({ mussel_hungry: [1, 285] })).actions, 0);
-  assert.equal((await run.run({ mussel_hungry: [1, 285] }, true)).actions, 2);
-  assert.deepEqual(run.writes().map(([, params]) => params), [{ act: 'buy', id: 285, num: 1 }, { act: 'feed', id: 285 }]);
-  run.advance(3600);
-  assert.equal((await run.run({ mussel_hungry: [1, 285] })).actions, 2);
-});
-
-test('插件按商店货架、免费抽奖冷却和图鉴碎片成本处理', async () => {
-  const run = plugin({
-    user: { vip: 2, last_t: now + 100 }, pool: { piece: [{ fid: 108, num: 11 }] },
-    shop: { list: [{ index: 7, id: 192, type: 89, exnum: 0, ex: 100 }, { index: 8, id: 276, type: 37, exnum: 1, ex: 1 }],
-      n: 0, free_times: 4, free_stamp: now - 5 },
-    replies: { 'cgi_fish_pearl_gift:': () => ok({ free_times: 5, free_stamp: now }) },
-  });
-  assert.equal((await run.run({ piece_compose: true, shop_exchange: [192, 3] })).actions, 5);
-  assert.deepEqual(run.writes().map(([, args]) => args), [
-    { act: 'exchange', id: 7 }, { act: 'ref' }, { type: 1, free: 1 }, { act: 'compose', id: 108 }, { act: 'compose', id: 108 },
-  ]);
-});
-
-test('插件先放养背包普通鱼苗，再按腾出的容量和金币一次买入并直接放养', async () => {
-  const run = plugin({ user: { money: 1950 }, pool: { fish: [{ i: 0, fid: 2, g: 3 }, { i: 1, fid: 2, g: 4, o: 2 }] }, replies: {
-    'cgi_farm_getuserseed:getUserSeed': () => ({ ...ok(), data: [{ type: 23, fId: 108, amount: 9 }, { type: 23, fId: 4, amount: 1 }] }),
-    'cgi_fish_harvest:': () => ok({ fid: 2 }),
-    'cgi_fish_plant:': () => ok({ fid: 4 }),
-    'cgi_fish_buy:': () => ok({ plantfish: [{ fid: 2 }, { fid: 2 }, { fid: 2 }], money: -1950 }),
-  } });
-  assert.equal((await run.run({ bagfish_first: [1, 2], fish_feed: 2 })).actions, 3);
-  assert.deepEqual(run.writes(), [
-    ['cgi_fish_harvest', { index: 1 }], ['cgi_fish_plant', { fid: 4 }], ['cgi_fish_buy', { fid: 2, num: 3 }],
-  ]);
-  assert.equal(run.calls.find(([, path]) => path === 'cgi_fish_buy')[0], 'ncf');
-});
-
-test('农场余额不可用时插件仍按原版读取鱼塘资料并处理可收鱼，明确拒绝不占用下一槽', async () => {
-  const run = plugin({
-    pool: { fish: [{ i: 0, fid: 2, g: 4, o: 1 }, { i: 1, fid: 4, g: 4, o: 2 }] },
-    mussel: { pearl: 2 },
-    replies: {
-      'cgi_farm_index:run': () => ({ ...unknown, data: { ecode: -7 } }),
-      'cgi_fish_harvest:': ({ index }) => index === 0 ? ok({ code: 0, direction: '本槽暂无成鱼' }) : ok({ fid: 4 }),
-    },
-  });
-  assert.equal((await run.run({ fish_feed: 2 })).actions, 2);
-  assert.deepEqual(run.calls.slice(0, 6).map(([, path]) => path), [
-    'cgi_farm_index', 'cgi_fish_index', 'cgi_fish_piece', 'cgi_farm_getuserseed', 'cgi_pearl_mussles', 'cgi_farm_get_virtualtools',
-  ]);
-  assert.deepEqual(run.writes(), [
-    ['cgi_fish_harvest', { index: 0 }], ['cgi_fish_harvest', { index: 1 }], ['cgi_pearl_mussles', { act: 'harvest' }],
-  ]);
-  assert.ok(run.logs.includes('收获鱼塘槽位 1失败：本槽暂无成鱼'));
-});
-
-test('插件购苗收到明确 errorCode 后继续收珠，超时或缺少确认字段时停止续写', async () => {
-  const refused = { ...unknown, data: { errorCode: '-7', errorContent: '本次购苗被拒绝' } };
-  const timeout = { ...unknown, data: { ecode: -10000, direction: '请求超时' } };
-  const timeoutWithPayload = { ...ok(), data: { errorType: 'timeout', plantfish: [{ fid: 2 }] } };
-  for (const reply of [refused, timeout, timeoutWithPayload, unknown, ok()]) {
-    const run = plugin({
-      user: { money: xml.fishes.get(2).buyPrice }, mussel: { pearl: 3 },
-      replies: { 'cgi_fish_buy:': () => reply },
-    });
-    const result = await run.run({ fish_feed: 2 });
-    assert.deepEqual(run.writes(), [
-      ['cgi_fish_buy', { fid: 2, num: 1 }],
-      ...(reply === refused ? [['cgi_pearl_mussles', { act: 'harvest' }]] : []),
-    ]);
-    assert.equal(result.actions, reply === refused ? 1 : 0);
-    assert.equal(result.stopped, reply === refused ? undefined : reply);
-  }
-});
-
-test('插件优先按钻石订单补鱼并用实际点券消耗约束补蚌食，VIP不足不买星座鱼', async () => {
-  for (const [vip, expected] of [[2, true], [1, false]]) {
-    const run = plugin({ user: { coupon: 400, vip, last_t: now + 100, exp: 10000 }, mussel: { canProduct: 0 }, replies: {
-      'act_ios_dingdan:index': () => ok({ bonus1: 1, dd0: [{ type: 25, id: 2, rep: 0, num: 1 }],
-        dd1: [{ type: 25, id: 4, rep: 1, num: 1 }, { type: 25, id: 225, rep: 0, num: 1 }] }),
-      'cgi_farm_buy_tools:': () => ok({ plantfish: [{ fid: 225 }, { fid: 225 }], coupon: -400 }),
-    } });
-    await run.run({ fish_feed: 99999, mussel_hungry: [1, 285] });
-    assert.deepEqual(run.calls.find(([, path]) => path === 'act_ios_dingdan'), ['nc', 'act_ios_dingdan', { act: 'index', platform: 14 }]);
-    assert.deepEqual(run.calls.find(([, path]) => path === 'cgi_farm_buy_tools'), expected
-      ? ['ncf', 'cgi_farm_buy_tools', { tId: 225, number: 2, type: 23 }] : undefined);
-    assert.equal(run.calls.some(([, path, params]) => path === 'cgi_pearl_mussles' && params.act === 'buy'), !expected);
-  }
-});
-
-test('插件缺鱼订单回退按金币鱼名单扫描，成鱼分别出售两币种中未上锁的库存', async () => {
-  const run = plugin({ user: { money: xml.fishes.get(4).buyPrice, exp: 600 }, replies: {
-    'cgi_fish_user_rep:': ({ buyway }) => ({ ...ok(), data: buyway === 1 ? [{ fid: 50, num: 2, lock: '0' }]
-      : [{ fid: 2, num: 4, lock: 0 }, { fid: 4, num: 2, lock: 1 }, { fid: 5, num: 99, lock: 2 }] }),
-    'cgi_fish_sale:': ({ num }) => ok({ number: num }),
-    'cgi_fish_buy:': () => ok({ plantfish: [{ fid: 4 }] }),
-  } });
-  const result = await run.run({ fish_feed: 99999, fish_sell: true });
-  assert.equal(result.actions, 3);
-  assert.deepEqual(run.calls.filter(([, path]) => path === 'cgi_fish_sale' || path === 'cgi_fish_buy'), [
-    ['ncf', 'cgi_fish_sale', { fIds: 2, num: 4, flag: 'single' }],
-    ['ncf', 'cgi_fish_sale', { fIds: 50, num: 2, flag: 'single', buyway: 1 }],
-    ['ncf', 'cgi_fish_buy', { fid: 4, num: 1 }],
-  ]);
 });

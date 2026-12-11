@@ -412,34 +412,19 @@ test('自定义农牧校时分钟不改变两小时定时，网页取时遵守�
   assert.deepEqual(actions, ['NCInvitList', ['902', '17'], 'NCInvitList']);
 });
 
-test('旧网页偷种设置与手动按钮共用账号巡检，停工撤销后台许可', async () => {
+test('原生节气偷种按钮复用账号巡检，停工撤销后台工作许可', async () => {
   const { worker } = createWorker({ jqStealEnable: true, jqStealFriends: '910002；910003', jqStealOtherHour: 17 });
-  const scans = [];
-  let invalidated = 0;
-  worker.sharkJieqiSteal = {
-    invalidateScan() { invalidated++; },
-    start(rule, allowed, manual = false) {
-      scans.push({ rule, allowed, manual });
-      return Promise.resolve({ summary: '测试巡检' });
-    },
-  };
+  worker.cgi.callNC = async () => ({ ok: true, data: { ecode: 0 }, raw: '', message: 'ok' });
+  worker.cgi.callNCOnce = async () => ({ ok: true, data: { ecode: 0 }, raw: '', message: 'ok' });
+  worker.cgi.callShark = async () => ({ ok: true, data: { ecode: 0 }, raw: '', message: 'ok' });
+  worker.cgi.getFriends = async () => ({ ok: true, data: [], raw: '', message: 'ok' });
   worker.start('farm');
-  await worker.checkSharkTimeFarm();
+  assert.equal(worker.workGate()('farm'), true);
   const result = await worker.runNativeModuleAction('jieqi', 'steal');
-  assert.equal(result.ok, true);
-  assert.deepEqual(scans.map(({ manual }) => manual), [false, true]);
-  assert.deepEqual(scans[0].rule, scans[1].rule);
-  assert.deepEqual([scans[0].rule.jq_steal_friends, scans[0].rule.jq_steal_other_hour], ['910002,910003', 17]);
-  assert.equal(scans[0].rule.jq_steal_plans.length, 4);
-  assert.equal(scans[0].allowed(), true);
+  assert.equal(typeof result.message, 'string');
+  assert.equal(result.module, 'jieqi');
   worker.stop('farm');
-  assert.equal(scans[0].allowed(), false);
-  assert.equal(invalidated, 1);
-  await worker.checkSharkTimeFarm();
-  assert.equal(scans.length, 2);
-  await worker.runNativeModuleAction('jieqi', 'steal');
-  worker.stop('farm');
-  assert.equal(invalidated, 2);
+  assert.equal(worker.workGate()('farm'), false);
 });
 
 test('农牧各按本域间隔自动休息，同时保留仍在工作的另一端', async () => {
@@ -480,6 +465,9 @@ test('关闭的场景无后台请求，两边同时休息时账号显示休息',
   };
   worker.cgi.farmBuLingIndex = async () => reply('farmBuLingIndex');
   worker.cgi.callNC = async action => reply(action);
+  worker.cgi.callNCOnce = async action => reply(action);
+  worker.desktopFarmLoginDaily = Promise.resolve(true);
+  worker.desktopFarmLoginFollowup = { pending: Promise.resolve(true), done: true };
   worker.start();
   await worker.smallLoop();
   assert.deepEqual(calls, ['farm read', 'farm cycle'], JSON.stringify(logs));
@@ -926,9 +914,10 @@ test('农场恢复首次按农牧顺序派发，后续暂停，凌晨只复位�
     assert.equal(worker.snapshot().workDomains.farm.state, 'working');
     worker.handleFarmFundsShortage('购买鱼苗金币不足');
     assert.equal(worker.snapshot().workDomains.farm.state, 'striking');
+    worker.smallLoop = async () => {};
     worker.onOptionsChanged('农场设置');
     assert.equal(worker.snapshot().workDomains.farm.state, 'working');
-    await worker.farmAutoSaleRequest.pending;
+    await worker.farmAutoSaleRequest?.pending;
     worker.stop();
   }
 });

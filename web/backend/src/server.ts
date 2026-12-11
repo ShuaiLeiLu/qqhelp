@@ -1,8 +1,8 @@
 /**
- * HTTP 服务 —— 1:1 对齐鲨鱼 Next 登录模块与账号隔离设计：
+ * HTTP 服务 —— 登录模块与账号隔离设计：
  *   - QQ 互联 OAuth2 扫码登录（/api/qr/start · /api/qr/poll · /api/qr/cancel）
- *   - 兼容导入鲨鱼 Next authdata.txt 或三元组凭据（/api/accounts/import-auth）
- *   - 账号目录 data/accounts/<qq>/{authdata.txt, account.json, auto.run} 1:1 原子落盘
+ *   - 兼容导入 authdata.txt 或三元组凭据（/api/accounts/import-auth）
+ *   - 账号目录 data/accounts/<qq>/{authdata.txt, account.json, auto.run} 原子落盘
  *   - 全接口脱敏（绝不返回 cookie/token 原文或密文）
  *   - 单账号隔离工作器、热更新授权、独立授权过期 SSE 广播（auth_expires / auth_success）
  *   - 浏览器客户端不透明 owner Cookie 隔离扫码会话归属
@@ -23,9 +23,7 @@ import {
   loadOptions,
   saveOptions,
   saveWindowCloseOptions,
-  validSharkTimeDelta,
   appendLog,
-  getDb,
   readLogs,
   toPublicAccount,
   farmFriendObservationStore,
@@ -49,10 +47,7 @@ import {
 import { CgiClient } from './qq/cgi.js';
 import { ACTION_REGISTRY_STATS } from './qq/actionRegistry.js';
 import { GameData } from './qq/gamedata.js';
-import { pastureConfig } from './shark/pasture/config.js';
-import { queryActivityRows } from './shark/activityConfig.js';
-import { attachActivityCache } from './shark/activityCache.js';
-import { TOMATO_PLUGIN, tomatoRoster } from './shark/tomatoRoster.js';
+import { queryActivityRows } from './qq/activityConfig.js';
 import { AccountWorker } from './workers/scheduler.js';
 import { isZxzPanelView } from './workers/modules/magicPoolZxzPanel.js';
 import { experienceDay, expToLevel } from './workers/experience.js';
@@ -70,13 +65,11 @@ import { saveFarmPlotInheritance } from './workers/modules/desktopFarmPlanting.j
 import { discoverDesktopPlantingSettings } from './desktopPlantingImport.js';
 import { discoverDesktopDaily } from './desktopDailyImport.js';
 import type { NativeModuleId } from './workers/nativeSubsystems.js';
+import type { DreamArenaPanelInput, FarmHelperPanelInput, TimeFarmActionInput } from './workers/nativeContracts.js';
+import { ranchFamilyFields } from './workers/modules/ranchNative.js';
+import { validateActivityRunInput } from './workers/modules/activitiesCenter.js';
 import { GLOBAL_DEFAULTS, nativeOptionRangeError, type GlobalOptions } from './config.js';
 import { restoreDesktopFarmOptions, restoreDesktopRanchOptions } from './desktopOptionDefaults.js';
-import { httpGetBuffer } from './httpx.js';
-import { familyFields } from './shark/ranchFamily/activities.js';
-import { SHARK_DOMAINS, SHARK_PLUGINS, sharkPluginById, sharkPluginsOf, sharkStats } from './shark/catalog.js';
-import { resolveSharkConfig, resolveStoredSharkRule, type SharkAccountConfig } from './shark/engine.js';
-import { arenaDonationImage } from './shark/dreamArenaPackage.js';
 
 const DATA_DIR = process.env.QQHELPER_DATA ?? join(process.cwd(), 'data');
 const DESKTOP_ROOT = process.env.QQHELPER_DESKTOP_ROOT;
@@ -124,16 +117,8 @@ interface Ctx { worker: AccountWorker; session: QqSession; cgi: CgiClient; }
 const workers = new Map<number, Ctx>();
 const farmWeeklyGiftKeys = new FarmWeeklyGiftKeys(undefined, publicSite);
 
-function loadSharkAccountConfig(accountId: number): SharkAccountConfig {
-  try {
-    const row = getDb().prepare('SELECT value FROM settings WHERE account_id = ? AND section = ?').get(accountId, 'shark') as { value: string } | undefined;
-    if (row) return resolveSharkConfig(JSON.parse(row.value) as SharkAccountConfig);
-  } catch { /* ignore */ }
-  return resolveSharkConfig(null);
-}
-
 function makeCtx(acc: AccountRow): Ctx {
-  // 优先读取 1:1 鲨鱼 Next 磁盘 authdata.txt，其次回退 SQLite cookie 列
+  // 优先读取磁盘 authdata.txt，其次回退 SQLite cookie 列
   const diskAuth = readAccountAuthFile(DATA_DIR, acc.qq);
   const session = new QqSession(diskAuth ?? acc.cookie, DATA_DIR);
   session.qq = acc.qq;
@@ -148,7 +133,6 @@ function makeCtx(acc: AccountRow): Ctx {
   });
   const ranchDaily = new RanchDailyLedger(acc.id, () => ({ uid: session.uId || session.qq, now: Math.floor(session.ranchNow() / 1000) }));
   const opts = loadAllOptions(acc.id);
-  attachActivityCache(cgi, acc.id);
   const worker: AccountWorker = new AccountWorker(
     acc.id,
     session,
@@ -162,15 +146,8 @@ function makeCtx(acc: AccountRow): Ctx {
       emitAccountEvent({ type: 'auth_expires', accountId, qq, reason, loggedIn: false, state: 'idle', stateText: '授权已过期' });
     },
     () => readFriendsLists(acc.id),
-    () => loadSharkAccountConfig(acc.id),
-    (pluginId, res) => {
-      const cfg = loadSharkAccountConfig(acc.id);
-      if (cfg[pluginId]) {
-        cfg[pluginId].lastRunAt = Date.now();
-        cfg[pluginId].lastResult = res.summary;
-        saveOptions(acc.id, 'shark', cfg);
-      }
-    },
+    undefined,
+    undefined,
     ranchDaily,
     () => farmWeeklyGiftKeys.read(),
     (level, experience) => emitAccountEvent({ type: 'ranch_experience', accountId: acc.id,
@@ -355,65 +332,58 @@ app.get('/api/rea/coverage', (_req, res) => {
       popupMenuItems: 43,
       timers: 10,
     },
-    shark: sharkStats(),
   });
 });
 
-/* ---- shark 插件功能库（农场/牧场目录 + 去重标记 + 统计 + 账号规则存取与实时执行） ---- */
-app.get('/api/shark/ranch-family/fields', (_req, res) => res.json(familyFields(gamedata.familyActivities)));
-
-app.get('/api/shark', (_req, res) => {
-  res.json({ domains: SHARK_DOMAINS, plugins: SHARK_PLUGINS, stats: sharkStats() });
-});
-
-app.get('/api/shark/domain/:domain', (req, res) => {
-  const d = req.params.domain === 'ranch' ? 'ranch' : 'farm';
-  res.json({ domain: d, plugins: sharkPluginsOf(d) });
-});
-
-app.get('/api/accounts/:id/farm-plugin', (req, res) => {
-  const id = Number(req.params.id);
-  if (!getAccountById(id)) { res.sendStatus(404); return; }
-  const plugin = sharkPluginById('农•功能[番茄]@0.0.1')!;
-  const labels = Object.fromEntries(plugin.modules.flatMap(m => m.features.flatMap(f => f.keys.map(k => [k.key, k.desc]))));
-  res.json({ labels, ...loadSharkAccountConfig(id)[plugin.id], pluginId: plugin.id, defaults: plugin.defaultRule });
-});
-
-app.post('/api/accounts/:id/farm-plugin/action', async (req, res) => {
-  const account = getAccountById(Number(req.params.id));
-  if (!account) { res.sendStatus(404); return; }
-  const action = req.body?.action === 'run' && req.body?.startOnly === true ? 'start' : req.body?.action;
-  try { res.json(await ensureWorker(account).worker.farmPluginAction(action, req.body?.key)); }
-  catch (error) { res.status(409).json({ message: String(error) }); }
+/* ---- 原生牧场家族字段、活动配置库、时光农地、土地/助手/灵宝/竞技场专用接口 ---- */
+app.get('/api/gamedata/ranch-family/fields', (_req, res) => {
+  res.json(ranchFamilyFields(gamedata));
 });
 
 app.post('/api/accounts/:id/farm-helper/panel', async (req, res, next) => {
   const acc = getAccountById(Number(req.params.id));
   if (!acc) { res.sendStatus(404); return; }
-  try { res.json(await ensureWorker(acc).worker.farmHelperPanelAction(req.body?.view, req.body?.input)); }
-  catch (error) { next(error); }
+  try {
+    const body = (req.body ?? {}) as FarmHelperPanelInput;
+    res.json(await ensureWorker(acc).worker.farmHelperPanelAction(body));
+  } catch (error) { next(error); }
 });
 
-app.get('/api/accounts/:id/time-plugin', (req, res) => {
-  const id = Number(req.params.id);
-  if (!getAccountById(id)) { res.sendStatus(404); return; }
-  const plugin = sharkPluginById('农•时光[番茄]@0.0.1')!;
-  res.json({ ...loadSharkAccountConfig(id)[plugin.id], pluginId: plugin.id, defaults: plugin.defaultRule });
-});
-
-app.get('/api/accounts/:id/time-plugin/status', (req, res) => {
+app.get('/api/accounts/:id/time-farm/status', (req, res) => {
   const acc = getAccountById(Number(req.params.id));
   if (!acc) { res.sendStatus(404); return; }
   res.set('Cache-Control', 'no-store');
-  res.json(workers.get(acc.id)?.worker.getTimePluginState() ?? { running: false, logs: [] });
+  res.json(ensureWorker(acc).worker.getTimeFarmStatus());
 });
 
-app.post('/api/accounts/:id/time-plugin/action', async (req, res, next) => {
+app.post('/api/accounts/:id/time-farm/action', async (req, res, next) => {
   const acc = getAccountById(Number(req.params.id));
   if (!acc) { res.sendStatus(404); return; }
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const action = String(body.action ?? '');
+  const landId = body.landId === undefined ? undefined : Number(body.landId);
+  const confirmed = body.confirmed === true;
+  if (!['refresh', 'harvest', 'dig', 'ripen', 'score', 'steal'].includes(action)) {
+    res.status(400).json({ ok: false, message: '未知时光农地动作' });
+    return;
+  }
+  if (landId !== undefined && (!Number.isSafeInteger(landId) || landId < 1 || landId > 30)) {
+    res.status(400).json({ ok: false, message: '时光农地编号须在 1 至 30 之间' });
+    return;
+  }
+  if ((action === 'dig' || action === 'ripen') && !confirmed) {
+    res.status(400).json({ ok: false, message: '铲除或催熟时光农地需要二次确认' });
+    return;
+  }
   try {
     const { worker } = ensureWorker(acc);
-    const result = await worker.runTimePanelAction(req.body?.action, req.body?.landid, req.body?.acknowledgeStart === true);
+    const input = {
+      action,
+      landId,
+      confirmed,
+      acknowledgeStart: body.acknowledgeStart === true,
+    } as TimeFarmActionInput;
+    const result = await worker.runTimeFarmAction(input);
     res.json({ result, status: worker.snapshot() });
   } catch (error) { next(error); }
 });
@@ -422,7 +392,8 @@ app.get('/api/accounts/:id/lingbao/panel', async (req, res) => {
   const account = getAccountById(Number(req.params.id));
   if (!account) { res.sendStatus(404); return; }
   try {
-    res.json(await ensureWorker(account).worker.lingbaoPanel(Number(req.query.since), req.query.check === '1'));
+    const since = req.query.since !== undefined ? Number(req.query.since) : undefined;
+    res.json(await ensureWorker(account).worker.lingbaoPanel(Number.isFinite(since) ? since : undefined, req.query.check === '1'));
   } catch (error) { res.status(409).json({ message: String(error) }); }
 });
 
@@ -434,29 +405,6 @@ app.post('/api/accounts/:id/lingbao/organize', async (req, res) => {
   } catch (error) { res.status(409).json({ message: String(error) }); }
 });
 
-app.get('/api/accounts/:id/shark', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
-  res.json({ config: loadSharkAccountConfig(id) });
-});
-
-app.get('/api/accounts/:id/shark-tomato', (req, res) => {
-  const id = Number(req.params.id);
-  if (!getAccountById(id)) { res.sendStatus(404); return; }
-  const plugin = sharkPluginById(TOMATO_PLUGIN)!;
-  const saved = loadSharkAccountConfig(id)[plugin.id];
-  const records = gamedata.magicPoolRewards.activityData;
-  const worker = workers.get(id)?.worker;
-  const infos = (records?.farm ?? []).filter(row => row && Array.isArray(row.left_item) && Array.isArray(row.right_item));
-  const converters = infos.length && infos.every(r => !r.left_item.includes(null) && !r.right_item.includes(null))
-    ? infos.map(row => ({ tools: row.left_item.map((v: {tips?: string}) => String(v.tips || '')), prizes: row.right_item.map((v: {tips?: string}) => String(v.tips || '')) }))
-    : worker?.getCachedTomatoConverterNames() ?? [];
-  res.json({ pluginId: plugin.id, enabled: Boolean(saved?.enabled), rule: { ...plugin.defaultRule, ...saved?.rule }, converters,
-    panel: workers.get(id)?.worker.getTomatoActivityPanel() ?? { running: false, lastTs: 0,
-      activities: tomatoRoster.map(row => ({ ...row, status: '等待执行', configActive: null })) } });
-});
-
 app.get('/api/gamedata/activity-configs', (req, res) => {
   try {
     const rows = gamedata.readActivityRows(req.query.refresh === 'true');
@@ -464,61 +412,8 @@ app.get('/api/gamedata/activity-configs', (req, res) => {
   } catch (error) {
     const msg = error instanceof Error ? error.message : String(error);
     console.warn('queryActivityConfig 出错: ' + msg);
-    res.json({isok: false, msg});
+    res.json({ isok: false, msg });
   }
-});
-
-app.get('/api/accounts/:id/shark-ring', (req, res) => {
-  const id = Number(req.params.id);
-  if (!getAccountById(id)) { res.status(404).json({ error: 'no account' }); return; }
-  const plugin = sharkPluginById('活动[戒]@2.7.1')!;
-  const saved = loadSharkAccountConfig(id)[plugin.id];
-  res.json({ enabled: Boolean(saved?.enabled), rule: { ...plugin.defaultRule, ...saved?.rule },
-    panel: workers.get(id)?.worker.getRingActivityPanel() ?? null });
-});
-
-app.put('/api/accounts/:id/shark/:pluginId', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
-  const plugin = sharkPluginById(req.params.pluginId);
-  if (!plugin) { res.status(404).json({ error: 'no plugin' }); return; }
-  const body = (req.body ?? {}) as { enabled?: boolean; rule?: Record<string, unknown> };
-  const cfg = loadSharkAccountConfig(id);
-  const cur = cfg[plugin.id] ?? { enabled: false, rule: { ...plugin.defaultRule } };
-  cfg[plugin.id] = {
-    ...cur,
-    enabled: body.enabled !== undefined ? Boolean(body.enabled) : cur.enabled,
-    rule: body.rule && typeof body.rule === 'object' ? { ...cur.rule, ...body.rule } : cur.rule,
-  };
-  if (plugin.plugin === '牧场家族任务与商店') {
-    cfg[plugin.id].rule = resolveStoredSharkRule(plugin, cfg[plugin.id]);
-  }
-  saveOptions(id, 'shark', cfg);
-  workers.get(id)?.worker.onSharkConfigChanged(plugin.id, cur.enabled !== cfg[plugin.id].enabled);
-  logs.push(id, plugin.domain === 'ranch' ? 'ranch' : 'farm', `[鲨鱼·${plugin.plugin}] 已${cfg[plugin.id].enabled ? '启用' : '停用'}并保存规则`);
-  res.json({ ok: true, state: cfg[plugin.id] });
-});
-
-app.get('/api/accounts/:id/shark/:pluginId/show-data', (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc || sharkPluginById(req.params.pluginId)?.plugin !== '家族科技升级') {
-    res.sendStatus(404);
-    return;
-  }
-  res.json(ensureWorker(acc).worker.getFamilyTechShowData());
-});
-
-app.post('/api/accounts/:id/shark/:pluginId/run', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
-  const plugin = sharkPluginById(req.params.pluginId);
-  if (!plugin) { res.status(404).json({ error: 'no plugin' }); return; }
-  const ctx = ensureWorker(acc);
-  const body = (req.body ?? {}) as { rule?: Record<string, unknown> };
-  const result = await ctx.worker.runSharkPluginNow(plugin.id, body.rule);
-  res.json({ result, status: ctx.worker.snapshot() });
 });
 
 app.post('/api/accounts/:id/land-plant/panel', async (req, res) => {
@@ -530,32 +425,32 @@ app.post('/api/accounts/:id/land-plant/panel', async (req, res) => {
     || (land !== undefined && (!Number.isSafeInteger(land) || land < 1 || (time && land > 30)))) {
     res.status(400).json({ error: '请确认操作并选择有效的地块' }); return;
   }
-  res.json(await ensureWorker(account).worker.runLandPlant({}, true, { action, time, land }));
+  res.json(await ensureWorker(account).worker.runLandPanel({ action, time, land, confirmed }));
 });
 
-app.get('/api/gamedata/pasture/animal-id', (req, res) => {
-  const row = pastureConfig.getXmlConfigElement('config_mc_animal_info', 'main', 'animals', {name: String(req.query.name ?? '')});
-  res.json({found: Boolean(row), id: row && 'id' in row.attributes ? row.attributes.id : null});
-});
-
-app.post('/api/accounts/:id/pasture/:action', async (req, res, next) => {
+app.post('/api/accounts/:id/dream-arena/:action', async (req, res) => {
   const account = getAccountById(Number(req.params.id));
-  if (!account) { res.status(404).json({error: 'no account'}); return; }
-  try { res.json(await ensureWorker(account).worker.pasturePanel(req.params.action, req.body ?? {})); }
-  catch (error) { next(error); }
-});
-
-app.get('/api/dream-arena/donation.png', (_req,res) => {
-  try { res.type('png').send(arenaDonationImage()); }
-  catch { res.status(404).end(); }
-});
-
-app.post('/api/accounts/:id/dream-arena/:action', async (req,res) => {
-  const account = getAccountById(Number(req.params.id));
-  if (!account) { res.status(404).json({error:'账号不存在'}); return; }
+  if (!account) { res.status(404).json({ error: '账号不存在' }); return; }
+  const action = String(req.params.action ?? '');
+  if (!['loadingTeam', 'up', 'down', 'calculationTime'].includes(action)) {
+    res.status(400).json({ ok: false, message: '不支持的竞技场动作' });
+    return;
+  }
+  const body = (req.body ?? {}) as Record<string, unknown>;
+  const input: DreamArenaPanelInput = action === 'calculationTime'
+    ? {
+        action: 'calculationTime',
+        type: (body.type === '0' || body.type === '1' || body.type === '3' ? body.type : '0'),
+        miners: String(body.miners ?? ''),
+        gear: String(body.gear ?? ''),
+      }
+    : {
+        action: action as 'loadingTeam' | 'up' | 'down',
+        teamIndex: [1, 2, 3, 4].includes(Number(body.teamIndex)) ? (Number(body.teamIndex) as 1 | 2 | 3 | 4) : undefined,
+      };
   try {
-    res.json(await ensureWorker(account).worker.dreamArenaPanel(req.params.action,req.body ?? {}));
-  } catch (err) { res.status(400).json({message:err instanceof Error ? err.message : '竞技场操作失败'}); }
+    res.json(await ensureWorker(account).worker.dreamArenaPanel(input));
+  } catch (err) { res.status(400).json({ message: err instanceof Error ? err.message : '竞技场操作失败' }); }
 });
 
 app.get('/api/accounts', (_req, res) => {
@@ -679,17 +574,6 @@ app.put('/api/accounts/:id/options', (req, res) => {
   const acc = getAccountById(id);
   if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const body = req.body ?? {};
-  const hasHostSettings = Object.hasOwn(body, 'sharkHost');
-  const timeDelta = body.sharkHost?.time_delta;
-  if (hasHostSettings && !validSharkTimeDelta(timeDelta)) {
-    res.status(400).json({ message: '鲨鱼时间校准必须是 −5000 至 5000 毫秒的整数' });
-    return;
-  }
-  if (hasHostSettings && Object.keys(body).length === 1) {
-    saveOptions(0, 'sharkHost', { time_delta: timeDelta });
-    res.json({ options: loadAllOptions(id) });
-    return;
-  }
   const previous = loadAllOptions(id);
   const rangeError = (body.farm && nativeOptionRangeError('farm', body.farm, previous.farm))
     || (body.ranch && nativeOptionRangeError('ranch', body.ranch, previous.ranch));
@@ -734,7 +618,6 @@ app.put('/api/accounts/:id/options', (req, res) => {
     saveOptions(id, 'global', mergedGlobal);
     writeAutoRunFlag(DATA_DIR, acc.qq, Boolean(mergedGlobal.autoWorkAfterLogin));
   }
-  if (hasHostSettings) saveOptions(0, 'sharkHost', { time_delta: timeDelta });
   const o = loadAllOptions(id);
   ctx.worker.farm = o.farm; ctx.worker.ranch = o.ranch; ctx.worker.global = o.global;
   ctx.cgi.setPacing(Boolean(o.global.enablePacing));
@@ -1308,23 +1191,8 @@ app.post('/api/accounts/:id/action', async (req, res) => {
 });
 
 const CURRENT_VERSION = '1.5.4.603';
-app.get('/api/update-check', async (_req, res) => {
-  try {
-    const buf = await httpGetBuffer('http://www.qqhelper.net/');
-    const t = new TextDecoder('gb18030').decode(buf);
-    const m = t.match(/更新说明\(([^)]+)\)/);
-    const remote = m ? m[1] : null;
-    res.json({
-      current: CURRENT_VERSION,
-      remote,
-      newer: remote != null && remote !== CURRENT_VERSION,
-      message: remote ? (remote !== CURRENT_VERSION ? `检测到新版本！(${remote}) 助手将关闭，请重开升级！` : '已是最新版本') : '更新页无版本信息（站点可能暂停）',
-      faq: 'http://www.qqhelper.net/faq.html',
-      bbs: 'http://bbs.qqhelper.net',
-    });
-  } catch (e) {
-    res.json({ current: CURRENT_VERSION, remote: null, newer: false, message: `更新检查失败: ${e}`, faq: 'http://www.qqhelper.net/faq.html', bbs: 'http://bbs.qqhelper.net' });
-  }
+app.get('/api/update-check', (_req, res) => {
+  res.json({ current: CURRENT_VERSION, remote: null, newer: false, message: '纯本地离线版本' });
 });
 
 app.post('/api/accounts/:id/system', (req, res) => {
@@ -1502,7 +1370,7 @@ app.post('/api/accounts/:id/timeyard/action', async (req, res) => {
   res.json(await ctx.worker.executeTimeYardAction(String(body.action ?? ''), body));
 });
 
-/* ---- 原生业务子系统（矿山/魔法池扩展/灵宝/家族科技神兽/限时活动/仓库批锁/牧场家族/老农梦境/精灵扩展） ---- */
+/* ---- 原生业务子系统（矿山/魔法池扩展/灵宝/家族科技神兽/仓库批锁/节气/农场扩展/牧场家族/牧场扩展/老农梦境/精灵扩展） ---- */
 const NATIVE_MODULES = new Set<NativeModuleId>([
   'mine',
   'mine_dream',
@@ -1518,7 +1386,6 @@ const NATIVE_MODULES = new Set<NativeModuleId>([
   'deepsea',
   'lingbao',
   'family',
-  'activities',
   'storage_lock',
   'jieqi',
   'farm_ext',
@@ -1527,6 +1394,12 @@ const NATIVE_MODULES = new Set<NativeModuleId>([
   'dreamland',
   'sprite_ext',
 ]);
+
+app.get('/api/accounts/:id/native/family/tech', (req, res) => {
+  const acc = getAccountById(Number(req.params.id));
+  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  res.json(ensureWorker(acc).worker.getFamilyTechPanel());
+});
 
 app.get('/api/accounts/:id/native/mp_gem_yanling/panel', (req, res) => {
   const acc = getAccountById(Number(req.params.id));
@@ -1606,11 +1479,19 @@ app.post('/api/accounts/:id/activities/run', async (req, res) => {
   const id = parseInt(req.params.id, 10);
   const acc = getAccountById(id);
   if (!acc) { res.status(404).json({ error: 'no account' }); return; }
-  const body = (req.body ?? {}) as { domain?: string; activityId?: string };
-  const domain = body.domain === 'farm' || body.domain === 'ranch' ? body.domain : 'all';
-  const activityId = typeof body.activityId === 'string' && body.activityId ? body.activityId : undefined;
+  const body = (req.body ?? {}) as { domain?: unknown; activityId?: unknown };
+  if ((body.domain !== undefined && typeof body.domain !== 'string')
+    || (body.activityId !== undefined && typeof body.activityId !== 'string')) {
+    res.status(400).json({ ok: false, message: '活动参数类型无效' });
+    return;
+  }
+  const validated = validateActivityRunInput({ domain: body.domain, activityId: body.activityId });
+  if (!validated.ok) {
+    res.status(400).json({ ok: false, message: validated.message });
+    return;
+  }
   const ctx = ensureWorker(acc);
-  const result = await ctx.worker.runActivities(domain, activityId);
+  const result = await ctx.worker.runActivities(validated.domain, validated.activityId, true);
   const snapshot = ctx.worker.getActivitiesSnapshot();
   res.json({ result, snapshot, status: ctx.worker.snapshot() });
 });
@@ -1639,8 +1520,8 @@ app.get('/api/gamedata/magic-xingju-shop', (_req, res) => {
 
 /* ---- 作物、动物、鱼苗及秘方检索 ---- */
 app.get('/api/gamedata/farm-helper/rule-catalog', (_req, res) => {
-  const tiers = gamedata.farmPluginConfig('coupon_money_change')?.coupon_money_change;
-  const plants = gamedata.farmPluginConfig('vip_plants')?.vip_plants as { tools?: unknown } | undefined;
+  const tiers = gamedata.farmOtherConfig('coupon_money_change')?.coupon_money_change;
+  const plants = gamedata.farmOtherConfig('vip_plants')?.vip_plants as { tools?: unknown } | undefined;
   const tools = Array.isArray(plants?.tools) ? plants.tools : [];
   const toolChoices = (types: number[]) => tools.filter(tool => types.includes(tool.type))
     .map(tool => [tool.itemid, tool.name + ' V币:' + tool.price]);
@@ -1655,30 +1536,18 @@ app.get('/api/gamedata/farm-helper/rule-catalog', (_req, res) => {
   });
 });
 
-app.get('/api/gamedata/time-plugin/crops', (req, res) => {
-  const name = String(req.query.q ?? '').trim();
-  const items = name ? gamedata.crops.filter(crop => crop.name.includes(name)).slice(0, 20)
-    .map(({ id, name }) => ({ id, name })) : [];
-  res.json({ items });
-});
-
-app.get('/api/gamedata/land-plugin/crops', (req, res) => {
-  const keyword = String(req.query.q ?? '');
-  const items = keyword ? gamedata.crops.filter(crop => crop.name.includes(keyword))
-    .map(crop => ({ id: crop.id, name: crop.name, isRed: Boolean(crop.seedLand) })) : [];
-  res.json({ items });
-});
-
 app.get('/api/gamedata/list', (req, res) => {
   const kind = String(req.query.kind ?? 'crops');
   const q = String(req.query.q ?? '').trim().toLowerCase();
+  const exactName = req.query.exactName === 'true' || req.query.exactName === '1';
+  const matches = (name: string, id: number) => !q || (exactName ? name.trim().toLowerCase() === q : name.toLowerCase().includes(q) || String(id).includes(q));
   const limit = Math.min(5000, Math.max(10, parseInt(String(req.query.limit ?? '120'), 10) || 120));
   if (kind === 'animals') {
     const house = req.query.house;
     const animals = house === 'wo' || house === 'pe'
       ? gamedata.animals.filter((animal) => animal.house === house && !animal.goldDiamond) : gamedata.animals;
     const filtered = animals
-      .filter((a) => !q || a.name.toLowerCase().includes(q) || String(a.id).includes(q))
+      .filter((a) => matches(a.name, a.id))
       .slice(0, limit)
       .map((a) => ({ id: a.id, name: a.name, level: a.level, extra: a.house === 'pe' ? '棚' : '窝' }));
     res.json({ kind: 'animals', total: animals.length, items: filtered });
@@ -1687,7 +1556,7 @@ app.get('/api/gamedata/list', (req, res) => {
   if (kind === 'recipes') {
     const recipes = gamedata.workRecipes().filter((recipe) => recipe.materials?.length);
     const items = recipes
-      .filter((recipe) => !q || recipe.name.toLowerCase().includes(q) || String(recipe.id).includes(q))
+      .filter((recipe) => matches(recipe.name, recipe.id))
       .slice(0, limit)
       .map((recipe) => ({ id: recipe.id, name: recipe.name, level: recipe.level, extra: recipe.desc }));
     res.json({ kind, total: recipes.length, items });
@@ -1695,7 +1564,7 @@ app.get('/api/gamedata/list', (req, res) => {
   }
   if (kind === 'fishes') {
     const fishes = gamedata.fishes().filter((fish) => fish.capacity > 0 && ((fish.stockVisible ?? fish.shopVisible) || fish.rare));
-    const items = fishes.filter((fish) => !q || fish.name.toLowerCase().includes(q) || String(fish.id).includes(q))
+    const items = fishes.filter((fish) => matches(fish.name, fish.id))
       .slice(0, limit)
       .map((fish) => ({ id: fish.id, name: fish.name, level: fish.level,
         extra: fish.rare ? '稀有鱼苗' : fish.couponPrice > 0 ? `${fish.couponPrice} 点券` : `${fish.buyPrice} 金币` }));
@@ -1703,16 +1572,26 @@ app.get('/api/gamedata/list', (req, res) => {
     return;
   }
   const filtered = gamedata.crops
-    .filter((c) => !q || c.name.toLowerCase().includes(q) || String(c.id).includes(q))
+    .filter((c) => matches(c.name, c.id))
     .slice(0, limit)
     .map((c) => ({ id: c.id, name: c.name, level: c.level ?? 0, timeSeedMinimumBitmap: timePickedSeedMinimumBitmap(c),
       farmSeedMinimumBitmap: nativeSeedLandBitmap(c.seedLand ?? 0),
+      isRed: Boolean(c.seedLand),
       extra: c.premium ? 'VIP/特殊' : `售价${c.sellPrice}` }));
   res.json({ kind: 'crops', total: gamedata.crops.length, items: filtered });
 });
 
+app.use('/api', (_req, res) => {
+  res.status(404).json({ ok: false, error: 'not found' });
+});
 app.use(express.static(FRONT));
-app.get('*', (_req, res) => { res.sendFile(join(FRONT, 'index.html')); });
+app.get('*', (req, res) => {
+  if (/\.[a-z0-9]+$/i.test(req.path)) {
+    res.status(404).end();
+    return;
+  }
+  res.sendFile(join(FRONT, 'index.html'));
+});
 
 app.listen(PORT, () => {
   console.log(`qqhelper backend on :${PORT} (data=${DATA_DIR}, front=${FRONT})`);

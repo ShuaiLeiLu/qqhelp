@@ -1,7 +1,5 @@
-import { FarmHelperWork } from '../src/shark/farmHelper/host.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { runSharkPlugin } from '../src/shark/engine.ts';
 import { NutrientTasks } from '../src/workers/modules/nutrientTasks.ts';
 
 const ok = (data = {}) => ({ ok: true, data: { ecode: 0, ...data }, raw: '', message: '完成' });
@@ -88,35 +86,4 @@ test('同账号入口排队，已知领取跨入口去重，未知响应停止�
   ]);
   const nextDay = await run({ now: () => Date.parse('2026-12-01T16:00:00Z') / 1000 });
   assert.equal(nextDay.received, 1);
-});
-
-test('鲨鱼农场助手规则接入营养液执行器，背包授权失效时停下', async () => {
-  const calls = [], options = [];
-  let expired = false;
-  const work = new FarmHelperWork();
-  const host = {
-    qq:'101',uid:'1',now:()=>1796846400,active:()=>true,vipLevel:()=>0,vipUntil:()=>0,crops:[],
-    readCache:()=>({}),saveCache(){},log(){},delay:async()=>{},train:async()=>undefined,
-    cgi:{ async callShark(_,path) {
-      calls.push(path);
-      if(path === 'cgi_farm_getuserseed') return expired ? {authExpired:true,message:'授权失效'} : {ok:true,data:[]};
-      if(path === 'cgi_farm_index') return ok({user:{uinLogin:101},farmlandStatus:[]});
-      if(path === 'cgi_farm_getusercrop') return ok({crop:[]});
-      if(path === 'cgi_farm_get_virtualtools') return ok({virtualtool:[]});
-      return ok({ l_seed_ex:1 });
-    }},
-  };
-  const run = rule => runSharkPlugin('农场助手[毛巴马]@0.7.5', {garden_enable:false,...rule}, {
-    runFarmHelperWork:(lane,r) => work.step(lane,r,{...host,nutrients:async()=>{
-      options.push([r.farm_yingyangye_task,r.farm_yingyangye_freebuy]); return {actions:2};
-    }},true), onAuthExpired(){},runFarmHelperVip:async()=>({ok:true,actions:0,summary:''}),
-  });
-  assert.equal((await run({farm_enable:false,farm_yingyangye_task:true})).actions,0);
-  assert.deepEqual(calls,[]);
-  assert.equal((await run({farm_yingyangye_task:true})).actions,10);
-  assert.deepEqual(options,[[true,false]]);
-  expired = true;
-  assert.equal((await run({farm_yingyangye_freebuy:true})).authExpired,true);
-  assert.equal(calls.at(-1),'cgi_farm_getuserseed');
-  assert.deepEqual(options,[[true,false]]);
 });

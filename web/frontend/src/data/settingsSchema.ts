@@ -194,57 +194,57 @@ const SYSTEM_GROUP: SettingGroup = {
 };
 
 /** 1:1 农场设置（不含 2.0 系统；许愿树/蜂巢/订单/加工坊/精华/小摊/魔法池/深海探险统一归入 FARM_20_SETTINGS_TABS） */
-export const STORAGE_LOCK_FIELDS: (SettingField & { ruleKey: string; pluginLabel: string })[] = [
+export const STORAGE_LOCK_FIELDS: SettingField[] = [
   {
-    kind: 'select', ruleKey: 'isLock2', pluginLabel: '本期节气作物果实锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockJieqiCurr',
     label: '本期节气作物果实锁定/解锁',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock3', pluginLabel: '往期节气作物果实解锁操作',
+    kind: 'select',
     key: 'storageLockJieqiPast',
     label: '往期节气作物果实解锁（含 "-" 且 0 级 1000 价）',
     options: [{ value: '0', label: '不操作' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock1', pluginLabel: '舌尖上的美食活动作物果实锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockFoodFest',
     label: '舌尖上的美食活动作物果实（31 项）',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock4', pluginLabel: '农场运输机订单作物果实锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockPlaneOrder',
     label: '农场运输机订单作物果实（71 项）',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock5', pluginLabel: '农场小摊作物果实锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockXiaotan',
     label: '农场小摊作物果实（6 项）',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock6', pluginLabel: '农场加工坊作物果实锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockWorkshop',
     label: '农场加工坊作物果实（74 项）',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock8', pluginLabel: '农场订单小屋作物果实和成鱼锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockOrderHouse',
     label: '农场订单小屋作物果实与成鱼（73 作物 + 20 成鱼）',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock9', pluginLabel: '农场牧草锁定、解锁操作',
+    kind: 'select',
     key: 'storageLockGrass',
     label: '农场牧草（ID 40）',
     options: [{ value: '0', label: '不操作' }, { value: '1', label: '锁定' }, { value: '2', label: '解锁' }],
   },
   {
-    kind: 'select', ruleKey: 'isLock7', pluginLabel: '特殊情况以外的作物果实和成鱼解锁操作',
+    kind: 'select',
     key: 'storageLockOtherUnlock',
     label: '特殊情况以外的作物果实与成鱼解锁',
     options: [
@@ -663,21 +663,19 @@ export const FARM_SETTINGS_TABS: SettingTab[] = [
               { kind: 'switch', key: 'yardAutoGongfeng', label: '庭院神作物自动供奉换珍品', accentGreen: true },
               { kind: 'switch', key: 'yardAutoGongfengLj', label: '供奉包含蕙肴兰藉（消耗 12 个 6263 号作物）' },
               { kind: 'switch', key: 'yardAutoVisitorTasks', label: '自动处理庭院访客任务', accentGreen: true },
-              { kind: 'switch', key: 'yardUsePluginVisitorRules', label: '使用鲨鱼庭院访客规则',
-                desc: '采用插件的访客任务、赠礼和好感领取顺序。' },
-              { kind: 'select', key: 'yardPluginGiftMode', label: '鲨鱼庭院自动赠礼',
+              { kind: 'select', key: 'yardGiftMode', label: '庭院自动赠礼',
                 desc: '9 点后赠礼，13 点前仅送住店 NPC。', options: [
                   { value: '0', label: '关闭' }, { value: '1', label: '仅住店 NPC' },
                   { value: '2', label: '住店和闲逛 NPC' },
                 ] },
-              { kind: 'switch', key: 'yardPluginClaimFavor', label: '鲨鱼庭院自动领好感礼' },
+              { kind: 'switch', key: 'yardClaimFavor', label: '庭院自动领好感礼' },
               { kind: 'text', key: 'yardAbandonTasks', label: '放弃庭院任务关键词',
                 desc: '开启自动访客任务后，按任务说明匹配，含“住店3日”的任务保留。', prefix: '多个关键词用逗号分隔' },
               { kind: 'switch', key: 'yardAutoClaimBadge', label: '自动领取庭院繁荣度徽章' },
               { kind: 'switch', key: 'yardFixedRoomCheckIn', label: '住店任务固定房间入住', accentGreen: true },
               { kind: 'text', key: 'yardForbiddenNpcs', label: '禁止入住及赠礼的 NPC 编号', prefix: '多个编号用逗号分隔' },
               { kind: 'text', key: 'yardKeepTreasures', label: '保留珍品名称', prefix: '多个名称用逗号分隔',
-                desc: '赠礼和插件配对上架时跳过名称匹配的珍品。' },
+                desc: '赠礼和小摊配对上架时跳过名称匹配的珍品。' },
               { kind: 'switch', key: 'yardTreasureSingle', label: '秘宝寻珍单次探宝（耗司南）' },
               { kind: 'switch', key: 'yardTreasureTen', label: '秘宝寻珍十连探宝（耗司南×10）' },
               { kind: 'number', key: 'yardTreasureMax', label: '探宝次数上限', desc: '每轮开抽前检查累计次数，0 为不限。', min: 0, max: 100000, step: 100 },
@@ -841,11 +839,11 @@ export const FARM_SETTINGS_TABS: SettingTab[] = [
         ],
       },
       {
-        id: 'VipLandPluginRules',
-        title: 'VIP 菜地插件规则',
+        id: 'VipLandRules',
+        title: 'VIP 花园种植规则',
         fields: [
           { kind: 'text', key: 'vipLandPlantRules', label: 'VIP 普通土地种植规则', prefix: '如 1-4=#2,8 | 5=9',
-            desc: '填写本组任意规则后，VIP 菜地由插件流程自动管理。已启用的鲨鱼农场助手规则优先。' },
+            desc: '填写本组任意规则后，VIP 菜地按原生规则自动种植与施肥。' },
           { kind: 'switch', key: 'vipLandAutoBuySeeds', label: 'VIP 菜地缺货时补买首选种子' },
           { kind: 'text', key: 'fertilizeVipRules', label: 'VIP 土地阶段施肥规则', prefix: '如 1-10:1:5=32，多条用 | 分隔' },
           { kind: 'text', key: 'fertilizeVipPreHarvestRules', label: 'VIP 土地收获前施肥规则', prefix: '如 1-10:1=32，多条用 | 分隔' },
@@ -2253,7 +2251,17 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
               { kind: 'switch', key: 'activityAutoExchange', label: '活动积分/代币自动兑换奖励' },
               { kind: 'switch', key: 'activityLastDayOnly', label: '仅活动最后一天（20点后）执行积分兑换', accentGreen: true },
               { kind: 'switch', key: 'activityEarlyWarning', label: '活动执行失败时控制台高亮预警' },
-              { kind: 'text', key: 'activityScheduleHours', label: '每日定时扫描整点（逗号分隔，如 6,12,16,21）' },
+              { kind: 'text', key: 'activityScheduleHours', label: '每日定时扫描整点（逗号分隔，默认 6,16）' },
+              { kind: 'switch', key: 'activityEveningEnabled', label: '开启 20 点后晚场自动扫描（含末日兑换场次）' },
+              {
+                kind: 'select',
+                key: 'activityRetryMinutes',
+                label: '执行失败后的重试间隔',
+                options: [
+                  { value: '60', label: '60 分钟（标准）' },
+                  { value: '5', label: '5 分钟（快速重试）' },
+                ],
+              },
             ],
           },
         ],
@@ -2316,6 +2324,15 @@ export const FARM_20_SETTINGS_TABS: SettingTab[] = [
             title: '矿山工具转换器（FarmPartConversion）',
             fields: [
               { kind: 'switch', key: 'actPartConvEnable', label: '启用矿山工具转换器自动兑换' },
+              {
+                kind: 'select',
+                key: 'actPartConvMode',
+                label: '转换器选择模式',
+                options: [
+                  { value: 'preset', label: '预设优先级（按下方顺序表）' },
+                  { value: 'selected', label: '自选奖励/材料双列表（活动页内配置）' },
+                ],
+              },
               { kind: 'text', key: 'actPartConvExTime', label: '每日执行时间（如 21:30）' },
               { kind: 'text', key: 'actPartConvOrderXsmpy', label: '小生命瓶转换优先级（默认 3,2,6,1,4,5）' },
               { kind: 'text', key: 'actPartConvOrderGjsp', label: '工具碎片转换优先级（默认 1,4,2,3,5,6）' },

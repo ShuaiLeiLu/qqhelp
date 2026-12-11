@@ -6,8 +6,6 @@ import { openDb } from '../src/db.ts';
 import { test } from 'node:test';
 import { FARM_DEFAULTS, GLOBAL_DEFAULTS, RANCH_DEFAULTS } from '../src/config.ts';
 import { CgiClient } from '../src/qq/cgi.ts';
-import { SharkSeedEssenceRunner } from '../src/shark/seedEssence.ts';
-import { sharkPluginById } from '../src/shark/catalog.ts';
 import { AccountWorker } from '../src/workers/scheduler.ts';
 import { essencePickerRows, parseEssenceSlots, runEssenceMenuAction, runNativeSeedEssence } from '../src/workers/modules/seedEssence.ts';
 
@@ -264,120 +262,6 @@ test('桌面原版投放只消耗已经确认的种子，未知写入不继续�
   assert.equal(stalled.writes().length, 1);
 });
 
-function sharkFixture({ slots = [], seeds = [], history = [], crops = [], quantity = 0, writeOverride = () => undefined } = {}) {
-  const calls = [];
-  let seconds = now;
-  const context = {
-    cgi: {
-      setPacing() {},
-      async callShark(channel, name, params = {}) {
-        calls.push([channel, name, params]);
-        if (name === 'query') return success({ shop: [{ itemid: 10006 }] });
-        if (name === 'cgi_farm_seedhb') return success({ seedList: [{ id: 10005 }] });
-        if (name === 'cgi_farm_seed_list') return { ...success(), data: seeds };
-        if (name === 'cgi_farm_getallinfo') return success({ repertory: history });
-        if (name === 'cgi_farm_essence' && params.act === 'index') return success({ list: slots, num: quantity });
-        return writeOverride(params) ?? success(params.act === 'harvest' ? { add: 40 } : {});
-      },
-    },
-    owner: () => ({ uid: '10', qq: '901' }), crops: () => crops, now: () => seconds, noteAction() {}, log() {},
-  };
-  return {
-    calls, cgi: context.cgi, crops, now: () => seconds, advance: (by) => { seconds += by; },
-    writes: () => calls.filter(([, action, params]) => action === 'cgi_farm_essence' && params.act !== 'index').map((entry) => entry[2]),
-    runner: new SharkSeedEssenceRunner(context),
-  };
-}
-
-test('插件按库存倒序为每个槽取不同候选，排除两套静态名单、时光、节气、未点亮和上架种子', async () => {
-  const f = sharkFixture({
-    slots: [slot(1, 10002, now), slot(2), slot(3), slot(4, 10002, now + 1)],
-    seeds: [
-      seed(10001, 40), seed(10002, 50), seed(10003, 10), seed(47, 70), seed(6112, 80),
-      seed(10004, 90, { show: 1 }), seed(10005, 90), seed(10006, 90), seed(10007, 90),
-    ],
-    history: [47, 6112, 10001, 10002, 10003, 10004, 10005, 10006].map((id) => rec(id, 1)),
-    quantity: 205,
-  });
-  const result = await f.runner.run({ enable_sfm: true, sfm_seed_exceeded: 10, sfm_essence_sale: 200 });
-  assert.deepEqual(f.calls.slice(0, 5), [
-    ['nc', 'query', { act: 2280001, shopid: 1 }], ['nc', 'cgi_farm_seedhb', { act: 9, uinY: '901', uIdx: '10' }],
-    ['nc', 'cgi_farm_essence', { act: 'index' }], ['ncf', 'cgi_farm_seed_list', {}],
-    ['ncf', 'cgi_farm_getallinfo', { act: 'getAllInfo', mod: 'chat', flag: 8, ownerId: '10', uId: '10' }],
-  ]);
-  assert.deepEqual(f.writes(), [
-    { act: 'harvest', box: 1 }, { act: 'plant', box: 1, cid: 10002 }, { act: 'plant', box: 2, cid: 10001 },
-    { act: 'sale', num: 45 },
-  ]);
-  assert.equal(result.actions, 4);
-});
-
-test('独立插件按种子名或编号指定少量库存，未知收取结果不继续投放', async () => {
-  const options = { enable_sfm: true, sfm_seed_select: '洋菇；10002', sfm_seed_exceeded: 20 };
-  const inputs = { slots: [slot(0), slot(1)], seeds: [seed(10001, 1), seed(10002, 1), seed(10101, 4)],
-    crops: [crop(10001, 1, 1, { name: '洋菇' })], history: [rec(10001, 1), rec(10002, 1), rec(10101, 1)] };
-  const f = sharkFixture(inputs);
-  await f.runner.run(options);
-  assert.deepEqual(f.writes().map(({ cid }) => cid), [10001, 10002]);
-  const stopped = sharkFixture({ ...inputs, slots: [slot(0, 10001, now - 1), slot(1)], writeOverride: () => unknown });
-  assert.equal((await stopped.runner.run(options)).stopped, unknown);
-  assert.deepEqual(stopped.writes(), [{ act: 'harvest', box: 0 }]);
-});
-
-test('融合设置与插件的手动、定时入口共享种子精华扫描间隔和同一规则', async t => {
-  const db = openDb(mkdtempSync(join(tmpdir(), 'qqhelper-seed-essence-')));
-  t.after(() => db.close());
-  const f = sharkFixture({ slots: [slot(1)], seeds: [seed(10001, 1), seed(10002, 15)], history: [rec(10001, 1), rec(10002, 1)] });
-  const plugin = sharkPluginById('农•功能[番茄]@0.0.1');
-  const saved = { [plugin.id]: { enabled: true, rule: { enable_sfm: true, sfm_seed_select: '10001', sfm_interval: 1 } } };
-  const worker = new AccountWorker(100, {
-    qq: '901', uId: '10', nickname: '', loggedIn: true, authExpired: false, now: () => f.now() * 1000, authMode: () => 'oauth',
-  }, f.cgi, { crops: f.crops }, { push() {} }, { ...FARM_DEFAULTS, funcSeedEssenceEnable: true, funcSeedEssenceIds: '10002' },
-  RANCH_DEFAULTS, GLOBAL_DEFAULTS, undefined, undefined, () => saved);
-  worker.workGate = () => () => true;
-  await worker.runNativeModuleAction('farm_ext', 'seed_essence');
-  await worker.scanSharkFarmFunctions();
-  assert.equal(f.writes().length, 1);
-  f.advance(61);
-  await worker.scanSharkFarmFunctions();
-  await worker.runSharkPluginNow(plugin.id);
-  assert.deepEqual(f.writes().map(({ cid }) => cid), [10001, 10001, 10001]);
-});
-
-test('桌面与插件入口为同一账号串行读取工作台，已收取的槽位不会重复收取', async () => {
-  const writes = [];
-  let slots = [slot(1, 10001, now - 1)];
-  const initial = { list: slots, num: 0 };
-  let release;
-  const wait = new Promise((resolve) => { release = resolve; });
-  let started;
-  const reading = new Promise((resolve) => { started = resolve; });
-  const cgi = {
-    async getEssenceIndex() { started(); await wait; return success({ list: slots, num: 0 }); },
-    async callNCOnce(name) {
-      writes.push(name);
-      slots = [slot(1)];
-      return success();
-    },
-    async callShark(_channel, path, params) {
-      if (path === 'cgi_farm_essence' && params.act === 'index') return success({ list: slots, num: 0 });
-      if (path === 'cgi_farm_essence') { writes.push(params.act); return success(); }
-      if (path === 'cgi_farm_seed_list') return { ...success(), data: [seed(10001, 2)] };
-      return success();
-    },
-  };
-  const plugin = new SharkSeedEssenceRunner({
-    cgi, crops: () => [], owner: () => ({ uid: '10', qq: '901' }), now: () => now, log() {}, noteAction() {},
-  });
-  const native = runNativeSeedEssence({
-    cgi, gamedata: { crop() {} }, snapshot: initial, options: FARM_DEFAULTS, now: () => now, onAction() {},
-  });
-  await reading;
-  const extension = plugin.run({ enable_sfm: true });
-  release();
-  await Promise.all([native, extension]);
-  assert.deepEqual(writes, ['NCFuseHarvest']);
-});
 
 test('桌面种子精华投放 CGI 表单含 act、cid 与零号槽位', async () => {
   const requests = [];

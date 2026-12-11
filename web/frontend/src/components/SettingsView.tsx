@@ -13,42 +13,14 @@ interface SettingsViewProps {
 
 type SettingsTab = 'farm' | 'farm20' | 'ranch' | 'ranch20' | 'global';
 
-function SharkHostClockField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  return <label className="mac-setting-row">
-    <span className="mac-setting-info">
-      <span className="mac-setting-title">鲨鱼宿主时间校准（毫秒）</span>
-      <span className="mac-setting-desc">所有账号共用。下次装载插件时生效，可填 −5000 至 5000 的整数。</span>
-    </span>
-    <span className="mac-setting-ctrl">
-      <input type="number" className="mac-input" style={{ width: 96 }} min={-5000} max={5000} step={1}
-        aria-label="鲨鱼宿主时间校准（毫秒）" value={value} onChange={e => onChange(e.target.value)} />
-    </span>
-  </label>;
-}
-
-function globalChanges(options: Options, glob: Options['global'], draft?: string): Partial<Options> {
-  const changes: Partial<Options> = {};
-  if (draft !== undefined) {
-    const value = Number(draft);
-    if (!draft.trim() || !Number.isInteger(value) || Math.abs(value) > 5000) {
-      throw new Error('鲨鱼时间校准必须是 −5000 至 5000 毫秒的整数');
-    }
-    changes.sharkHost = { time_delta: value };
-  }
-  if (glob !== options.global || draft === undefined) changes.global = glob;
-  return changes;
-}
-
 export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
   const [tab, setTab] = useState<SettingsTab>('farm');
   const [glob, setGlob] = useState<Record<string, unknown>>(options.global);
-  const [deltaDraft, setDeltaDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
     setGlob(options.global);
-    setDeltaDraft(undefined);
   }, [options]);
 
   const setG = (k: string, v: unknown) => {
@@ -59,7 +31,7 @@ export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
   const saveGlobal = async () => {
     setSaving(true);
     try {
-      const r = await api.saveOptions(id, globalChanges(options, glob, deltaDraft));
+      const r = await api.saveOptions(id, { global: glob });
       onSaved(r.options);
       setMsg('全局系统设置已保存');
     } catch (e) {
@@ -126,7 +98,6 @@ export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
                   <MacSwitch checked={!!glob.safeMode} onChange={(v) => setG('safeMode', v)} ariaLabel="安全模式" />
                 </div>
               </div>
-              <SharkHostClockField value={deltaDraft ?? String(options.sharkHost?.time_delta ?? 0)} onChange={setDeltaDraft} />
               <div className="mac-setting-row">
                 <div className="mac-setting-info">
                   <span className="mac-setting-title">自动校验服务器时间</span>
@@ -191,7 +162,7 @@ export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
           </section>
           <div className="mac-settings-bar">
             <div style={{ fontSize: 12.5, color: msg ? 'var(--green-text)' : 'var(--text-secondary)' }}>
-              {msg || '宿主时间校准由所有账号共用，其余设置应用于当前账号。'}
+              {msg || '以上全局系统设置应用于当前账号。'}
             </div>
             <button type="button" className="mac-btn mac-btn--primary" disabled={saving} onClick={() => void saveGlobal()}>
               {saving ? '保存中…' : '保存全局设置'}
@@ -213,13 +184,11 @@ interface GlobalConfigModalProps {
 
 export function GlobalConfigModal({ id, options, open, onSaved, onClose }: GlobalConfigModalProps) {
   const [glob, setGlob] = useState<Record<string, unknown>>(options.global);
-  const [deltaDraft, setDeltaDraft] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState('');
 
   useEffect(() => {
     setGlob(options.global);
-    setDeltaDraft(undefined);
   }, [options, open]);
 
   useEffect(() => {
@@ -241,7 +210,7 @@ export function GlobalConfigModal({ id, options, open, onSaved, onClose }: Globa
   const saveGlobal = async () => {
     setSaving(true);
     try {
-      const r = await api.saveOptions(id, globalChanges(options, glob, deltaDraft));
+      const r = await api.saveOptions(id, { global: glob });
       onSaved(r.options);
       setMsg('全局系统设置已保存');
     } catch (e) {
@@ -347,7 +316,6 @@ export function GlobalConfigModal({ id, options, open, onSaved, onClose }: Globa
                   <MacSwitch checked={!!glob.safeMode} onChange={(v) => setG('safeMode', v)} ariaLabel="安全模式" />
                 </div>
               </div>
-              <SharkHostClockField value={deltaDraft ?? String(options.sharkHost?.time_delta ?? 0)} onChange={setDeltaDraft} />
               <div className="mac-setting-row">
                 <div className="mac-setting-info">
                   <span className="mac-setting-title">自动校验服务器时间</span>
@@ -414,7 +382,7 @@ export function GlobalConfigModal({ id, options, open, onSaved, onClose }: Globa
 
         <div className="mac-settings-bar mac-settings-bar--docked">
           <div style={{ fontSize: 12.5, color: msg ? 'var(--green-text)' : 'var(--text-secondary)' }}>
-            {msg || '宿主时间校准由所有账号共用，其余配置应用于当前账号。'}
+            {msg || '以上全局系统配置应用于当前账号。'}
           </div>
           <button type="button" className="mac-btn mac-btn--primary" disabled={saving} onClick={() => void saveGlobal()}>
             {saving ? '保存中…' : '保存全局设置'}

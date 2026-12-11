@@ -1128,3 +1128,10 @@ REA 读取了 `0x698950–0x6989ff` 的 176 字节，包括两次收益计算及
 | 校时和窗口行为 | 设置窗保存后实际触发的计时器、农牧时钟，以及在桌面宿主关闭窗口后的状态。网页当前按账号停止工作；浏览器标签关闭不能提供 Windows 托盘最小化。 |
 
 当前工作区的 `web/frontend` 和 `web/backend` 分别交付浏览器界面与服务端，未找到项目自有的 Windows 窗口或托盘宿主。仓库的 [托盘回放](../tools/qqhelper-tray-close-replay.py) 用于核对原版分派。另检索了工作区中的 MDB、ACCDB、temp.dat 和 JSON 回执文件，[牧场出售回执样本](../web/backend/test/support/ranch-sale-receipts.json) 只包含离线输入及各动作的预期判断，没有同一笔操作前后的库存与余额。以上现场验收仍需可关联的记录。
+
+## 2026-12-11 牧场去插件化与静态补证归档（WP-C / WP-E）
+
+- **原生门面与界面融合**：已彻底拆除旧牧场插件壳（`PasturePanel`、`RanchFamilyRules`、`/api/accounts/:id/pasture/:action`、`/api/gamedata/pasture/animal-id`、`/api/shark/ranch-family/fields`），收口为原生门面 [ranchNative.ts](../web/backend/src/workers/modules/ranchNative.ts)、原生动态字段端点 `/api/gamedata/ranch-family/fields`、原生图鉴组件 [RanchBookPanel.tsx](../web/frontend/src/components/RanchBookPanel.tsx) 与精灵榜位组件 [SpriteRankBadge.tsx](../web/frontend/src/components/SpriteRankBadge.tsx)。
+- **精灵昨日榜位与 64 位奖励回显**：`MCGetSprite` 解析出的 `rankNo`、`GiftMcexp`、`GiftGold`、`GiftRenqi` 全程按完整 64 位整数十进制文本输出至 `status.ranch.spriteYesterdayRank` 与 `status.ranch.spriteRankReward`，并在授权变更或退出时（`clearRanchSession`）即时清空。
+- **`MCGetBooksGift` / `MCBooksShare` 发送器重试对齐**：两项图鉴动作均已纳入 `ranchMutation` 并按 `0x69a0c4` / `0x69ab68` 最多重试 4 次（第 4 次有效 HTTP 200 JSON 回执交调用方评估，非 200 一律拒绝）。
+- **静态补证边界**：8 个无直接调用点旧牧场动作（12、13、14、41、58、88、89、90）与 `TMCUser +0xa0` 活动时点来源维持静态取证边界记录；牧场表演场仓库自动出售与精灵宝库锁已统一接入 `withAccountKeyedLock` / `withPastureTreasury` 互斥锁；实号服务端实扣与 Win32 Jet MDB 历史库实测归入外部验收边界。

@@ -50,7 +50,188 @@ export interface LandPlantingRule {
 
 export type TimeLandRule = LandPlantingRule;
 
-export interface FarmOptions {
+export interface FarmFunctionRules {
+  transport?: {
+    intervalMinutes?: number;
+    orderKinds?: number[];
+    currencies?: number[];
+    fixedLimit?: number;
+    refreshOnStock?: boolean;
+    refreshOnMaterials?: boolean;
+    freeCooldownLast?: boolean;
+  };
+  essence?: { intervalMinutes?: number };
+  hive?: { intervalMinutes?: number; logEvolutionRewards?: boolean };
+  stall?: { intervalMinutes?: number };
+  workshop?: { intervalMinutes?: number; unlockRecipes?: boolean; claimPresents?: boolean };
+  wish?: { intervalMinutes?: number; friendQqs?: string[] };
+  orderHouse?: { intervalMinutes?: number; orderIds?: number[] };
+  fish?: { feed?: boolean; pair?: boolean; compositeMussel?: boolean; stockIds?: number[] };
+  package?: { intervalMinutes?: number };
+  shop?: { buyFishingRewards?: boolean };
+}
+
+export interface LandStrategy {
+  refuseHarvestIds: number[];
+  refuseDigIds: number[];
+  gloveWeekdays: number[];
+  secondSeasonWeekdays: number[];
+}
+
+export interface TimeFarmStrategy {
+  seedPlans: Record<string, number[]>;
+  fallbackSeedId: number;
+  ripenToolId: number;
+  fertilizeIntervalMinutes: number;
+  fertilizerBySeasonStage: number[][];
+  fertilizeSeedIds: number[];
+}
+
+export interface JieqiScorePlan {
+  weekTargets: number[];
+  taskLimit: number;
+  threshold: number;
+  allowSpecial: boolean;
+  allowExceed: boolean;
+  rewardHour: number | null;
+  exchangeHour: number | null;
+  skillIds: number[];
+  skillTargetLevel: number;
+}
+
+export interface JieqiScorePlans {
+  active: 'A' | 'B' | 'C';
+  A: JieqiScorePlan;
+  B: JieqiScorePlan;
+  C: JieqiScorePlan;
+}
+
+export interface VipGardenStrategy {
+  plots: number[];
+  legacyPlots: number[];
+  useLandTool: boolean;
+  landToolId: number;
+  useSpeedTool: boolean;
+  useLeafTool: boolean;
+  useCooldownTool: boolean;
+  maxVines: number;
+  minDaysForTool: number;
+  maxGrowthForTool: number;
+}
+
+export interface DreamArenaSchedule {
+  consumeAt: string | null;
+  removeDefenseAt: string | null;
+  restoreDefenseAt: string | null;
+  rankWatch: number[];
+  revengeRefresh: boolean;
+  defenseTeam: 1 | 2 | 3 | 4;
+}
+
+export type RanchFamilyActionKey =
+  | 'goldTree' | 'lordGift' | 'dailyGift' | 'feed' | 'levelUp' | 'train' | 'play'
+  | 'culture' | 'upgradeAbility' | 'familyTasks' | 'league' | 'rankMatch'
+  | 'rankRewards' | 'familyBattle' | 'battleReward' | 'battleLike';
+
+export interface RanchFamilyRulesConfig {
+  hours: number[];
+  openLuckyBagIds: number[];
+  releaseSpriteIds: number[];
+  homeSpriteIds: number[];
+  awaySpriteIds: number[];
+  actions: Partial<Record<RanchFamilyActionKey, boolean>>;
+}
+
+export interface RanchEnhancementsConfig {
+  goldCardBookOnly: boolean;
+  birdFriendHelp: boolean;
+  birdFriendHelpTypes: number[];
+  friendProduceHelp: boolean;
+  warehouseSellKeep: number;
+  showFreeStaminaOnly: boolean;
+}
+
+export interface ActivityOptions {
+  activityAutoEnable: boolean;
+  activityFarmEnable: boolean;
+  activityRanchEnable: boolean;
+  activityAutoLottery: boolean;
+  activityAutoExchange: boolean;
+  activityLastDayOnly: boolean;
+  activityEarlyWarning: boolean;
+  activityDisabledIds: string[];
+  activityScheduleHours: string;
+  activityEveningEnabled: boolean;
+  activityRetryMinutes: 5 | 60;
+  actPartConvMode: 'preset' | 'selected';
+  actPartConvPrizeIds: number[];
+  actPartConvMaterialIds: number[];
+  // 农场特色活动专项配置
+  actXingjuExchange: boolean;
+  actXingjuExchange500: boolean;
+  actYanlingFreeOnly: boolean;
+  actYanlingExchange: boolean;
+  actWuhuamixinExchange: boolean;
+  actMuguangExchange: boolean;
+  actMuguangGongde: boolean;
+  actMuguangDianji: boolean;
+  actZhuanzhuanleOn20: boolean;
+  actXianhuangBet: boolean;
+  actMineJingding: boolean;
+  actXianhuangExchange: boolean;
+  actFarmFriendNo: boolean;
+  actFarmPassportNormal: boolean;
+  actFarmPassportMaster: boolean;
+  actFarmPassportFinal: boolean;
+  actFarmPassportMasterFinal: boolean;
+  // 矿山特色活动专项配置
+  actMinePassportNormal: boolean;
+  actMinePassportMaster: boolean;
+  actMinePassportFinal: boolean;
+  actMinePassportMasterFinal: boolean;
+  actMineXinnianGet: boolean;
+  actMineXinnianTimeGet: boolean;
+  actMineYdczfl7000: boolean;
+  actMineUnearthChange: boolean;
+  actPartConvEnable: boolean;
+  actPartConvExTime: string;
+  actPartConvOrderXsmpy: string;
+  actPartConvOrderGjsp: string;
+  actPartConvOrderCjjj: string;
+  actKaikaileEnable: boolean;
+  actKaikaileMethod: string;
+  actKaikaileOpenCount: string;
+  actKaikaileExchangeList: string;
+  actKaikaileTicketTarget: string;
+  actKaikaileReserveBaoshi: string;
+  actKaikaileLastDay: boolean;
+  // 牧场特色活动专项配置
+  actJinglingQiyuRaffle: boolean;
+  actJinglingQiyuExchange: boolean;
+  actShouhuoExchange: boolean;
+  actShouhuoNoLp: boolean;
+  actShouhuoList: string;
+  // 三大联机互动活动（浮生若梦 / 鱼跃龙门 / 舌尖美食）
+  actFsrmEnable: boolean;
+  actFsrmAutoSearch: boolean;
+  actFsrmAgreeModel: string;
+  actFsrmInviteQqList: string;
+  actYylmEnable: boolean;
+  actYylmAutoJump: boolean;
+  actYylmAutoGet: boolean;
+  actYylmAutoGetRankGift: boolean;
+  actYylmAgreeModel: string;
+  actYylmInviteQqList: string;
+  actSjmsEnable: boolean;
+  actSjmsFree: boolean;
+  actSjmsCook: boolean;
+  actSjmsCookArea: string;
+  actSjmsMap: boolean;
+  actSjmsMeishi: boolean;
+  actSjmsXunzhang: boolean;
+}
+
+export interface FarmOptions extends ActivityOptions {
   // ===== 1. 基本设置 · 我的农场 · 普通农地 =====
   refreshMyFarm: boolean;
   ncMyBeatBeast: boolean;
@@ -425,9 +606,8 @@ export interface FarmOptions {
   yardAbandonTasks: string;
   yardForbiddenNpcs: string;
   yardKeepTreasures: string;
-  yardUsePluginVisitorRules: boolean;
-  yardPluginGiftMode: string;
-  yardPluginClaimFavor: boolean;
+  yardGiftMode: string;
+  yardClaimFavor: boolean;
   yardAutoClaimBadge: boolean;
   yardFixedRoomCheckIn: boolean;
   yardTreasureSingle: boolean;
@@ -444,7 +624,7 @@ export interface FarmOptions {
   jqStealEnable: boolean;
   jqStealFriends: string;
   jqStealOtherHour: number;
-  // 19/25 农场助手[毛巴马] 原生扩展
+  // 农场助手原生扩展
   farmJudgeScore: boolean;
   moneyCouponChange: string;
   vipBuyFertilizer: boolean;
@@ -463,12 +643,19 @@ export interface FarmOptions {
   friendFarmScanEnable: boolean;
   friendFarmScanModes: string[];
   friendFarmPriorityUins: string;
+  friendFarmScanIntervalMinutes: number;
   xiaoxianAddFriends: string[];
   xiaoxianDeleteFriend: boolean;
+  xiaoxianContribution: string[];
   jieqiScoreReward: boolean;
   jieqiSkillUpgrade: boolean;
   jieqiToolExchange: boolean;
-  // 20/25 农•功能[番茄] 原生扩展
+  farmFunctionRules: FarmFunctionRules;
+  landStrategy: LandStrategy;
+  timeFarmStrategy: TimeFarmStrategy;
+  jieqiScorePlans: JieqiScorePlans;
+  vipGardenStrategy: VipGardenStrategy;
+  // 农场综合功能原生扩展
   funcTransportEnable: boolean;
   funcTransportAutoRefresh: boolean;
   funcTransportFreeCd: boolean;
@@ -532,6 +719,7 @@ export interface FarmOptions {
   mpDreamArenaGroup1: string;
   mpDreamArenaGroup2: string;
   mpDreamArenaGroup3: string;
+  mpDreamArenaSchedule: DreamArenaSchedule;
   mpPastureBattleEnable: boolean;
   mpPastureBattleAutoTeam: boolean;
   mpPastureBattleTeamMode: string;
@@ -542,7 +730,7 @@ export interface FarmOptions {
   mpPastureBattleYanling2: number;
   mpPastureBattleYanling3: number;
   mpPastureBattleTeamJoin: boolean;
-  // 22/25 魔法池L[王叔] 原生扩展
+  // 魔法池活动与日常原生扩展
   mpAutoTower: boolean;
   mpAutoArena: boolean;
   mpAutoTrialTower: boolean;
@@ -607,7 +795,7 @@ export interface FarmOptions {
   mpDragonLand: number;
   mpDragonTool: string;
   mpAutoFamilyBattles: boolean;
-  // 23/25 魔法池[婷婷] 增量原生扩展
+  // 魔法池秘境与战事原生扩展
   mpTsmjEnable: boolean;
   mpTsmjAutoReward: boolean;
   mpTsmjChoice: string;
@@ -631,6 +819,7 @@ export interface FarmOptions {
   mpZxzOutfit2: string;
   mpZxzOutfit3: string;
   mpZxzNoAttackTeam1: boolean;
+  mpZxzSkipAttackTeam1: boolean;
   mpZxzEnable: boolean;
   mpZxzAutoReward: boolean;
   mpZxzTeamMode: string;
@@ -740,11 +929,13 @@ export interface FarmOptions {
   lingbaoForbid1Level: boolean;
   lingbaoForbidSameQuality: boolean;
   lingbaoIntervalMinutes: number;
+  lingbaoKeepHigherPower: boolean;
 
   // ===== 15. 农场 2.0 原生扩展：家族科技升级 & 神兽供奉 =====
   familyTechAutoUpgrade: boolean;
   familyTechKeepPoints: number;
   familyTechPriority: string;
+  familyTechMinCoupons: number;
   familyBeastAutoDonate: boolean;
   familyBeastDonateLimit: number;
   familyBeastKeepCount: number;
@@ -760,79 +951,7 @@ export interface FarmOptions {
   familyBeastXuanwuKeep: string;
   familyBeastRoundGap: number;
 
-  // ===== 16. 互动活动中心（农场活动 & 牧场活动独立控制，1:1 覆盖 农•活动[番茄] + 活动[戒] 全量专项配置） =====
-  activityAutoEnable: boolean;
-  activityFarmEnable: boolean;
-  activityRanchEnable: boolean;
-  activityAutoLottery: boolean;
-  activityAutoExchange: boolean;
-  activityLastDayOnly: boolean;
-  activityEarlyWarning: boolean;
-  activityDisabledIds: string[];
-  activityScheduleHours: string;
-  // 农场特色活动专项配置
-  actXingjuExchange: boolean;
-  actXingjuExchange500: boolean;
-  actYanlingFreeOnly: boolean;
-  actYanlingExchange: boolean;
-  actWuhuamixinExchange: boolean;
-  actMuguangExchange: boolean;
-  actMuguangGongde: boolean;
-  actMuguangDianji: boolean;
-  actZhuanzhuanleOn20: boolean;
-  actXianhuangBet: boolean;
-  actMineJingding: boolean;
-  actXianhuangExchange: boolean;
-  actFarmFriendNo: boolean;
-  actFarmPassportNormal: boolean;
-  actFarmPassportMaster: boolean;
-  actFarmPassportFinal: boolean;
-  actFarmPassportMasterFinal: boolean;
-  // 矿山特色活动专项配置
-  actMinePassportNormal: boolean;
-  actMinePassportMaster: boolean;
-  actMinePassportFinal: boolean;
-  actMinePassportMasterFinal: boolean;
-  actMineXinnianGet: boolean;
-  actMineXinnianTimeGet: boolean;
-  actMineYdczfl7000: boolean;
-  actMineUnearthChange: boolean;
-  actPartConvEnable: boolean;
-  actPartConvExTime: string;
-  actPartConvOrderXsmpy: string;
-  actPartConvOrderGjsp: string;
-  actPartConvOrderCjjj: string;
-  actKaikaileEnable: boolean;
-  actKaikaileMethod: string;
-  actKaikaileOpenCount: string;
-  actKaikaileExchangeList: string;
-  actKaikaileTicketTarget: string;
-  actKaikaileReserveBaoshi: string;
-  actKaikaileLastDay: boolean;
-  // 牧场特色活动专项配置
-  actJinglingQiyuRaffle: boolean;
-  actJinglingQiyuExchange: boolean;
-  actShouhuoExchange: boolean;
-  actShouhuoNoLp: boolean;
-  actShouhuoList: string;
-  // 三大联机互动活动（浮生若梦 / 鱼跃龙门 / 舌尖美食）
-  actFsrmEnable: boolean;
-  actFsrmAutoSearch: boolean;
-  actFsrmAgreeModel: string;
-  actFsrmInviteQqList: string;
-  actYylmEnable: boolean;
-  actYylmAutoJump: boolean;
-  actYylmAutoGet: boolean;
-  actYylmAutoGetRankGift: boolean;
-  actYylmAgreeModel: string;
-  actYylmInviteQqList: string;
-  actSjmsEnable: boolean;
-  actSjmsFree: boolean;
-  actSjmsCook: boolean;
-  actSjmsCookArea: string;
-  actSjmsMap: boolean;
-  actSjmsMeishi: boolean;
-  actSjmsXunzhang: boolean;
+  // ===== 16. 互动活动中心（继承 ActivityOptions） =====
   nativeAutoMigratedV2: boolean;
 }
 
@@ -1025,6 +1144,8 @@ export interface RanchOptions {
   dreamlandAdvCourseIds: string;
   dreamlandWarartHeroIds: string;
   dreamlandAutoActivities: boolean;
+  ranchFamilyRules: RanchFamilyRulesConfig;
+  ranchEnhancements: RanchEnhancementsConfig;
   nativeAutoMigratedV2: boolean;
 }
 
@@ -1171,7 +1292,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   timePlantSourceMode: 'rules', timeFertilizeToolId: 7, timeFertilizeStage: 'all',
   timeAutoSellRice: true, timeAutoAnswerNpc: true, timeAutoClaimTask: true,
   yardAutoGongfeng: true, yardAutoGongfengLj: false, yardAutoVisitorTasks: true, yardAbandonTasks: '', yardForbiddenNpcs: '', yardKeepTreasures: '',
-  yardUsePluginVisitorRules: false, yardPluginGiftMode: '1', yardPluginClaimFavor: true,
+  yardGiftMode: '1', yardClaimFavor: true,
   yardFixedRoomCheckIn: true,
   yardAutoClaimBadge: true,
   yardTreasureSingle: false, yardTreasureTen: false, yardTreasureMax: 0, yardAutoClaimTreasureReward: true,
@@ -1183,9 +1304,26 @@ export const FARM_DEFAULTS: FarmOptions = {
   farmExpMode: 'off', farmUpgradeLands: [], vipLandPlantRules: '', vipLandAutoBuySeeds: false,
   vipGardenAutoShow: false, vipGardenMaxLevel: 100, vipGardenSaveVcoin: 140000,
   vipGardenSaleMaxMl: 500, vipGardenSaveAmount: 0, vipGardenLeafToolId: 24, vipGardenMaxToolCount: 50,
-  friendFarmScanEnable: false, friendFarmScanModes: ['operable'], friendFarmPriorityUins: '',
-  xiaoxianAddFriends: [], xiaoxianDeleteFriend: false,
+  friendFarmScanEnable: false, friendFarmScanModes: ['operable'], friendFarmPriorityUins: '', friendFarmScanIntervalMinutes: 30,
+  xiaoxianAddFriends: [], xiaoxianDeleteFriend: false, xiaoxianContribution: [],
   jieqiScoreReward: true, jieqiSkillUpgrade: false, jieqiToolExchange: false,
+  farmFunctionRules: {},
+  landStrategy: { refuseHarvestIds: [], refuseDigIds: [], gloveWeekdays: [], secondSeasonWeekdays: [] },
+  timeFarmStrategy: {
+    seedPlans: {}, fallbackSeedId: 6085, ripenToolId: 7,
+    fertilizeIntervalMinutes: 30, fertilizerBySeasonStage: [], fertilizeSeedIds: [],
+  },
+  jieqiScorePlans: {
+    active: 'A',
+    A: { weekTargets: [1000, 2500, 5000, 8000], taskLimit: 50, threshold: 0, allowSpecial: true, allowExceed: false, rewardHour: 18, exchangeHour: 20, skillIds: [], skillTargetLevel: 30 },
+    B: { weekTargets: [1000, 2500, 5000, 8000], taskLimit: 50, threshold: 0, allowSpecial: true, allowExceed: false, rewardHour: 18, exchangeHour: 20, skillIds: [], skillTargetLevel: 30 },
+    C: { weekTargets: [1000, 2500, 5000, 8000], taskLimit: 50, threshold: 0, allowSpecial: true, allowExceed: false, rewardHour: 18, exchangeHour: 20, skillIds: [], skillTargetLevel: 30 },
+  },
+  vipGardenStrategy: {
+    plots: [], legacyPlots: [], useLandTool: false, landToolId: -2,
+    useSpeedTool: false, useLeafTool: false, useCooldownTool: false,
+    maxVines: 0, minDaysForTool: 0, maxGrowthForTool: 0,
+  },
   funcTransportEnable: false, funcTransportAutoRefresh: false, funcTransportFreeCd: false,
   funcSeedEssenceEnable: false, funcSeedEssenceIds: '', funcSeedEssenceKeep: 10, funcSeedEssenceSaleKeep: 1000000,
   funcBeeEnable: false, funcBeeHoneyMode: 'keep',
@@ -1206,6 +1344,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpDreamArenaPkPower: 0, mpDreamArenaMonthRewardSkip: true, mpDreamArenaPkQQNumbers: '',
   mpDreamArenaPkQQPower: 0, mpDreamArenaMinSelfRank: 0,
   mpDreamArenaGroup1: '', mpDreamArenaGroup2: '', mpDreamArenaGroup3: '',
+  mpDreamArenaSchedule: { consumeAt: null, removeDefenseAt: null, restoreDefenseAt: null, rankWatch: [], revengeRefresh: false, defenseTeam: 1 },
   mpPastureBattleEnable: false, mpPastureBattleAutoTeam: true, mpPastureBattleTeamMode: '0',
   mpPastureBattleTeam1: '0', mpPastureBattleTeam2: '0', mpPastureBattleTeam3: '0',
   mpPastureBattleYanling1: 0, mpPastureBattleYanling2: 0, mpPastureBattleYanling3: 0,
@@ -1233,7 +1372,7 @@ export const FARM_DEFAULTS: FarmOptions = {
   mpAutoWeekGifts: true, mpAutoWeek1Gift: true, mpAutoWeek2Gift: true,
   mpAutoJzzPotion: false,
   mpYzAutoTeam: true, mpYzLevel: 36, mpSltSkipTime: true,
-  mpZxzOnlyEquip: false, mpZxzNoAttackTeam1: false,
+  mpZxzOnlyEquip: false, mpZxzNoAttackTeam1: false, mpZxzSkipAttackTeam1: false,
   mpZxzOutfitEnable: false, mpZxzUndressForHeal: false, mpZxzOutfit1: '', mpZxzOutfit2: '', mpZxzOutfit3: '',
   mpZxzEnable: false, mpZxzAutoReward: false, mpZxzTeamMode: '2', mpZxzTeam1: '', mpZxzTeam2: '', mpZxzTeam3: '', mpZxzSeconds: 60,
   mpZxzAutoAttack: true, mpZxzHealMode: '3', mpZxzMinLife: 0, mpZxzWaitEnabled: false,
@@ -1268,9 +1407,9 @@ export const FARM_DEFAULTS: FarmOptions = {
   lingbaoAutoEnable: true, lingbaoAutoLottery: false, lingbaoAutoDecompose: false, lingbaoKeepLocked: true, lingbaoAutoEquip: false,
   lingbaoNormalDraws: [], lingbaoSpecialDraws: [], lingbaoLingcuiChoice: '1', lingbaoSpecialPool: '1',
   lingbaoReplaceOrder: '1', lingbaoHeroIndices: '', lingbaoForbid1Star: false, lingbaoForbid1Level: false,
-  lingbaoForbidSameQuality: false, lingbaoIntervalMinutes: 60,
+  lingbaoForbidSameQuality: false, lingbaoIntervalMinutes: 60, lingbaoKeepHigherPower: true,
   // 家族科技 & 神兽供奉
-  familyTechAutoUpgrade: false, familyTechKeepPoints: 30000, familyTechPriority: '',
+  familyTechAutoUpgrade: false, familyTechKeepPoints: 30000, familyTechPriority: '', familyTechMinCoupons: 0,
   familyBeastAutoDonate: false, familyBeastDonateLimit: -1, familyBeastKeepCount: 0,
   familyBeastStartThreshold: 100, familyBeastZhenlingStop: false,
   familyBeastZhuqueCounts: '', familyBeastQinglongCounts: '', familyBeastBaihuCounts: '', familyBeastXuanwuCounts: '',
@@ -1280,7 +1419,9 @@ export const FARM_DEFAULTS: FarmOptions = {
   activityAutoEnable: true, activityFarmEnable: true, activityRanchEnable: true,
   activityAutoLottery: false, activityAutoExchange: false, activityLastDayOnly: true,
   activityEarlyWarning: false,
-  activityDisabledIds: [], activityScheduleHours: '6,12,16,21',
+  activityDisabledIds: [], activityScheduleHours: '6,16',
+  activityEveningEnabled: false, activityRetryMinutes: 60,
+  actPartConvMode: 'preset', actPartConvPrizeIds: [], actPartConvMaterialIds: [],
   // 农场特色活动专项配置
   actXingjuExchange: true, actXingjuExchange500: false,
   actYanlingFreeOnly: true, actYanlingExchange: false,
@@ -1379,6 +1520,8 @@ export const RANCH_DEFAULTS: RanchOptions = {
   dreamlandActBossRank: true, dreamlandActAlliance: true,
   dreamlandShopBuyIds: '', dreamlandExploreBuyIds: '',
   dreamlandAdvCourseIds: '', dreamlandWarartHeroIds: '', dreamlandAutoActivities: true,
+  ranchFamilyRules: { hours: [], openLuckyBagIds: [], releaseSpriteIds: [], homeSpriteIds: [], awaySpriteIds: [], actions: {} },
+  ranchEnhancements: { goldCardBookOnly: false, birdFriendHelp: false, birdFriendHelpTypes: [], friendProduceHelp: false, warehouseSellKeep: 0, showFreeStaminaOnly: false },
   nativeAutoMigratedV2: true,
 };
 
@@ -1459,6 +1602,32 @@ export function nativeOptionRangeError(
   if (domain === 'farm' && Object.hasOwn(patch, 'farmPlotRules') && !validFarmPlotRules(patch.farmPlotRules)) {
     return '菜地的编号、播种策略或种子编号有误';
   }
+  if (domain === 'farm') {
+    if (Object.hasOwn(patch, 'activityRetryMinutes') && patch.activityRetryMinutes !== 5 && patch.activityRetryMinutes !== 60) {
+      return '活动重试间隔仅支持 5 分钟或 60 分钟';
+    }
+    if (Object.hasOwn(patch, 'actPartConvMode') && patch.actPartConvMode !== 'preset' && patch.actPartConvMode !== 'selected') {
+      return '碎片兑换模式仅支持 preset 或 selected';
+    }
+    for (const [key, label] of [
+      ['actPartConvPrizeIds', '碎片兑换奖励列表'],
+      ['actPartConvMaterialIds', '碎片兑换材料列表'],
+    ] as const) {
+      if (!Object.hasOwn(patch, key)) continue;
+      const val = patch[key];
+      if (!Array.isArray(val) || val.some((item) => typeof item !== 'number' || !Number.isInteger(item) || item <= 0)) {
+        return `${label}须为正整数数组`;
+      }
+    }
+    if (Object.hasOwn(patch, 'activityScheduleHours')) {
+      const raw = patch.activityScheduleHours;
+      if (typeof raw !== 'string') return '活动执行时段须为逗号分隔的 0-23 整点';
+      const tokens = raw.split(/[\s,，;；]+/).filter(Boolean);
+      if (tokens.some((t) => !/^\d{1,2}$/.test(t) || Number(t) < 0 || Number(t) > 23)) {
+        return '活动执行时段仅允许 0 至 23 之间的整点';
+      }
+    }
+  }
   if (domain === 'ranch') {
     for (const key of ['mcSaleProductIds', 'mcCubSaleIds']) {
       if (!Object.hasOwn(patch, key)) continue;
@@ -1509,6 +1678,31 @@ function validTimeLandRules(value: unknown): value is FarmOptions['timeLandRules
   return Object.entries(value).every(([id, rule]) => validPlotKey(id) && validLandPlantingRule(rule));
 }
 
+const NESTED_STRATEGY_KEYS = new Set([
+  'farmFunctionRules', 'landStrategy', 'timeFarmStrategy', 'jieqiScorePlans',
+  'vipGardenStrategy', 'mpDreamArenaSchedule', 'ranchFamilyRules', 'ranchEnhancements',
+]);
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+}
+
+function mergeNestedRecord(base: Record<string, unknown>, patch: Record<string, unknown>): Record<string, unknown> {
+  const result: Record<string, unknown> = { ...base };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined) continue;
+    const baseVal = base[k];
+    if (Array.isArray(v)) {
+      result[k] = [...v];
+    } else if (isPlainRecord(baseVal) && isPlainRecord(v) && k !== 'seedPlans') {
+      result[k] = mergeNestedRecord(baseVal, v);
+    } else {
+      result[k] = v;
+    }
+  }
+  return result;
+}
+
 /** 合并默认值与存储值（兼容数组、基础类型，损坏/缺键自动回退默认） */
 export function mergeOptions<T extends object>(defaults: T, stored?: Partial<T> | null): T {
   if (!stored || typeof stored !== 'object') return { ...defaults };
@@ -1517,14 +1711,33 @@ export function mergeOptions<T extends object>(defaults: T, stored?: Partial<T> 
     const defVal = defaults[k];
     const values = stored as Record<string, unknown>;
     let v = values[k as string];
-    // 旧版本用同一个开关保存普通和进阶最终礼包。
+    // 旧版本用同一个开关保存普通和进阶最终礼包；庭院赠礼读取旧字段作只读别名。
     if (v === undefined && k === 'actFarmPassportMasterFinal') v = values.actFarmPassportFinal;
     if (v === undefined && k === 'actMinePassportMasterFinal') v = values.actMinePassportFinal;
+    if (v === undefined && k === 'yardGiftMode') v = values.yardPluginGiftMode;
+    if (v === undefined && k === 'yardClaimFavor') v = values.yardPluginClaimFavor;
     if (v === undefined || v === null) continue;
     if (k === 'timeLandRules' && !validTimeLandRules(v)) continue;
     if (k === 'farmPlotRules' && !validFarmPlotRules(v)) continue;
+    if (k === 'activityRetryMinutes' && v !== 5 && v !== 60) continue;
+    if (k === 'actPartConvMode' && v !== 'preset' && v !== 'selected') continue;
+    if ((k === 'actPartConvPrizeIds' || k === 'actPartConvMaterialIds') && Array.isArray(v)) {
+      const seen = new Set<number>();
+      const cleaned: number[] = [];
+      for (const item of v) {
+        const n = Number(item);
+        if (Number.isInteger(n) && n > 0 && !seen.has(n)) {
+          seen.add(n);
+          cleaned.push(n);
+        }
+      }
+      (out as Record<string, unknown>)[k as string] = cleaned;
+      continue;
+    }
     if (Array.isArray(defVal)) {
       if (Array.isArray(v)) (out as Record<string, unknown>)[k as string] = [...v];
+    } else if (NESTED_STRATEGY_KEYS.has(String(k)) && isPlainRecord(defVal) && isPlainRecord(v)) {
+      (out as Record<string, unknown>)[k as string] = mergeNestedRecord(defVal, v);
     } else if (isFarmSaleReserveText(String(k), v)) {
       (out as Record<string, unknown>)[k as string] = v;
     } else if ((k === 'workSelectedRecipeId' || k === 'autoBuyFoodLow' || k === 'mcAutoSaleKeep' || k === 'mcAutoCubSaleKeep')

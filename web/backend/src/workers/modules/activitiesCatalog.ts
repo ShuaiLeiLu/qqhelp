@@ -642,7 +642,7 @@ export function buildNativeActivityRule(
     app_farm_partConversion_order_xsmpy: options.actPartConvOrderXsmpy || '3,2,6,1,4,5',
     app_farm_partConversion_order_gjsp: options.actPartConvOrderGjsp || '1,4,2,3,5,6',
     app_farm_partConversion_order_cjjj: options.actPartConvOrderCjjj || '1,4,2,3,5,6',
-    kaikaile_enable: manual || Boolean(options.actKaikaileEnable),
+    kaikaile_enable: Boolean(options.actKaikaileEnable),
     kaikaile_method: options.actKaikaileMethod || '1,1',
     kaikaile_open_count: options.actKaikaileOpenCount || '',
     kaikaile_exchange_list: options.actKaikaileExchangeList || '',
@@ -694,7 +694,7 @@ export function buildNativeActivityRule(
   }
   rule.farm_jingzuanmijing_exchange = autoEx;
   rule.app_farm_dafuweng_exchange = manual || Boolean(options.activityAutoLottery);
-  if (spec) {
+  if (spec && spec.id !== 'Farm30Passport' && spec.id !== 'AppFarm30Passport' && spec.id !== 'MineBaoShiChouJiang') {
     rule[spec.ruleKey] = on(spec.id);
   }
   return rule;

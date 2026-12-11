@@ -290,15 +290,19 @@ function yardForbiddenNpcs(value: unknown): number[] {
   return [...new Set(value.trim().split(/[,，;；\s|]+/).map(positive).filter((id): id is number => id !== undefined))];
 }
 
-type FarmYardGiftOptions = Pick<FarmOptions, 'yardPluginGiftMode' | 'yardPluginClaimFavor'>;
+type FarmYardGiftOptions = Partial<Pick<FarmOptions, 'yardGiftMode' | 'yardClaimFavor'>> & {
+  yardPluginGiftMode?: string;
+  yardPluginClaimFavor?: boolean;
+};
 
-export function farmTimeYardVisitors(options: FarmYardGiftOptions & Pick<FarmOptions, 'yardUsePluginVisitorRules'
-  | 'yardAutoVisitorTasks' | 'yardAbandonTasks' | 'yardFixedRoomCheckIn' | 'yardForbiddenNpcs' | 'yardKeepTreasures'>): TimeYardVisitorOptions {
-  return { mode: options.yardUsePluginVisitorRules ? 'shark' : 'desktop', enabled: options.yardAutoVisitorTasks,
+export function farmTimeYardVisitors(options: FarmYardGiftOptions & Pick<FarmOptions,
+  'yardAutoVisitorTasks' | 'yardAbandonTasks' | 'yardFixedRoomCheckIn' | 'yardForbiddenNpcs' | 'yardKeepTreasures'>): TimeYardVisitorOptions {
+  return { mode: 'desktop', enabled: options.yardAutoVisitorTasks,
     abandon: yardKeywords(options.yardAbandonTasks),
     fixedRoom: options.yardFixedRoomCheckIn !== false, forbiddenNpcs: yardForbiddenNpcs(options.yardForbiddenNpcs),
-    keepTreasures: yardKeywords(options.yardKeepTreasures), giftMode: pluginYardGiftMode(options.yardPluginGiftMode ?? 1),
-    claimFavor: options.yardPluginClaimFavor ?? true };
+    keepTreasures: yardKeywords(options.yardKeepTreasures),
+    giftMode: pluginYardGiftMode(options.yardGiftMode ?? options.yardPluginGiftMode ?? 1),
+    claimFavor: options.yardClaimFavor ?? options.yardPluginClaimFavor ?? true };
 }
 
 export function sharkTimeYardVisitors(rule: Record<string, unknown>, fallback?: FarmYardGiftOptions): TimeYardVisitorOptions {
@@ -306,8 +310,8 @@ export function sharkTimeYardVisitors(rule: Record<string, unknown>, fallback?: 
     fixedRoom: Boolean(rule.yard_fixed_room_check_in ?? true), forbiddenNpcs: String(rule.yard_forbidden_npcs || '').trim()
       .split(/[,，;；\s|]+/).map(Number).filter(id => id > 0),
     keepTreasures: yardKeywords(String(rule.yard_keep_treasures || '')),
-    giftMode: pluginYardGiftMode(rule.yard_gift_giving_rule ?? fallback?.yardPluginGiftMode ?? 1),
-    claimFavor: Boolean(rule.yard_auto_claim_favor ?? fallback?.yardPluginClaimFavor ?? true) };
+    giftMode: pluginYardGiftMode(rule.yard_gift_giving_rule ?? fallback?.yardGiftMode ?? fallback?.yardPluginGiftMode ?? 1),
+    claimFavor: Boolean(rule.yard_auto_claim_favor ?? fallback?.yardClaimFavor ?? fallback?.yardPluginClaimFavor ?? true) };
 }
 
 function matchesYardKeywords(text: string | undefined, keywords: readonly string[]): boolean {

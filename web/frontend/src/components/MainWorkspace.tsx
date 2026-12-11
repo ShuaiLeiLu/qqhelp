@@ -1,9 +1,9 @@
 import { lastAnimalStageLabel, RanchAnimalTable } from './RanchAnimalTable';
-import { FarmHelperPanel } from './FarmHelperPanel';
-import { FarmPluginControls } from './FarmPluginControls';
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { api, type Land, type Options, type SmallHandRow, type Status } from '../api';
-import { TimePluginControls } from './TimePluginControls';
+import { FarmLandQuickBar } from './FarmLandQuickBar';
+import { TimeFarmQuickBar } from './TimeFarmQuickBar';
+import { RanchBookPanel } from './RanchBookPanel';
 import { BagView } from './BagView';
 import { DesktopFriendId, DesktopSortHeader, matchesDesktopFriend, useDesktopRowOrder } from './DesktopList';
 import { FriendInspectModal, type FriendTarget } from './FriendInspectModal';
@@ -20,7 +20,6 @@ import {
   IconUsers,
 } from './Icons';
 import { ContextMenu, EmptyState, SearchField, SegmentedControl, TablePager, useContextMenu, usePagination } from './MacControls';
-import { LandPlantPanel } from './LandPlantPanel';
 import { NativeModulePanel } from './NativeModulePanel';
 import { ShopView } from './ShopView';
 import { StorageView, type StorageWindows } from './StorageView';
@@ -40,9 +39,8 @@ interface MainWorkspaceProps {
 }
 
 type FarmPage = 'FarmPage' | 'FarmTimePage' | 'TimeYardPage' | 'JieqiPage' | 'FarmExtPage' | 'FarmBag' | 'FarmStorage' | 'FarmShop';
-const PasturePanel = React.lazy(() => import('./PasturePanel').then(m => ({default: m.PasturePanel})));
 
-type RanchPage = 'MyRanch' | 'Friends' | 'RanchExtPage' | 'PasturePlugin' | 'RanchBag' | 'RanchStorage' | 'RanchShop';
+type RanchPage = 'MyRanch' | 'Friends' | 'RanchExtPage' | 'RanchBag' | 'RanchStorage' | 'RanchShop';
 type RanchFriend = Status['ranch']['friends'][number];
 type RanchFriendColumn = 'position' | 'nick' | 'level' | 'time';
 
@@ -342,9 +340,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
   }
 
   const landsPager = usePagination(f.lands, 20, `lands|${id}`);
-  const [pluginHome, setPluginHome] = useState<{ account: number; auth?: number; source: typeof f.timeLands; rows: Land[] }>();
-  const timeLands = page === 'FarmTimePage' && status.loggedIn && pluginHome?.account === id &&
-    pluginHome.auth === status.authorizationRevision && pluginHome.source === f.timeLands ? pluginHome.rows : f.timeLands ?? [];
+  const timeLands = f.timeLands ?? [];
   const timeLandsPager = usePagination(timeLands, 20, `timeLands|${id}`);
   const tyRoomsPager = usePagination(timeYard?.rooms ?? [], 20, `tyRooms|${id}`);
   const tyNpcsPager = usePagination(timeYard?.npcs ?? [], 20, `tyNpcs|${id}`);
@@ -622,6 +618,12 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
 
           {page === 'FarmPage' && (
             <>
+              <FarmLandQuickBar
+                accountId={id}
+                landIds={f.lands.filter((l) => l.vipSlot === undefined).map((l) => l.landId)}
+                disabled={!status.loggedIn}
+                onRefreshed={() => void act('刷新', 'farm')()}
+              />
               <LandSummaryBar lands={f.lands} />
               {f.plantingStopReason && <div className="mac-notice" role="status">{f.plantingStopReason}</div>}
               {farmLandAction?.id === id && <div className="mac-notice" role="status">{farmLandAction.message}</div>}
@@ -687,9 +689,11 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
 
           {page === 'FarmTimePage' && (
             <>
-              <TimePluginControls key={id + ':' + (status.authorizationRevision ?? 0)} id={id} loggedIn={status.loggedIn}
-                lands={timeLands} onStatus={onStatusUpdate}
-                onLands={rows => setPluginHome({ account: id, auth: status.authorizationRevision, source: f.timeLands, rows })} />
+              <TimeFarmQuickBar
+                key={id + ':' + (status.authorizationRevision ?? 0)}
+                accountId={id}
+                disabled={!status.loggedIn}
+              />
               <LandSummaryBar lands={timeLands} />
               {farmLandAction?.id === id && <div className="mac-notice" role="status">{farmLandAction.message}</div>}
               <div className="mac-table-wrap">
@@ -959,15 +963,12 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
             />
           )}
 
-          {page === 'FarmExtPage' && <FarmPluginControls key={id + ':' + (status.authorizationRevision ?? 0)} id={id} loggedIn={status.loggedIn} />}
-          {page === 'FarmExtPage' && <FarmHelperPanel key={'helper-'+id+':'+(status.authorizationRevision ?? 0)} id={id} />}
-          {page === 'FarmExtPage' && <LandPlantPanel key={id} id={id} />}
           {page === 'FarmExtPage' && (
             <NativeModulePanel
               id={id}
               module="farm_ext"
               title="农场功能扩展 · 包裹管理 / 补领兑换 / 订单小屋 / 小仙 / 地块规则"
-              subtitle="1:1 融合 农•功能[番茄]、农场助手[毛巴马] 与 农场土地种植[戒]（铜银金福袋、神兽/应龙/铂金多选包裹、补领兑换与地块规则）"
+              subtitle="原生融合铜银金福袋、神兽/应龙/铂金多选包裹、补领兑换、商店统计与地块规则"
               autoToggle={{
                 enabled: Boolean(
                   options.farm.funcOpenLuckyBags ||
@@ -1001,7 +1002,14 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
 
           {page === 'FarmBag' && <BagView key={id} id={id} domain="NC" embedded />}
           {page === 'FarmStorage' && <StorageView key={id} id={id} domain="NC" embedded
-            window={storageWindows.get(id, status.authorizationRevision ?? 0, 'NC')} />}
+            window={storageWindows.get(id, status.authorizationRevision ?? 0, 'NC')}
+            onOpenLockConfig={() => setConfigSpec({
+              domain: 'farm',
+              scope: '1.0',
+              allowedTabIds: ['Sale'],
+              initialTab: 'Sale',
+              title: '仓库分类锁定 · 配置',
+            })} />}
         </>
       ) : (
         <>
@@ -1088,7 +1096,6 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
               options={[
                 { value: 'MyRanch', label: '动物', badge: r.animals.length || undefined },
                 { value: 'Friends', label: '牧场好友', badge: r.friends.length || undefined },
-                { value: 'PasturePlugin', label: '牧场功能' },
                 { value: 'RanchExtPage', label: '图鉴与增强', icon: <IconSparkles size={13} /> },
                 { value: 'RanchBag', label: '牧场背包', icon: <IconBag size={13} /> },
                 { value: 'RanchStorage', label: '牧场仓库', icon: <IconArchive size={13} /> },
@@ -1114,7 +1121,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
                 <span>刷新数据</span>
               </button>
               <span className="mac-pill">进度：{r.progress || '—'}</span>
-              {ranchPage !== 'PasturePlugin' && <GearConfigButton title="配置当前标签页策略" onClick={openRanchTabConfig} />}
+              <GearConfigButton title="配置当前标签页策略" onClick={openRanchTabConfig} />
             </div>
           </div>
           {smallHandNotice}
@@ -1226,13 +1233,14 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
             </>
           )}
 
-          {ranchPage === 'PasturePlugin' && <React.Suspense fallback={<p>正在载入牧场功能…</p>}><PasturePanel key={id} id={id} /></React.Suspense>}
           {ranchPage === 'RanchExtPage' && (
-            <NativeModulePanel
-              id={id}
-              module="ranch_ext"
-              title="牧场图鉴与增强 · 图鉴养殖 / 金钻兑换 / 福袋 / 黄金卡 / 好友偷产物"
-              subtitle="1:1 融合 牧•功能[番茄]（图鉴翻牌点亮、金钻换招财猫/富贵竹/貔貅、福袋与黄金动物卡秒熟、好友大厅抚摸/大树求助/偷产物）"
+            <>
+              <RanchBookPanel key={`book-${id}-${status.authorizationRevision ?? 0}`} id={id} authorizationRevision={status.authorizationRevision} loggedIn={status.loggedIn} />
+              <NativeModulePanel
+                id={id}
+                module="ranch_ext"
+                title="牧场图鉴与增强 · 图鉴养殖 / 金钻兑换 / 福袋 / 黄金卡 / 好友偷产物"
+                subtitle="原生融合图鉴翻牌点亮、金钻换招财猫/富贵竹/貔貅、福袋与黄金动物卡秒熟、好友大厅抚摸/大树求助/偷产物"
               autoToggle={{
                 enabled: Boolean(
                   options.ranch.mcAutoBookExchange ||
@@ -1260,6 +1268,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
               ]}
               onStatusUpdate={onStatusUpdate}
             />
+            </>
           )}
 
           {ranchPage === 'RanchStorage' && <StorageView key={id} id={id} domain="MC" embedded

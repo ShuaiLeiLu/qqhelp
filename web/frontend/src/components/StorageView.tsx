@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import { api, type StorageItem } from '../api';
-import { StorageLockRules } from './StorageLockRules';
 import { IconArchive, IconRefresh } from './Icons';
 import { EmptyState, SearchField, SegmentedControl, TablePager, usePagination } from './MacControls';
 import { compareDesktopListValues } from '../utils/desktopListSort';
@@ -11,6 +10,7 @@ interface StorageViewProps {
   domain: StorageDomain;
   window: StorageWindow;
   embedded?: boolean;
+  onOpenLockConfig?: () => void;
 }
 
 type StorageDomain = 'NC' | 'MC';
@@ -127,7 +127,7 @@ const COLUMNS: Record<StorageTab, StorageColumn[]> = {
     { key: 'depth', label: '所需深度', width: '18%' }, { key: 'area', label: '产出海域', width: '32%' }],
 };
 
-export function StorageView({ id, domain, window: storageWindow, embedded }: StorageViewProps) {
+export function StorageView({ id, domain, window: storageWindow, embedded, onOpenLockConfig }: StorageViewProps) {
   const { tab, panes } = useSyncExternalStore(storageWindow.subscribe, storageWindow.snapshot);
   const { rows, sort, selected, loading, busy: selectionBusy, message: msg } = panes[tab] ?? EMPTY_PANE;
   const [search, setSearch] = useState('');
@@ -291,30 +291,40 @@ export function StorageView({ id, domain, window: storageWindow, embedded }: Sto
             <span>{loading ? '同步中…' : '刷新'}</span>
           </button>
           {(tab === 'crop' || tab === 'fish') && (
-            <button
-              type="button"
-              className="mac-btn mac-btn--sm"
-              disabled={loading || selectionBusy}
-              onClick={async () => {
-                if (!storageWindow.isCurrent()) return;
-                storageWindow.update(tab, (pane) => ({ ...pane, busy: true }));
-                try {
-                  const res = await api.nativeAction(id, 'storage_lock', 'lock_jieqi');
-                  await load(tab, true, `批量锁定：${res.result.message}`);
-                } catch (e) {
-                  storageWindow.update(tab, (pane) => ({ ...pane, message: `批量锁定失败：${String(e)}` }));
-                } finally {
-                  storageWindow.update(tab, (pane) => ({ ...pane, busy: false }));
-                }
-              }}
-            >
-              一键锁定节气/规则项
-            </button>
+            <>
+              {onOpenLockConfig && (
+                <button
+                  type="button"
+                  className="mac-btn mac-btn--sm"
+                  disabled={loading || selectionBusy}
+                  onClick={onOpenLockConfig}
+                >
+                  分类锁定设置
+                </button>
+              )}
+              <button
+                type="button"
+                className="mac-btn mac-btn--sm"
+                disabled={loading || selectionBusy}
+                onClick={async () => {
+                  if (!storageWindow.isCurrent()) return;
+                  storageWindow.update(tab, (pane) => ({ ...pane, busy: true }));
+                  try {
+                    const res = await api.nativeAction(id, 'storage_lock', 'run');
+                    await load(tab, true, `分类锁定：${res.result.message}`);
+                  } catch (e) {
+                    storageWindow.update(tab, (pane) => ({ ...pane, message: `分类锁定失败：${String(e)}` }));
+                  } finally {
+                    storageWindow.update(tab, (pane) => ({ ...pane, busy: false }));
+                  }
+                }}
+              >
+                立即执行分类锁定
+              </button>
+            </>
           )}
         </div>
       </div>
-
-      {(tab === 'crop' || tab === 'fish') && <StorageLockRules key={id} id={id} />}
 
       {selectionTab && (
         <div className="mac-subbar">

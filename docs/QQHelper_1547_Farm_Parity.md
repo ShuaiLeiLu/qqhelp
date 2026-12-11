@@ -1085,3 +1085,10 @@ BeatBeast 的直接引用与账号隔离。扫描解包各段的窄字符及 UTF
 2026-12-10 农场每周口令与时光问答共用选站缓存。原版启动在 0x767de3 调用 0x6e5ac8，读取 FindFirstFile 返回的最后写入时间（WIN32_FIND_DATA +0x14），经 FileTimeToLocalFileTime 和 FileTimeToDosDateTime 取得本地日期时间。0x4ad3b4 仅在当前时间落在文件日期当天零点（含）至次日零点（不含）之间时返回真。网页启动现忽略其他日期的桌面文件，SQLite 按上次成功选站的本地日期恢复，旧记录没有时间戳时重新选站。网页用系统时钟，原版 0x6e7914 用基准时间加 GetTickCount 差值。已用临时文件与 SQLite 验证跨年午夜、未来日期与过期回退，口令和问答测试共 26 项通过。Windows 启动测速已接入；NewURL 配置确认仍待接入。
 
 Windows 网页后端已在启动时开始第一组选站测速，口令与问答并发读取共用同一次结果。命中当天缓存则先使用缓存顺序；需要进入第二组时再测该组。每次探测用 IPv4 ICMP 发送 1 字节 0x23，等待回包 1000 毫秒，主站超过 50 毫秒才测备站，备站严格更快才优先。实现另设 5 秒子进程时限，探测失败统一按最大耗时处理；非 Windows 后端沿用原有候选顺序。真实 Windows 探测命令已在 127.0.0.1 回环验证，28 项口令及问答测试通过。业务内容仍用于最终确认站点，原版 NewURL 配置验证尚未接入。
+
+## 2026-12-11 去插件化与原生融合补证（WP-A / WP-B / WP-D / WP-E）
+
+- **100% 原生融合**：原外部插件目录 `web/backend/src/shark/`、前端插件壳组件与赞赏码资源已彻底拆除。农场 1.0 菜地规则、时光农地/庭院/节气、农场 2.0 魔法池/深海/灵宝/竞技场/家族、仓库分类锁及 112 项互动活动中心已全部收口为原生模块（`farmNative.ts`、`magicPoolNative.ts`、`activitiesCenter.ts`）与原生界面（`FarmLandQuickBar`、`TimeFarmQuickBar`、`ActivitiesView`）。
+- **静态安全红线与 9 端点边界**：已核实并清除 `www.qqhelper.net` / `bbs.qqhelper.net` / `shark5.cn` / `vicp.fun` / `bizhi.likew.net` 等非官方外联请求；上述 9 个农场历史动作（含动作 51、23、105、211、212、246、263、264、265）因缺少原版运行时下发的 `p` 映射表，在原生表继续维持端点未确认保护，调用时不产生非预期外发请求。
+- **并发互斥与共享账本**：跨模块同日活动领取通过 `SharedActivityClaims` 与 `activityJournal:` SQLite 持久化账本统一防重；仓库批锁（`storage_lock`）、手动加解锁（`POST /api/accounts/:id/storage/lock`）与自动出售（`farmAutoSale`）统一接入 `withStorageWorkLock` 分区串行队列。
+- **外部验收边界**：离线单测与 Chromium 回归覆盖协议编解码、状态机、位宽与并发互斥；实号真实服务端扣费、库存变动与 Windows 托盘行为仍归入外部实号/桌面环境验收边界。

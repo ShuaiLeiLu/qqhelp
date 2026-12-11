@@ -266,18 +266,6 @@ export function IconTrash({ size = 14, className }: IconProps) {
   );
 }
 
-export function IconPlugin({ size = 15, className }: IconProps) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 16 16" fill="none" className={className} aria-hidden="true">
-      <path
-        d="M6.5 1.5h3v2.2a1.3 1.3 0 0 0 1.3 1.3h2.2v3h-2.2A1.3 1.3 0 0 0 9.5 9.3v2.2h-3V9.3A1.3 1.3 0 0 0 5.2 8H3V5h2.2A1.3 1.3 0 0 0 6.5 3.7V1.5Z"
-        stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round"
-      />
-      <rect x="2.5" y="12.5" width="11" height="2" rx="1" stroke="currentColor" strokeWidth="1.2" />
-    </svg>
-  );
-}
-
 export function IconFish({ size = 15, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>

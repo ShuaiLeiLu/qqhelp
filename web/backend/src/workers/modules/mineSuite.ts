@@ -1,5 +1,5 @@
 /**
- * 21/25 矿山[养鲨鱼的高哥]@0.27.1 — 1:1 逆向原生融合模块
+ * 矿山系统原生融合模块
  *
  * 完整还原 12 个矿山子模块（全部走官方 *.qq.com CGI）：
  * 1. 经典矿山（home.js + mine.js + miner.js）：cgi_ios_mine (index/harvest/work/js/rgift/collect/buychui/lvup/repup/pitup/plvup/rlget/rllv/freeMaxMiner)

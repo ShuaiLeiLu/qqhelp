@@ -14,7 +14,7 @@
 | 域 | 动作总数 | 按名直接调用 | 同名字符串 | 同路径候选 | 未定位 | 端点未确认 | 原版停用 |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | NC | 267 | 205 | 52 | 0 | 0 | 9 | 1 |
-| MC | 95 | 81 | 4 | 0 | 0 | 8 | 2 |
+| MC | 95 | 78 | 7 | 0 | 0 | 8 | 2 |
 
 ## NC
 
@@ -292,88 +292,88 @@
 
 | ID | 注册动作 | 本地锚点类型 | 位置 |
 |---:|---|---|---|
-| 0 | [GetMyPasture](../web/backend/src/qq/actionRegistry.ts#L2438) | 按名直接调用 | [cgi.ts:1296](../web/backend/src/qq/cgi.ts#L1296)、[cgi.ts:1299](../web/backend/src/qq/cgi.ts#L1299) |
-| 1 | [BuyAnimal](../web/backend/src/qq/actionRegistry.ts#L2450) | 按名直接调用 | [cgi.ts:1311](../web/backend/src/qq/cgi.ts#L1311)、[ranchShop.ts:225](../web/backend/src/workers/modules/ranchShop.ts#L225) |
-| 2 | [HarvestA](../web/backend/src/qq/actionRegistry.ts#L2461) | 按名直接调用 | [cgi.ts:1316](../web/backend/src/qq/cgi.ts#L1316) |
-| 3 | [HarvestP](../web/backend/src/qq/actionRegistry.ts#L2476) | 按名直接调用 | [cgi.ts:909](../web/backend/src/qq/cgi.ts#L909)、[cgi.ts:1313](../web/backend/src/qq/cgi.ts#L1313) |
-| 4 | [MCVIPGift](../web/backend/src/qq/actionRegistry.ts#L2489) | 按名直接调用 | [scheduler.ts:4456](../web/backend/src/workers/scheduler.ts#L4456) |
-| 5 | [MCGetSprite](../web/backend/src/qq/actionRegistry.ts#L2499) | 按名直接调用 | [cgi.ts:1306](../web/backend/src/qq/cgi.ts#L1306)、[cgi.ts:1308](../web/backend/src/qq/cgi.ts#L1308) |
-| 6 | [MCSpriteRank](../web/backend/src/qq/actionRegistry.ts#L2510) | 按名直接调用 | [ranchSpriteGarden.ts:128](../web/backend/src/workers/modules/ranchSpriteGarden.ts#L128) |
-| 7 | [MCSpritePlay](../web/backend/src/qq/actionRegistry.ts#L2517) | 按名直接调用 | [cgi.ts:1361](../web/backend/src/qq/cgi.ts#L1361) |
-| 8 | [MCSpriteUseTool](../web/backend/src/qq/actionRegistry.ts#L2529) | 按名直接调用 | [cgi.ts:1364](../web/backend/src/qq/cgi.ts#L1364) |
-| 9 | [MCSpritePK](../web/backend/src/qq/actionRegistry.ts#L2542) | 按名直接调用 | [cgi.ts:1362](../web/backend/src/qq/cgi.ts#L1362)、[ranchSpriteGarden.ts:164](../web/backend/src/workers/modules/ranchSpriteGarden.ts#L164) |
-| 10 | [MCSpriteBag](../web/backend/src/qq/actionRegistry.ts#L2554) | 按名直接调用 | [ranchSpriteGarden.ts:135](../web/backend/src/workers/modules/ranchSpriteGarden.ts#L135)、[scheduler.ts:8631](../web/backend/src/workers/scheduler.ts#L8631) |
-| 11 | [MCSpriteBuyTool](../web/backend/src/qq/actionRegistry.ts#L2564) | 按名直接调用 | [ranchSpriteDaily.ts:33](../web/backend/src/workers/modules/ranchSpriteDaily.ts#L33) |
+| 0 | [GetMyPasture](../web/backend/src/qq/actionRegistry.ts#L2438) | 按名直接调用 | [cgi.ts:1547](../web/backend/src/qq/cgi.ts#L1547)、[cgi.ts:1550](../web/backend/src/qq/cgi.ts#L1550) |
+| 1 | [BuyAnimal](../web/backend/src/qq/actionRegistry.ts#L2450) | 同名字符串 | [cgi.ts:408](../web/backend/src/qq/cgi.ts#L408)、[cgi.ts:774](../web/backend/src/qq/cgi.ts#L774)、[cgi.ts:1050](../web/backend/src/qq/cgi.ts#L1050) 等 12 处 |
+| 2 | [HarvestA](../web/backend/src/qq/actionRegistry.ts#L2461) | 按名直接调用 | [cgi.ts:1582](../web/backend/src/qq/cgi.ts#L1582) |
+| 3 | [HarvestP](../web/backend/src/qq/actionRegistry.ts#L2476) | 按名直接调用 | [cgi.ts:1160](../web/backend/src/qq/cgi.ts#L1160)、[cgi.ts:1579](../web/backend/src/qq/cgi.ts#L1579) |
+| 4 | [MCVIPGift](../web/backend/src/qq/actionRegistry.ts#L2489) | 按名直接调用 | [scheduler.ts:3759](../web/backend/src/workers/scheduler.ts#L3759) |
+| 5 | [MCGetSprite](../web/backend/src/qq/actionRegistry.ts#L2499) | 按名直接调用 | [cgi.ts:1562](../web/backend/src/qq/cgi.ts#L1562)、[cgi.ts:1564](../web/backend/src/qq/cgi.ts#L1564) |
+| 6 | [MCSpriteRank](../web/backend/src/qq/actionRegistry.ts#L2510) | 按名直接调用 | [ranchEngine.ts:1193](../web/backend/src/workers/ranchEngine.ts#L1193)、[scheduler.ts:7861](../web/backend/src/workers/scheduler.ts#L7861) |
+| 7 | [MCSpritePlay](../web/backend/src/qq/actionRegistry.ts#L2517) | 按名直接调用 | [cgi.ts:1626](../web/backend/src/qq/cgi.ts#L1626) |
+| 8 | [MCSpriteUseTool](../web/backend/src/qq/actionRegistry.ts#L2529) | 按名直接调用 | [cgi.ts:1629](../web/backend/src/qq/cgi.ts#L1629) |
+| 9 | [MCSpritePK](../web/backend/src/qq/actionRegistry.ts#L2542) | 按名直接调用 | [cgi.ts:1627](../web/backend/src/qq/cgi.ts#L1627)、[ranchSpriteGarden.ts:201](../web/backend/src/workers/modules/ranchSpriteGarden.ts#L201) |
+| 10 | [MCSpriteBag](../web/backend/src/qq/actionRegistry.ts#L2554) | 按名直接调用 | [ranchSpriteGarden.ts:153](../web/backend/src/workers/modules/ranchSpriteGarden.ts#L153)、[ranchEngine.ts:1199](../web/backend/src/workers/ranchEngine.ts#L1199)、[scheduler.ts:7847](../web/backend/src/workers/scheduler.ts#L7847) |
+| 11 | [MCSpriteBuyTool](../web/backend/src/qq/actionRegistry.ts#L2564) | 按名直接调用 | [ranchSpriteDaily.ts:31](../web/backend/src/workers/modules/ranchSpriteDaily.ts#L31) |
 | 12 | [MCGetSpritePKHome](../web/backend/src/qq/actionRegistry.ts#L2574) | 端点未确认 | — |
 | 13 | [MCSpritePKRank](../web/backend/src/qq/actionRegistry.ts#L2581) | 端点未确认 | — |
 | 14 | [MCDoSpritePKHome](../web/backend/src/qq/actionRegistry.ts#L2588) | 端点未确认 | — |
-| 15 | [MCGetPKGift](../web/backend/src/qq/actionRegistry.ts#L2597) | 按名直接调用 | [scheduler.ts:8675](../web/backend/src/workers/scheduler.ts#L8675) |
-| 16 | [MCHitCan](../web/backend/src/qq/actionRegistry.ts#L2606) | 按名直接调用 | [desktopSignin.ts:154](../web/backend/src/workers/modules/desktopSignin.ts#L154) |
-| 17 | [MCHitCanHome](../web/backend/src/qq/actionRegistry.ts#L2616) | 按名直接调用 | [desktopSignin.ts:153](../web/backend/src/workers/modules/desktopSignin.ts#L153) |
-| 18 | [MCFreeSPHome](../web/backend/src/qq/actionRegistry.ts#L2623) | 按名直接调用 | [ranchSpriteDaily.ts:13](../web/backend/src/workers/modules/ranchSpriteDaily.ts#L13) |
-| 19 | [MCFreeSPGet](../web/backend/src/qq/actionRegistry.ts#L2630) | 按名直接调用 | [ranchSpriteDaily.ts:17](../web/backend/src/workers/modules/ranchSpriteDaily.ts#L17) |
-| 20 | [GetMCFriend](../web/backend/src/qq/actionRegistry.ts#L2640) | 按名直接调用 | [cgi.ts:1301](../web/backend/src/qq/cgi.ts#L1301) |
-| 21 | [GetMyHigh](../web/backend/src/qq/actionRegistry.ts#L2651) | 按名直接调用 | [cgi.ts:1304](../web/backend/src/qq/cgi.ts#L1304) |
-| 22 | [BuyHighFeed](../web/backend/src/qq/actionRegistry.ts#L2662) | 按名直接调用 | [ranchHighHall.ts:147](../web/backend/src/workers/modules/ranchHighHall.ts#L147)、[ranchHighHall.ts:272](../web/backend/src/workers/modules/ranchHighHall.ts#L272) |
-| 23 | [HarvestHigh](../web/backend/src/qq/actionRegistry.ts#L2673) | 按名直接调用 | [cgi.ts:1357](../web/backend/src/qq/cgi.ts#L1357) |
-| 24 | [FeedHigh](../web/backend/src/qq/actionRegistry.ts#L2683) | 按名直接调用 | [cgi.ts:1358](../web/backend/src/qq/cgi.ts#L1358) |
-| 25 | [SaleHigh](../web/backend/src/qq/actionRegistry.ts#L2693) | 按名直接调用 | [ranchHighHall.ts:201](../web/backend/src/workers/modules/ranchHighHall.ts#L201) |
-| 26 | [HelpHigh](../web/backend/src/qq/actionRegistry.ts#L2703) | 按名直接调用 | [ranchHighHall.ts:259](../web/backend/src/workers/modules/ranchHighHall.ts#L259) |
-| 27 | [HighUseTool](../web/backend/src/qq/actionRegistry.ts#L2715) | 按名直接调用 | [ranchHighHall.ts:181](../web/backend/src/workers/modules/ranchHighHall.ts#L181) |
-| 28 | [GetMCXunBaoHome](../web/backend/src/qq/actionRegistry.ts#L2726) | 按名直接调用 | [ranchTreasure.ts:170](../web/backend/src/workers/modules/ranchTreasure.ts#L170) |
-| 29 | [MCXunBaoDig](../web/backend/src/qq/actionRegistry.ts#L2733) | 同名字符串 | [ranchTreasure.ts:187](../web/backend/src/workers/modules/ranchTreasure.ts#L187) |
-| 30 | [MCXunBaoHarvest](../web/backend/src/qq/actionRegistry.ts#L2742) | 同名字符串 | [ranchTreasure.ts:187](../web/backend/src/workers/modules/ranchTreasure.ts#L187) |
-| 31 | [SignHomeMC](../web/backend/src/qq/actionRegistry.ts#L2751) | 按名直接调用 | [desktopSignin.ts:46](../web/backend/src/workers/modules/desktopSignin.ts#L46) |
-| 32 | [SignDayMC](../web/backend/src/qq/actionRegistry.ts#L2758) | 按名直接调用 | [desktopSignin.ts:51](../web/backend/src/workers/modules/desktopSignin.ts#L51) |
-| 33 | [SignDrawMC](../web/backend/src/qq/actionRegistry.ts#L2765) | 按名直接调用 | [desktopSignin.ts:40](../web/backend/src/workers/modules/desktopSignin.ts#L40) |
-| 34 | [GetTreeHome](../web/backend/src/qq/actionRegistry.ts#L2774) | 按名直接调用 | [cgi.ts:1305](../web/backend/src/qq/cgi.ts#L1305) |
-| 35 | [GetTreeGift](../web/backend/src/qq/actionRegistry.ts#L2783) | 按名直接调用 | [scheduler.ts:8778](../web/backend/src/workers/scheduler.ts#L8778) |
-| 36 | [BirdLevelUp](../web/backend/src/qq/actionRegistry.ts#L2790) | 按名直接调用 | [ranchBirdTree.ts:161](../web/backend/src/workers/modules/ranchBirdTree.ts#L161) |
-| 37 | [TreeLevelUp](../web/backend/src/qq/actionRegistry.ts#L2799) | 按名直接调用 | [ranchBirdTree.ts:301](../web/backend/src/workers/modules/ranchBirdTree.ts#L301)、[scheduler.ts:4737](../web/backend/src/workers/scheduler.ts#L4737) |
-| 38 | [BirdHarvest](../web/backend/src/qq/actionRegistry.ts#L2806) | 按名直接调用 | [cgi.ts:1359](../web/backend/src/qq/cgi.ts#L1359) |
-| 39 | [BirdSale](../web/backend/src/qq/actionRegistry.ts#L2815) | 按名直接调用 | [ranchBirdTree.ts:245](../web/backend/src/workers/modules/ranchBirdTree.ts#L245) |
-| 40 | [BirdWork](../web/backend/src/qq/actionRegistry.ts#L2825) | 按名直接调用 | [cgi.ts:1360](../web/backend/src/qq/cgi.ts#L1360) |
+| 15 | [MCGetPKGift](../web/backend/src/qq/actionRegistry.ts#L2597) | 按名直接调用 | [scheduler.ts:7915](../web/backend/src/workers/scheduler.ts#L7915) |
+| 16 | [MCHitCan](../web/backend/src/qq/actionRegistry.ts#L2606) | 按名直接调用 | [desktopSignin.ts:207](../web/backend/src/workers/modules/desktopSignin.ts#L207) |
+| 17 | [MCHitCanHome](../web/backend/src/qq/actionRegistry.ts#L2616) | 按名直接调用 | [desktopSignin.ts:206](../web/backend/src/workers/modules/desktopSignin.ts#L206) |
+| 18 | [MCFreeSPHome](../web/backend/src/qq/actionRegistry.ts#L2623) | 按名直接调用 | [ranchSpriteDaily.ts:14](../web/backend/src/workers/modules/ranchSpriteDaily.ts#L14) |
+| 19 | [MCFreeSPGet](../web/backend/src/qq/actionRegistry.ts#L2630) | 按名直接调用 | [ranchSpriteDaily.ts:18](../web/backend/src/workers/modules/ranchSpriteDaily.ts#L18) |
+| 20 | [GetMCFriend](../web/backend/src/qq/actionRegistry.ts#L2640) | 按名直接调用 | [cgi.ts:1557](../web/backend/src/qq/cgi.ts#L1557) |
+| 21 | [GetMyHigh](../web/backend/src/qq/actionRegistry.ts#L2651) | 按名直接调用 | [cgi.ts:1560](../web/backend/src/qq/cgi.ts#L1560) |
+| 22 | [BuyHighFeed](../web/backend/src/qq/actionRegistry.ts#L2662) | 按名直接调用 | [ranchHighHall.ts:167](../web/backend/src/workers/modules/ranchHighHall.ts#L167)、[ranchHighHall.ts:297](../web/backend/src/workers/modules/ranchHighHall.ts#L297) |
+| 23 | [HarvestHigh](../web/backend/src/qq/actionRegistry.ts#L2673) | 按名直接调用 | [cgi.ts:1622](../web/backend/src/qq/cgi.ts#L1622) |
+| 24 | [FeedHigh](../web/backend/src/qq/actionRegistry.ts#L2683) | 按名直接调用 | [cgi.ts:1623](../web/backend/src/qq/cgi.ts#L1623) |
+| 25 | [SaleHigh](../web/backend/src/qq/actionRegistry.ts#L2693) | 按名直接调用 | [ranchHighHall.ts:222](../web/backend/src/workers/modules/ranchHighHall.ts#L222) |
+| 26 | [HelpHigh](../web/backend/src/qq/actionRegistry.ts#L2703) | 按名直接调用 | [ranchHighHall.ts:284](../web/backend/src/workers/modules/ranchHighHall.ts#L284) |
+| 27 | [HighUseTool](../web/backend/src/qq/actionRegistry.ts#L2715) | 按名直接调用 | [ranchHighHall.ts:202](../web/backend/src/workers/modules/ranchHighHall.ts#L202) |
+| 28 | [GetMCXunBaoHome](../web/backend/src/qq/actionRegistry.ts#L2726) | 按名直接调用 | [ranchTreasure.ts:176](../web/backend/src/workers/modules/ranchTreasure.ts#L176) |
+| 29 | [MCXunBaoDig](../web/backend/src/qq/actionRegistry.ts#L2733) | 同名字符串 | [cgi.ts:368](../web/backend/src/qq/cgi.ts#L368)、[cgi.ts:776](../web/backend/src/qq/cgi.ts#L776)、[ranchTreasure.ts:193](../web/backend/src/workers/modules/ranchTreasure.ts#L193) |
+| 30 | [MCXunBaoHarvest](../web/backend/src/qq/actionRegistry.ts#L2742) | 同名字符串 | [cgi.ts:369](../web/backend/src/qq/cgi.ts#L369)、[cgi.ts:776](../web/backend/src/qq/cgi.ts#L776)、[ranchTreasure.ts:193](../web/backend/src/workers/modules/ranchTreasure.ts#L193) |
+| 31 | [SignHomeMC](../web/backend/src/qq/actionRegistry.ts#L2751) | 按名直接调用 | [desktopSignin.ts:87](../web/backend/src/workers/modules/desktopSignin.ts#L87) |
+| 32 | [SignDayMC](../web/backend/src/qq/actionRegistry.ts#L2758) | 按名直接调用 | [desktopSignin.ts:92](../web/backend/src/workers/modules/desktopSignin.ts#L92) |
+| 33 | [SignDrawMC](../web/backend/src/qq/actionRegistry.ts#L2765) | 按名直接调用 | [desktopSignin.ts:81](../web/backend/src/workers/modules/desktopSignin.ts#L81) |
+| 34 | [GetTreeHome](../web/backend/src/qq/actionRegistry.ts#L2774) | 按名直接调用 | [cgi.ts:1561](../web/backend/src/qq/cgi.ts#L1561) |
+| 35 | [GetTreeGift](../web/backend/src/qq/actionRegistry.ts#L2783) | 按名直接调用 | [scheduler.ts:8030](../web/backend/src/workers/scheduler.ts#L8030) |
+| 36 | [BirdLevelUp](../web/backend/src/qq/actionRegistry.ts#L2790) | 按名直接调用 | [ranchBirdTree.ts:167](../web/backend/src/workers/modules/ranchBirdTree.ts#L167) |
+| 37 | [TreeLevelUp](../web/backend/src/qq/actionRegistry.ts#L2799) | 按名直接调用 | [ranchBirdTree.ts:307](../web/backend/src/workers/modules/ranchBirdTree.ts#L307)、[scheduler.ts:4048](../web/backend/src/workers/scheduler.ts#L4048) |
+| 38 | [BirdHarvest](../web/backend/src/qq/actionRegistry.ts#L2806) | 按名直接调用 | [cgi.ts:1624](../web/backend/src/qq/cgi.ts#L1624) |
+| 39 | [BirdSale](../web/backend/src/qq/actionRegistry.ts#L2815) | 按名直接调用 | [ranchBirdTree.ts:251](../web/backend/src/workers/modules/ranchBirdTree.ts#L251) |
+| 40 | [BirdWork](../web/backend/src/qq/actionRegistry.ts#L2825) | 按名直接调用 | [cgi.ts:1625](../web/backend/src/qq/cgi.ts#L1625) |
 | 41 | [BirdBuy](../web/backend/src/qq/actionRegistry.ts#L2834) | 端点未确认 | — |
-| 42 | [BirdBuyPiece](../web/backend/src/qq/actionRegistry.ts#L2841) | 按名直接调用 | [ranchBirdTree.ts:156](../web/backend/src/workers/modules/ranchBirdTree.ts#L156) |
-| 43 | [HelpBirdHarvest](../web/backend/src/qq/actionRegistry.ts#L2850) | 按名直接调用 | [ranchBirdTree.ts:279](../web/backend/src/workers/modules/ranchBirdTree.ts#L279) |
-| 44 | [HelpBirdWork](../web/backend/src/qq/actionRegistry.ts#L2857) | 按名直接调用 | [ranchBirdTree.ts:224](../web/backend/src/workers/modules/ranchBirdTree.ts#L224) |
-| 45 | [BirdBag](../web/backend/src/qq/actionRegistry.ts#L2866) | 按名直接调用 | [ranchBirdTree.ts:235](../web/backend/src/workers/modules/ranchBirdTree.ts#L235) |
-| 46 | [BirdHelpList](../web/backend/src/qq/actionRegistry.ts#L2873) | 按名直接调用 | [ranchBirdTree.ts:218](../web/backend/src/workers/modules/ranchBirdTree.ts#L218) |
-| 47 | [GetMCHelp](../web/backend/src/qq/actionRegistry.ts#L2884) | 按名直接调用 | [ranchHighHall.ts:245](../web/backend/src/workers/modules/ranchHighHall.ts#L245)、[ranchEngine.ts:1428](../web/backend/src/workers/ranchEngine.ts#L1428)、[scheduler.ts:1664](../web/backend/src/workers/scheduler.ts#L1664) |
-| 48 | [Steal](../web/backend/src/qq/actionRegistry.ts#L2896) | 按名直接调用 | [cgi.ts:1343](../web/backend/src/qq/cgi.ts#L1343) |
-| 49 | [ClearDejecta](../web/backend/src/qq/actionRegistry.ts#L2908) | 同名字符串 | [cgi.ts:235](../web/backend/src/qq/cgi.ts#L235)、[cgi.ts:583](../web/backend/src/qq/cgi.ts#L583)、[cgi.ts:1337](../web/backend/src/qq/cgi.ts#L1337) 等 5 处 |
-| 50 | [KillMosquito](../web/backend/src/qq/actionRegistry.ts#L2920) | 同名字符串 | [cgi.ts:234](../web/backend/src/qq/cgi.ts#L234)、[cgi.ts:583](../web/backend/src/qq/cgi.ts#L583)、[cgi.ts:1337](../web/backend/src/qq/cgi.ts#L1337) 等 7 处 |
-| 51 | [MCMyHistory](../web/backend/src/qq/actionRegistry.ts#L2932) | 按名直接调用 | [ranchAtlas.ts:231](../web/backend/src/workers/modules/ranchAtlas.ts#L231)、[scheduler.ts:9400](../web/backend/src/workers/scheduler.ts#L9400)、[scheduler.ts:9436](../web/backend/src/workers/scheduler.ts#L9436) |
-| 52 | [GetAnimals](../web/backend/src/qq/actionRegistry.ts#L2939) | 按名直接调用 | [cgi.ts:1310](../web/backend/src/qq/cgi.ts#L1310)、[scheduler.ts:9197](../web/backend/src/workers/scheduler.ts#L9197) |
-| 53 | [Post](../web/backend/src/qq/actionRegistry.ts#L2946) | 按名直接调用 | [cgi.ts:1325](../web/backend/src/qq/cgi.ts#L1325) |
-| 54 | [MCGetBag](../web/backend/src/qq/actionRegistry.ts#L2958) | 按名直接调用 | [cgi.ts:1303](../web/backend/src/qq/cgi.ts#L1303) |
-| 55 | [MCGetStorage](../web/backend/src/qq/actionRegistry.ts#L2965) | 按名直接调用 | [cgi.ts:1302](../web/backend/src/qq/cgi.ts#L1302) |
-| 56 | [SaleAnimal](../web/backend/src/qq/actionRegistry.ts#L2972) | 按名直接调用 | [cgi.ts:1349](../web/backend/src/qq/cgi.ts#L1349) |
-| 57 | [SaleAllAnimal](../web/backend/src/qq/actionRegistry.ts#L2982) | 按名直接调用 | [cgi.ts:1347](../web/backend/src/qq/cgi.ts#L1347) |
+| 42 | [BirdBuyPiece](../web/backend/src/qq/actionRegistry.ts#L2841) | 按名直接调用 | [ranchBirdTree.ts:162](../web/backend/src/workers/modules/ranchBirdTree.ts#L162) |
+| 43 | [HelpBirdHarvest](../web/backend/src/qq/actionRegistry.ts#L2850) | 按名直接调用 | [ranchBirdTree.ts:285](../web/backend/src/workers/modules/ranchBirdTree.ts#L285) |
+| 44 | [HelpBirdWork](../web/backend/src/qq/actionRegistry.ts#L2857) | 按名直接调用 | [ranchBirdTree.ts:230](../web/backend/src/workers/modules/ranchBirdTree.ts#L230) |
+| 45 | [BirdBag](../web/backend/src/qq/actionRegistry.ts#L2866) | 按名直接调用 | [ranchBirdTree.ts:241](../web/backend/src/workers/modules/ranchBirdTree.ts#L241) |
+| 46 | [BirdHelpList](../web/backend/src/qq/actionRegistry.ts#L2873) | 按名直接调用 | [ranchBirdTree.ts:224](../web/backend/src/workers/modules/ranchBirdTree.ts#L224) |
+| 47 | [GetMCHelp](../web/backend/src/qq/actionRegistry.ts#L2884) | 按名直接调用 | [ranchHighHall.ts:269](../web/backend/src/workers/modules/ranchHighHall.ts#L269)、[ranchEngine.ts:1659](../web/backend/src/workers/ranchEngine.ts#L1659)、[scheduler.ts:1577](../web/backend/src/workers/scheduler.ts#L1577) |
+| 48 | [Steal](../web/backend/src/qq/actionRegistry.ts#L2896) | 按名直接调用 | [cgi.ts:1609](../web/backend/src/qq/cgi.ts#L1609) |
+| 49 | [ClearDejecta](../web/backend/src/qq/actionRegistry.ts#L2908) | 同名字符串 | [cgi.ts:407](../web/backend/src/qq/cgi.ts#L407)、[cgi.ts:770](../web/backend/src/qq/cgi.ts#L770)、[cgi.ts:1603](../web/backend/src/qq/cgi.ts#L1603) 等 5 处 |
+| 50 | [KillMosquito](../web/backend/src/qq/actionRegistry.ts#L2920) | 同名字符串 | [cgi.ts:406](../web/backend/src/qq/cgi.ts#L406)、[cgi.ts:770](../web/backend/src/qq/cgi.ts#L770)、[cgi.ts:1603](../web/backend/src/qq/cgi.ts#L1603) 等 7 处 |
+| 51 | [MCMyHistory](../web/backend/src/qq/actionRegistry.ts#L2932) | 按名直接调用 | [ranchAtlas.ts:294](../web/backend/src/workers/modules/ranchAtlas.ts#L294)、[scheduler.ts:8637](../web/backend/src/workers/scheduler.ts#L8637)、[scheduler.ts:8681](../web/backend/src/workers/scheduler.ts#L8681) |
+| 52 | [GetAnimals](../web/backend/src/qq/actionRegistry.ts#L2939) | 按名直接调用 | [cgi.ts:1566](../web/backend/src/qq/cgi.ts#L1566)、[scheduler.ts:8433](../web/backend/src/workers/scheduler.ts#L8433) |
+| 53 | [Post](../web/backend/src/qq/actionRegistry.ts#L2946) | 按名直接调用 | [cgi.ts:1591](../web/backend/src/qq/cgi.ts#L1591) |
+| 54 | [MCGetBag](../web/backend/src/qq/actionRegistry.ts#L2958) | 按名直接调用 | [cgi.ts:1559](../web/backend/src/qq/cgi.ts#L1559) |
+| 55 | [MCGetStorage](../web/backend/src/qq/actionRegistry.ts#L2965) | 按名直接调用 | [cgi.ts:1558](../web/backend/src/qq/cgi.ts#L1558) |
+| 56 | [SaleAnimal](../web/backend/src/qq/actionRegistry.ts#L2972) | 同名字符串 | [cgi.ts:357](../web/backend/src/qq/cgi.ts#L357)、[cgi.ts:772](../web/backend/src/qq/cgi.ts#L772)、[cgi.ts:1612](../web/backend/src/qq/cgi.ts#L1612) 等 5 处 |
+| 57 | [SaleAllAnimal](../web/backend/src/qq/actionRegistry.ts#L2982) | 同名字符串 | [cgi.ts:358](../web/backend/src/qq/cgi.ts#L358)、[cgi.ts:772](../web/backend/src/qq/cgi.ts#L772)、[cgi.ts:1612](../web/backend/src/qq/cgi.ts#L1612) 等 4 处 |
 | 58 | [MCCheckGifts](../web/backend/src/qq/actionRegistry.ts#L2992) | 端点未确认 | — |
 | 59 | [MCRecvNewGifts](../web/backend/src/qq/actionRegistry.ts#L2999) | 原版停用 | — |
 | 60 | [MCFullBag](../web/backend/src/qq/actionRegistry.ts#L3015) | 按名直接调用 | [desktopLuckyBags.ts:36](../web/backend/src/workers/modules/desktopLuckyBags.ts#L36) |
-| 61 | [MCSendGifts](../web/backend/src/qq/actionRegistry.ts#L3024) | 原版停用 | [ranchDaily.ts:72](../web/backend/src/workers/modules/ranchDaily.ts#L72) |
+| 61 | [MCSendGifts](../web/backend/src/qq/actionRegistry.ts#L3024) | 原版停用 | [ranchDaily.ts:79](../web/backend/src/workers/modules/ranchDaily.ts#L79) |
 | 62 | [MCAcceptTask](../web/backend/src/qq/actionRegistry.ts#L3040) | 按名直接调用 | [ranchTasks.ts:40](../web/backend/src/workers/modules/ranchTasks.ts#L40) |
 | 63 | [MCUpdateTask](../web/backend/src/qq/actionRegistry.ts#L3047) | 按名直接调用 | [ranchTasks.ts:41](../web/backend/src/workers/modules/ranchTasks.ts#L41) |
-| 64 | [AddFood](../web/backend/src/qq/actionRegistry.ts#L3054) | 按名直接调用 | [cgi.ts:1328](../web/backend/src/qq/cgi.ts#L1328) |
-| 65 | [MCVIP](../web/backend/src/qq/actionRegistry.ts#L3065) | 按名直接调用 | [scheduler.ts:4447](../web/backend/src/workers/scheduler.ts#L4447) |
-| 66 | [LockAnimal](../web/backend/src/qq/actionRegistry.ts#L3072) | 按名直接调用 | [cgi.ts:1354](../web/backend/src/qq/cgi.ts#L1354) |
-| 67 | [MCGetBooksGift](../web/backend/src/qq/actionRegistry.ts#L3084) | 按名直接调用 | [cgi.ts:1320](../web/backend/src/qq/cgi.ts#L1320) |
-| 68 | [MCCheckBooksList](../web/backend/src/qq/actionRegistry.ts#L3096) | 按名直接调用 | [ranchAtlas.ts:247](../web/backend/src/workers/modules/ranchAtlas.ts#L247) |
-| 69 | [RaiseCub](../web/backend/src/qq/actionRegistry.ts#L3103) | 按名直接调用 | [cgi.ts:1340](../web/backend/src/qq/cgi.ts#L1340) |
-| 70 | [SaleCub](../web/backend/src/qq/actionRegistry.ts#L3113) | 按名直接调用 | [ranchCubBag.ts:111](../web/backend/src/workers/modules/ranchCubBag.ts#L111) |
-| 71 | [SaleAllCub](../web/backend/src/qq/actionRegistry.ts#L3125) | 按名直接调用 | [scheduler.ts:9466](../web/backend/src/workers/scheduler.ts#L9466) |
-| 72 | [CheckWoPe](../web/backend/src/qq/actionRegistry.ts#L3135) | 按名直接调用 | [ranchEngine.ts:627](../web/backend/src/workers/ranchEngine.ts#L627) |
-| 73 | [OpenWoPe](../web/backend/src/qq/actionRegistry.ts#L3146) | 按名直接调用 | [cgi.ts:1356](../web/backend/src/qq/cgi.ts#L1356) |
-| 74 | [BuyFood](../web/backend/src/qq/actionRegistry.ts#L3155) | 按名直接调用 | [cgi.ts:1334](../web/backend/src/qq/cgi.ts#L1334) |
-| 75 | [AddFriendFood](../web/backend/src/qq/actionRegistry.ts#L3166) | 按名直接调用 | [cgi.ts:1331](../web/backend/src/qq/cgi.ts#L1331) |
-| 76 | [MCItems](../web/backend/src/qq/actionRegistry.ts#L3179) | 按名直接调用 | [scheduler.ts:9212](../web/backend/src/workers/scheduler.ts#L9212) |
-| 77 | [MyMCItems](../web/backend/src/qq/actionRegistry.ts#L3186) | 按名直接调用 | [scheduler.ts:9219](../web/backend/src/workers/scheduler.ts#L9219) |
-| 78 | [MCBuyItem](../web/backend/src/qq/actionRegistry.ts#L3193) | 按名直接调用 | [ranchShop.ts:292](../web/backend/src/workers/modules/ranchShop.ts#L292) |
-| 79 | [MCBooksShare](../web/backend/src/qq/actionRegistry.ts#L3206) | 按名直接调用 | [scheduler.ts:4958](../web/backend/src/workers/scheduler.ts#L4958) |
-| 80 | [MCBeforeSign](../web/backend/src/qq/actionRegistry.ts#L3216) | 按名直接调用 | [desktopSignin.ts:112](../web/backend/src/workers/modules/desktopSignin.ts#L112) |
-| 81 | [MCSign](../web/backend/src/qq/actionRegistry.ts#L3226) | 按名直接调用 | [desktopSignin.ts:123](../web/backend/src/workers/modules/desktopSignin.ts#L123)、[desktopSignin.ts:131](../web/backend/src/workers/modules/desktopSignin.ts#L131) |
+| 64 | [AddFood](../web/backend/src/qq/actionRegistry.ts#L3054) | 按名直接调用 | [cgi.ts:1594](../web/backend/src/qq/cgi.ts#L1594) |
+| 65 | [MCVIP](../web/backend/src/qq/actionRegistry.ts#L3065) | 按名直接调用 | [scheduler.ts:3751](../web/backend/src/workers/scheduler.ts#L3751) |
+| 66 | [LockAnimal](../web/backend/src/qq/actionRegistry.ts#L3072) | 按名直接调用 | [cgi.ts:1619](../web/backend/src/qq/cgi.ts#L1619) |
+| 67 | [MCGetBooksGift](../web/backend/src/qq/actionRegistry.ts#L3084) | 按名直接调用 | [cgi.ts:1586](../web/backend/src/qq/cgi.ts#L1586) |
+| 68 | [MCCheckBooksList](../web/backend/src/qq/actionRegistry.ts#L3096) | 按名直接调用 | [ranchAtlas.ts:313](../web/backend/src/workers/modules/ranchAtlas.ts#L313) |
+| 69 | [RaiseCub](../web/backend/src/qq/actionRegistry.ts#L3103) | 按名直接调用 | [cgi.ts:1606](../web/backend/src/qq/cgi.ts#L1606) |
+| 70 | [SaleCub](../web/backend/src/qq/actionRegistry.ts#L3113) | 按名直接调用 | [ranchCubBag.ts:118](../web/backend/src/workers/modules/ranchCubBag.ts#L118) |
+| 71 | [SaleAllCub](../web/backend/src/qq/actionRegistry.ts#L3125) | 按名直接调用 | [scheduler.ts:8753](../web/backend/src/workers/scheduler.ts#L8753)、[scheduler.ts:8754](../web/backend/src/workers/scheduler.ts#L8754) |
+| 72 | [CheckWoPe](../web/backend/src/qq/actionRegistry.ts#L3135) | 按名直接调用 | [ranchEngine.ts:716](../web/backend/src/workers/ranchEngine.ts#L716) |
+| 73 | [OpenWoPe](../web/backend/src/qq/actionRegistry.ts#L3146) | 按名直接调用 | [cgi.ts:1621](../web/backend/src/qq/cgi.ts#L1621) |
+| 74 | [BuyFood](../web/backend/src/qq/actionRegistry.ts#L3155) | 按名直接调用 | [cgi.ts:1600](../web/backend/src/qq/cgi.ts#L1600) |
+| 75 | [AddFriendFood](../web/backend/src/qq/actionRegistry.ts#L3166) | 按名直接调用 | [cgi.ts:1597](../web/backend/src/qq/cgi.ts#L1597) |
+| 76 | [MCItems](../web/backend/src/qq/actionRegistry.ts#L3179) | 按名直接调用 | [scheduler.ts:8449](../web/backend/src/workers/scheduler.ts#L8449) |
+| 77 | [MyMCItems](../web/backend/src/qq/actionRegistry.ts#L3186) | 按名直接调用 | [scheduler.ts:8456](../web/backend/src/workers/scheduler.ts#L8456) |
+| 78 | [MCBuyItem](../web/backend/src/qq/actionRegistry.ts#L3193) | 按名直接调用 | [ranchShop.ts:288](../web/backend/src/workers/modules/ranchShop.ts#L288) |
+| 79 | [MCBooksShare](../web/backend/src/qq/actionRegistry.ts#L3206) | 按名直接调用 | [ranchAtlas.ts:62](../web/backend/src/workers/modules/ranchAtlas.ts#L62) |
+| 80 | [MCBeforeSign](../web/backend/src/qq/actionRegistry.ts#L3216) | 按名直接调用 | [desktopSignin.ts:154](../web/backend/src/workers/modules/desktopSignin.ts#L154) |
+| 81 | [MCSign](../web/backend/src/qq/actionRegistry.ts#L3226) | 按名直接调用 | [desktopSignin.ts:173](../web/backend/src/workers/modules/desktopSignin.ts#L173)、[desktopSignin.ts:186](../web/backend/src/workers/modules/desktopSignin.ts#L186) |
 | 82 | [MCHBookHome](../web/backend/src/qq/actionRegistry.ts#L3242) | 按名直接调用 | [ranchGoldBook.ts:48](../web/backend/src/workers/modules/ranchGoldBook.ts#L48) |
 | 83 | [MCHBookExchange](../web/backend/src/qq/actionRegistry.ts#L3252) | 按名直接调用 | [ranchGoldBook.ts:101](../web/backend/src/workers/modules/ranchGoldBook.ts#L101) |
 | 84 | [MCHBookOpenPai](../web/backend/src/qq/actionRegistry.ts#L3266) | 按名直接调用 | [ranchGoldBook.ts:117](../web/backend/src/workers/modules/ranchGoldBook.ts#L117) |
@@ -383,7 +383,7 @@
 | 88 | [MCListen](../web/backend/src/qq/actionRegistry.ts#L3312) | 端点未确认 | — |
 | 89 | [MCBlogToday](../web/backend/src/qq/actionRegistry.ts#L3319) | 端点未确认 | — |
 | 90 | [MCGetGift](../web/backend/src/qq/actionRegistry.ts#L3330) | 端点未确认 | — |
-| 91 | [MCReSearch](../web/backend/src/qq/actionRegistry.ts#L3339) | 按名直接调用 | [ranchEngine.ts:576](../web/backend/src/workers/ranchEngine.ts#L576)、[ranchEngine.ts:593](../web/backend/src/workers/ranchEngine.ts#L593) |
-| 92 | [MCAnimalDonate](../web/backend/src/qq/actionRegistry.ts#L3351) | 按名直接调用 | [ranchTraining.ts:100](../web/backend/src/workers/modules/ranchTraining.ts#L100)、[scheduler.ts:7070](../web/backend/src/workers/scheduler.ts#L7070) |
-| 93 | [MCTool](../web/backend/src/qq/actionRegistry.ts#L3360) | 按名直接调用 | [ranchCanClock.ts:71](../web/backend/src/workers/modules/ranchCanClock.ts#L71)、[scheduler.ts:4399](../web/backend/src/workers/scheduler.ts#L4399)、[scheduler.ts:9410](../web/backend/src/workers/scheduler.ts#L9410) |
-| 94 | [MCUseTool](../web/backend/src/qq/actionRegistry.ts#L3367) | 按名直接调用 | [ranchCanClock.ts:96](../web/backend/src/workers/modules/ranchCanClock.ts#L96) |
+| 91 | [MCReSearch](../web/backend/src/qq/actionRegistry.ts#L3339) | 按名直接调用 | [ranchEngine.ts:665](../web/backend/src/workers/ranchEngine.ts#L665)、[ranchEngine.ts:682](../web/backend/src/workers/ranchEngine.ts#L682) |
+| 92 | [MCAnimalDonate](../web/backend/src/qq/actionRegistry.ts#L3351) | 按名直接调用 | [cgi.ts:1577](../web/backend/src/qq/cgi.ts#L1577) |
+| 93 | [MCTool](../web/backend/src/qq/actionRegistry.ts#L3360) | 按名直接调用 | [ranchCanClock.ts:96](../web/backend/src/workers/modules/ranchCanClock.ts#L96)、[scheduler.ts:3703](../web/backend/src/workers/scheduler.ts#L3703)、[scheduler.ts:8648](../web/backend/src/workers/scheduler.ts#L8648) |
+| 94 | [MCUseTool](../web/backend/src/qq/actionRegistry.ts#L3367) | 按名直接调用 | [ranchCanClock.ts:124](../web/backend/src/workers/modules/ranchCanClock.ts#L124) |

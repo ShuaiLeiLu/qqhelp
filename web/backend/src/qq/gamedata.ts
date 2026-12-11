@@ -6,8 +6,7 @@
  * 作物中文名：原软件运行时下载 xml/NCdata_zh_CN.xml（内嵌 JSON id→name→cropGrow/nextText），
  * 已提取为 cropNames.ts（3885 条）。
  */
-import { familyActivities, type FamilyActivities } from '../shark/ranchFamily/activities.js';
-import { makeActivityRows } from '../shark/activityConfig.js';
+import { makeActivityRows } from './activityConfig.js';
 import { CROP_NAMES } from '../cropNames.js';
 import { indexLoadedRanchSpecies } from './ranchSpeciesCatalog.js';
 import { ranchIntegerReviver, ranchInventoryInt32, ranchInventoryInt64, ranchInventoryText, ranchJsonLongInteger, ranchOptionalInt32, ranchRosterName } from '../workers/modules/ranchInventoryFields.js';
@@ -754,12 +753,17 @@ export function parseSnowFishing(main: string, details: string | null) {
   return { ...window, gifts };
 }
 
+export interface GardenTool {
+  itemid: number;
+  type: number;
+  price: number;
+}
+
 export class GameData {
-  private farmPluginXml = '';
-  farmPluginConfig(key: string) {
-    return /^[a-zA-Z0-9_]+$/.test(key) ? extractCdataJson(this.farmPluginXml, key) : null;
+  private otherXml = '';
+  farmOtherConfig(key: string) {
+    return /^[a-zA-Z0-9_]+$/.test(key) ? extractCdataJson(this.otherXml, key) : null;
   }
-  familyActivities?: FamilyActivities;
   readonly familyWindows: Partial<Record<'harvest' | 'party' | 'ventures', MagicPoolActivityWindow>> = {};
   familyToolNames: Record<number, string> = {};
 
@@ -784,7 +788,7 @@ export class GameData {
   private fishMap = new Map<number, FishInfo>();
   private fishPools: FishPoolLevelInfo[] = [];
   private musselLevels = new Map<number, MusselLevelInfo>();
-  gardenTools: import('../shark/farmHelperGarden.js').GardenTool[] = [];
+  gardenTools: GardenTool[] = [];
   private couponTiers: FarmCouponExchangeTier[] = [];
   private recipeMap = new Map<number, WorkRecipeInfo>();
   workshopUpgradeCosts = new Map<number, number>();
@@ -830,7 +834,7 @@ export class GameData {
     this.panelActivityRows = undefined;
     // 主源：原软件下载的本地 XML（确定性）
     const loc = localXml();
-    if (loc.other) this.farmPluginXml = loc.other;
+    if (loc.other) this.otherXml = loc.other;
     if (loc.ucConfig) {
       try {
         this.timeGarden = parseTimeGardenConfig(loc.ucConfig);
@@ -838,7 +842,6 @@ export class GameData {
         this.magicPoolRewards = parseMagicPoolRewardConfig(loc.ucConfig);
       } catch { /* retain the last usable local catalog */ }
     }
-    this.familyActivities = undefined;
     this.familyWindows.harvest = this.familyWindows.party = this.familyWindows.ventures = undefined;
     if (loc.crops) this.crops = parseCrops(loc.crops, loc.ncData);
     if (loc.ncData) this.cropSeriesNames = parseCropSeries(loc.ncData);
@@ -862,9 +865,6 @@ export class GameData {
       if (loc.activityDetails && loc.mcData.includes('/activity_info_v_732.xml')) {
         this.magicPoolRewards.activityDetails = JSON.parse(loc.activityDetails);
       }
-      const familyDetails = loc.activityDetails && loc.mcData.includes('/activity_info_v_732.xml')
-        ? this.magicPoolRewards.activityDetails : undefined;
-      this.familyActivities = familyActivities(familyDetails, records.ranch);
       this.familyWindows.harvest = windows.MC_ShsgModule ?? windows.FengShouShiGuangActivity;
       this.familyWindows.party = windows.MC_SpritelianhuanModule ?? windows.LianJunTiaoZhanJingLingBanActivity;
       this.familyWindows.ventures = windows.MC_SpriteVenturesModule ?? windows.ZhuangBeiChouJiangSpriteActivity;
@@ -1345,7 +1345,7 @@ export function parseOtherXml(xml: string): {
   fishes: Map<number, FishInfo>;
   fishPools: FishPoolLevelInfo[];
   musselLevels: Map<number, MusselLevelInfo>;
-  gardenTools: import('../shark/farmHelperGarden.js').GardenTool[];
+  gardenTools: GardenTool[];
   couponTiers: FarmCouponExchangeTier[];
   recipes: Map<number, WorkRecipeInfo>;
   workshopUpgradeCosts: Map<number, number>;

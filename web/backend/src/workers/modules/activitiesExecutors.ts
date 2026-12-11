@@ -21,6 +21,7 @@ import {
 } from './activitiesRewards.js';
 import { runGuardEvent } from './guardEvents.js';
 import { runMagicDragonGate } from './magicPoolDragonGate.js';
+import { hasMagicGoldDailyClaim, recordMagicGoldDailyClaim } from './magicPoolGold.js';
 import { runMagicXingju } from './magicPoolXingju.js';
 import { runSnowFishing } from './snowFishing.js';
 import { runFestivalActivity } from './wintersweet.js';
@@ -689,11 +690,10 @@ export async function runMoFaChi2245Activity(env: ActivityExecEnv): Promise<Acti
     detail: [...notes, detail].filter(Boolean).join(' / ') || '魔法池每日任务已巡检',
   });
 
-  const client = { appid: '353', platform: env.playerClient.platform, version: env.playerClient.version };
   const stopSym = Symbol('mofachi_stop');
   const send = async (path: 'query' | 'exchange', fields: Record<string, string | number>) => {
     await pause(2000);
-    const reply = await env.cgi.callShark('nc', path, { ...fields, ...client }, path === 'query' ? env.queryAttempts : 1);
+    const reply = await env.cgi.callShark('nc', path, { ...fields, appid: 353 }, path === 'query' ? env.queryAttempts : 1);
     authExpired = Boolean(reply.authExpired);
     cooldown = Boolean(reply.banUntil || reply.freqCooldownUntil);
     if (authExpired || cooldown || !reply.data || typeof reply.data !== 'object') {
@@ -703,7 +703,7 @@ export async function runMoFaChi2245Activity(env: ActivityExecEnv): Promise<Acti
   };
 
   try {
-    const home = await send('query', { act: '2245001' });
+    const home = await send('query', { act: 2245001 });
     if (home.ecode !== 0) return finish('error', String(home.direction || '读取魔法池任务失败'));
     const complete = home.mission_complete_times_list;
     const claimed = home.mission_ex_times_list;
@@ -718,7 +718,7 @@ export async function runMoFaChi2245Activity(env: ActivityExecEnv): Promise<Acti
       let count = claimed[i];
       for (let attempt = 0; attempt < 3 && level > count; attempt++) {
         const id = level + i * 10;
-        const reply = await send('exchange', { act: '2245002', id });
+        const reply = await send('exchange', { act: 2245002, id });
         if (reply.ecode === -10 || reply.direction === '已经领取过了') continue;
         if (reply.ecode !== 0) return finish('error', String(reply.direction || '魔法池任务领奖失败'));
         count++;
@@ -737,7 +737,7 @@ export async function runMoFaChi2245Activity(env: ActivityExecEnv): Promise<Acti
 
     for (const [index, threshold] of [4, 8, 12].entries()) {
       if (score >= threshold && !(Number(home.score_ex_flag) & (1 << index))) {
-        const reply = await send('exchange', { act: '2245003', id: index + 1 });
+        const reply = await send('exchange', { act: 2245003, id: index + 1 });
         if (reply.ecode !== 0) return finish('error', String(reply.direction || '魔法池阶段奖励领取失败'));
         actions++;
         const msg = `农场魔法池每日任务领取完成${threshold}次任务奖励,获得[${formatActivityRewardText(reply.pkg)}]`;
@@ -816,7 +816,7 @@ export async function runGemLotteryActivity(env: ActivityExecEnv): Promise<Activ
   });
   const success = () => outcome(actions ? 'claimed' : 'online', `宝石抽奖与兑奖完成 ${actions} 次`);
 
-  const enabled = env.manual || Boolean(env.rule.kaikaile_enable ?? env.options.actKaikaileEnable);
+  const enabled = Boolean(env.rule.kaikaile_enable ?? env.options.actKaikaileEnable);
   const method = String(env.rule.kaikaile_method ?? env.options.actKaikaileMethod ?? '').trim();
   const target = Number(env.rule.kaikaile_open_count ?? env.options.actKaikaileOpenCount);
   if (!enabled || !method || !Number.isSafeInteger(target) || target <= 0) {
@@ -1716,24 +1716,25 @@ async function runDailyActivityReward(env: ActivityExecEnv, spec: ActivitySpec):
   const marker = dailyMarker(env, guard ? 'shou_wei_get_reward_today' : 'app_farm_fanligou_today', 1);
   if (!guard && marker.has()) return result('online', '今日返利购已签');
 
+  const legacyScope = Boolean(env.rule._legacyReplayScope);
   const client = { platform: env.playerClient.platform, version: env.playerClient.version };
   const request = async (path: string, fields: Record<string, number | string>) => {
     await pause(2000);
-    return env.cgi.callShark('nc', path, fields, fields.act === 'index' || fields.act === '2101001' ? env.queryAttempts : 1);
+    return env.cgi.callShark('nc', path, fields, fields.act === 'index' || String(fields.act) === '2101001' ? env.queryAttempts : 1);
   };
   const interrupted = (reply: Awaited<ReturnType<typeof request>>) => {
     if (reply.authExpired) return result('error', '登录态失效', true);
     if (reply.freqCooldownUntil || reply.banUntil) return result('idle', '当前请求冷却中', false, true);
     return undefined;
   };
-  const qFields: Record<string, number | string> = guard ? { act: '2101001' } : { ...spec.queryParams, ...client };
+  const qFields: Record<string, number | string> = guard ? { act: legacyScope ? '2101001' : 2101001 } : { ...spec.queryParams, ...client };
   const home = await request(spec.queryPath, qFields);
   const homeStop = interrupted(home);
   if (homeStop) return homeStop;
   if ((home.data as Record<string, unknown> | null)?.ecode != 0) return result('error', `查询${spec.name}失败`);
   if (guard && !period()) return result('error', '缺少守卫进阶活动配置');
-  if (guard && marker.has()) return result('online', '今日封神气韵已处理');
-  const cFields: Record<string, number | string> = guard ? { act: '2101010' } : { ...spec.claimParams!, ...client };
+  if (guard && (marker.has() || (!legacyScope && hasMagicGoldDailyClaim(env.qq, now, env.uid)))) return result('online', '今日封神气韵已处理');
+  const cFields: Record<string, number | string> = guard ? { act: legacyScope ? '2101010' : 2101010 } : { ...spec.claimParams!, ...client };
   const claim = await request(spec.claimPath!, cFields);
   const claimStop = interrupted(claim);
   if (claimStop) return claimStop;
@@ -1741,6 +1742,7 @@ async function runDailyActivityReward(env: ActivityExecEnv, spec: ActivitySpec):
   const alreadyClaimed = data?.ecode == (guard ? -10 : -12);
   if (!alreadyClaimed && data?.ecode != 0) return result('error', `${spec.name}领取失败`);
   marker.mark();
+  if (guard && !legacyScope) recordMagicGoldDailyClaim(env.qq, now, env.uid);
   return alreadyClaimed ? result('online', '今日奖励已处理') : result('claimed', formatReward(data) || `已领取${spec.name}奖励`);
 }
 
@@ -2320,16 +2322,23 @@ export async function executeNativeActivity(env: ActivityExecEnv, spec: Activity
     };
   }
   if (id === 'Farm30ShouWeiJinJie2' || id === 'Farm30ShouWeiJinJie3') {
-    return runGuardEvent(makeNativeCtxBridge(env), id, env.manual || Boolean(env.options.activityAutoExchange));
+    const exKey = id === 'Farm30ShouWeiJinJie2' ? 'farm_showweijinjie2_exchange' : 'farm_showweijinjie3_exchange';
+    const allowEx = env.rule[exKey] !== undefined ? Boolean(env.rule[exKey]) : (env.manual || Boolean(env.options.activityAutoExchange));
+    return runGuardEvent(makeNativeCtxBridge(env), id, allowEx);
   }
   if (id === 'Farm30ShouWeiPeiYang' || id === 'Farm30ShenBingXianShi') {
     return runGuardEvent(makeNativeCtxBridge(env), id);
   }
   if (id === 'PastureBingXueDiaoYu') {
-    return runSnowFishing(makeNativeCtxBridge(env), env.manual || Boolean(env.options.activityAutoExchange));
+    const allowEx = env.rule.pasture_bingxuediaoyu_exchange !== undefined
+      ? Boolean(env.rule.pasture_bingxuediaoyu_exchange)
+      : (env.manual || Boolean(env.options.activityAutoExchange));
+    return runSnowFishing(makeNativeCtxBridge(env), allowEx);
   }
   if (id === 'Farm30LaMeiXiang' || id === 'Farm30FangTianDeng' || id === 'Farm30FangYanHua' || id === 'Farm30FengShouHaoLi') {
-    return runFestivalActivity(makeNativeCtxBridge(env), id, env.manual || Boolean(env.options.activityAutoExchange));
+    const exKey = `${spec.ruleKey}_exchange`;
+    const allowEx = env.rule[exKey] !== undefined ? Boolean(env.rule[exKey]) : (env.manual || Boolean(env.options.activityAutoExchange));
+    return runFestivalActivity(makeNativeCtxBridge(env), id, allowEx);
   }
 
   // 5. 签到、通行证、日礼与进度礼
