@@ -202,7 +202,8 @@ export function readDesktopTimeSeedShop(reply: CgiReply) {
     if (!isRecord(row) || ranchInventoryInt64(row.itemtype) !== 1n) return [];
     const id = ranchInventoryInt32(row.itemid);
     if (id <= 0) return [];
-    return [[id, { id, entryId: ranchOptionalInt32(row.id), limit: ranchOptionalInt32(row.limitmax), used: ranchOptionalInt32(row.curnum) }]] as const;
+    const product = { id, entryId: ranchOptionalInt32(row.id), limit: ranchOptionalInt32(row.limitmax), used: ranchOptionalInt32(row.curnum) };
+    return [[id, product] as const];
   }));
   return [...byCrop.values()];
 }

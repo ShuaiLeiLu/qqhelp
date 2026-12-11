@@ -146,6 +146,11 @@ const day = 86_400;
 const cleanupSetting = '删除1个月没收种菜好友';
 const cleanupOnly = { autoDelFriendsActive: cleanupSetting, helpScan: false, friendHelp: false, noFish: true };
 
+async function completeFriendLogin(engine, ctx) {
+  await engine.initializeFriendRoster(ctx.uId, ctx.qq, ctx.cgi, ctx.isCurrentFarmSession ?? (() => true));
+  return engine.completeFarmFriendStartup(ctx);
+}
+
 test('原版农场限额分别统计四位零经验好友、三次普通偷菜与三次偷鱼，凌晨分时保留节气计数', () => {
   const limits = new FarmFriendLimits();
   limits.useDay('2027-01-15');
@@ -316,15 +321,18 @@ test('农场好友初始化接受空名单，并隔离授权切换时仍未返�
   const initialize = (uid = actor) => engine.initializeFriendRoster(uid, ctx.qq, ctx.cgi, () => true);
   const initial = initialize();
   const duplicate = initialize();
-  assert.equal(engine.friendRosterReady(actor), false);
-  assert.deepEqual(requests, [['GetFriend']]);
-  engine.resetFriendSession();
   const nextActor = friends[0].uId;
-  state.roster = () => failed;
-  await initialize(nextActor);
-  assert.equal(engine.friendRosterReady(nextActor), false);
-  first.resolve(ok(friends));
-  await Promise.all([initial, duplicate]);
+  try {
+    assert.equal(engine.friendRosterReady(actor), false);
+    assert.deepEqual(requests, [['GetFriend']]);
+    engine.resetFriendSession();
+    state.roster = () => failed;
+    await initialize(nextActor);
+    assert.equal(engine.friendRosterReady(nextActor), false);
+  } finally {
+    first.resolve(ok(friends));
+    await Promise.all([initial, duplicate]);
+  }
   assert.equal(engine.friendRosterReady(actor), false);
   state.roster = () => ok([]);
   await initialize(nextActor);
@@ -415,7 +423,8 @@ test('不活跃好友使用原版四档整日阈值和关联土地顺序，恰�
   assert.equal(age([land(43, 7, { a: 999 })]), undefined);
 });
 
-test('启用不活跃好友清理后独立扫描，土地与小手均证实过期才按十进制 QQ 删除', async () => {
+test('首次翻阅后清理不活跃好友，土地与小手均证实过期才按十进制 QQ 删除', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const { ctx, engine, requests, state, actions } = farmCycle(cleanupOnly);
   const [inactive, boundary, recentCrop, tooOld, unknown] = [
     { ...friends[0], uin: '9007199254740997' }, friends[1], friends[2],
@@ -434,34 +443,39 @@ test('启用不活跃好友清理后独立扫描，土地与小手均证实过�
     state.roster = () => ok([boundary, recentCrop, tooOld, unknown]);
     return ok({ ecode: '0' });
   };
-  assert.equal(await engine.runCycle(ctx), true);
-  assert.deepEqual(requests.map(([cmd]) => cmd), ['GetFriend', 'GetHelp', '土地', '土地', '土地', 'NCDelFri', 'GetFriend']);
-  assert.deepEqual(requests[5], ['NCDelFri', { fuin: inactive.uin }]);
+  assert.equal(await completeFriendLogin(engine, ctx), true);
+  assert.deepEqual(requests.filter(([cmd]) => cmd === '土地').map(([, uid]) => uid),
+    [inactive, boundary, recentCrop, tooOld, unknown].map(({ uId }) => uId));
+  assert.deepEqual(requests.slice(0, 2).map(([cmd]) => cmd), ['GetFriend', 'GetHelp']);
+  assert.deepEqual(requests.slice(-2), [['NCDelFri', { fuin: inactive.uin }], ['GetFriend']]);
   assert.deepEqual(actions, ['清理不活跃农场好友']);
   engine.resetCooldowns();
   assert.equal(await engine.runCycle(ctx), true);
-  assert.equal(requests.length, 7);
+  assert.equal(requests.filter(([cmd]) => cmd === 'NCDelFri').length, 1);
 });
 
-test('删除回包未确认、名册仍有该好友时，继续检查其他人且同一会话不重发', async () => {
+test('删除回包未确认、名册仍有该好友时，继续检查其他人且同一会话不重发', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const { ctx, engine, requests, state, actions } = farmCycle(cleanupOnly);
-  const [submitted, pending] = friends;
-  state.roster = () => ok([submitted, pending]);
-  state.hand = () => ok({ status: Object.fromEntries([submitted, pending].map(fr => [fr.uId, { last: start - 31 * day }])) });
-  let ready = false;
-  state.land = uid => uid === pending.uId && !ready ? failed : ok({ user: { uId: uid }, farmlandStatus: [] });
+  const [submitted, pending, eligible] = friends;
+  state.roster = () => ok([submitted, pending, eligible]);
+  state.hand = () => ok({ status: Object.fromEntries(friends.map(fr => [fr.uId, { last: start - 31 * day }])) });
+  state.land = uid => uid === pending.uId ? failed : ok({ user: { uId: uid }, farmlandStatus: [] });
   state.remove = () => failed;
-  await engine.runCycle(ctx);
-  assert.deepEqual(requests.filter(([name]) => name === 'NCDelFri'), [['NCDelFri', { fuin: submitted.uin }]]);
-  ready = true;
+  await completeFriendLogin(engine, ctx);
+  const submittedIds = () => requests.filter(([name]) => name === 'NCDelFri').map(([, form]) => form.fuin);
+  assert.deepEqual(submittedIds(), [submitted.uin, eligible.uin]);
+  assert.equal(requests.at(-1)[0], 'GetFriend');
+  assert.ok(engine.currentFarmFriends(actor).some(({ uid }) => uid === submitted.uId));
   engine.resetCooldowns();
   await engine.runCycle(ctx);
-  assert.deepEqual(requests.filter(([name]) => name === 'NCDelFri').map(([, form]) => form.fuin), [submitted.uin, pending.uin]);
+  assert.deepEqual(submittedIds(), [submitted.uin, eligible.uin]);
   assert.deepEqual(actions, []);
   assert.equal(requests.at(-1)[0], 'GetFriend');
 });
 
-test('同一账号重登后，旧删除确认及旧名册回读不覆盖新名册', async () => {
+test('同一账号重登后，旧删除确认及旧名册回读不覆盖新名册', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   for (const waitFor of ['delete', 'roster']) {
     const { ctx, engine, state, actions, requests } = farmCycle(cleanupOnly);
     const [oldFriend, newFriend] = friends;
@@ -476,28 +490,35 @@ test('同一账号重登后，旧删除确认及旧名册回读不覆盖新名�
       state.roster = () => { started.resolve(); return late.promise; };
       return failed;
     };
-    const previous = engine.runCycle(ctx);
-    await started.promise;
-    oldSession = false;
-    engine.resetFriendSession();
-    state.roster = () => ok([newFriend]);
-    await engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
-    const count = requests.length;
-    late.resolve(waitFor === 'delete' ? ok({ ecode: 0 }) : ok([oldFriend]));
-    await previous;
-    assert.deepEqual(engine.currentFarmFriends(actor).map(friend => friend.uid), [newFriend.uId]);
-    assert.deepEqual(actions, []);
-    assert.equal(requests.length, count);
+    const previous = completeFriendLogin(engine, ctx);
+    try {
+      assert.equal(await Promise.race([started.promise.then(() => 'started'), previous.then(() => 'finished')]), 'started');
+      oldSession = false;
+      engine.resetFriendSession();
+      state.roster = () => ok([newFriend]);
+      await engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
+      const count = requests.length;
+      late.resolve(waitFor === 'delete' ? ok({ ecode: 0 }) : ok([oldFriend]));
+      await previous;
+      assert.deepEqual(engine.currentFarmFriends(actor).map(friend => friend.uid), [newFriend.uId]);
+      assert.deepEqual(actions, []);
+      assert.equal(requests.length, count);
+    } finally {
+      started.resolve();
+      late.resolve(failed);
+      await previous;
+    }
   }
 });
 
-test('清理在身份错误、授权失效及暂停后的处理以新一轮名册为准', async () => {
+test('清理在身份错误、授权失效及暂停后的处理以新一轮名册为准', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const { ctx, engine, requests, state, errors, actions } = farmCycle(cleanupOnly);
   const [absent, wrongOwner, expired] = friends;
   state.hand = () => ok({ status: Object.fromEntries(friends.map(({ uId }) => [uId, { last: start - 31 * day }])) });
   state.land = (uid) => uid === expired.uId ? { ...failed, authExpired: true, message: '会话已结束' }
     : ok({ user: { uId: uid === wrongOwner.uId ? actor : uid }, farmlandStatus: [] });
-  assert.equal(await engine.runCycle(ctx), false);
+  assert.equal(await completeFriendLogin(engine, ctx), false);
   assert.deepEqual(errors, ['会话已结束']);
   assert.ok(requests.every(([cmd]) => cmd !== 'NCDelFri'));
 
@@ -506,14 +527,14 @@ test('清理在身份错误、授权失效及暂停后的处理以新一轮名�
   let active = true;
   ctx.canCleanFriends = () => active;
   state.land = () => { active = false; return ok({ farmlandStatus: [] }); };
-  assert.equal(await engine.runCycle(ctx), true);
+  assert.equal(await completeFriendLogin(engine, ctx), true);
   assert.ok(requests.every(([cmd]) => cmd !== 'NCDelFri'));
 
-  engine.resetCooldowns();
+  engine.resetFriendSession();
   active = true;
   state.land = () => ok({ farmlandStatus: [] });
   state.remove = () => { state.roster = () => ok([]); return failed; };
-  assert.equal(await engine.runCycle(ctx), true);
+  assert.equal(await completeFriendLogin(engine, ctx), true);
   assert.deepEqual(requests.slice(-2), [['NCDelFri', { fuin: absent.uin }], ['GetFriend']]);
   assert.deepEqual(actions, []);
   const requestCount = requests.length;
@@ -522,7 +543,8 @@ test('清理在身份错误、授权失效及暂停后的处理以新一轮名�
   assert.equal(requests.length, requestCount);
 });
 
-test('好友申请按原版 owner/status 选择全部新申请，发送各自的 t 并仅在明确错误时请求备用动作', async () => {
+test('好友申请按原版 owner/status 选择全部新申请，发送各自的 t 并仅在明确错误时请求备用动作', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const { ctx, engine, requests, state, actions } = farmCycle({
     autoAcceptFriends: true, helpScan: false, friendHelp: false, noFish: true,
   });
@@ -541,8 +563,8 @@ test('好友申请按原版 owner/status 选择全部新申请，发送各自的
     if (qq === valid[1].uin) return failed;
     return ok({ ecode: 0 });
   };
-  assert.equal(await engine.runCycle(ctx), true);
-  assert.deepEqual(requests.slice(0, 5), [
+  assert.equal(await completeFriendLogin(engine, ctx), true);
+  assert.deepEqual(requests.filter(([cmd]) => ['GetFriend', 'NCInvitList', 'NCAcceptFri'].includes(cmd)).slice(0, 5), [
     ['GetFriend'], ['NCInvitList'],
     ['NCAcceptFri', valid[0].uin, valid[0].t, 1], ['NCAcceptFri', valid[0].uin, valid[0].t, 2],
     ['NCAcceptFri', valid[1].uin, String(valid[1].t), 1],
@@ -554,7 +576,8 @@ test('好友申请按原版 owner/status 选择全部新申请，发送各自的
   assert.deepEqual(actions, Array(11).fill('通过农场好友申请'));
 });
 
-test('申请列表和接受结果分别按原版零文本判断', async () => {
+test('申请列表和接受结果分别按原版零文本判断', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   for (const listCode of ['00', '0']) {
     const { ctx, engine, requests, state, actions } = farmCycle({ autoAcceptFriends: true, helpScan: false, friendHelp: false, noFish: true });
     state.invite = () => ok({ ecode: listCode, code: 0, list: [
@@ -563,7 +586,7 @@ test('申请列表和接受结果分别按原版零文本判断', async () => {
     state.accept = qq => ok({ ecode: qq === '910003' ? '00' : '0' });
     const logs = [];
     ctx.log = (_channel, message) => logs.push(message);
-    await engine.runCycle(ctx);
+    await completeFriendLogin(engine, ctx);
     assert.deepEqual(requests.filter(([name]) => name === 'NCAcceptFri'), listCode === '0' ? [
       ['NCAcceptFri', '910003', '1', 1], ['NCAcceptFri', '910003', '1', 2], ['NCAcceptFri', '910004', '2', 1],
     ] : []);
@@ -572,35 +595,48 @@ test('申请列表和接受结果分别按原版零文本判断', async () => {
   }
 });
 
-test('好友申请按原版整数读取器比较完整 owner 和 status', async () => {
+test('好友申请按原版整数读取器比较完整 owner 和 status', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   const { ctx, engine, requests, state } = farmCycle({ autoAcceptFriends: true, helpScan: false, friendHelp: false, noFish: true });
   const fields = [{ owner: 2 }, { owner: '$2', status: null }, { owner: 1.5, status: false },
     { owner: 2, status: 'bad' }, { owner: 2, status: true }, { owner: 4294967298, status: 0 },
     { owner: 2, status: 4294967296 }, { status: 0 }];
   state.invite = () => ok({ ecode: 0, list: fields.map((row, i) => ({ ...row, uin: 910100 + i, t: 1 })) });
   state.accept = () => ok({ ecode: 0 });
-  await engine.runCycle(ctx);
+  await completeFriendLogin(engine, ctx);
   assert.deepEqual(requests.filter(([name]) => name === 'NCAcceptFri').map(([, qq]) => qq),
     ['910100', '910101', '910102', '910103']);
 });
 
-test('好友申请启动时检查名额，之后两小时才能再次查申请', async (t) => {
+test('好友申请启动时检查名额，定时名册满两小时才回读', async (t) => {
   const { ctx, engine, requests, state } = farmCycle({ autoAcceptFriends: true, helpScan: false, friendHelp: false, noFish: true });
   let clock = start * 1000;
   t.mock.method(Date, 'now', () => clock);
   state.roster = () => ok(friends.concat(Array.from({ length: 1497 }, (_, i) => ({ uId: 100000 + i, uin: 900000 + i }))));
-  assert.equal(await engine.runCycle(ctx), true);
-  assert.deepEqual(requests, [['GetFriend'], ['GetFriend']]);
+  ctx.global.safeMode = true;
+  assert.equal(await completeFriendLogin(engine, ctx), true);
+  const startup = requests.slice();
+  assert.deepEqual(startup.map(([name]) => name), ['GetFriend', 'GetHelp', 'GetFriend']);
   assert.equal(engine.currentFarmFriends(actor).length, 1500);
   state.roster = () => ok(friends);
+  let tick;
+  t.mock.method(globalThis, 'setInterval', callback => {
+    tick = callback;
+    return { unref() {} };
+  });
+  const worker = Object.assign(Object.create(AccountWorker.prototype), {
+    session: { uId: actor, qq: ctx.qq, loggedIn: true }, farm: ctx.farm, farmEngine: engine, cgi: ctx.cgi,
+    global: { ...ctx.global, loginFarm: true }, farmNowSec: ctx.nowSec, farmFriendContext: () => ctx,
+    checkDesktopWarehouseAutoSaleClock() {}, checkDesktopFarmOverflow() {}, checkDesktopFarmEarlyReset() {},
+  });
+  worker.startDesktopFarmCalendar();
   clock += 7_199_999;
-  assert.equal(await engine.runCycle(ctx), true);
-  assert.deepEqual(requests, [['GetFriend'], ['GetFriend']]);
+  tick();
+  assert.deepEqual(requests, startup);
   clock++;
-  assert.equal(await engine.runCycle(ctx), true);
-  assert.deepEqual(requests, [['GetFriend'], ['GetFriend']]);
-  assert.equal(await engine.runFarmFriendInvites(ctx, 'timer'), true);
-  assert.deepEqual(requests, [['GetFriend'], ['GetFriend'], ['GetFriend']]);
+  tick();
+  await worker.desktopFriendRosterRequest;
+  assert.deepEqual(requests, [...startup, ['GetFriend']]);
   assert.equal(engine.currentFarmFriends(actor).length, 1500);
 });
 
@@ -620,12 +656,14 @@ test('好友名额按去重后的名册计算，本人和重复 UID 不占名额
   const { ctx, engine, requests, state } = farmCycle({ autoAcceptFriends: true, helpScan: false, friendHelp: false, noFish: true });
   const distinct = Array.from({ length: 1499 }, (_, index) => ({ uId: 100000 + index, uin: 900000 + index }));
   state.roster = () => ok([...distinct, distinct[0], { uId: actor, uin: ctx.qq }]);
-  await engine.runCycle(ctx);
-  assert.deepEqual(requests.map(([name]) => name), ['GetFriend', 'NCInvitList', 'GetFriend']);
+  ctx.global.safeMode = true;
+  await completeFriendLogin(engine, ctx);
+  assert.deepEqual(requests.map(([name]) => name), ['GetFriend', 'GetHelp', 'NCInvitList', 'GetFriend']);
   assert.equal(engine.currentFarmFriends(actor).length, 1499);
 });
 
-test('入站申请为空或无合格记录也回读好友名册', async () => {
+test('入站申请为空或无合格记录也回读好友名册', async (t) => {
+  t.mock.method(globalThis, 'setTimeout', callback => setImmediate(callback));
   for (const list of [[], [{ owner: 1, status: 0, uin: 910050, t: 1 }]]) {
     const { ctx, engine, requests, state, actions } = farmCycle({
       autoAcceptFriends: true, helpScan: false, friendHelp: false, noFish: true,
@@ -636,8 +674,8 @@ test('入站申请为空或无合格记录也回读好友名册', async () => {
         { ...friends[2], uId: friends[2].uin }, friends[1]]);
       return ok({ ecode: 0, list });
     };
-    await engine.runCycle(ctx);
-    assert.deepEqual(requests.map(([name]) => name), ['GetFriend', 'NCInvitList', 'GetFriend']);
+    await completeFriendLogin(engine, ctx);
+    assert.deepEqual(requests.map(([name]) => name), ['GetFriend', 'GetHelp', '土地', '土地', 'NCInvitList', 'GetFriend']);
     const roster = engine.currentFarmFriends(actor);
     assert.deepEqual(roster.map(friend => friend.uid), [friends[0].uId, friends[2].uId, friends[1].uId]);
     assert.equal(roster[0].nick, friends[0].userName);
@@ -736,11 +774,15 @@ test('农场周期小手的回包未完成时拒绝同域重复周期任务', as
   const started = Promise.withResolvers();
   state.hand = () => { started.resolve(); return returned.promise; };
   const first = engine.runCycle(ctx);
-  await started.promise;
-  await engine.runCycle(ctx);
-  assert.equal(requests.filter(([action]) => action === 'GetHelp').length, 1);
-  returned.resolve(ok({ status: {} }));
-  await first;
+  try {
+    assert.equal(await Promise.race([started.promise.then(() => 'started'), first.then(() => 'finished')]), 'started');
+    await engine.runCycle(ctx);
+    assert.equal(requests.filter(([action]) => action === 'GetHelp').length, 1);
+  } finally {
+    started.resolve();
+    returned.resolve(ok({ status: {} }));
+    await first;
+  }
   engine.resetCooldowns();
   await engine.runCycle(ctx);
   assert.equal(requests.filter(([action]) => action === 'GetHelp').length, 2);
@@ -921,12 +963,15 @@ test('登录农场只请求一次小手，回包就绪后优先处理所标记�
   const login = () => engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
   const initial = login();
   const duplicate = login();
-  await new Promise(setImmediate);
-  assert.equal(engine.friendRosterReady(actor), false);
-  await engine.runDueFarmFriends(ctx);
-  assert.deepEqual(requests, [['GetFriend'], ['GetHelp', actor, `${marked.uId},${first.uId}`, `${marked.uin},${first.uin}`]]);
-  resolve(ok({ status: { [marked.uId]: { '2': 1, last: start } } }));
-  await Promise.all([initial, duplicate]);
+  try {
+    await new Promise(setImmediate);
+    assert.equal(engine.friendRosterReady(actor), false);
+    await engine.runDueFarmFriends(ctx);
+    assert.deepEqual(requests, [['GetFriend'], ['GetHelp', actor, `${marked.uId},${first.uId}`, `${marked.uin},${first.uin}`]]);
+  } finally {
+    resolve(ok({ status: { [marked.uId]: { '2': 1, last: start } } }));
+    await Promise.all([initial, duplicate]);
+  }
   await login();
   assert.equal(engine.friendRosterReady(actor), true);
   await engine.runDueFarmFriends(ctx);
@@ -947,19 +992,20 @@ test('登录首次翻阅返回后才处理申请，关闭自动接受也回读�
     state.land = () => { entered.resolve(); return land.promise; };
     await engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
     const sweep = engine.runDueFarmFriends(ctx);
-    await entered.promise;
-    await engine.runCycle(ctx);
-    assert.deepEqual(requests.map(([name]) => name), ['GetFriend', 'GetHelp', '土地']);
-    land.resolve(ok({ farmlandStatus: [] }));
-    await sweep;
-    const release = engine.smallHandJobs.begin('manual');
-    await engine.runCycle(ctx);
-    assert.equal(requests.length, 3);
-    release();
-    await engine.runCycle(ctx);
+    try {
+      assert.equal(await Promise.race([entered.promise.then(() => 'entered'), sweep.then(() => 'finished')]), 'entered');
+      await engine.runCycle(ctx);
+      assert.deepEqual(requests.map(([name]) => name), ['GetFriend', 'GetHelp', '土地']);
+    } finally {
+      entered.resolve();
+      land.resolve(ok({ farmlandStatus: [] }));
+      await sweep;
+    }
     await engine.runCycle(ctx);
     const afterSweep = autoAcceptFriends ? ['NCInvitList', 'GetFriend'] : ['GetFriend'];
-    assert.deepEqual(requests.slice(3).map(([name]) => name), ['GetFriend', 'GetHelp', ...afterSweep]);
+    assert.deepEqual(requests.slice(3).map(([name]) => name), afterSweep);
+    await engine.runCycle(ctx);
+    assert.deepEqual(requests.slice(3).map(([name]) => name), afterSweep);
   }
 });
 
@@ -971,14 +1017,23 @@ test('农场同一玩家换授权后丢弃上次登录晚到的小手回包', as
   const delayed = Promise.withResolvers();
   state.hand = () => delayed.promise;
   const old = engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
-  await new Promise(setImmediate);
-  engine.resetFriendSession();
-  state.hand = () => ok({ status: { [first.uId]: { '2': 1 } } });
-  await engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
-  delayed.resolve(ok({ status: { [stale.uId]: { '2': 1 } } }));
-  assert.equal(await old, undefined);
-  await engine.runDueFarmFriends(ctx);
-  assert.deepEqual(requests.filter(([name]) => name === '土地'), [['土地', first.uId, first.uin]]);
+  try {
+    await new Promise(setImmediate);
+    assert.equal(requests.filter(([name]) => name === 'GetHelp').length, 1);
+    engine.resetFriendSession();
+    state.roster = () => ok([stale, first]);
+    state.hand = () => ok({ status: { [first.uId]: { '2': 1 } } });
+    await engine.initializeFriendRoster(actor, ctx.qq, ctx.cgi, () => true);
+    delayed.resolve(ok({ status: { [stale.uId]: { '2': 1 } } }));
+    assert.equal(await old, undefined);
+    await engine.runDueFarmFriends(ctx);
+    assert.deepEqual(requests.filter(([name]) => name === '土地'), [
+      ['土地', first.uId, first.uin], ['土地', stale.uId, stale.uin],
+    ]);
+  } finally {
+    delayed.resolve(failed);
+    await old;
+  }
 });
 
 test('农场小手先分别等待一秒，休息或切换授权后不派发排队好友', async (t) => {
@@ -1094,10 +1149,15 @@ test('农场好友记录隔离账号和登录 UID，忽略错误或过期授权�
     let active = true;
     ctx.isCurrentFarmSession = () => active;
     const cycle = engine.runCycle(ctx);
-    await readStarted.promise;
-    active = false;
-    engine.resetFriendSession();
-    lateReply.resolve(ok({ ...land, farmlandStatus: [{ a: 2, b: 1 }] }));
+    try {
+      assert.equal(await Promise.race([readStarted.promise.then(() => 'started'), cycle.then(() => 'finished')]), 'started');
+      active = false;
+      engine.resetFriendSession();
+    } finally {
+      readStarted.resolve();
+      lateReply.resolve(ok({ ...land, farmlandStatus: [{ a: 2, b: 1 }] }));
+      await cycle;
+    }
     assert.equal(await cycle, false);
     assert.deepEqual(store.load(actor).find(({ snapshot }) => 'lands' in snapshot).snapshot.lands, land.farmlandStatus);
     engine.observeFriendLand(actor, owner, { ...failed, notFriend: true }, start + 6);

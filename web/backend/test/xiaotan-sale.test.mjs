@@ -157,11 +157,15 @@ test('交易前发出的仓库请求迟到时无法覆盖新仓库', async () =>
     return new Response(JSON.stringify({ ecode: 0, crop: [fruit(3, 18)] }));
   } });
   const outdated = client.getUserCrop();
-  await reading;
-  await client.callNCOnce('NCXTBuyGoods', { shelf: 0, uin: '999999' });
-  await client.getUserCrop(false, 1);
-  release();
-  await outdated;
+  try {
+    assert.equal(await Promise.race([reading.then(() => 'started'), outdated.then(() => 'finished')]), 'started');
+    await client.callNCOnce('NCXTBuyGoods', { shelf: 0, uin: '999999' });
+    await client.getUserCrop(false, 1);
+  } finally {
+    started();
+    release();
+    await outdated;
+  }
   assert.equal(client.cachedCropWarehouse(), undefined);
   await client.getUserCrop();
   assert.deepEqual(client.cachedCropWarehouse(), [[fruit(3, 18)], []]);
@@ -388,21 +392,25 @@ test('库存等待不会拦住收款，买入暂停只影响上架和买入', as
   const engine = new FarmEngine();
   const { stallSales, stallPurchases } = engine;
   const { ctx, calls } = run;
+  ctx.cgi.cachedCropWarehouse = () => undefined;
   await stallSales.run(ctx);
   await stallSales.run(ctx);
   assert.deepEqual(calls, [['stock'], ['stock', false, 1]]);
+  const ownStall = { level: 1, buyStrangerTimes: 0 };
   const buy = {
-    ...ctx, options: { ...ctx.options, buyFromAd: true }, ownStall: { level: 1, buyStrangerTimes: 0 },
-    selfQq: '100012', selfUid: '100011', farmIndex: null,
+    ...ctx, options: { ...ctx.options, buyFromAd: true }, ownStall, currentOwnStall: () => ownStall,
+    currentFriends: () => [], selfQq: '100012', selfUid: '100011',
     gamedata: { ...ctx.gamedata, stallPurchaseLimits: () => ({ stranger: 6, friend: 1 }) },
-    cgi: { ...ctx.cgi, async getFarmFriendList() { return { ok: true, data: [] }; }, async callNC() { return { ok: false, data: { ret: -12 } }; } },
+    cgi: { ...ctx.cgi, async callNC(name) { calls.push([name]); return { ok: false, data: { ret: -12 } }; } },
   };
-  await stallPurchases.run(buy, 'ads');
+  assert.equal(await stallPurchases.run(buy, 'ads'), true);
+  assert.equal(stallPurchases.due(buy, 'ads'), false);
+  assert.deepEqual(calls.at(-1), ['NCXTGetADs']);
   stallSales.wakeStock();
   ctx.home.shelf = [empty(), { status: 2 }, { status: 1, level: 1, advsTime: 0 }];
   ctx.options.xtAutoAd = true;
   await stallSales.run(ctx);
-  assert.deepEqual(calls.slice(2), [['NCXTHarvest', { shelf: 1 }], ['NCXTADGoods', { shelf: 2 }]]);
+  assert.deepEqual(calls.slice(3), [['NCXTHarvest', { shelf: 1 }], ['NCXTADGoods', { shelf: 2 }]]);
 });
 
 test('活动广告在结束时间等号仍阻止其他货架打广告', async () => {
@@ -474,11 +482,15 @@ test('后台收款在回读返回前标记货架暂不可用，首页回读失�
     } },
   });
   const action = worker.checkFarmStalls();
-  await readingAgain;
-  assert.deepEqual(worker.status.farm.xiaotan.shelves.map(({ status }) => status), ['暂不可用', '暂不可用']);
-  await worker.checkFarmStalls();
-  finishRefresh(ok({ ...home, shelf: [empty(), empty()] }));
-  await action;
+  try {
+    assert.equal(await Promise.race([readingAgain.then(() => 'started'), action.then(() => 'finished')]), 'started');
+    assert.deepEqual(worker.status.farm.xiaotan.shelves.map(({ status }) => status), ['暂不可用', '暂不可用']);
+    await worker.checkFarmStalls();
+  } finally {
+    onReadAgain();
+    finishRefresh(ok({ ...home, shelf: [empty(), empty()] }));
+    await action;
+  }
   assert.deepEqual(run.calls, [['NCXTADGoods', { shelf: 0 }], ['home'], ['NCXTHarvest', { shelf: 1 }], ['home']]);
   assert.deepEqual(worker.status.farm.xiaotan.shelves.map(({ status }) => status), ['空闲', '空闲']);
 });
@@ -588,10 +600,15 @@ test('下架期间有其他仓库写入时不能恢复下架前的库存快照',
   await client.getUserCrop(false, 1);
   assert.ok(client.cachedCropWarehouse(allowPendingReturns));
   const removal = client.callNCOnce('NCXTOffGoods', { shelf: 0 });
-  await delisting;
-  assert.equal(client.cachedCropWarehouse(allowPendingReturns), undefined);
-  await client.callNCOnce('NCXTBuyGoods', { shelf: 0, uin: '999999' });
-  confirmOffGoods(Response.json({ ecode: 0 }));
+  try {
+    assert.equal(await Promise.race([delisting.then(() => 'started'), removal.then(() => 'finished')]), 'started');
+    assert.equal(client.cachedCropWarehouse(allowPendingReturns), undefined);
+    await client.callNCOnce('NCXTBuyGoods', { shelf: 0, uin: '999999' });
+  } finally {
+    noteDelisting();
+    confirmOffGoods(Response.json({ ecode: 0 }));
+    await removal;
+  }
   assert.ok((await removal).ok);
   assert.equal(client.cachedCropWarehouse(allowPendingReturns), undefined);
 });
@@ -651,7 +668,9 @@ test('手动小摊菜单先回读等级，再按农场工作状态处理 NPC 收
       farm: { ...FARM_DEFAULTS, autoSaleNpc: true, xtLevelUpShelf: true, xtSaleMoney: true,
         xtShelfSales: { 1: { upgrade: false }, 2: { cropId: 3 } } },
       gamedata: { stallExperienceTarget: (level) => ({ 1: 1100, 2: 2100 })[level], crop: () => ({ name: '测试商品' }) },
-      status: { state: active ? 'working' : 'idle', farm: { xiaotan: { shelves: [{ idx: 1, status: '在售', itemId: 8 }] } } },
+      status: { state: active ? 'working' : 'idle', farm: {
+        wallet: { couponExact: '300' }, xiaotan: { shelves: [{ idx: 1, status: '在售', itemId: 8 }] },
+      } },
       manualWork: { farm: active }, workPhase: { farm: { state: 'working' } },
       cgi: {
         async getXiaotanIndex() { calls.push('home'); return pages.shift(); },
@@ -662,7 +681,7 @@ test('手动小摊菜单先回读等级，再按农场工作状态处理 NPC 收
     });
     assert.equal((await worker.executePopupAction(label, 'farm', { targetId: 1, itemId: 8 })).ok, true);
     const prefix = [action, 'home', 'NCXTLevelUp', 'home'];
-    assert.deepEqual(calls, active ? [...prefix, 'stock', 'stock', 'NCXTSaleNPC', 'NCXTSaleNPC', 'NCXTNPCGift', 'home', 'farm', 'NCXTLevelUpShelf', 'home'] : prefix);
+    assert.deepEqual(calls, active ? [...prefix, 'stock', 'stock', 'NCXTSaleNPC', 'NCXTSaleNPC', 'NCXTNPCGift', 'home', 'NCXTLevelUpShelf', 'home'] : prefix);
     assert.equal(worker.status.farm.xiaotan.shelves[1].level, active ? 2 : 1);
   }
 });
@@ -698,9 +717,8 @@ test('手动广告和下架拒绝后各做两次首页维护，第一份首页�
   }
 });
 
-test('工作时手动下架按新首页的好友额度投递一次好友扫描', async () => {
+test('工作时手动下架按新首页的好友额度投递一次好友扫描', async (t) => {
   const calls = [];
-  const { promise: visited, resolve } = Promise.withResolvers();
   const worker = Object.assign(Object.create(AccountWorker.prototype), {
     userAction() {}, log() {}, session: { loggedIn: true, qq: '100012', uId: '100011', now: () => 100_000_000 },
     farmEngine: new FarmEngine(), farm: { ...FARM_DEFAULTS, buyFromFri: true, buyFromAd: true, xtFriendType: '指定好友', xtQqNum: '100013' },
@@ -710,13 +728,19 @@ test('工作时手动下架按新首页的好友额度投递一次好友扫描',
     cgi: {
       async getXiaotanIndex() { calls.push('home'); return ok({ level: 1, exp: 500, shelf: [empty()], buyFriendTimes: 0, buyStrangerTimes: 0 }); },
       async getFarmFriendList() { calls.push('friends'); return { ok: true, data: [{ uin: '100013', uId: '100014' }] }; },
-      async callNC(name, params) { calls.push([name, params]); resolve(); return ok({ shelf: [] }); },
+      async farmStatusFilter() { calls.push('small hand'); return ok({ status: {} }); },
+      async callNC(name, params) { calls.push([name, params]); return ok({ shelf: [] }); },
       async callNCOnce(name) { calls.push(name); return ok(); },
     },
   });
+  await worker.farmEngine.initializeFriendRoster(worker.session.uId, worker.session.qq, worker.cgi, () => true);
+  assert.deepEqual(calls.splice(0), ['friends', 'small hand']);
+  const scans = t.mock.method(worker, 'queueStallScan');
   assert.equal((await worker.executePopupAction('下架', 'farm', { targetId: 1, itemId: 8 })).ok, true);
-  await visited;
-  assert.deepEqual(calls, ['NCXTOffGoods', 'home', 'friends', ['NCXTHome', { uin: '100013', from: 0 }]]);
+  assert.equal(scans.mock.callCount(), 1);
+  assert.equal(scans.mock.calls[0].arguments[0], 'friends');
+  await scans.mock.calls[0].result;
+  assert.deepEqual(calls, ['NCXTOffGoods', 'home', ['NCXTHome', { uin: '100013', from: 0 }]]);
 });
 
 test('手动菜单等待本账号后台改完货架，旧商品的菜单请求不会操作新商品', async () => {
@@ -734,10 +758,14 @@ test('手动菜单等待本账号后台改完货架，旧商品的菜单请求�
     worker.status.farm.xiaotan.shelves[0].itemId = 16;
   });
   const action = worker.executePopupAction('下架', 'farm', { targetId: 1, itemId: 15 });
-  resolve();
-  await seller;
-  assert.equal((await action).ok, false);
-  assert.deepEqual(requested, []);
+  try {
+    assert.deepEqual(requested, []);
+  } finally {
+    resolve();
+    await seller;
+    assert.equal((await action).ok, false);
+    assert.deepEqual(requested, []);
+  }
 });
 
 test('空货架等到第三十秒才重读缺失库存，期间补齐的两区快照立即可用', async () => {

@@ -489,10 +489,10 @@ function readWorkOptions(document: SettingsRecord) {
   }
   const savedExchangeItems: Partial<Record<ExchangeField, string[]>> = {};
   for (const field of Object.keys(exchangeGroups) as ExchangeField[]) {
-    const exchange = Object.entries(exchangeGroups[field]).filter(([key]) => Object.hasOwn(document, key));
+    const exchange = Object.entries(exchangeGroups[field]).filter(([key]) => typeof document[key] === 'boolean');
     if (exchange.length) {
       savedExchangeItems[field] = exchange.map(([, item]) => item);
-      farmOptions[field] = exchange.filter(([key]) => Boolean(document[key])).map(([, item]) => item);
+      farmOptions[field] = exchange.filter(([key]) => document[key] === true).map(([, item]) => item);
     }
   }
   if (typeof document.QTBanNumbEdt === 'string') farmOptions.qtBanNumbList = document.QTBanNumbEdt;
@@ -737,7 +737,7 @@ export function decodeDesktopPlantingSettings(contents: Buffer, source: 'primary
       if (uid === undefined) return;
       ids.push(uid);
     }
-    return whiteList ? [...new Set(ids)] : ids;
+    return [...new Set(ids)];
   }
   const whiteList = readUids(document.WhiteList, true);
   const wishList = readUids(document.WishList)?.map(uid => `uid:${uid}`);

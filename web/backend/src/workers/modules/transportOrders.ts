@@ -331,7 +331,7 @@ export async function runTransportOrders(input: TransportRound): Promise<CgiRepl
   };
   const write = (action: 'NCOrderCancel' | 'NCOrderFreeCD' | 'NCOrderCommit', params: Record<string, number>) =>
     withAutomaticWork(currentHome, () => cgi.callNCOnce(action, params)).catch(error => {
-      if (error instanceof AutomaticWorkSuspended && !currentHome()) return;
+      if (error instanceof AutomaticWorkSuspended && !currentHome()) return undefined;
       throw error;
     });
   const reconcileUnknown = async (reply: CgiReply, refresh: () => Promise<CgiReply | undefined>) => {

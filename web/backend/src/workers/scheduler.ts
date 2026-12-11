@@ -8615,8 +8615,8 @@ export class AccountWorker {
             const addedExp = ranchInventoryInt64(result.addExp);
             const latestHome: Record<string, unknown> | undefined = this.lastDeepSeaHome;
             if (latestHome) {
-              const coin = Number(BigInt.asIntN(32, ranchInventoryInt64(latestHome.coin) + addedCoin));
-              const exp = Number(BigInt.asIntN(32, ranchInventoryInt64(latestHome.exp) + addedExp));
+              const coin: number = Number(BigInt.asIntN(32, ranchInventoryInt64(latestHome.coin) + addedCoin));
+              const exp: number = Number(BigInt.asIntN(32, ranchInventoryInt64(latestHome.exp) + addedExp));
               this.lastDeepSeaHome = { ...latestHome, coin, exp };
               this.status.farm.deepSea.coin = coin;
               this.status.farm.deepSea.exp = exp;

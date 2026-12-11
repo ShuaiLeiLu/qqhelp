@@ -26,11 +26,17 @@ const order = (itemid, num, type = 5) => ({ itemid, num, type });
 
 function fixture(overrides = {}) {
   let now = 100_000;
-  let adBuyCount = 0;
+  let purchases = 0;
+  let friendReads = 0;
   const calls = [];
   const ownUpdates = [];
   const worker = new StallPurchases();
   const options = { ...FARM_DEFAULTS, buyFromAd: true, ...overrides.options };
+  const ownStall = { level: 1, buyFriendTimes: 0, buyStrangerTimes: 0, ...overrides.ownStall };
+  const roster = overrides.roster ?? [friend];
+  let workshopAccess = overrides.workshopAccess ?? { level: 1, locked: false };
+  const ordinary = () => purchases ? overrides.fruitsAfterBuy ?? overrides.fruits ?? [] : overrides.fruits ?? [];
+  const purchased = overrides.purchased ?? success({ crop: [] });
   const gamedata = {
     stallPurchaseLimits: (level) => level === 1 ? { stranger: 6, friend: 1 } : undefined,
     stallExperienceTarget: (level) => level > 0 && level <= 10 ? 1100 : undefined,
@@ -41,16 +47,29 @@ function fixture(overrides = {}) {
     ...overrides.gamedata,
   };
   const ctx = {
-    options, gamedata, selfUid: '90000000007', selfQq: '900000001', ownStall: { level: 1, buyFriendTimes: 0, buyStrangerTimes: 0, ...overrides.ownStall },
-    farmIndex: { user: { level: overrides.farmLevel ?? 10, coupon: overrides.coupons ?? 90 } },
-    workshopAccess: overrides.workshopAccess,
+    options, gamedata, selfUid: '90000000007', selfQq: '900000001', ownStall,
+    currentOwnStall: () => ownStall,
+    currentFriends: () => {
+      friendReads++;
+      return roster.map(({ uin, uId }) => ({ qq: uin, uid: uId }));
+    },
+    currentDemand: () => ({
+      orderRows: overrides.orders, products: new Map((overrides.products ?? []).map(({ id, num }) => [id, num])),
+      workshopAccess, owned: new Set([89]), farmLevel: overrides.farmLevel ?? 10, coupons: overrides.coupons ?? 90,
+    }),
     now: () => now, check: (reply) => !reply.authExpired,
     wait: async (milliseconds) => { calls.push(['wait', milliseconds]); },
-    onOwnStall: (value) => { ownUpdates.push(value); },
+    onOwnStall: (value) => { ownUpdates.push(value); Object.assign(ownStall, value); },
+    onPurchase: (party) => {
+      purchases++;
+      const field = party === 'friend' ? 'buyFriendTimes' : 'buyStrangerTimes';
+      ownStall[field] = Number(ownStall[field]) + 1;
+    },
     log() {},
     cgi: {
-      async getFarmFriendList() { calls.push(['friends']); return { ok: true, data: overrides.roster ?? [friend] }; },
-      async getXiaotanIndex(qq) { calls.push(['own stall', qq]); return overrides.ownRefresh ?? success({ buyFriendTimes: 1, buyStrangerTimes: 3 }); },
+      async getFarmFriendList() { return { ok: true, data: roster }; },
+      async farmStatusFilter() { return success({ status: {} }); },
+      async getXiaotanIndex(qq) { calls.push(['own stall', qq]); return overrides.ownRefresh ?? success(ownStall); },
       async callNC(name, params) {
         calls.push([name, params]);
         if (name === 'NCXTGetADs') return overrides.adReply?.(now) ?? success({ advstimestamp: now, advslist: overrides.ads ?? [{ uin: a }] });
@@ -60,20 +79,18 @@ function fixture(overrides = {}) {
       },
       async callNCOnce(name, params) {
         calls.push([name, params]);
-        if (params.uin !== friend.uin && params.uin !== friend.uId) adBuyCount++;
         return typeof overrides.write === 'function' ? overrides.write(params) : overrides.write ?? success();
       },
       async getUserCrop(_, buyway) {
         calls.push(['fruit stock', buyway]);
-        if (buyway === 1) return overrides.purchased ?? success({ crop: [] });
-        return success({ crop: overrides.fruitsAfterBuy && adBuyCount ? overrides.fruitsAfterBuy : overrides.fruits ?? [] });
+        return buyway === 1 ? purchased : success({ crop: ordinary() });
       },
-      async getOrderIndex() { calls.push(['orders']); return success({ info: overrides.orders ?? [] }); },
-      async getWorkProductList() { calls.push(['product stock']); return success({ product: overrides.products ?? [] }); },
-      async getWorkIndex() { calls.push(['workshop']); return overrides.workHome ?? success({ level: 1, recipeList: [89] }); },
+      cachedCropWarehouse() { return purchased.ok ? [ordinary(), purchased.data.crop] : undefined; },
     },
   };
-  return { ctx, calls, ownUpdates, run: (source = options.buyFromAd ? 'ads' : 'friends') => worker.run(ctx, source),
+  return { ctx, calls, ownUpdates, friendReads: () => friendReads,
+    setWorkshopAccess: (access) => { workshopAccess = access; },
+    run: (source = options.buyFromAd ? 'ads' : 'friends') => worker.run(ctx, source),
     advance: (seconds) => { now += seconds; }, writes: () => calls.filter(([name]) => name === 'NCXTBuyGoods').map(([, params]) => params) };
 }
 
@@ -120,7 +137,7 @@ test('广告以卖家货架为准，只购买符合币种和货架等级数量�
     sellers: { [a]: success({ shelf: [offer(31, { count: 44, level: 4 }), offer(31, { count: 43, level: 4 }), offer(31, { currency: 0 }), offer(31, { status: 2 }), offer(53)] }) },
   });
   assert.equal(await run.run(), true);
-  assert.deepEqual(run.calls.slice(0, 3), [['friends'], ['NCXTGetADs', {}], ['NCXTHome', { uin: a, from: 1 }]]);
+  assert.deepEqual(run.calls.slice(0, 2), [['NCXTGetADs', {}], ['NCXTHome', { uin: a, from: 1 }]]);
   assert.deepEqual(run.writes(), [{ shelf: 0, uin: a }]);
 });
 
@@ -128,8 +145,8 @@ test('同一卖家在广告出现两次时分别读货架，无成交等三秒�
   const pages = [success({ shelf: [offer(32)] }), success({ shelf: [offer(31)] })];
   const run = fixture({ options: { xtAdCrops: '31' }, ads: [{ uin: a }, { uin: a }], sellers: { [a]: () => pages.shift() } });
   assert.equal(await run.run(), true);
-  assert.deepEqual(run.calls.slice(2), [['NCXTHome', { uin: a, from: 1 }], ['wait', 3000], ['NCXTHome', { uin: a, from: 1 }],
-    ['NCXTBuyGoods', { shelf: 0, uin: a }], ['wait', 500]]);
+  assert.deepEqual(run.calls.slice(1), [['NCXTHome', { uin: a, from: 1 }], ['wait', 3000], ['NCXTHome', { uin: a, from: 1 }],
+    ['NCXTBuyGoods', { shelf: 0, uin: a }], ['wait', 500], ['fruit stock', undefined], ['fruit stock', 1]]);
 });
 
 test('同时投递好友扫描时，后一个任务重新核对已用额度', async () => {
@@ -138,15 +155,22 @@ test('同时投递好友扫描时，后一个任务重新核对已用额度', as
   const run = fixture({
     options: { buyFromFri: true, xtFriendType: '指定好友', xtQqNum: friend.uin },
     sellers: { [friend.uin]: success({ shelf: [offer(31)] }) },
-    ownRefresh: success({ level: 1, buyFriendTimes: 1, buyStrangerTimes: 0 }),
     async write() { begin(); await confirmed; return success(); },
   });
-  const jobs = [run.run('friends'), run.run('friends')];
-  await started;
-  finish();
-  assert.deepEqual(await Promise.all(jobs), [true, true]);
-  assert.deepEqual(run.calls, [['friends'], ['NCXTHome', { uin: friend.uin, from: 0 }],
-    ['NCXTBuyGoods', { shelf: 0, uin: friend.uin }], ['wait', 500], ['own stall', run.ctx.selfQq]]);
+  const jobs = Promise.all([run.run('friends'), run.run('friends')]);
+  try {
+    const observed = await Promise.race([started.then(() => 'started'), jobs.then(() => 'finished')]);
+    assert.equal(observed, 'started');
+    assert.deepEqual(run.writes(), [{ shelf: 0, uin: friend.uin }]);
+  } finally {
+    begin();
+    finish();
+    await jobs;
+  }
+  assert.deepEqual(await jobs, [true, true]);
+  assert.equal(run.friendReads(), 1);
+  assert.deepEqual(run.calls, [['NCXTHome', { uin: friend.uin, from: 0 }],
+    ['NCXTBuyGoods', { shelf: 0, uin: friend.uin }], ['wait', 500], ['fruit stock', undefined], ['fruit stock', 1]]);
 });
 
 test('好友和陌生人分别按自己的额度、币种和指定果实付款', async () => {
@@ -188,15 +212,15 @@ test('任意好友先请求小摊状态，按原版货架等级交换排序并�
   });
   await run.run();
   assert.deepEqual(run.calls, [
-    ['friends'], ['GetHelp', { cmd: 1, op: 4, friend_uids: [friend.uId, friendB.uId, friendC.uId].join(','), friend_uins: [friend.uin, friendB.uin, friendC.uin].join(',') }],
+    ['GetHelp', { cmd: 1, op: 4, friend_uids: [friend.uId, friendB.uId, friendC.uId].join(','), friend_uins: [friend.uin, friendB.uin, friendC.uin].join(',') }],
     ['NCXTHome', { uin: friendB.uin, from: 0 }], ['wait', 3000], ['NCXTHome', { uin: friend.uin, from: 0 }],
-    ['NCXTBuyGoods', { shelf: 0, uin: friend.uin }], ['wait', 500],
+    ['NCXTBuyGoods', { shelf: 0, uin: friend.uin }], ['wait', 500], ['fruit stock', undefined], ['fruit stock', 1],
   ]);
 
   for (const friendStatus of [refused(), success({ xiaotanList: ['invalid'] })]) {
     const blocked = fixture({ options: { buyFromAd: false, buyFromFri: true }, friendStatus });
     await blocked.run();
-    assert.deepEqual(blocked.calls.map(([action]) => action), ['friends', 'GetHelp']);
+    assert.deepEqual(blocked.calls.map(([action]) => action), ['GetHelp']);
   }
 });
 
@@ -211,7 +235,7 @@ test('指定好友按填写顺序并允许少量商品，服务端返回生意�
   assert.deepEqual(run.writes(), [{ shelf: 0, uin: friendB.uin }]);
   run.advance(599);
   await run.run();
-  assert.equal(run.calls.filter(([action]) => action === 'friends').length, 1);
+  assert.equal(run.friendReads(), 1);
   run.advance(1);
   await run.run();
   assert.deepEqual(run.calls.filter(([action]) => action === 'NCXTHome'), [
@@ -228,7 +252,7 @@ test('小摊状态请求在实际 CGI 表单中保留原版 op 和两套好友�
     now: () => 100_000_000, gtk: () => '',
     async fetch(url, init) {
       forms.push([new URL(url).pathname, new URLSearchParams(init.body)]);
-      return { ok: true, text: async () => '{"ecode":0,"xiaotanList":{}}' };
+      return { ok: true, status: 200, text: async () => '{"ecode":0,"xiaotanList":{}}' };
     },
   });
   run.ctx.cgi.callNC = cgi.callNC.bind(cgi);
@@ -245,17 +269,18 @@ test('小摊状态请求在实际 CGI 表单中保留原版 op 和两套好友�
 
 test('订单缺料使用有效运输订单，确定购买后重读两组果实库存', async () => {
   const run = fixture({
-    options: { xtBuyOrder: true, autoCommit1: true },
+    options: { xtBuyOrder: true, autoCommit1: true, autoCommitFlyId: '点券订单' },
     ads: [{ uin: a }, { uin: b }, { uin: c }],
     orders: [{ level: 1, status: 0, condition: [order(31, 3), order(31, 5), order(62, 6), order(89, 2, 81)], reward: [{ type: 39 }] },
-      { level: 1, status: 1, condition: [order(41, 2)], reward: [{ type: 39 }] },
+      { level: 1, status: 1, condition: [order(41, 2)], reward: [{ type: 6 }] },
       { level: 3, status: 0, condition: [order(51, 3)], reward: [{ type: 39 }] }],
     fruits: [crop(31, 5)], purchased: success({ crop: [crop(62, 8)] }), fruitsAfterBuy: [crop(31, 100)],
     sellers: { [a]: success({ shelf: [offer(41), offer(62), offer(31), offer(51)] }), [b]: success({ shelf: [offer(31)] }), [c]: success({ shelf: [offer(32)] }) },
   });
   await run.run();
   assert.deepEqual(run.writes(), [{ shelf: 2, uin: a }, { shelf: 0, uin: c }]);
-  assert.ok(run.calls.filter(([name, buyway]) => name === 'fruit stock' && buyway === 1).length >= 2);
+  assert.deepEqual(run.calls.filter(([name]) => name === 'fruit stock'),
+    [['fruit stock', undefined], ['fruit stock', 1], ['fruit stock', undefined], ['fruit stock', 1]]);
 });
 
 test('加工缺料和最低库存各自选果，常规读取失败仍可购买明确指定的果实', async () => {
@@ -285,21 +310,21 @@ test('小摊为缺档订单备加工原料时服从洲际开关，未开放加�
     assert.deepEqual(run.writes().map(item => item.shelf), forZjOrder ? [1, 2] : [2]);
   }
   const locked = fixture({ ...input, options: { ...options, workStrategy: '加工下面打钩的', workSelectedRecipeId: 89 },
-    workHome: refused({ ecode: -109 }) });
+    workshopAccess: { locked: true } });
   await locked.run();
   assert.deepEqual(locked.writes(), [{ shelf: 2, uin: a }]);
 });
 
-test('加工坊首页暂时失败保留账号解锁状态，成功后再恢复指定秘方采购', async () => {
-  for (const [previouslyLocked, workHome, shelves] of [
-    [true, refused(), [1]], [false, refused(), [0, 1]],
-    [true, success({ level: 1, recipeList: [89] }), [0, 1]],
-    [false, refused({ ecode: -109 }), [1]],
-  ]) {
+test('指定秘方采购使用账号最近一次确认的加工坊解锁状态，下一轮读取最新状态', async () => {
+  for (const [previouslyLocked, shelves] of [[true, [1]], [false, [0, 1]]]) {
     const run = fixture({ options: { xtBuyWork: true, workStrategy: '加工下面打钩的', workSelectedRecipeId: 89, xtAdCrops: '44' },
-      workshopAccess: { level: 1, locked: previouslyLocked }, workHome, sellers: { [a]: success({ shelf: [offer(32), offer(44)] }) } });
+      workshopAccess: { level: 1, locked: previouslyLocked }, sellers: { [a]: success({ shelf: [offer(32), offer(44)] }) } });
     await run.run();
     assert.deepEqual(run.writes().map(item => item.shelf), shelves);
+    run.setWorkshopAccess({ level: 1, locked: !previouslyLocked });
+    run.advance(3601);
+    await run.run();
+    assert.deepEqual(run.writes().slice(shelves.length).map(item => item.shelf), previouslyLocked ? [0, 1] : [1]);
   }
 });
 
@@ -341,7 +366,7 @@ test('余额不足 1000 点券时，订单和加工的自动缺料候选排除�
   assert.deepEqual(explicit.writes(), sufficient.writes());
 });
 
-test('未知额度、服务器暂停、购买结果不明和授权过期都停止相应购买', async () => {
+test('未知额度、服务器暂停、明确拒绝、未确认写入和授权过期各走对应分支', async () => {
   const opts = { xtAdCrops: '31' };
   const skipped = fixture({ options: opts, ownStall: { buyStrangerTimes: undefined } });
   await skipped.run();
@@ -356,11 +381,23 @@ test('未知额度、服务器暂停、购买结果不明和授权过期都停�
   const offers = { [a]: success({ shelf: [offer(31), offer(31)] }), [b]: success({ shelf: [offer(31)] }) };
   const timeout = fixture({ options: opts, ads: [{ uin: a }, { uin: b }], sellers: offers, write: { ok: false, data: null, message: '超时' } });
   await timeout.run();
-  assert.deepEqual(timeout.calls.slice(-2), [['NCXTBuyGoods', { shelf: 0, uin: a }], ['own stall', timeout.ctx.selfQq]]);
-  assert.deepEqual(timeout.ownUpdates, [{ ecode: 0, buyFriendTimes: 1, buyStrangerTimes: 3 }]);
+  const attempted = [{ shelf: 0, uin: a }, { shelf: 1, uin: a }, { shelf: 0, uin: b }];
+  assert.deepEqual(timeout.writes(), attempted);
+  assert.deepEqual(timeout.ownUpdates, []);
+  assert.equal(timeout.ctx.ownStall.buyStrangerTimes, 0);
+  assert.ok(!timeout.calls.some(([name]) => name === 'own stall' || name === 'fruit stock'));
   timeout.advance(599);
   await timeout.run();
-  assert.deepEqual(timeout.writes(), [{ shelf: 0, uin: a }]);
+  assert.deepEqual(timeout.writes(), attempted);
+
+  const ownRefresh = success({ level: 1, buyFriendTimes: 1, buyStrangerTimes: 3 });
+  const rejected = fixture({ options: opts, sellers: offers, write: refused(), ownRefresh });
+  await rejected.run();
+  assert.deepEqual(rejected.calls.slice(-2), [['NCXTBuyGoods', { shelf: 0, uin: a }], ['own stall', rejected.ctx.selfQq]]);
+  assert.deepEqual(rejected.ownUpdates, [ownRefresh.data]);
+  rejected.advance(599);
+  await rejected.run();
+  assert.deepEqual(rejected.writes(), [{ shelf: 0, uin: a }]);
 
   const expiredOnRefresh = fixture({ options: opts, sellers: offers, write: refused(), ownRefresh: { ok: false, authExpired: true } });
   assert.equal(await expiredOnRefresh.run(), false);
@@ -395,7 +432,7 @@ test('农场小摊首页触发好友扫描，广告计时独立检查额度和�
   const { promise: friendVisited, resolve } = Promise.withResolvers();
   const worker = Object.assign(Object.create(AccountWorker.prototype), {
     log() {}, session: { loggedIn: true, uId: run.ctx.selfUid, qq: run.ctx.selfQq, now: () => now() * 1000 },
-    gamedata, ranchAuthRevision: 1, farmEngine: new FarmEngine(), lastRawFarm: run.ctx.farmIndex,
+    gamedata, ranchAuthRevision: 1, farmEngine: new FarmEngine(),
     farm: options, manualWork: { farm: true }, workPhase: { farm: { state: 'working', revision: 1 } },
     status: { state: 'working', farm: {} },
     cgi: { ...cgi,
@@ -407,18 +444,23 @@ test('农场小摊首页触发好友扫描，广告计时独立检查额度和�
       },
     },
   });
-  assert.ok(await worker.refreshStallHome(1));
-  await friendVisited;
-  assert.equal(run.calls.filter(([name]) => name === 'NCXTGetADs').length, 0);
-  await worker.checkFarmStallAds();
-  assert.equal(run.calls.filter(([name, params]) => name === 'NCXTHome' && params.uin === friend.uin).length, 1);
-  assert.deepEqual(run.writes(), [{ shelf: 0, uin: a }]);
-  assert.equal(worker.lastRawStall.buyStrangerTimes, 1);
-  await worker.checkFarmStallAds();
-  assert.equal(run.calls.filter(([name]) => name === 'NCXTGetADs').length, 1);
+  try {
+    await worker.farmEngine.initializeFriendRoster(worker.session.uId, worker.session.qq, worker.cgi, () => true);
+    assert.ok(await worker.refreshStallHome(1));
+    await friendVisited;
+    assert.equal(run.calls.filter(([name]) => name === 'NCXTGetADs').length, 0);
+    await worker.checkFarmStallAds();
+    assert.equal(run.calls.filter(([name, params]) => name === 'NCXTHome' && params.uin === friend.uin).length, 1);
+    assert.deepEqual(run.writes(), [{ shelf: 0, uin: a }]);
+    assert.equal(worker.lastRawStall.buyStrangerTimes, 1);
+    await worker.checkFarmStallAds();
+    assert.equal(run.calls.filter(([name]) => name === 'NCXTGetADs').length, 1);
+  } finally {
+    resolve();
+  }
 });
 
-test('实际 CGI 包装保留首个货架和长卖家编号，超时只发送一次', async () => {
+test('实际 CGI 包装保留零基货架和长卖家编号，每个货架超时后不重发', async () => {
   const requests = [];
   const client = new CgiClient({
     now: () => 100_000_000,
@@ -431,9 +473,8 @@ test('实际 CGI 包装保留首个货架和长卖家编号，超时只发送一
   const run = fixture({ options: { xtAdCrops: '31' }, sellers: { [a]: success({ shelf: [offer(31), offer(31)] }) } });
   run.ctx.cgi.callNCOnce = client.callNCOnce.bind(client);
   await run.run();
-  assert.equal(requests.length, 1);
-  assert.equal(requests[0][0], '/cgi-bin/cgi_farm_xiaotan_buygoods');
-  assert.equal(requests[0][1].get('shelf'), '0');
-  assert.equal(requests[0][1].get('uin'), a);
-  assert.equal(requests[0][1].has('uinX'), false);
+  assert.deepEqual(requests.map(([path, params]) => [path, params.get('shelf'), params.get('uin'), params.has('uinX')]), [
+    ['/cgi-bin/cgi_farm_xiaotan_buygoods', '0', a, false],
+    ['/cgi-bin/cgi_farm_xiaotan_buygoods', '1', a, false],
+  ]);
 });

@@ -248,6 +248,7 @@ export function refreshDesktopSeedEssence(input: EssenceHomeWork, canWrite: () =
       () => executeNativeSeedEssence(input, home),
     ).catch((error) => {
       if (!(error instanceof AutomaticWorkSuspended)) throw error;
+      return undefined;
     });
   });
 }

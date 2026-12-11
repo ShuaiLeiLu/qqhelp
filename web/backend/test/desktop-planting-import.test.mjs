@@ -372,7 +372,8 @@ test('种子精华提取按运行分支顺序选策略，保留显式全关与�
       autoFuse: true, fuseSeedId: 150, autoSaleFuse: false, autoSaleFuseKeep: 0 });
     assert.deepEqual(settings.ranchOptions, {});
   }
-  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ FuseMax: 'false', FuseSeed: -3, AutoSaleFuseEdt: 100000 })).farmOptions, {});
+  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ FuseMax: 'false', FuseSeed: -3, AutoSaleFuseEdt: 100000 })).farmOptions,
+    { fuseMode: '数量最多种子' });
 });
 
 test('小摊逐格导入使用零基键，跳过缓存并保留同格及其他货架未提供的设置', t => {
@@ -406,7 +407,8 @@ test('小摊分别导入好友、广告和 NPC 的币种及购买条件', () => 
     buyFromFri: true, buyFromAd: false, xtFriendType: '指定好友', xtQqNum: '9007199254740993',
     buyFriMoneyType: '金币', buyAdMoneyType: '点券', buyFriCropType: '指定', xtBuyOrder: false, xtBuyWork: true, xtBuyLeast: false });
   assert.deepEqual(settings.ranchOptions, {});
-  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ XTQQNumEdt: '', FriendType: 2, BuyADMoneyType: '0' })).farmOptions, { xtQqNum: '' });
+  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ XTQQNumEdt: '', FriendType: 2, BuyADMoneyType: '0' })).farmOptions,
+    { xtQqNum: '', buyAdMoneyType: '任意' });
 });
 
 test('部分兑换旧档仅更新有效的独立商品开关，重复导入保留结果', t => {
@@ -488,7 +490,8 @@ test('节气设置恢复原版拼写、订单边界与零基种子、商店、�
     hbOrderKeep: '所有订单', hbOrderLastOneMax: 0, hbOrderSunRadioMin: 14, hbWeekScoreLimitMax: 10000, hbTodayOrderLimitMax: 1 });
   assert.deepEqual(ranchOptions, {});
   assert.deepEqual(decodeDesktopPlantingSettings(zipped({ HBFirstSeedEdt: 4, HBOrderSunRadioEdt: 8,
-    HBWeekSocreLimitEdt: 199, HBAutoShopBuyEdt: 12, HBWishSkillEdt: '1', HBOrderLastOneEdt: 10 })).farmOptions, {});
+    HBWeekSocreLimitEdt: 199, HBAutoShopBuyEdt: 12, HBWishSkillEdt: '1', HBOrderLastOneEdt: 10 })).farmOptions,
+    { hbWishSkillItem: '铲地获得种子概率' });
 });
 
 test('许愿树礼物与幸运星策略按两份独立的原版下拉索引恢复', () => {
@@ -502,7 +505,8 @@ test('许愿树礼物与幸运星策略按两份独立的原版下拉索引恢�
     }
   }
   assert.deepEqual(decodeDesktopPlantingSettings(zipped({ WishGiftBox: 6, WishPoolEdt: 3 })).farmOptions, { wishPool: 'keepOnly' });
-  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ WishGiftBox: '1', WishPoolEdt: -1 })).farmOptions, {});
+  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ WishGiftBox: '1', WishPoolEdt: -1 })).farmOptions,
+    { wishGift: 'fertilizerFirst' });
 });
 
 test('鱼塘导入按原版优先级处理八种选鱼组合并保留鱼苗与珍珠兑换', () => {
@@ -517,7 +521,8 @@ test('鱼塘导入按原版优先级处理八种选鱼组合并保留鱼苗与�
       noHarvestFish: coupons, autoMussels: !selected, autoExchangeMussel: !coins, mustDouble: !coupons, levelUpPool: selected });
     assert.deepEqual(ranchOptions, {});
   }
-  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ FishID: -1, AutoExchangeMussleEdt: 6, SelectedFish: 'false' })).farmOptions, {});
+  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ FishID: -1, AutoExchangeMussleEdt: 6, SelectedFish: 'false' })).farmOptions,
+    { fishStockMode: '只下面打钩的鱼苗' });
   assert.deepEqual(decodeDesktopPlantingSettings(zipped({ TopMoneyFish: true })).farmOptions, { fishStockMode: '放养最赚金币' });
 });
 
@@ -535,7 +540,8 @@ test('加工坊旧设置保留库存、秘方、产量、等级及三个策略',
     assert.deepEqual(ranchOptions, {});
   }
   assert.deepEqual(decodeDesktopPlantingSettings(zipped({ AutoWorkUpgradeEdt: 21, AutoWorkRecipeEdt: 3,
-    RadioGroup_WorkEdt: 100, WorkChooseID: -1, RadioGroup_Work: '1' })).farmOptions, {});
+    RadioGroup_WorkEdt: 100, WorkChooseID: -1, RadioGroup_Work: '1' })).farmOptions,
+    { workSelectedRecipeId: -1, workStrategy: strategies[1] });
   for (const [text, level] of [['1', 1], ['02', 2], ['20', 20]]) {
     assert.deepEqual(decodeDesktopPlantingSettings(zipped({ AutoWorkUpgradeEdt: text })).farmOptions,
       { autoWorkUpgradeLevel: level });
@@ -555,7 +561,8 @@ test('运输设置迁移独立读取订单过滤、刷新卡和换单开关', ()
       autoFreshFlyEdt: paid ? '用免费刷新卡加速' : '不加速', autoUseFlyTool: paid, noWorkOrder: !paid });
     assert.deepEqual(options.ranchOptions, {});
   }
-  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ AutoCommitFlyID: 7, AutoFreshFlyEdt: -1, AutoUseFlyToolEdt: '1' })).farmOptions, {});
+  assert.deepEqual(decodeDesktopPlantingSettings(zipped({ AutoCommitFlyID: 7, AutoFreshFlyEdt: -1, AutoUseFlyToolEdt: '1' })).farmOptions,
+    { autoUseFlyToolEdt: '免费和付费刷新卡' });
 });
 
 test('蜂巢迁移使用原版蜂蜜下拉顺序、等级边界和独立花粉开关', () => {
@@ -568,8 +575,9 @@ test('蜂巢迁移使用原版蜂蜜下拉顺序、等级边界和独立花粉�
       autoFeedHive: index === 1, noPayFeed: index === 2, noPayFeedButFree: index !== 1 });
     assert.deepEqual(ranchOptions, {});
   }
-  for (const value of [-1, 26, '2', null]) {
-    assert.deepEqual(decodeDesktopPlantingSettings(zipped({ AutoHiveUpgradeEdt: value, AutoSellHoneyBox: value })).farmOptions, {});
+  for (const [value, expected] of [[-1, { autoSellHoney: 'keep' }], [26, { autoSellHoney: 'keep' }],
+    ['2', { autoHiveUpgradeLevel: 2, autoSellHoney: 'upgrade' }], [null, { autoSellHoney: 'keep' }]]) {
+    assert.deepEqual(decodeDesktopPlantingSettings(zipped({ AutoHiveUpgradeEdt: value, AutoSellHoneyBox: value })).farmOptions, expected);
   }
 });
 
