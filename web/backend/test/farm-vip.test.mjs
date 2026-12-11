@@ -230,7 +230,7 @@ test('首个扩建回包丢失后仍处理第二个缺口，只记录已确认�
 
 test('暂停登录和凌晨分时共用自家快照，签到开关关闭仍执行且新授权清除旧会员状态', async (t) => {
   const { home, cgi, session, sent, replies, actions } = fixture(1, 1, [{ level: 3 }, { level: 3 }]);
-  const worker = new AccountWorker(1, session, cgi, {}, { push() {} },
+  const worker = new AccountWorker(1, session, cgi, { fishes: () => [] }, { push() {} },
     { ...FARM_DEFAULTS, closeLoginSign: true, noFullBag: true }, RANCH_DEFAULTS,
     { ...GLOBAL_DEFAULTS, enablePacing: false, loginFarm: true, autoWorkAfterLogin: false });
   t.after(() => worker.clearRanchSession());
@@ -372,7 +372,7 @@ test('VIP 翻地用原版表单，空位和标签矛盾均无写入，翻地后�
   const cleared = { ...home, newland: [null, { cropId: 0, cropStatus: 0, level: 2 }] };
   replies.set('run', [home, home, cleared]);
   replies.set('2033005', [{ ecode: 0, landid: 2 }]);
-  const worker = new AccountWorker(1, session, cgi, { crop: () => undefined }, { push() {} }, FARM_DEFAULTS, RANCH_DEFAULTS,
+  const worker = new AccountWorker(1, session, cgi, { crop: () => undefined, fishes: () => [] }, { push() {} }, FARM_DEFAULTS, RANCH_DEFAULTS,
     { ...GLOBAL_DEFAULTS, enablePacing: false });
   t.after(() => worker.clearRanchSession());
   const act = (slot, label = '翻地', targetId = slot) => worker.executePopupAction(label, 'farm', { menu: 'FarmMenu', vipSlot: slot, targetId });
@@ -392,7 +392,7 @@ test('VIP 翻地刷经验按回包重复，缺牧草补 75 粒，经验刷满后
   replies.set('getUserSeed', [[{ type: 2, cId: 40, amount: 100 }], [{ type: 1, cId: 40, amount: 75 }]]);
   replies.set('buySeed', [{ code: 1 }]);
   replies.set('2033002', [{ ecode: 0, exp: 2, landid: 1 }, { ecode: '0', exp: '0', landid: 1 }]);
-  const worker = new AccountWorker(1, session, cgi, {}, { push() {} },
+  const worker = new AccountWorker(1, session, cgi, { fishes: () => [] }, { push() {} },
     { ...FARM_DEFAULTS, autoFreshExpOnly: true }, RANCH_DEFAULTS, { ...GLOBAL_DEFAULTS, enablePacing: false });
   t.after(() => worker.clearRanchSession());
   const result = await worker.executePopupAction('翻地刷经验', 'farm', { menu: 'FarmMenu', vipSlot: 1, targetId: 1 });
@@ -412,7 +412,7 @@ test('VIP 训练遇未知回包回读菜地，授权过期立即结束', async (
   replies.set('2033005', [{ ecode: 0 }, { ecode: 0 }]);
   replies.set('getUserSeed', [[{ type: 1, cId: 40, amount: 50 }], [{ type: 1, cId: 40, amount: 50 }]]);
   replies.set('2033002', [{ ecode: 0 }, { ecode: -10004 }]);
-  const worker = new AccountWorker(1, session, cgi, {}, { push() {} }, FARM_DEFAULTS, RANCH_DEFAULTS,
+  const worker = new AccountWorker(1, session, cgi, { fishes: () => [] }, { push() {} }, FARM_DEFAULTS, RANCH_DEFAULTS,
     { ...GLOBAL_DEFAULTS, enablePacing: false });
   t.after(() => worker.clearRanchSession());
   const act = () => worker.executePopupAction('翻地刷经验', 'farm', { menu: 'FarmMenu', vipSlot: 1, targetId: 1 });
@@ -431,7 +431,7 @@ test('VIP 训练写入排在后台操作后，系统繁忙标记阻止本会话�
   replies.set('2033005', [{ ecode: 0 }]);
   replies.set('getUserSeed', [[{ type: 1, cId: 40, amount: 50 }]]);
   replies.set('2033002', [{ ecode: 1, direction: '系统繁忙，请稍候重试' }]);
-  const worker = new AccountWorker(1, session, cgi, {}, { push() {} }, FARM_DEFAULTS, RANCH_DEFAULTS,
+  const worker = new AccountWorker(1, session, cgi, { fishes: () => [] }, { push() {} }, FARM_DEFAULTS, RANCH_DEFAULTS,
     { ...GLOBAL_DEFAULTS, enablePacing: false });
   t.after(() => worker.clearRanchSession());
   await cgi.farmHarvestVipLands();

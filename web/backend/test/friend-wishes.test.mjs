@@ -276,6 +276,8 @@ function giftWorker(roster = [self, first, second], response = () => success) {
       return { ...success, data: roster.map(({ uid, qq, nick }) => ({ uId: uid, uin: qq, userName: nick })) };
     },
     async farmStatusFilter() { return { ...success, data: { status: {} } }; },
+    async readFarmFamilyTeam() { return unavailable; },
+    async callNC() { return unavailable; },
     async callNCOnce(...args) { calls.push(args); return response(args, calls.length); },
   };
   const worker = Object.assign(Object.create(AccountWorker.prototype), {
@@ -334,7 +336,7 @@ test('跨日才按名单每 10 人赠送一批，分享祝福开关不影响赠�
     t.mock.timers.tick(1000);
     assert.deepEqual(calls, []);
     t.mock.timers.tick(1000);
-    await new Promise(resolve => setImmediate(resolve));
+    for (let i = 0; i < 6; i++) await new Promise(resolve => setImmediate(resolve));
     assert.deepEqual(calls, [others.slice(0, 10), others.slice(10, 20), others.slice(20)].map(
       group => sendTimes(...group.map(({ qq }) => qq))));
     t.mock.timers.tick(2000);

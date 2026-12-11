@@ -15,6 +15,7 @@ function fixture({ pages, coupon = 4000, overrides = {}, write = () => ok() }) {
   const context = {
     options: { ...FARM_DEFAULTS, ...overrides },
     qq: '100000002', now: () => 100_000, check: (reply) => !reply.authExpired, log() {},
+    farmCoupon: () => typeof coupon === 'object' ? undefined : BigInt(coupon),
     gamedata: { stallExperienceTarget: (level) => ({ 1: 1100, 2: 2100, 9: 12600, 10: 999999 })[level] },
     cgi: {
       async getXiaotanIndex(...args) { calls.push(['home', ...args]); return pages.shift() ?? fail(); },
@@ -54,7 +55,7 @@ test('仅升级允许且空闲的货架，15 级普通品质先升品质，按�
     xtShelfSales: { 6: { upgrade: false }, 7: { upgrade: false } } } });
   assert.deepEqual(await run.run(), latest.data);
   assert.deepEqual(run.calls, [
-    ['home', '100000002'], ['farm'],
+    ['home', '100000002'],
     ['NCXTLevelUpShelf', { shelf: 0, uppin: 1 }], ['NCXTLevelUpShelf', { shelf: 1, uppin: 0 }],
     ['home', '100000002'],
   ]);
@@ -70,22 +71,22 @@ test('余额不可用、升级回包未确认和授权过期分别处理，写�
   const overrides = { xtLevelUpShelf: true };
   const balanceMissing = fixture({ pages: [...pages], coupon: fail(), overrides });
   assert.deepEqual(await balanceMissing.run(), pages[0].data);
-  assert.deepEqual(balanceMissing.calls.map(([name]) => name), ['home', 'farm']);
+  assert.deepEqual(balanceMissing.calls.map(([name]) => name), ['home']);
 
   const unknown = fixture({ pages: [...pages], overrides, write: () => fail() });
   assert.equal(await unknown.run(), undefined);
-  assert.deepEqual(unknown.calls.map(([name]) => name), ['home', 'farm', 'NCXTLevelUpShelf', 'home']);
+  assert.deepEqual(unknown.calls.map(([name]) => name), ['home', 'NCXTLevelUpShelf', 'home']);
 
   const expired = fixture({ pages: [...pages], overrides, write: () => ({ ...fail(), authExpired: true }) });
   assert.equal(await expired.run(), false);
-  assert.deepEqual(expired.calls.map(([name]) => name), ['home', 'farm', 'NCXTLevelUpShelf']);
+  assert.deepEqual(expired.calls.map(([name]) => name), ['home', 'NCXTLevelUpShelf']);
 });
 
 test('自家小摊首页发送 from=0 和所登录 QQ，货架品质升级保留零基位置', async () => {
   const commands = [];
   const cgi = new CgiClient({ now: () => 100_000_000, gtk: () => '', async fetch(url, init) {
     commands.push([new URL(url).pathname, new URLSearchParams(init.body)]);
-    return { ok: true, text: async () => '{"ecode":0}' };
+    return { ok: true, status: 200, text: async () => '{"ecode":0}' };
   } });
   await cgi.getXiaotanIndex('100000002');
   await cgi.callNCOnce('NCXTLevelUpShelf', { shelf: 0, uppin: 1 });

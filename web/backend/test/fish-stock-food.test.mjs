@@ -426,7 +426,7 @@ test('收获前喂食按原版最终阶段的工具减时窗口及阶段喂食�
     { i: 4, fid: 4, p: now - 105, f: 3 },
     { i: 5, fid: 4, p: now - 20 },
   ]);
-  assert.deepEqual(run.requests.slice(3), [feedWrite(2, 0), feedWrite(2, 2), ['NCBag', actor], ['MyFish', { ownerId: uid }]]);
+  assert.deepEqual(run.requests.slice(2), [feedWrite(2, 0), feedWrite(2, 2), ['NCBag', actor], ['MyFish', { ownerId: uid }]]);
 });
 
 test('每阶段喂食从最短减时开始，耗尽后按背包顺序换取普通鱼食，点券鱼食另选首件', async () => {
@@ -438,7 +438,7 @@ test('每阶段喂食从最短减时开始，耗尽后按背包顺序换取普�
   const fish = [{ i: 2, fid: 51, p: now - 20 }, { i: 0, fid: 4, p: now - 20 }, { i: 1, fid: 4, p: now - 60 },
     { i: 3, fid: 4, p: now - 20, f: 1 }, { i: 4, fid: 51, p: now - 60 }];
   const run = await feed(responses, { fishFoodRule: 'everyStage', useDqFish: true }, fish);
-  assert.deepEqual(run.requests.slice(3), [
+  assert.deepEqual(run.requests.slice(2), [
     feedWrite(1, 0), feedWrite(3, 1), ['NCBag', actor], ['MyFish', { ownerId: uid }],
     feedWrite(7, 2), feedWrite(5, 4), ['NCBag', actor], ['MyFish', { ownerId: uid }],
   ]);
@@ -450,7 +450,7 @@ test('喂食轮次只使用本次背包回读的现存鱼食，礼包开关不�
   const lowStock = { autoBuy25FishTool: true, autoBuy25FishToolLow: 3 };
   const run = await feed({ NCBag: () => array([food(2, 2)]), NCTool: () => array([definition(2, '高级鱼食', 20)]) },
     { ...lowStock, fishFoodRule: 'everyStage' }, [{ i: 0, fid: 4, p: now - 20 }]);
-  assert.deepEqual(run.requests, [['NCBag', actor], ['NCTool', actor], ['MyFish', { ownerId: uid }],
+  assert.deepEqual(run.requests, [['NCBag', actor], ['NCTool', actor],
     feedWrite(2, 0), ['NCBag', actor], ['MyFish', { ownerId: uid }]]);
   const idle = await feed({}, lowStock, []);
   assert.deepEqual(idle.requests, []);
@@ -476,7 +476,7 @@ test('鱼食明确拒绝后继续下一槽，未知写入结束该批且回读�
   assert.deepEqual(refused.requests.filter(([action]) => action === 'UseFishTool'), [feedWrite(2, 0), feedWrite(2, 1)]);
   assert.equal(refused.actions.length, 1);
   const uncertain = await feed({ ...bag, UseFishTool: () => unknown }, options, fish);
-  assert.deepEqual(uncertain.requests.slice(3), [feedWrite(2, 0), ['NCBag', actor], ['MyFish', { ownerId: uid }]]);
+  assert.deepEqual(uncertain.requests.slice(2), [feedWrite(2, 0), ['NCBag', actor], ['MyFish', { ownerId: uid }]]);
   assert.deepEqual(uncertain.actions, []);
 });
 
@@ -503,11 +503,11 @@ test('独立鱼塘时钟在减时窗口开启时喂鱼，回读同一阶段不�
   seconds++;
   await Promise.all([worker.checkFarmFishClock(), worker.checkFarmFishClock()]);
   assert.deepEqual(run.requests.slice(2), [
-    ['MyFish', { ownerId: uid }], feedWrite(2, 0), ['NCBag', actor], ['MyFish', { ownerId: uid }],
+    feedWrite(2, 0), ['NCBag', actor], ['MyFish', { ownerId: uid }],
   ]);
   seconds++;
   await worker.checkFarmFishClock();
-  assert.equal(run.requests.length, 6);
+  assert.equal(run.requests.length, 5);
 });
 
 test('暂缺有效鱼塘首页时保留已知槽位，并在回读间隔后继续检查该鱼', async () => {
@@ -531,6 +531,6 @@ test('暂缺有效鱼塘首页时保留已知槽位，并在回读间隔后继�
   assert.equal(pondReads, 1);
   seconds++;
   await feeding.run(input);
-  assert.equal(pondReads, 3);
+  assert.equal(pondReads, 1);
   assert.deepEqual(run.requests.filter(([action]) => action === 'UseFishTool'), [feedWrite(2, 0)]);
 });

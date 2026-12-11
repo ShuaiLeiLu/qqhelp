@@ -62,7 +62,7 @@ test('只更新越过成熟点的普通地，位置按原始下标，并在确�
     gtk: () => '',
     fetch: async (url, init) => {
       inputs.push({ action: new URL(url).searchParams.get('act'), form: new URLSearchParams(init.body) });
-      return { ok: true, text: async () => '{"ecode":0}' };
+      return { ok: true, status: 200, text: async () => '{"ecode":0}' };
     },
   });
   const result = await readFarmWithOutput(cgi, async () => reads++ ? after : before, { actor, crop, nowSec: () => now });

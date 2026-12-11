@@ -28,7 +28,7 @@ function fixture(t) {
   };
   const cgi = new CgiClient(session, '');
   cgi.setPacing(false);
-  const worker = new AccountWorker(1, session, cgi, {}, { push: (_, __, message) => logs.push(message) },
+  const worker = new AccountWorker(1, session, cgi, { fishes: () => [] }, { push: (_, __, message) => logs.push(message) },
     { ...FARM_DEFAULTS, closeLoginSign: true, noFullBag: true }, RANCH_DEFAULTS, { ...GLOBAL_DEFAULTS, enablePacing: false, loginFarm: true });
   t.after(() => worker.clearRanchSession());
   return { cgi, logs, session, requests, replies, worker };

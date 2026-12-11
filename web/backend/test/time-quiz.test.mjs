@@ -107,6 +107,29 @@ test('四站返回无效选项时等候下次题目查询', async () => {
   }
 });
 
+test('原版选站测速按主站 50ms 门槛决定是否测备站并切换优先顺序，首组失败后进入次组', async () => {
+  // 0x767fb4–0x7681a5: primary <= 50ms skips backup probe; primary > 50ms probes backup and promotes strictly faster backup.
+  const probed = [];
+  const tried = [];
+  const site = new DesktopPublicSite(undefined, undefined, async (host) => {
+    probed.push(host);
+    if (host === 'ad.qqfarmer.com.cn') return 80;
+    if (host === 'bakad.qqfarmer.com.cn') return 20;
+    if (host === 'ad.qqssq.com') return 45;
+    return 10;
+  });
+  const service = new TimeQuizAnswerService(async (url) => {
+    const host = new URL(url).hostname;
+    tried.push(host);
+    return { ok: host === 'ad.qqssq.com', text: async () => host === 'ad.qqssq.com' ? '4' : '' };
+  }, site);
+  const answer = await service.lookup(title);
+  assert.equal(answer?.option, 4);
+  assert.deepEqual(probed, ['ad.qqfarmer.com.cn', 'bakad.qqfarmer.com.cn', 'ad.qqssq.com']);
+  assert.deepEqual(tried, ['bakad.qqfarmer.com.cn', 'ad.qqfarmer.com.cn', 'ad.qqssq.com']);
+  assert.equal(site.current, 'ad.qqssq.com');
+});
+
 test('通过真正 CGI 客户端查询题目和提交服务选项，按原版字段回报并记奖励', async () => {
   const calls = [];
   const cgi = new CgiClient({ now: () => now * 1000, gtk: () => 0, uId: '700001', async fetch(url, init) {

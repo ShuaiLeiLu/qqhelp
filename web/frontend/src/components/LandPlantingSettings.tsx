@@ -13,18 +13,40 @@ interface LandPlantingRule {
   fallbackSeedId?: number;
 }
 
+interface LandStrategyValue {
+  refuseHarvestIds?: number[];
+  refuseDigIds?: number[];
+  gloveWeekdays?: number[];
+  secondSeasonWeekdays?: number[];
+}
+
 interface Props {
   accountId: number;
   domain: 'farm' | 'time';
   value: unknown;
   defaults: Record<string, unknown>;
   onChange: (value: Record<string, LandPlantingRule>) => void;
+  rangeRules?: string;
+  onRangeRulesChange?: (value: string) => void;
+  strategy?: LandStrategyValue;
+  onStrategyChange?: (value: LandStrategyValue) => void;
 }
 
 const PICKED = '列表打钩种子';
 const EMPTY_PLOTS = Array.from({ length: 30 }, (_, index) => String(index + 1));
+const WEEKDAY_LABELS = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'] as const;
+const SEASONAL_PLACEHOLDERS = ['#1', '#2', '#3'] as const;
 
-export function LandPlantingSettings({ accountId, domain, value, defaults, onChange }: Props) {
+function parseIdText(raw: string): number[] {
+  return raw
+    .split(/[\s,，;；]+/)
+    .map((s) => Number(s.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0);
+}
+
+export function LandPlantingSettings({
+  accountId, domain, value, defaults, onChange, rangeRules, onRangeRulesChange, strategy, onStrategyChange,
+}: Props) {
   const prefix = useId();
   const time = domain === 'time';
   const title = time ? '时光土地' : '菜地';
@@ -33,6 +55,9 @@ export function LandPlantingSettings({ accountId, domain, value, defaults, onCha
   const [seedTiers, setSeedTiers] = useState<Map<number, number>>();
   const [rejectedLand, setRejectedLand] = useState<string>();
   const [picker, setPicker] = useState<{ landId: string; field: 'primarySeedId' | 'fallbackSeedId' }>();
+  const [rangeStart, setRangeStart] = useState('1');
+  const [rangeEnd, setRangeEnd] = useState('6');
+  const [rangeTarget, setRangeTarget] = useState('#1');
   const rules = value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, LandPlantingRule> : {};
 
   useEffect(() => {
@@ -164,6 +189,107 @@ export function LandPlantingSettings({ accountId, domain, value, defaults, onCha
         {fallback === PICKED && <button type="button" className="mac-btn mac-btn--sm" disabled={fallbackDisabled}
           onClick={() => setPicker({ landId: id, field: 'fallbackSeedId' })}>选择备选种子{fallbackSeed ? ` #${fallbackSeed}` : ''}</button>}
       </div>
+      {onRangeRulesChange && (
+        <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--border-subtle, #e5e7eb)', paddingTop: 8 }}>
+          <div style={rowStyle}>
+            <label htmlFor={`${prefix}-range-rules`}>范围规则（支持 #1/#2/#3 节气占位）</label>
+            <input
+              id={`${prefix}-range-rules`}
+              className="mac-input"
+              style={{ flex: '1 1 220px' }}
+              value={rangeRules ?? ''}
+              placeholder="例如 1-6=#1|7-10=6085"
+              onChange={(e) => onRangeRulesChange(e.target.value)}
+            />
+          </div>
+          <div style={rowStyle}>
+            <span>快捷追加区间</span>
+            <input aria-label="起始地块" className="mac-input" style={{ width: 52 }} value={rangeStart} onChange={(e) => setRangeStart(e.target.value)} />
+            <span>-</span>
+            <input aria-label="结束地块" className="mac-input" style={{ width: 52 }} value={rangeEnd} onChange={(e) => setRangeEnd(e.target.value)} />
+            <span>=</span>
+            <input aria-label="规则目标作物" className="mac-input" style={{ width: 72 }} value={rangeTarget} onChange={(e) => setRangeTarget(e.target.value)} />
+            {SEASONAL_PLACEHOLDERS.map((tag) => (
+              <button key={tag} type="button" className="mac-btn mac-btn--sm" onClick={() => setRangeTarget(tag)}>{tag}</button>
+            ))}
+            <button
+              type="button"
+              className="mac-btn mac-btn--sm"
+              onClick={() => {
+                const a = Math.max(1, Math.min(30, Number(rangeStart) || 1));
+                const b = Math.max(1, Math.min(30, Number(rangeEnd) || a));
+                const tgt = rangeTarget.trim();
+                if (!/^#?\d+$/.test(tgt)) return;
+                const entry = `${Math.min(a, b)}-${Math.max(a, b)}=${tgt}`;
+                const next = [rangeRules?.trim(), entry].filter(Boolean).join('|');
+                onRangeRulesChange(next);
+              }}
+            >追加规则</button>
+          </div>
+        </div>
+      )}
+      {!time && onStrategyChange && (
+        <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--border-subtle, #e5e7eb)', paddingTop: 8 }}>
+          <div style={rowStyle}>
+            <label htmlFor={`${prefix}-refuse-harvest`}>拒收作物 ID</label>
+            <input
+              id={`${prefix}-refuse-harvest`}
+              className="mac-input"
+              style={{ flex: '1 1 160px' }}
+              value={(strategy?.refuseHarvestIds ?? []).join(',')}
+              placeholder="逗号分隔，如 10001,10002"
+              onChange={(e) => onStrategyChange({ ...strategy, refuseHarvestIds: parseIdText(e.target.value) })}
+            />
+            <label htmlFor={`${prefix}-refuse-dig`}>拒铲作物 ID</label>
+            <input
+              id={`${prefix}-refuse-dig`}
+              className="mac-input"
+              style={{ flex: '1 1 160px' }}
+              value={(strategy?.refuseDigIds ?? []).join(',')}
+              placeholder="逗号分隔"
+              onChange={(e) => onStrategyChange({ ...strategy, refuseDigIds: parseIdText(e.target.value) })}
+            />
+          </div>
+          <div style={rowStyle}>
+            <span>手套激活星期（空为不限）</span>
+            {WEEKDAY_LABELS.map((label, day) => {
+              const list = strategy?.gloveWeekdays ?? [];
+              const checked = list.includes(day);
+              return (
+                <button
+                  key={`glove-${day}`}
+                  type="button"
+                  aria-pressed={checked}
+                  className={`mac-btn mac-btn--sm${checked ? ' mac-btn--primary' : ''}`}
+                  onClick={() => {
+                    const next = checked ? list.filter((d) => d !== day) : [...list, day].sort((a, b) => a - b);
+                    onStrategyChange({ ...strategy, gloveWeekdays: next });
+                  }}
+                >{label}</button>
+              );
+            })}
+          </div>
+          <div style={rowStyle}>
+            <span>二季秒熟星期（空为不限）</span>
+            {WEEKDAY_LABELS.map((label, day) => {
+              const list = strategy?.secondSeasonWeekdays ?? [];
+              const checked = list.includes(day);
+              return (
+                <button
+                  key={`s2-${day}`}
+                  type="button"
+                  aria-pressed={checked}
+                  className={`mac-btn mac-btn--sm${checked ? ' mac-btn--primary' : ''}`}
+                  onClick={() => {
+                    const next = checked ? list.filter((d) => d !== day) : [...list, day].sort((a, b) => a - b);
+                    onStrategyChange({ ...strategy, secondSeasonWeekdays: next });
+                  }}
+                >{label}</button>
+              );
+            })}
+          </div>
+        </div>
+      )}
       <ItemPickerModal open={picker !== undefined} kind="crops" single
         title={`选择${title}${picker?.field === 'primarySeedId' ? '优先' : '备选'}种子`}
         currentValue={picker ? String((rules[picker.landId]?.[picker.field] ?? defaultSeed(picker.field)) || '') : ''}

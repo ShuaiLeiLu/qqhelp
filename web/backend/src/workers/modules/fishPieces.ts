@@ -5,7 +5,7 @@ import { experienceInteger as integer, experienceReply } from '../experience.js'
 import { farmShopPoolLevel } from './farmShop.js';
 import { fishRewardItems } from './fishPair.js';
 import { withMusselWork } from './mussel.js';
-import { ranchInventoryInt32, ranchInventoryInt64, ranchRosterName, ranchTextIsZero } from './ranchInventoryFields.js';
+import { ranchInventoryInt32, ranchInventoryInt64, ranchOptionalInt32, ranchRosterName, ranchTextIsZero } from './ranchInventoryFields.js';
 
 interface DesktopFishExtrasRound {
   cgi: Pick<CgiClient, 'callNCOnce'>;
@@ -28,8 +28,8 @@ type FishBookContext = Pick<DesktopFishExtrasRound, 'cgi' | 'game' | 'onAction'>
 interface FreeDrawWindow { used: number; stamp: bigint }
 
 function freeDrawWindow(data: Record<string, unknown>): FreeDrawWindow | undefined {
-  const used = ranchInventoryInt32(data.free_times);
-  if (((5 - used) | 0) > 0) return { used, stamp: ranchInventoryInt64(data.free_stamp) };
+  const used = ranchOptionalInt32(data.free_times);
+  if (used !== undefined && ((5 - used) | 0) > 0) return { used, stamp: ranchInventoryInt64(data.free_stamp) };
 }
 
 interface FishBook {
@@ -61,7 +61,8 @@ function bookRewards(book: FishBook, fishes: readonly FishInfo[]) {
   }
   return Object.keys(book.flags).sort(compareDesktopJsonKeys).flatMap(key => {
     const id = ranchInventoryInt32(key);
-    const group = series.get(id) ?? { size: 0, stars: 0 };
+    const group = series.get(id);
+    if (!group || group.size <= 0) return [];
     const flag = ranchInventoryInt32(book.flags[key]);
     const total = group.size * 3;
     if (flag === 0 && group.stars >= Math.floor(total / 5)) return [{ id, type: 1 }];
@@ -160,7 +161,8 @@ export class DesktopFishExtras {
       for (const row of pieces) {
         if (revision !== this.revision) return;
         const fish = input.game.fish(ranchInventoryInt32(row?.fid));
-        if (!fish || ranchInventoryInt64(row?.num) < BigInt(ranchInventoryInt32(fish.composePieces))) continue;
+        const required = fish ? ranchInventoryInt32(fish.composePieces) : 0;
+        if (!fish || required <= 0 || ranchInventoryInt64(row?.num) < BigInt(required)) continue;
         const reply = await input.cgi.callNCOnce('NCFishMaker', { id: fish.id });
         if (revision !== this.revision) return;
         if (requestStopped(reply)) return reply;
@@ -308,8 +310,8 @@ export class DesktopFishExtras {
         const exchanged = await cgi.callNCOnce('NCMussleGift', { id: index });
         if (revision !== this.revision) return;
         const result = exchanged.data as Record<string, unknown> | null;
-        if (requestStopped(exchanged)) return exchanged;
-        if (!result || !exchanged.ok || !ranchTextIsZero(result.ecode)) continue;
+        if (requestStopped(exchanged) || !result || typeof result !== 'object') return exchanged;
+        if (!exchanged.ok || !ranchTextIsZero(result.ecode)) continue;
         balance = ranchInventoryInt32(result.pearl);
         input.onPearl?.(balance);
         if (fragment) {

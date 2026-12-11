@@ -32,7 +32,7 @@ test('庭院首页使用原版字段、目录房名、NPC 和好感档位，余�
   await game.refresh();
   assert.equal(game.timeGarden.roomName[0], '春风十里');
   assert.equal(game.timeGarden.role.id158.name, '李白');
-  assert.deepEqual(game.timeGarden.product['20005'], { id: 20005, name: '杜康果酿', qulity: 5, type: 1, needCrop: 6118, needCropNum: 131 });
+  assert.deepEqual(game.timeGarden.product['20005'], { id: 20005, name: '杜康果酿', qulity: 5, type: 1, needCrop: 6118, needCropNum: 131, god: 2 });
   assert.deepEqual(game.timeGarden.roleHanGandu, [1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
   const yard = parseTimeYard(home, game.timeGarden);
   assert.equal(yard.canDraw, true);
@@ -43,7 +43,7 @@ test('庭院首页使用原版字段、目录房名、NPC 和好感档位，余�
   assert.deepEqual(parseTimeYard({ npclist: home.npclist, oncegift: '1' }, catalog).rooms, []);
   assert.deepEqual(parseTimeYardTasks({ tasklist: [{ npcid: 15, desc: '庭院对话', tasktype: 6, taskcurnum: 1, totalnum: '2', reward: '37_20005_1_杜康果酿,2_500_银子' }] })[0], {
     npcId: 15, taskId: 1, roomId: undefined, taskType: 6, npcType: undefined, current: 1, total: 2,
-    title: '庭院对话', description: '庭院对话', reward: '杜康果酿 · 银子', status: '进行中', complete: false,
+    title: '庭院对话', description: '庭院对话', guestName: undefined, reportedTaskId: undefined, reward: '杜康果酿 · 银子', status: '进行中', complete: false,
   });
 });
 
@@ -494,16 +494,18 @@ test('庭院任务以当前库存补礼品、按门槛卖水稻、使用真实�
 test('时光农地低于十二万银子才出售未锁水稻，单笔最多 999', async () => {
   const calls = [];
   const cgi = {
-    async callNC(...args) {
-      calls.push(args);
-      return ok({ crop: [{ cId: 6085, amount: 1500 }, { cId: 6120, amount: 1 }, { cId: 6085, amount: 300, isLock: 1 }] });
+    async getUserCrop(_bypass, buyway) {
+      calls.push(buyway ? ['GetStorage', buyway] : ['GetStorage']);
+      return ok({ crop: buyway ? [] : [{ cId: 6085, amount: 1500 }, { cId: 6120, amount: 1 }, { cId: 6085, amount: 300, isLock: 1 }] });
     },
     async farmTimeSellCrop(...args) { calls.push(args); return ok(); },
   };
+  const riceCatalog = { crop: () => ({ name: '水稻', level: 1, sellPrice: 1 }), cropShopTags: () => ({ order: false, work: false }) };
   const options = { autoTimeLimitedSeed: true, timeAutoSellRice: true };
-  assert.deepEqual(await sellTimeFarmRice(cgi, options, 120_000), { sold: 0 });
-  assert.deepEqual(await sellTimeFarmRice(cgi, { ...options, autoTimeLimitedSeed: false }, 100), { sold: 0 });
-  assert.deepEqual(calls, []);
-  assert.deepEqual(await sellTimeFarmRice(cgi, options, 119_999), { sold: 1500 });
-  assert.deepEqual(calls, [['GetStorage'], [6085, 999], [6085, 501]]);
+  assert.deepEqual(await sellTimeFarmRice(cgi, options, 120_000, riceCatalog), { sold: 0 });
+  assert.deepEqual(await sellTimeFarmRice(cgi, { ...options, autoTimeLimitedSeed: false }, 100, riceCatalog), { sold: 0 });
+  assert.deepEqual(calls.filter((c) => typeof c[0] === 'number'), []);
+  calls.length = 0;
+  assert.deepEqual(await sellTimeFarmRice(cgi, options, 119_999, riceCatalog), { sold: 1500 });
+  assert.deepEqual(calls, [['GetStorage'], ['GetStorage', 1], [6085, 999], [6085, 501]]);
 });

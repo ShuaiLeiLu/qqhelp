@@ -461,7 +461,9 @@ test('手动合成核对当前候选、价格和精华余额，确认后重读�
   assert.deepEqual(reject.calls, [['index'], ['NCFuseExchange', { act: 'exchange', cid: 10001 }]]);
 });
 
-test('手动合成与付费刷新成功后按原版首页顺序补投和出售', async () => {
+test('手动合成与付费刷新成功后按原版首页顺序补投和出售', async t => {
+  const db = openDb(mkdtempSync(join(tmpdir(), 'qqhelper-seed-essence-menu-')));
+  t.after(() => db.close());
   for (const label of ['合成', '刷新合成列表']) {
     const exchange = label === '合成';
     const events = [];
@@ -492,9 +494,18 @@ test('手动合成与付费刷新成功后按原版首页顺序补投和出售',
 
     const sale = exchange ? 20 : 50;
     const message = exchange ? '种子合成成功 [种子 10001]×1' : '刷新合成种子列表成功 点券-200';
-    const result = await worker.executePopupAction(label, 'farm', { targetId: 10001, expectedPrice: 30 });
+    if (!exchange) {
+      assert.deepEqual(
+        await worker.executePopupAction(label, 'farm', { targetId: 10001, expectedPrice: 30 }),
+        { ok: false, message: '刷新列表将消耗 200点券！' },
+      );
+    }
+    const result = await worker.executePopupAction(label, 'farm', {
+      targetId: 10001, expectedPrice: 30, ...(exchange ? {} : { confirmed: true }),
+    });
     assert.deepEqual(result, { ok: true, message });
     assert.deepEqual(events, [
+      ['log', label],
       ...(exchange ? [['NCFuseHome'], ['NCFuseExchange', { act: 'exchange', cid: 10001 }]] : [['NCFuseReFresh', {}]]),
       ['log', message], ['NCFuseHome'], ['seedList'], ['NCHBHome', {}],
       ['NCFusePlant', { act: 'plant', box: 2, cid: 10001 }],
@@ -506,7 +517,9 @@ test('手动合成与付费刷新成功后按原版首页顺序补投和出售',
   }
 });
 
-test('整页刷新在可工作且农场经验非零时补投和出售，独立收取仍由计时器负责', async () => {
+test('整页刷新在可工作且农场经验非零时补投和出售，独立收取仍由计时器负责', async t => {
+  const db = openDb(mkdtempSync(join(tmpdir(), 'qqhelper-seed-essence-refresh-')));
+  t.after(() => db.close());
   for (const [working, exp, writes] of [[true, '4294967296', true], [false, 9, false], [true, 0, false]]) {
     const events = [];
     let list = [slot(2), slot(4, 10002, now - 1)];

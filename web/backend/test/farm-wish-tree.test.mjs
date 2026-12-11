@@ -314,6 +314,21 @@ test('首选缺失逐次回读，找到后使用该页礼物和星级，无匹�
   }), [reread]);
 });
 
+test('许愿树随机选礼按原版 0x6f5d6d 均匀索引 gift_list，空列表不发许愿且动作 220 固定传 id=1', async (t) => {
+  // 0x6f5d6d–0x6f5d82 calls Randomize + Random(gift_list.length) when WishGiftBox=0 (random).
+  const gifts = { ...readyToPlant, gift_list: [{ id: 101, type: 1 }, { id: 202, type: 3 }, { id: 303, type: 23 }] };
+  t.mock.method(Math, 'random', () => 0.4);
+  assert.deepEqual(await wishActions(gifts, { wishGift: 'random', noToSelfWish: true }), [
+    { action: 'NCPlantWish', params: { ...ownTarget, id: 202, idlist: '202_202_202' } },
+  ]);
+  // Empty gift_list boundary must not submit NCPlantWish.
+  assert.deepEqual(await wishActions({ ...readyToPlant, gift_list: [] }, { wishGift: 'random' }), []);
+  // 0x6f7670 leaves Action 220 (NCWishPool, cgi_farm_wish_star?act=random) id uninitialized on stack;
+  // web sends deterministic id: 1 instead of stack garbage.
+  const calls = await wishActions(pool, { wishPool: 'allWish' });
+  assert.deepEqual(calls[0], { action: 'NCWishPool', params: { ...actor, id: 1 } });
+});
+
 test('收获确认后回读并按新的愿望状态继续，未确认收获直接结束本次写入', async () => {
   const harvest = { action: 'NCHarvWish', params: ownTarget };
   const ready = { ecode: 0, status: 4, max_wish: 7, w_num: 8 };

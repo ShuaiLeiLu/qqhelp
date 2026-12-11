@@ -227,7 +227,8 @@ async function collectWishStars(ctx: WishClockContext, { id, useWand, key }: Non
   const actor = { uIdx: ctx.uId, uinY: ctx.qq };
   const result = await ctx.cgi.callNCOnce('NCTreeStar', useWand ? { ...actor, type: 1 } : { ...actor, type: 0, id });
   ctx.clock.star = key;
-  if (!ctx.check(result) || !result.data || typeof result.data !== 'object') return false;
+  if (!ctx.check(result)) return false;
+  if (!result.data || typeof result.data !== 'object') return true;
   if (result.ok && ranchTextIsZero((result.data as WishHome).ecode)) {
     ctx.log('在许愿树收获摘星成功');
     return true;
@@ -246,7 +247,7 @@ function dueSelfBlessing(ctx: WishClockContext, wish: WishHome) {
   const remaining = (10 - ranchInventoryInt32(wish.self)) | 0;
   const ready = ranchInventoryInt64(wish.self_lasttime);
   if (ctx.options.noToSelfWish || (status !== 2 && status !== 3) || remaining <= 0
-    || ready <= delphiLocalDateZeroUnix || BigInt(Math.floor(ctx.now())) <= ready) return;
+    || ready <= 0n || BigInt(Math.floor(ctx.now())) <= ready) return;
   const key = `${ready}:${remaining}`;
   if (key !== ctx.clock.blessing) return key;
 }
@@ -339,9 +340,9 @@ export async function runDesktopWishTree(input: WishTreeContext, harvestAttempte
       if (!selected.home) return;
       home = selected.home;
       if (ranchInventoryInt32(home.status) !== 0) return { home, reentered: true };
-      const level = ranchInventoryInt32(home.star_lv);
+      const level = nonnegative(home.star_lv);
       const giftId = selected.id;
-      if (giftId !== undefined && level <= 15) {
+      if (giftId !== undefined && level !== undefined && level <= 15) {
         triedPlant = true;
         const id = Number(BigInt.asIntN(32, giftId));
         const idlist = Array(Math.max(0, Math.ceil(level / 2))).fill(giftId.toString()).join('_');

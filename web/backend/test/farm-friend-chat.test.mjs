@@ -29,6 +29,30 @@ async function until(predicate) {
   assert.fail('等待互加好友平台测试回包超时');
 }
 
+test('生产默认禁连并拒绝非回环端点，仅允许显式回环端点本地调试', () => {
+  let dialed = 0;
+  const offline = new FarmFriendChat(() => profile, () => true, () => {
+    dialed++;
+    throw new Error('should not dial');
+  });
+  offline.act('open');
+  assert.equal(dialed, 0);
+  assert.equal(offline.snapshot().connection, 'offline');
+  assert.match(offline.snapshot().notice, /禁连|离线/);
+  assert.match(offline.act('send'), /禁连|离线/);
+  offline.reset();
+
+  const rejected = new FarmFriendChat(() => profile, () => true, () => {
+    dialed++;
+    throw new Error('should not dial remote');
+  }, { host: 'example.invalid', port: 8888 });
+  rejected.act('open');
+  assert.equal(dialed, 0);
+  assert.equal(rejected.snapshot().connection, 'offline');
+  assert.match(rejected.act('send'), /禁连|离线/);
+  rejected.reset();
+});
+
 test('互加好友本地 TCP 接收分片压缩包、无分隔 JSON、公告与长 QQ，发送有五秒间隔', async (t) => {
   const server = createServer();
   server.listen(0, '127.0.0.1');
@@ -39,10 +63,10 @@ test('互加好友本地 TCP 接收分片压缩包、无分隔 JSON、公告与�
   let clock = 1_800_000_000_000;
   t.mock.method(Date, 'now', () => clock);
   const chat = new FarmFriendChat(() => profile, () => autoAccept, ({ host, port: originalPort }) => {
-    assert.equal(host, 'chat.qqhelper.net');
-    assert.equal(originalPort, 8888);
-    return createConnection({ host: '127.0.0.1', port });
-  });
+    assert.equal(host, '127.0.0.1');
+    assert.equal(originalPort, port);
+    return createConnection({ host, port: originalPort });
+  }, { host: '127.0.0.1', port });
   try {
     const connected = once(server, 'connection');
     chat.act('open');
@@ -105,7 +129,8 @@ test('互加列表只在定时检查时清空达到一千条的资料', async (t
   const server = createServer();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const chat = new FarmFriendChat(() => profile, () => false, () => createConnection(server.address().port, '127.0.0.1'));
+  const { port } = server.address();
+  const chat = new FarmFriendChat(() => profile, () => false, createConnection, { host: '127.0.0.1', port });
   let peer;
   try {
     assert.equal(chat.snapshot().notice.split('\n').length, 3);
@@ -139,7 +164,8 @@ test('手动发送锁住按钮时，到期的自动发送仍直接执行并更�
   const server = createServer();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const chat = new FarmFriendChat(() => profile, () => true, () => createConnection(server.address().port, '127.0.0.1'));
+  const { port } = server.address();
+  const chat = new FarmFriendChat(() => profile, () => true, createConnection, { host: '127.0.0.1', port });
   let peer;
   try {
     const connected = once(server, 'connection');
@@ -170,7 +196,8 @@ test('互加窗口重开复用原定时器，只重置隐藏发送的周期计�
   const server = createServer();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  const chat = new FarmFriendChat(() => profile, () => true, () => createConnection(server.address().port, '127.0.0.1'));
+  const { port } = server.address();
+  const chat = new FarmFriendChat(() => profile, () => true, createConnection, { host: '127.0.0.1', port });
   let peer;
   try {
     const connected = once(server, 'connection');
@@ -210,7 +237,7 @@ test('互加平台打开时每五分钟发送，隐藏后每两个周期发送�
   let peer;
   let sends = 0;
   t.mock.timers.enable({ apis: ['setInterval', 'Date'], now: 1_800_000_000_000 });
-  const chat = new FarmFriendChat(() => profile, () => true, () => createConnection({ host: '127.0.0.1', port }));
+  const chat = new FarmFriendChat(() => profile, () => true, createConnection, { host: '127.0.0.1', port });
   try {
     const connected = once(server, 'connection');
     chat.act('open');
