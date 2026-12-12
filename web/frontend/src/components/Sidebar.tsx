@@ -78,15 +78,15 @@ export function Sidebar({
         </div>
 
         <div className="mac-sidebar-scroll">
-          {/* 账号列表 */}
+          {/* QQ 挂机账号列表 */}
           <section className="mac-side-section">
             <div className="mac-side-heading">
-              <span>账号</span>
+              <span>QQ 挂机账号</span>
               <button
                 type="button"
                 className="mac-side-add-btn"
-                title="登录新账号"
-                aria-label="登录新账号"
+                title="添加 QQ 挂机账号"
+                aria-label="添加 QQ 挂机账号"
                 onClick={() => {
                   onAddAccount();
                   onCloseMobile();
@@ -97,7 +97,7 @@ export function Sidebar({
             </div>
 
             {accounts.length === 0 ? (
-              <div className="mac-acc-empty">尚未登录任何 QQ 账号</div>
+              <div className="mac-acc-empty">当前用户尚未添加 QQ 挂机账号</div>
             ) : (
               accounts.map((a) => {
                 const display = a.nickname || a.qq;
@@ -139,7 +139,7 @@ export function Sidebar({
               <span className="mac-side-ico" style={{ color: 'var(--accent)' }}>
                 <IconPlus size={14} />
               </span>
-              <span className="mac-side-item-label">登录新账号</span>
+              <span className="mac-side-item-label">添加 QQ 账号</span>
             </button>
           </section>
 
@@ -203,9 +203,10 @@ export function Sidebar({
                   type="button"
                   className="mac-quick-btn mac-quick-btn--full"
                   style={{ color: 'var(--red-text)' }}
+                  title="仅停止该 QQ 挂机并清除其 QQ 授权，不退出网站登录"
                   onClick={onLogout}
                 >
-                  <span>退出当前账号</span>
+                  <span>注销当前 QQ 挂机</span>
                 </button>
               </div>
             </section>

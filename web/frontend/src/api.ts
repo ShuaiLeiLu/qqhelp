@@ -369,24 +369,119 @@ export interface QrPollRes {
   login: { ok: boolean; message: string };
 }
 
-async function jget<T>(url: string, signal?: AbortSignal): Promise<T> {
+export type WebUserRole = 'admin' | 'user';
+
+export interface PublicWebUser {
+  id: number;
+  username: string;
+  role: WebUserRole;
+  disabled: boolean;
+  createdAt: number;
+  lastLoginAt: number | null;
+}
+
+export interface AuthStatusRes {
+  ok: boolean;
+  initialized: boolean;
+  setupRequired: boolean;
+  allowRegistration: boolean;
+  setupTokenRequired: boolean;
+  user: PublicWebUser | null;
+  expiresAt: number | null;
+}
+
+export interface AuthSessionRes {
+  ok: boolean;
+  user: PublicWebUser;
+  expiresAt: number;
+  allowRegistration?: boolean;
+}
+
+export interface AdminUserRow extends PublicWebUser {
+  accountCount: number;
+}
+
+export interface AdminUsersRes {
+  ok: boolean;
+  users: AdminUserRow[];
+  nextAfter: number | null;
+  allowRegistration: boolean;
+}
+
+export class ApiError extends Error {
+  readonly status: number;
+  readonly code?: string;
+  readonly retryAfterSec?: number;
+
+  constructor(message: string, status: number, code?: string, retryAfterSec?: number) {
+    super(message);
+    this.name = 'ApiError';
+    this.status = status;
+    this.code = code;
+    this.retryAfterSec = retryAfterSec;
+  }
+}
+
+type UnauthorizedListener = (detail: { url: string; message?: string }) => void;
+let unauthorizedListener: UnauthorizedListener | null = null;
+let unauthorizedNotified = false;
+
+export function setUnauthorizedHandler(fn: UnauthorizedListener | null): void {
+  unauthorizedListener = fn;
+}
+
+export function resetUnauthorizedGuard(): void {
+  unauthorizedNotified = false;
+}
+
+function notifyUnauthorized(url: string, message?: string): void {
+  if (unauthorizedNotified) return;
+  unauthorizedNotified = true;
+  unauthorizedListener?.({ url, message });
+}
+
+interface RequestOptions {
+  suppressUnauthorized?: boolean;
+}
+
+function extractApiError(url: string, status: number, data: unknown): ApiError {
+  const obj = data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+  const text = (typeof obj?.error === 'string' && obj.error)
+    || (typeof obj?.message === 'string' && obj.message)
+    || `${url} -> ${status}`;
+  const code = typeof obj?.code === 'string' ? obj.code : undefined;
+  const retryAfterSec = typeof obj?.retryAfterSec === 'number' ? obj.retryAfterSec : undefined;
+  return new ApiError(text, status, code, retryAfterSec);
+}
+
+async function jget<T>(url: string, signal?: AbortSignal, opts?: RequestOptions): Promise<T> {
   const r = await fetch(url, { credentials: 'same-origin', signal });
-  if (!r.ok) throw new Error(`${url} -> ${r.status}`);
+  if (!r.ok) {
+    const data = await r.json().catch(() => null);
+    const err = extractApiError(url, r.status, data);
+    if (r.status === 401 && !opts?.suppressUnauthorized) {
+      notifyUnauthorized(url, err.message);
+    }
+    throw err;
+  }
   return r.json() as Promise<T>;
 }
-async function jsend<T>(url: string, method: string, body?: unknown): Promise<T> {
+
+async function jsend<T>(url: string, method: string, body?: unknown, opts?: RequestOptions): Promise<T> {
+  const isGet = method.toUpperCase() === 'GET';
   const r = await fetch(url, {
     method,
     credentials: 'same-origin',
-    headers: body ? { 'content-type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
+    headers: isGet ? undefined : { 'Content-Type': 'application/json' },
+    body: isGet ? undefined : JSON.stringify(body ?? {}),
   });
   const data = await r.json().catch(() => null);
   if (!r.ok) {
-    const msg = (data && typeof data === 'object' && 'message' in data && typeof (data as { message: unknown }).message === 'string')
-      ? (data as { message: string }).message
-      : `${url} -> ${r.status}`;
-    throw new Error(msg);
+    const err = extractApiError(url, r.status, data);
+    if (r.status === 401 && !opts?.suppressUnauthorized) {
+      notifyUnauthorized(url, err.message);
+    }
+    throw err;
   }
   return data as T;
 }
@@ -580,6 +675,33 @@ export interface FamilyField {
   help?: string;
 }
 export const api = {
+  setUnauthorizedHandler,
+  resetUnauthorizedGuard,
+  authStatus: () => jget<AuthStatusRes>('/api/auth/status', undefined, { suppressUnauthorized: true }),
+  authMe: () => jget<AuthSessionRes>('/api/auth/me', undefined, { suppressUnauthorized: true }),
+  authSetup: (payload: { username: string; password: string; setupToken?: string; rememberMe?: boolean }) =>
+    jsend<AuthSessionRes>('/api/auth/setup', 'POST', payload, { suppressUnauthorized: true }),
+  authLogin: (payload: { username: string; password: string; rememberMe?: boolean }) =>
+    jsend<AuthSessionRes>('/api/auth/login', 'POST', payload, { suppressUnauthorized: true }),
+  authRegister: (payload: { username: string; password: string; rememberMe?: boolean }) =>
+    jsend<AuthSessionRes>('/api/auth/register', 'POST', payload, { suppressUnauthorized: true }),
+  authLogout: () => jsend<{ ok: boolean }>('/api/auth/logout', 'POST', {}, { suppressUnauthorized: true }),
+  authChangePassword: (payload: { currentPassword: string; newPassword: string }) =>
+    jsend<AuthSessionRes>('/api/auth/password', 'POST', payload),
+  adminUsers: (after?: number, limit?: number) => {
+    const params = new URLSearchParams();
+    if (after !== undefined) params.set('after', String(after));
+    if (limit !== undefined) params.set('limit', String(limit));
+    const qs = params.toString();
+    return jget<AdminUsersRes>(`/api/admin/users${qs ? `?${qs}` : ''}`);
+  },
+  adminUpdateUser: (id: number, patch: { disabled?: boolean; role?: WebUserRole }) =>
+    jsend<{ ok: boolean; user: AdminUserRow }>(`/api/admin/users/${id}`, 'PATCH', patch),
+  adminResetPassword: (id: number, newPassword: string) =>
+    jsend<{ ok: boolean; user: AdminUserRow }>(`/api/admin/users/${id}/reset-password`, 'POST', { newPassword }),
+  adminGetSettings: () => jget<{ ok: boolean; allowRegistration: boolean }>('/api/admin/settings'),
+  adminSaveSettings: (allowRegistration: boolean) =>
+    jsend<{ ok: boolean; allowRegistration: boolean }>('/api/admin/settings', 'PUT', { allowRegistration }),
   activityConfigs: (query: URLSearchParams) => jget<{isok: true; total: number; rows: Record<string, unknown>[] } |
     {isok: false; msg: string}>(`/api/gamedata/activity-configs?${query}`),
   familyFields: () => jget<{ fields: FamilyField[] }>('/api/gamedata/ranch-family/fields'),
@@ -638,6 +760,9 @@ export const api = {
   },
   accountEvents: (onEvent: (ev: AccountEvent) => void): (() => void) => {
     const es = new EventSource('/api/events?account=0');
+    let closed = false;
+    let lastProbeAt = 0;
+    let probing = false;
     const bind = (name: AccountEvent['type']) => {
       es.addEventListener(name, (e) => {
         try { onEvent(JSON.parse((e as MessageEvent).data) as AccountEvent); } catch { /* ignore */ }
@@ -647,7 +772,27 @@ export const api = {
     bind('auth_success');
     bind('state_change');
     bind('ranch_experience');
-    return () => es.close();
+    es.onerror = () => {
+      if (closed || probing || unauthorizedNotified) return;
+      const now = Date.now();
+      if (now - lastProbeAt < 5000) return;
+      lastProbeAt = now;
+      probing = true;
+      void fetch('/api/auth/me', { credentials: 'same-origin' })
+        .then((res) => {
+          if (!closed && res.status === 401) {
+            closed = true;
+            es.close();
+            notifyUnauthorized('/api/events', '登录状态已失效，请重新登录');
+          }
+        })
+        .catch(() => { /* ignore network errors during SSE reconnect */ })
+        .finally(() => { probing = false; });
+    };
+    return () => {
+      closed = true;
+      es.close();
+    };
   },
   gamedata: () => jget<{ crops: number; animals: number; lastFetch: number; sample: { crops: unknown[]; animals: unknown[] } }>('/api/gamedata'),
   qrStart: () => jsend<QrStartRes>('/api/qr/start', 'POST', { randomValue: Math.random().toString() }),

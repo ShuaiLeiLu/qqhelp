@@ -19,6 +19,9 @@ const components = {
   StorageView: 'export const createStorageWindows = () => ({retain(){},discard(){}});',
   QuickActions: 'export const BossKeyDialog = () => null;',
   SettingsView: 'export const GlobalConfigModal = () => null;',
+  AuthGateView: 'export const AuthGateView = () => null; export const formatAuthError = (e) => String(e);',
+  UserMenu: 'export const UserMenu = () => null; export const ChangePasswordModal = () => null;',
+  AdminUsersModal: 'export const AdminUsersModal = () => null;',
 };
 const bundle = await build({
   stdin: { contents: "import React from 'react'; import {createRoot} from 'react-dom/client'; import App from './src/App'; createRoot(document.body.appendChild(document.createElement('main'))).render(<App/>);", resolveDir: root, loader: 'tsx' },
@@ -39,7 +42,23 @@ const bundle = await build({
           resolve({ok:false, message:'模拟登录失效'});
         }; });
       }
+      export class ApiError extends Error {
+        constructor(message, status, code) { super(message); this.status = status; this.code = code; }
+      }
       export const api = {
+        setUnauthorizedHandler: () => {},
+        resetUnauthorizedGuard: () => {},
+        authStatus: async () => ({
+          ok: true, initialized: true, setupRequired: false, allowRegistration: true, setupTokenRequired: false,
+          user: { id: 1, username: 'admin', role: 'admin', disabled: false, createdAt: 1, lastLoginAt: 1 },
+          expiresAt: Date.now() + 3600000,
+        }),
+        authMe: async () => ({
+          ok: true,
+          user: { id: 1, username: 'admin', role: 'admin', disabled: false, createdAt: 1, lastLoginAt: 1 },
+          expiresAt: Date.now() + 3600000, allowRegistration: true,
+        }),
+        authLogout: async () => ({ ok: true }),
         logout: pendingAction, resume: pendingAction,
         start: (id, domain) => new Promise((resolve, reject) => {
           window.workRequest = [id, domain];
@@ -106,7 +125,7 @@ try {
       await page.locator('button[data-logged-in="false"]').getByText('QQ1').waitFor();
       if (switchAccount) assert.deepEqual(await page.locator('output').allTextContents(), ['2/key2/state2']);
       else assert.deepEqual([await page.locator('aside').innerText({timeout:3000})],
-        [action === 'resume' ? '模拟登录失效' : '已退出当前账号，后台任务已停止']);
+        [action === 'resume' ? '模拟登录失效' : '已注销当前 QQ 挂机账号，后台任务已停止']);
       await page.close();
     }
   }

@@ -274,3 +274,30 @@ export function IconFish({ size = 15, className }: IconProps) {
     </svg>
   );
 }
+
+export function IconUser({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <circle cx="10" cy="7.2" r="3.1" />
+      <path d="M4.2 16.4c.8-2.9 3-4.6 5.8-4.6s5 1.7 5.8 4.6" />
+    </svg>
+  );
+}
+
+export function IconShield({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M10 3.2 15.6 5.4v4.4c0 3.5-2.3 5.9-5.6 7.1-3.3-1.2-5.6-3.6-5.6-7.1V5.4L10 3.2Z" />
+      <path d="m7.6 10 1.7 1.7 3.2-3.4" />
+    </svg>
+  );
+}
+
+export function IconLogOut({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M8.5 4.2H5.4a1.6 1.6 0 0 0-1.6 1.6v8.4a1.6 1.6 0 0 0 1.6 1.6h3.1" />
+      <path d="M12.6 6.8 16 10l-3.4 3.2M16 10H8.4" />
+    </svg>
+  );
+}
