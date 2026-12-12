@@ -5,6 +5,11 @@ services:
       target: dev-backend
     container_name: qqhelper-backend
     environment:
+      - QQHELP_ADMIN_USER
+      - QQHELP_ADMIN_PASS
+      - QQHELP_SETUP_TOKEN
+      - QQHELP_TRUST_PROXY
+      - QQHELP_PUBLIC_ORIGIN=${QQHELP_PUBLIC_ORIGIN:-http://localhost:8080}
       - QQHELPER_DATA=/data
       - QQHELPER_XML=/xml
       - PORT=8080

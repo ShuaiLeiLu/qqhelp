@@ -6,6 +6,12 @@ services:
     container_name: qqhelper
     ports:
       - "8080:8080"
+    environment:
+      - QQHELP_ADMIN_USER
+      - QQHELP_ADMIN_PASS
+      - QQHELP_SETUP_TOKEN
+      - QQHELP_TRUST_PROXY
+      - QQHELP_PUBLIC_ORIGIN
     volumes:
       - ./data:/data
       - ../xml:/xml:ro

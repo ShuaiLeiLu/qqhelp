@@ -29,7 +29,7 @@ jobs:
       - name: 构建发布镜像
         run: |
           docker build --target release --build-context gamedata=./xml \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" --label "io.qqhelp.web-auth=1" \
             --tag "qqhelper:$GITHUB_SHA" ./web
 
       - name: 在隔离容器中运行冒烟测试
@@ -38,14 +38,28 @@ jobs:
           trap 'docker rm -f qqhelp-smoke >/dev/null 2>&1 || true; rm -rf "$data"' EXIT
           mkdir -p "$data/accounts/10000"
           printf '%s\n' '{"account":"10000","nickname":"Smoke Test"}' > "$data/accounts/10000/account.json"
-          docker run -d --name qqhelp-smoke --user "$(id -u):$(id -g)" \
+          export QQHELP_ADMIN_USER=smoke_admin QQHELP_SMOKE_USER=smoke_user QQHELP_SMOKE_ACCOUNT=10000
+          QQHELP_ADMIN_PASS=$(openssl rand -hex 24)
+          QQHELP_SMOKE_PASS=$(openssl rand -hex 24)
+          export QQHELP_ADMIN_PASS QQHELP_SMOKE_PASS
+          docker run -d --name qqhelp-smoke --network none --user "$(id -u):$(id -g)" \
             --mount "type=bind,src=$data,dst=/data" \
-            --publish 127.0.0.1::8080 "qqhelper:$GITHUB_SHA"
-          base="http://$(docker port qqhelp-smoke 8080/tcp)"
-          curl --fail --silent --show-error --retry 15 --retry-all-errors \
-            --retry-delay 1 --max-time 3 "$base/api/health"
-          curl --fail --silent --show-error "$base/" > /dev/null
-          node web/smoke.mjs "$base"
+            --mount "type=bind,src=$PWD/web/smoke.mjs,dst=/tmp/smoke.mjs,readonly" \
+            -e QQHELP_ADMIN_USER -e QQHELP_ADMIN_PASS -e QQHELP_SMOKE_USER -e QQHELP_SMOKE_PASS -e QQHELP_SMOKE_ACCOUNT \
+            "qqhelper:$GITHUB_SHA"
+          docker exec qqhelp-smoke node --input-type=module -e '
+            const base = "http://127.0.0.1:8080";
+            for (let attempt = 0; attempt < 25; attempt++) {
+              try {
+                const api = await fetch(base + "/api/health", { signal: AbortSignal.timeout(1000) });
+                const page = await fetch(base + "/", { signal: AbortSignal.timeout(1000) });
+                if (api.ok && (await api.json()).ok && page.ok) { await page.body.cancel(); process.exit(0); }
+              } catch {}
+              await new Promise(resolve => setTimeout(resolve, 1000));
+            }
+            throw new Error("Smoke container did not become ready.");
+          '
+          docker exec qqhelp-smoke node /tmp/smoke.mjs http://127.0.0.1:8080
 
       - name: 检查服务器部署密钥
         id: deploy-config

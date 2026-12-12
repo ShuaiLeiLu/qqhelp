@@ -353,12 +353,21 @@ export async function verifyFarmAuth(auth: SharkAuthData, includeAvatar = true):
 
 interface QrSessionState {
   sessionId: string;
-  ownerId: string;
+  owner: QrOwner;
   cookies: CookieJar;
   qrsig: string;
   ptqrtoken: string;
   createdAt: number;
   expiresAt: number;
+}
+
+export interface QrOwner {
+  userId: number;
+  sessionKey: string;
+}
+
+function sameQrOwner(a: QrOwner, b: QrOwner) {
+  return a.userId === b.userId && a.sessionKey === b.sessionKey;
 }
 
 export interface QrStartResponse {
@@ -384,6 +393,7 @@ const SESSION_ID_RE = /^[0-9a-f]{64}$/i;
 
 export class QrAuthManager {
   private sessions = new Map<string, QrSessionState>();
+  private starting = new Set<QrOwner>();
 
   private sweepExpired(): void {
     const now = Date.now();
@@ -393,19 +403,30 @@ export class QrAuthManager {
   }
 
   /** Step 1 + Step 2：xlogin 初始化 + ptqrshow 拉取二维码 PNG */
-  async start(ownerId = 'local', randomValue?: string): Promise<QrStartResponse> {
+  async start(owner: QrOwner, randomValue?: string, active = () => true): Promise<QrStartResponse> {
     this.sweepExpired();
-    if (this.sessions.size >= QR_MAX_GLOBAL) {
+    if (this.sessions.size + this.starting.size >= QR_MAX_GLOBAL) {
       throw new Error('当前扫码授权会话过多，请稍后重试');
     }
     let ownerCount = 0;
     for (const s of this.sessions.values()) {
-      if (s.ownerId === ownerId) ownerCount++;
+      if (s.owner.userId === owner.userId) ownerCount++;
     }
+    for (const pending of this.starting) if (pending.userId === owner.userId) ownerCount++;
     if (ownerCount >= QR_MAX_PER_OWNER) {
       throw new Error('当前用户的扫码授权会话过多，请关闭多余扫码窗口后重试');
     }
 
+    const ticket = { ...owner };
+    this.starting.add(ticket);
+    try {
+      return await this.requestQr(ticket, randomValue, active);
+    } finally {
+      this.starting.delete(ticket);
+    }
+  }
+
+  private async requestQr(owner: QrOwner, randomValue: string | undefined, active: () => boolean): Promise<QrStartResponse> {
     const randT = randomValue && /^[A-Za-z0-9._-]{1,128}$/.test(randomValue)
       ? randomValue
       : String(Math.random());
@@ -494,11 +515,12 @@ export class QrAuthManager {
     const qrsig = cookies['qrsig'];
     if (!qrsig) throw new Error('QQ 授权响应未包含 qrsig');
 
+    if (!active()) throw new Error('网站会话已结束。');
     const sessionId = randomBytes(32).toString('hex');
     const now = Date.now();
     const state: QrSessionState = {
       sessionId,
-      ownerId,
+      owner,
       cookies,
       qrsig,
       ptqrtoken: hash33(qrsig),
@@ -516,17 +538,14 @@ export class QrAuthManager {
   }
 
   /** Step 3 + 4 + 5 + 6：轮询 ptqrlogin → 解析 OAuth 三元组 → cgi_farm_index 验证反查 QQ */
-  async poll(sessionId: string, ownerId = 'local'): Promise<QrPollResponse> {
+  async poll(sessionId: string, owner: QrOwner): Promise<QrPollResponse> {
     this.sweepExpired();
     if (!SESSION_ID_RE.test(sessionId)) {
       return { qrCodeState: -1, state: 'expired', message: '扫码授权 sessionId 无效' };
     }
     const sess = this.sessions.get(sessionId);
-    if (!sess) {
+    if (!sess || !sameQrOwner(sess.owner, owner)) {
       return { qrCodeState: -1, state: 'expired', message: '二维码授权会话不存在或已过期' };
-    }
-    if (sess.ownerId !== ownerId) {
-      return { qrCodeState: -1, state: 'error', message: '扫码授权会话属于其他用户' };
     }
 
     const now = Date.now();
@@ -604,8 +623,8 @@ export class QrAuthManager {
     }
 
     // code === '0': 扫码已确认，提取并校验 OAuth 三元组
-    this.sessions.delete(sessionId);
     if (!callbackUrl) {
+      this.sessions.delete(sessionId);
       return { qrCodeState: -1, state: 'error', message: 'QQ 扫码成功响应缺少授权凭据' };
     }
 
@@ -664,12 +683,20 @@ export class QrAuthManager {
     };
   }
 
-  cancel(sessionId: string, ownerId = 'local'): boolean {
+  cancel(sessionId: string, owner: QrOwner): boolean {
     this.sweepExpired();
     if (!SESSION_ID_RE.test(sessionId)) return false;
     const sess = this.sessions.get(sessionId);
-    if (!sess || sess.ownerId !== ownerId) return false;
+    if (!sess || !sameQrOwner(sess.owner, owner)) return false;
     return this.sessions.delete(sessionId);
+  }
+
+  revokeSession(sessionKey: string): void {
+    for (const [id, entry] of this.sessions) if (entry.owner.sessionKey === sessionKey) this.sessions.delete(id);
+  }
+
+  revokeUser(userId: number): void {
+    for (const [id, entry] of this.sessions) if (entry.owner.userId === userId) this.sessions.delete(id);
   }
 }
 
@@ -698,6 +725,7 @@ export class QqSession {
   serverTimeOffset = 0;
   private farmTimeOffset?: number;
   private ranchTimeOffset?: number;
+  private ownerSuspended = false;
 
   get farmClientVersion(): string {
     return this.accountDataDir ? readAccountJson(this.accountDataDir, this.qq)?.version ?? '' : '';
@@ -782,6 +810,11 @@ export class QqSession {
     this.authExpired = false;
   }
 
+  suspendOwner(): void {
+    this.ownerSuspended = true;
+    this.clearAuth();
+  }
+
   hasCredentials(): boolean {
     return this.auth !== null || Object.keys(this.legacyJar).length > 0;
   }
@@ -807,6 +840,7 @@ export class QqSession {
 
   /** 仅允许向 *.qq.com 白名单域名携带本账号 Cookie 发起请求 */
   async fetch(url: string, init: { method?: string; headers?: Record<string, string>; body?: string | Buffer; followRedirects?: boolean } = {}): Promise<HttpRes> {
+    if (this.ownerSuspended) throw new Error('此 QQ 账号的属主已暂停。');
     const parsed = new URL(url);
     const headers: Record<string, string> = { ...(init.headers ?? {}) };
     if (!Object.keys(headers).some(k => k.toLowerCase() === 'user-agent')) {
@@ -820,7 +854,7 @@ export class QqSession {
       }
       headers['Cookie'] = ck;
     }
-    return httpReq(url, {
+    const result = await httpReq(url, {
       method: init.method ?? 'GET',
       headers,
       body: init.body,
@@ -829,6 +863,8 @@ export class QqSession {
       httpsOnly: true,
       timeoutMs: 20_000,
     });
+    if (this.ownerSuspended) throw new Error('此 QQ 账号的属主已暂停。');
+    return result;
   }
 
   now(): number { return Date.now() + this.serverTimeOffset; }
@@ -856,10 +892,14 @@ export class QqSession {
    * - 仅当响应 ecode === -10004 (SharkAuthExpiredError) 时判定授权过期并 markExpired()
    * - 网络波动/临时错误不误判过期，继续保留本地授权凭据
    */
-  async verify(): Promise<{ ok: boolean; expired: boolean; verified?: VerifiedFarmAccount; error?: string }> {
-    if (!this.auth) return { ok: false, expired: false, error: '未加载授权凭据' };
+  async verify(active = () => true): Promise<{ ok: boolean; expired: boolean; verified?: VerifiedFarmAccount; error?: string }> {
+    const auth = this.auth;
+    if (!auth || this.ownerSuspended || !active()) return { ok: false, expired: false, error: '未加载授权凭据' };
+    const current = () => !this.ownerSuspended && this.auth === auth && active();
     try {
-      const v = await verifyFarmAuth(this.auth, false);
+      const v = await verifyFarmAuth(auth, false);
+      if (!current()) return { ok: false, expired: false, error: '授权已变更' };
+      if (this.qq && v.qq !== this.qq) return { ok: false, expired: true, error: '授权与该 QQ 账号不匹配' };
       this.qq = v.qq;
       this.uId = v.uId;
       if (v.nickname) this.nickname = v.nickname;
@@ -867,7 +907,7 @@ export class QqSession {
       this.authExpired = false;
       return { ok: true, expired: false, verified: v };
     } catch (err) {
-      if (err instanceof SharkAuthExpiredError) {
+      if (err instanceof SharkAuthExpiredError && current()) {
         this.markExpired();
         return { ok: false, expired: true, error: err.message };
       }
@@ -877,6 +917,7 @@ export class QqSession {
 
   /** 服务器时间校对（取 QQ 页面 Date 头，不带凭据） */
   async syncServerTime(): Promise<void> {
+    if (this.ownerSuspended) return;
     try {
       const res = await httpReq('https://nc.qzone.qq.com/', {
         method: 'HEAD',
@@ -887,7 +928,7 @@ export class QqSession {
         timeoutMs: 10_000,
       });
       const d = res.headers.get('date');
-      if (d) this.serverTimeOffset = new Date(d).getTime() - Date.now();
+      if (d && !this.ownerSuspended) this.serverTimeOffset = new Date(d).getTime() - Date.now();
     } catch { /* 保留旧偏移 */ }
   }
 }

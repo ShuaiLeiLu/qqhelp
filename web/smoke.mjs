@@ -1,6 +1,7 @@
 /**
  * 端到端冒烟（web/smoke.mjs）—— 起服务后逐个打端点断言（纯原生架构 + 404 负向守卫）。
- * 用法：node smoke.mjs [baseUrl]   默认 http://localhost:8080
+ * QQHELP_ADMIN_USER 和 QQHELP_ADMIN_PASS 提供测试管理员凭据。
+ * 用法：node smoke.mjs [baseUrl]，默认 http://localhost:8080。
  */
 const BASE = process.argv[2] ?? 'http://localhost:8080';
 let pass = 0, fail = 0;
@@ -8,22 +9,45 @@ const ok = (name, cond, extra = '') => {
   if (cond) { pass++; console.log(`  ok  ${name}`); }
   else { fail++; console.log(`  FAIL ${name} ${extra}`); }
 };
-const jget = async (p) => (await fetch(BASE + p)).json();
-const jpost = async (p, body) => (await fetch(BASE + p, {
-  method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}),
-})).json();
-const jput = async (p, body) => (await fetch(BASE + p, {
-  method: 'PUT', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body ?? {}),
-})).json();
+const ORIGIN = new URL(BASE).origin;
+let adminCookie;
+function request(p, method = 'GET', body, cookie = adminCookie) {
+  return fetch(BASE + p, { method, signal: AbortSignal.timeout(15_000),
+    headers: { ...(cookie ? { Cookie: cookie } : {}),
+      ...(method === 'GET' ? {} : { Origin: ORIGIN, 'Content-Type': 'application/json' }) },
+    body: method === 'GET' ? undefined : JSON.stringify(body ?? {}),
+  });
+}
+const jget = async p => (await request(p)).json();
+const jpost = async (p, body) => (await request(p, 'POST', body)).json();
+const jput = async (p, body) => (await request(p, 'PUT', body)).json();
 const assertNotFound = async (name, p, method = 'GET') => {
-  const r = await fetch(BASE + p, { method });
+  const r = await request(p, method);
   const ct = (r.headers.get('content-type') || '').toLowerCase();
-  ok(name, r.status === 404 && !ct.includes('text/html'), `status=${r.status} ct=${ct}`);
+  ok(name, r.status === 404 && !ct.includes('text/html'), 'status=' + r.status + ' ct=' + ct);
 };
 
 console.log('smoke against', BASE);
 const health = await jget('/api/health');
-ok('health', health.ok === true, JSON.stringify(health));
+ok('anonymous health is minimal', JSON.stringify(health) === '{"ok":true}');
+for (const path of ['/api/accounts', '/api/events', '/api/unknown']) {
+  const anonymous = await request(path, 'GET', undefined, null);
+  ok('anonymous access denied ' + path, anonymous.status === 401);
+}
+const status = await jget('/api/auth/status');
+ok('initialized Web auth status', status.ok === true && status.initialized === true && status.user === null);
+const username = process.env.QQHELP_ADMIN_USER;
+const password = process.env.QQHELP_ADMIN_PASS;
+if (!username || !password) throw new Error('Set QQHELP_ADMIN_USER and QQHELP_ADMIN_PASS for smoke.');
+const login = await request('/api/auth/login', 'POST', { username, password });
+const loginBody = await login.json();
+const loginCookie = login.headers.get('set-cookie') ?? '';
+ok('admin login with HttpOnly session', login.status === 200 && loginBody.user?.role === 'admin'
+  && /HttpOnly/.test(loginCookie) && /SameSite=Lax/.test(loginCookie));
+if (login.status !== 200 || !loginCookie.startsWith('qqhelp_session=')) throw new Error('Smoke admin login failed.');
+adminCookie = loginCookie.split(';')[0];
+const me = await jget('/api/auth/me');
+ok('admin session persists across requests', me.ok === true && me.user?.id === loginBody.user.id);
 
 // 1. 废弃插件路由与赞赏码静态图严格 404（非 text/html SPA 兜底）
 await assertNotFound('404 GET /api/shark', '/api/shark');
@@ -54,7 +78,9 @@ ok('gamedata crops list with isRed', Array.isArray(cropSearch.items) && cropSear
 // 4. 账号接口与纯原生模块/活动中心/废弃账号插件路由 404
 const accounts = await jget('/api/accounts');
 ok('accounts list', Array.isArray(accounts), JSON.stringify(accounts).slice(0, 80));
-const id = accounts[0]?.id;
+const expectedQq = process.env.QQHELP_SMOKE_ACCOUNT;
+const id = (expectedQq ? accounts.find(row => row.qq === expectedQq) : accounts[0])?.id;
+ok('fixture QQ adopted by first admin', !expectedQq || id != null);
 if (id != null) {
   await assertNotFound(`404 GET /api/accounts/${id}/shark`, `/api/accounts/${id}/shark`);
   await assertNotFound(`404 GET /api/accounts/${id}/shark-tomato`, `/api/accounts/${id}/shark-tomato`);
@@ -63,7 +89,7 @@ if (id != null) {
   await assertNotFound(`404 GET /api/accounts/${id}/time-plugin`, `/api/accounts/${id}/time-plugin`);
   await assertNotFound(`404 GET /api/accounts/${id}/time-plugin/status`, `/api/accounts/${id}/time-plugin/status`);
   await assertNotFound(`404 POST /api/accounts/${id}/pasture/test`, `/api/accounts/${id}/pasture/test`, 'POST');
-  const actModRes = await fetch(BASE + `/api/accounts/${id}/native/activities`);
+  const actModRes = await request('/api/accounts/' + id + '/native/activities');
   const actModCt = (actModRes.headers.get('content-type') || '').toLowerCase();
   ok('removed native module activities rejected (400/404)', (actModRes.status === 400 || actModRes.status === 404) && !actModCt.includes('text/html'), `status=${actModRes.status} ct=${actModCt}`);
 
@@ -158,6 +184,29 @@ if (id != null) {
   await assertNotFound('404 GET /api/accounts/1/time-plugin', '/api/accounts/1/time-plugin');
   await assertNotFound('404 POST /api/accounts/1/pasture/test', '/api/accounts/1/pasture/test', 'POST');
   console.log('  (no account; skipped per-account positive endpoints)');
+}
+if (process.env.QQHELP_SMOKE_USER && process.env.QQHELP_SMOKE_PASS) {
+  const registration = await request('/api/auth/register', 'POST', {
+    username: process.env.QQHELP_SMOKE_USER, password: process.env.QQHELP_SMOKE_PASS,
+  }, null);
+  const registered = await registration.json();
+  ok('self-registration issues regular user', registration.status === 201 && registered.user?.role === 'user');
+  const userCookie = registration.headers.get('set-cookie')?.split(';')[0] ?? null;
+  const userAccounts = await request('/api/accounts', 'GET', undefined, userCookie);
+  ok('new user account list is empty', userAccounts.ok && (await userAccounts.json()).length === 0);
+  for (const path of ['/api/rea/coverage', '/api/admin/settings', '/api/accounts/' + id + '/log/desktop?channel=farm']) {
+    const forbidden = await request(path, 'GET', undefined, userCookie);
+    ok('regular user forbidden ' + path, forbidden.status === 403);
+  }
+  if (id != null) {
+    for (const path of ['/api/accounts/' + id, '/api/accounts/' + id + '/log', '/api/events?account=' + id]) {
+      const foreign = await request(path, 'GET', undefined, userCookie);
+      ok('regular user cannot read foreign account ' + path, foreign.status === 404);
+    }
+  }
+  ok('user logout', (await request('/api/auth/logout', 'POST', {}, userCookie)).status === 200);
+  ok('old session revoked', (await request('/api/auth/me', 'GET', undefined, userCookie)).status === 401);
+  ok('anonymous logout is idempotent', (await request('/api/auth/logout', 'POST', {}, null)).status === 200);
 }
 console.log(`pass=${pass} fail=${fail}`);
 process.exit(fail ? 1 : 0);

@@ -27,7 +27,7 @@ export function redactSecrets(text: string): string {
 }
 
 export class LogHub {
-  private nextId = 1;
+  private lastIds = new Map<number, number>();
   private rings = new Map<number, LogLine[]>();
   private listeners = new Set<Listener>();
   private dir: string | null = null;
@@ -46,7 +46,9 @@ export class LogHub {
 
   push(accountId: number, channel: LogLine['channel'], text: string): LogLine {
     const safeText = redactSecrets(text);
-    const line: LogLine = { id: this.nextId++, accountId, channel, ts: new Date().toISOString(), text: safeText };
+    const id = (this.lastIds.get(accountId) ?? 0) + 1;
+    this.lastIds.set(accountId, id);
+    const line: LogLine = { id, accountId, channel, ts: new Date().toISOString(), text: safeText };
     let bucket = this.rings.get(accountId);
     if (!bucket) {
       bucket = [];
@@ -78,6 +80,7 @@ export class LogHub {
 
   /** 删除账号时彻底隔离清理内存与磁盘日志目录 */
   clearAccount(accountId: number): void {
+    this.lastIds.delete(accountId);
     this.rings.delete(accountId);
     if (this.dir) {
       try { rmSync(join(this.dir, `account_${accountId}`), { recursive: true, force: true }); } catch { /* ignore */ }

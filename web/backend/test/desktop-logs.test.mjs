@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -56,7 +56,8 @@ net.Server.prototype.listen = function(port, ...rest) {
 };`);
   const child = spawn(process.execPath, ['--import', 'tsx', '--import', pathToFileURL(preload).href, 'src/server.ts'], {
     cwd: fileURLToPath(new URL('../', import.meta.url)), windowsHide: true,
-    env: { ...process.env, PORT: '0', QQHELPER_DATA: directory, QQHELPER_DESKTOP_ROOT: root },
+    env: { ...process.env, PORT: '0', QQHELPER_DATA: directory, QQHELPER_DESKTOP_ROOT: root,
+      QQHELP_ADMIN_USER: 'log_admin', QQHELP_ADMIN_PASS: 'example-log-password', QQHELP_PUBLIC_ORIGIN: '' },
     stdio: ['ignore','ignore','ignore','ipc'],
   });
   try {
@@ -65,7 +66,15 @@ net.Server.prototype.listen = function(port, ...rest) {
       once(child, 'exit').then(([code]) => { throw Error('日志测试服务启动失败 ' + code); }),
     ]);
     const origin = `http://127.0.0.1:${port}`;
-    const desktopLogs = (id, query) => fetch(`${origin}/api/accounts/${id}/log/desktop?${query}`);
+    const login = await fetch(origin + '/api/auth/login', {
+      method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username: 'log_admin', password: 'example-log-password' }),
+    });
+    assert.equal(login.status, 200);
+    const cookie = login.headers.get('set-cookie').split(';')[0];
+    const desktopLogs = (id, query) => fetch(origin + '/api/accounts/' + id + '/log/desktop?' + query, {
+      headers: { Cookie: cookie },
+    });
     const page = await desktopLogs(own.id, 'channel=farm').then(response => response.json());
     assert.equal(page.file, 'NCLog.txt');
     assert.equal(page.rows.length, 200);
@@ -96,11 +105,17 @@ net.Server.prototype.listen = function(port, ...rest) {
     assert.equal((await desktopLogs(own.id, nextQuery)).status, 409);
     const newest = await desktopLogs(own.id, 'channel=farm').then(response => response.json());
     assert.equal(newest.rows[0], '00:03:00: newer');
+    rmSync(farmPath);
+    symlinkSync(join(root, other.qq, 'MCLog.txt'), farmPath);
+    const symlink = await desktopLogs(own.id, 'channel=farm');
+    assert.equal(symlink.status, 422);
+    assert.doesNotMatch(JSON.stringify(await symlink.json()), /牧场记录|MCLog/);
   } finally {
     if (child.exitCode === null) {
       const exited = once(child, 'exit');
       child.kill();
       await exited;
     }
+    rmSync(directory, { recursive: true, force: true });
   }
 });

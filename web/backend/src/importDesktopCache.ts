@@ -2,7 +2,7 @@ import { statSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { RANCH_DEFAULTS } from './config.js';
-import { getAccount, loadOptions, openDb } from './db.js';
+import { getAccount, listEnabledAccounts, loadOptions, openDb } from './db.js';
 import { importDesktopAnimals, readDesktopAnimals } from './desktopAnimalsImport.js';
 import { importDesktopLands, readDesktopLands } from './desktopLandsImport.js';
 import { discoverDesktopPlantingSettings, importDesktopPlantingSettings, readDesktopPlantingSettings } from './desktopPlantingImport.js';
@@ -38,6 +38,10 @@ try {
     const database = openDb(directory);
     try {
       const account = getAccount(values.account);
+      if (database.prepare('SELECT 1 FROM users LIMIT 1').get()
+        && !listEnabledAccounts().some(row => row.id === account?.id)) {
+        throw new Error('目标 QQ 账号未归属或属主已被禁用。');
+      }
       if (domain && root) {
         const label = domain === 'farm' ? '农场' : '牧场';
         if (!account) throw new Error('网页中找不到目标 QQ 账号。');

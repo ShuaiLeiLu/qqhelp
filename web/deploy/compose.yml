@@ -3,6 +3,12 @@ services:
     image: qqhelper:${QQHELP_RELEASE:?Set the release SHA}
     ports:
       - "127.0.0.1:18080:8080"
+    environment:
+      - QQHELP_ADMIN_USER
+      - QQHELP_ADMIN_PASS
+      - QQHELP_SETUP_TOKEN
+      - QQHELP_TRUST_PROXY
+      - QQHELP_PUBLIC_ORIGIN
     volumes:
       - ../data:/data
     restart: unless-stopped

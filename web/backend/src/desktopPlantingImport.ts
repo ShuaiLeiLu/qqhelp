@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { desktopAccountFile } from './desktopAccountPaths.js';
 import { resolve } from 'node:path';
 import { FARM_DEFAULTS, GLOBAL_DEFAULTS, LAND_FALLBACK_STRATEGIES, LAND_PRIMARY_STRATEGIES, RANCH_DEFAULTS,
   type FarmOptions, type LandPlantingRule, type RanchOptions } from './config.js';
@@ -752,14 +753,14 @@ export function decodeDesktopPlantingSettings(contents: Buffer, source: 'primary
     ...(wishList === undefined ? {} : { wishList }), ...(whiteList === undefined ? {} : { whiteList }), ...(ranchHelpLimits ? { ranchHelpLimits } : {}) };
 }
 
-function tryReadDesktopPlantingSettings(path: string) {
+function tryReadDesktopPlantingSettings(path: string, resolveSource: (source: string) => string = source => source) {
   const paths = /\.bak$/i.test(path) ? [path] : [path, `${path}.bak`];
   let unreadable = false;
   let recoverPrimary = false;
   for (const source of paths) {
     try {
       const mode = recoverPrimary || !/\.bak$/i.test(source) ? 'primary' : 'backup';
-      return { source, settings: decodeDesktopPlantingSettings(readFileSync(source), mode) };
+      return { source, settings: decodeDesktopPlantingSettings(readFileSync(resolveSource(source)), mode) };
     } catch (error) {
       recoverPrimary = source === path && error instanceof SyntaxError;
       const { code } = error as NodeJS.ErrnoException;
@@ -778,7 +779,8 @@ export function readDesktopPlantingSettings(path: string) {
 /** 0x6bd35d joins the desktop data directory, the current QQ and the setting.dat filename. */
 export function discoverDesktopPlantingSettings(root: string, qq: string) {
   if (!/^[1-9]\d*$/.test(qq)) throw new Error('原版设置目录要求使用数字 QQ 号。');
-  return tryReadDesktopPlantingSettings(resolve(root, qq, 'setting.dat'));
+  return tryReadDesktopPlantingSettings(resolve(root, qq, 'setting.dat'),
+    source => desktopAccountFile(root, qq, source.endsWith('.bak') ? 'setting.dat.bak' : 'setting.dat'));
 }
 
 export function importDesktopPlantingSettings(accountId: number, settings: DesktopPlantingSettings) {

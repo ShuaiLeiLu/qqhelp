@@ -9823,4 +9823,13 @@ export class AccountWorker {
     this.status.ranch.frequencyWarning = this.ranchFrequency.warning;
     return this.status;
   }
+
+  suspendForDisabledOwner(): void {
+    this.stop();
+    this.session.suspendOwner();
+    this.clearRanchSession();
+    this.status.loggedIn = false;
+    this.status.authExpired = false;
+    this.status.authMode = 'none';
+  }
 }

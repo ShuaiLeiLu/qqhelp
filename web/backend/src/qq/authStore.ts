@@ -221,7 +221,9 @@ export function writeAccountAuthFiles(
 
 export function readAccountJson(dataDir: string, qq: string): SharkAccountJson | null {
   try {
-    const file = join(accountDirPath(dataDir, qq), 'account.json');
+    const directory = accountDirPath(dataDir, qq);
+    assertNotSymlink(directory);
+    const file = join(directory, 'account.json');
     if (!existsSync(file)) return null;
     assertNotSymlink(file);
     const stat = lstatSync(file);
@@ -245,7 +247,9 @@ export function readAccountJson(dataDir: string, qq: string): SharkAccountJson |
 
 export function readAccountAuthFile(dataDir: string, qq: string): SharkAuthData | null {
   try {
-    const file = join(accountDirPath(dataDir, qq), 'authdata.txt');
+    const directory = accountDirPath(dataDir, qq);
+    assertNotSymlink(directory);
+    const file = join(directory, 'authdata.txt');
     if (!existsSync(file)) return null;
     assertNotSymlink(file);
     const stat = lstatSync(file);
@@ -259,14 +263,18 @@ export function readAccountAuthFile(dataDir: string, qq: string): SharkAuthData 
 export function clearAccountAuthFile(dataDir: string, qq: string): void {
   if (!isValidQq(qq)) return;
   try {
-    const file = join(accountDirPath(dataDir, qq), 'authdata.txt');
+    const directory = accountDirPath(dataDir, qq);
+    assertNotSymlink(directory);
+    const file = join(directory, 'authdata.txt');
     if (existsSync(file)) rmSync(file, { force: true });
   } catch { /* ignore */ }
 }
 
 export function readAutoRunFlag(dataDir: string, qq: string): boolean {
   try {
-    const file = join(accountDirPath(dataDir, qq), 'auto.run');
+    const directory = accountDirPath(dataDir, qq);
+    assertNotSymlink(directory);
+    const file = join(directory, 'auto.run');
     if (!existsSync(file)) return false;
     assertNotSymlink(file);
     return readFileSync(file, 'utf8').trim().toUpperCase() === 'Y';
@@ -279,27 +287,27 @@ export function writeAutoRunFlag(dataDir: string, qq: string, enabled: boolean):
   if (!isValidQq(qq)) return;
   const accDir = accountDirPath(dataDir, qq);
   mkdirSync(accDir, { recursive: true });
+  assertNotSymlink(accDir);
   atomicWriteFile(join(accDir, 'auto.run'), enabled ? 'Y' : 'N', '.auto.run');
 }
 
 /** 删号时移入 data/.trash/<qq>-<ts>（参考鲨鱼 Next 账号回收目录） */
 export function trashAccountDir(dataDir: string, qq: string): void {
-  if (!isValidQq(qq)) return;
-  try {
-    const accDir = accountDirPath(dataDir, qq);
-    if (!existsSync(accDir)) return;
-    assertNotSymlink(accDir);
-    const trashRoot = join(dataDir, '.trash');
-    mkdirSync(trashRoot, { recursive: true });
-    const dest = join(trashRoot, `${qq}-${Date.now()}-${randomBytes(3).toString('hex')}`);
-    renameSync(accDir, dest);
-  } catch { /* ignore */ }
+  const accDir = accountDirPath(dataDir, qq);
+  if (!existsSync(accDir)) return;
+  assertNotSymlink(accDir);
+  const trashRoot = join(dataDir, '.trash');
+  mkdirSync(trashRoot, { recursive: true });
+  assertNotSymlink(trashRoot);
+  const dest = join(trashRoot, `${qq}-${Date.now()}-${randomBytes(3).toString('hex')}`);
+  renameSync(accDir, dest);
 }
 
 /** 启动扫描 data/accounts/<qq>/，自动发现包括从鲨鱼 Next 复制过来的账号与 authdata.txt */
 export function scanDiskAccounts(dataDir: string): DiskAccountEntry[] {
   const accountsRoot = join(dataDir, 'accounts');
   if (!existsSync(accountsRoot)) return [];
+  assertNotSymlink(accountsRoot);
   const entries: DiskAccountEntry[] = [];
   for (const name of readdirSync(accountsRoot)) {
     if (!isValidQq(name)) continue;
@@ -310,7 +318,10 @@ export function scanDiskAccounts(dataDir: string): DiskAccountEntry[] {
     } catch {
       continue;
     }
-    const account = readAccountJson(dataDir, name) ?? {
+    const metadata = readAccountJson(dataDir, name);
+    const auth = readAccountAuthFile(dataDir, name);
+    if (!metadata && !auth) continue;
+    const account = metadata ?? {
       account: name,
       uid: '',
       nickname: name,
@@ -321,7 +332,6 @@ export function scanDiskAccounts(dataDir: string): DiskAccountEntry[] {
       pushkeys: '',
       logsave: false,
     };
-    const auth = readAccountAuthFile(dataDir, name);
     const autoRun = readAutoRunFlag(dataDir, name);
     entries.push({ qq: name, account, auth, autoRun });
   }

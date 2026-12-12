@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { desktopAccountFile } from './desktopAccountPaths.js';
 import { resolve } from 'node:path';
 import { getAccountById, getDb, loadOptions, saveOptions } from './db.js';
 import { decodeDesktopDataFile } from './desktopDataFile.js';
@@ -89,7 +90,7 @@ export function discoverDesktopDaily(root: string, qq: string, domain: DesktopDa
   let unreadable = false;
   for (const source of [path, `${path}.tmp`]) {
     try {
-      const daily = decodeDesktopDaily(readFileSync(source), domain);
+      const daily = decodeDesktopDaily(readFileSync(desktopAccountFile(root, qq, source.endsWith('.tmp') ? 'temp.dat.tmp' : 'temp.dat')), domain);
       if (!daily) return;
       if (daily.domain === 'ranch') {
         try {

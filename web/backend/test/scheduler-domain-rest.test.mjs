@@ -1102,3 +1102,23 @@ test('协议层保护请求分域，牧场通过农场主机读取精灵背包�
   await client.callMC('GetMCFriend', {});
   assert.equal(requests.length, 2);
 });
+
+test('禁用网站属主停止所有作业并注销当前 QQ 上下文', t => {
+  const { worker } = createWorker();
+  worker.cgi = new CgiClient(worker.session);
+  const calls = [];
+  worker.session.suspendOwner = function () {
+    calls.push('suspend');
+    this.loggedIn = false;
+  };
+  const clear = worker.clearRanchSession.bind(worker);
+  t.mock.method(worker, 'clearRanchSession', () => { calls.push('clear'); clear(); });
+  worker.start();
+  worker.suspendForDisabledOwner();
+  assert.deepEqual(calls, ['suspend', 'clear']);
+  const status = worker.snapshot();
+  assert.equal(status.state, 'idle');
+  assert.equal(status.loggedIn, false);
+  assert.equal(status.workDomains.farm.state, 'idle');
+  assert.equal(status.workDomains.ranch.state, 'idle');
+});

@@ -9,7 +9,8 @@
 ```
 backend/   Node 24 + TypeScript + express + node:sqlite
   src/config.ts      选项模型（默认值照抄 NC/MCOptionForm 的 DFM 值）
-  src/db.ts          SQLite：accounts/settings/lands/animals/logs（lands/animals 表列照抄 Data.mdb）
+  src/db.ts          SQLite：站点用户、会话、QQ 账号属主、账号配置和日志
+  src/webAuth.ts     站点注册、登录、会话与管理员接口
   src/log.ts         日志 hub（对应 NCLog/MCLog RichEdit + 农场日志/牧场日志 落盘）+ SSE
   src/qq/session.ts  ptlogin2 会话（密码+验证码 / 扫码 ptqrlogin / cookie 持久化 / 服务器时间校对）
   src/qq/cgi.ts      QQ CGI 客户端（cgi_farm_* / cgi_fish_* / mc cgi_buy_animal，端点照抄原串）
@@ -38,7 +39,7 @@ docker compose up -d --build
 ## 本机直接开发（非 Docker）
 
 ```bash
-cd backend  && npm install && npm run dev     # :8080
+cd backend  && npm install && QQHELP_PUBLIC_ORIGIN=http://localhost:5173 npm run dev  # :8080
 cd frontend && npm install && npm run dev     # :5173（/api 代理到 8080）
 ```
 
@@ -52,11 +53,21 @@ docker compose -f docker-compose.prod.yml up -d --build
 
 数据卷 `./data`：qqhelper.db + logs/（农场日志/牧场日志/系统日志）。容器常驻 = 挂机；重启自动恢复账号会话与工作状态（`autoWorkAfterLogin`）。
 
+## 站点登录与 QQ 授权
+
+启动后先创建站点管理员。空白库支持浏览器首次访问引导，也可同时设置 QQHELP_ADMIN_USER 和 QQHELP_ADMIN_PASS 预置管理员。用户名允许 3–32 个 ASCII 字母、数字、下划线或短横线，密码为 8–128 个字符、最多 512 个 UTF-8 字节。已有用户的 SQLite 库会忽略预置凭据，站点密码可在登录后修改。
+
+公开部署可使用 QQHELP_SETUP_TOKEN。配置后，首次网页引导须出示至少 16 字符的令牌。自助注册在初始化后默认开放，管理员可在站点设置关闭。旧库账号及其数据在首次初始化时归首个管理员，启动时以 SQLite 中的账号属主为准。
+
+用户进入站点后才能绑定 QQ。相同 QQ 只能归属一个站点用户。退出网站仅撤销当前网站会话，QQ 挂机继续运行。管理员禁用用户会撤销其网站会话、断开实时日志并停止其全部 QQ 工作者。账号设置与 QQ 凭据保留，重新启用后可由用户恢复作业。
+
+HTTPS 反代部署设置 QQHELP_PUBLIC_ORIGIN 为浏览器使用的完整 origin，并将 QQHELP_TRUST_PROXY 设置为实际直连反代的 IP 或 CIDR。反代应保留外部 Host 并覆盖 X-Forwarded-Proto 与 X-Forwarded-For。可信反代的 HTTPS 请求会收到带 Secure 的会话 Cookie。直连开发默认可用 HTTP。Docker 热更新默认允许 Origin 为 http://localhost:8080，其他访问地址通过 QQHELP_PUBLIC_ORIGIN 指定。 [Express 反代设置](https://expressjs.com/guide/behind-proxies/)
+
 ## GitHub Actions 生产发布
 
-推送 `main` 或手动触发「发布 QQ Helper」会构建带游戏 XML 的镜像，在独立容器中运行冒烟测试，再通过 SSH 发送镜像。服务器上的数据保存在 `/opt/qqhelp/data`。反代应使用 `127.0.0.1:18080`，并要求用户认证，因为应用 API 可以读取和操作已导入的账号。
+推送 `main` 或手动触发「发布 QQ Helper」会构建带游戏 XML 的镜像，在独立容器中运行冒烟测试，再通过 SSH 发送镜像。服务器上的数据保存在 `/opt/qqhelp/data`。反代连接 127.0.0.1:18080。发布冒烟在断网容器内使用随机测试密码，并验证迁入测试 QQ 号及普通用户隔离。
 
-首次部署时，将 `deploy/compose.yml` 和 `deploy/receive-release.sh` 安装到服务器的 `/opt/qqhelp/deploy/`，将脚本设为可执行，并创建仅管理员可访问的 `/opt/qqhelp/data`。把专用部署公钥加入服务器 `/root/.ssh/authorized_keys`，在公钥行前加上 `restrict,command="/opt/qqhelp/deploy/receive-release.sh"`。将对应私钥保存到仓库的 Actions Secret `QQHELP_DEPLOY_SSH_KEY`，然后触发发布。服务器完成健康检查后才会记录新版本，检查失败会恢复上一版。
+首次部署时，将 `deploy/compose.yml` 和 `deploy/receive-release.sh` 安装到服务器的 `/opt/qqhelp/deploy/`，将脚本设为可执行，并创建仅管理员可访问的 `/opt/qqhelp/data`。把专用部署公钥加入服务器 `/root/.ssh/authorized_keys`，在公钥行前加上 `restrict,command="/opt/qqhelp/deploy/receive-release.sh"`。将对应私钥保存到仓库的 Actions Secret `QQHELP_DEPLOY_SSH_KEY`，然后触发发布。服务器完成健康检查后才会记录新版本。启用站点鉴权前先安装新版接收脚本和 Compose 文件。在 /opt/qqhelp/deploy/.env 中配置部署环境变量，并限制为管理员可读。鉴权版本首次尝试启动后，仅允许部署或回滚到支持站点鉴权的版本。
 
 ## 对照原软件的约定
 

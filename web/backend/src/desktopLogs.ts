@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { desktopAccountFile } from './desktopAccountPaths.js';
 import { redactSecrets } from './log.js';
 import { readDesktopLogRtf, type DesktopLogRun } from './desktopLogRtf.js';
 
@@ -27,7 +27,7 @@ export async function readDesktopLogs(root: string, qq: string, channel: Desktop
   const file = logNames[channel][format];
   let bytes: Buffer;
   try {
-    bytes = await readFile(resolve(root, qq, file));
+    bytes = await readFile(desktopAccountFile(root, qq, file));
   } catch (error) {
     const { code } = error as NodeJS.ErrnoException;
     if (code === 'ENOENT' || code === 'ENOTDIR') return;

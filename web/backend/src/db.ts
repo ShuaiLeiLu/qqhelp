@@ -1,7 +1,7 @@
 /**
  * 存储层 —— 对应原软件 Data.mdb + 鲨鱼 Next accounts/<qq>/ 双轨同步：
- *   - 凭据密文与账号元数据以 data/accounts/<qq>/authdata.txt + account.json 为准（1:1 鲨鱼 Next）
- *   - SQLite 维护索引、配置、农牧状态与历史日志，并确保删号在单事务内彻底隔离清理
+ *   - SQLite 持有账号归属和凭据密文，磁盘目录保留兼容镜像
+ *   - 配置、农牧状态与历史日志以账号为边界
  */
 import { DatabaseSync } from 'node:sqlite';
 import type { FarmFriendObservationStore, FarmFriendSnapshot } from './workers/modules/farmFriends.js';
@@ -19,6 +19,7 @@ import { DailyExperienceLimits, EMPTY_EXPERIENCE_LIMITS, mergeDesktopExperienceL
 export interface AccountRow {
   id: number;
   qq: string;
+  owner_user_id: number | null;
   uid: string;
   nickname: string;
   avatar: string;
@@ -107,7 +108,40 @@ export function openDb(dataDir: string): DatabaseSync {
   mkdirSync(dataDir, { recursive: true });
   db = new DatabaseSync(join(dataDir, 'qqhelper.db'));
   db.exec(`
+    PRAGMA foreign_keys = ON;
+    PRAGMA busy_timeout = 5000;
     PRAGMA journal_mode = WAL;
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      username TEXT NOT NULL,
+      username_key TEXT NOT NULL UNIQUE,
+      role TEXT NOT NULL CHECK (role IN ('admin', 'user')),
+      password_hash TEXT NOT NULL,
+      disabled_at INTEGER,
+      created_at INTEGER NOT NULL,
+      last_login_at INTEGER
+    );
+    CREATE TABLE IF NOT EXISTS web_sessions (
+      token_hash BLOB PRIMARY KEY NOT NULL CHECK (length(token_hash) = 32),
+      user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      expires_at INTEGER NOT NULL,
+      remember INTEGER NOT NULL CHECK (remember IN (0, 1))
+    );
+    CREATE INDEX IF NOT EXISTS web_sessions_user ON web_sessions(user_id);
+    CREATE INDEX IF NOT EXISTS web_sessions_expiry ON web_sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS auth_settings (
+      id INTEGER PRIMARY KEY CHECK (id = 1),
+      allow_registration INTEGER NOT NULL DEFAULT 1 CHECK (allow_registration IN (0, 1))
+    );
+    INSERT INTO auth_settings(id) VALUES (1) ON CONFLICT(id) DO NOTHING;
+    CREATE TABLE IF NOT EXISTS auth_throttles (
+      scope TEXT NOT NULL,
+      bucket_key TEXT NOT NULL,
+      failures INTEGER NOT NULL,
+      window_end INTEGER NOT NULL,
+      PRIMARY KEY (scope, bucket_key)
+    );
+    CREATE INDEX IF NOT EXISTS auth_throttles_expiry ON auth_throttles(window_end);
     CREATE TABLE IF NOT EXISTS accounts (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       qq TEXT NOT NULL UNIQUE,
@@ -185,10 +219,22 @@ export function openDb(dataDir: string): DatabaseSync {
       text TEXT NOT NULL
     );
     CREATE INDEX IF NOT EXISTS idx_logs_acc ON logs(account_id, channel, id);
+    CREATE INDEX IF NOT EXISTS idx_logs_account_order ON logs(account_id, id);
   `);
   // 平滑迁移旧库
   ensureColumn(db, 'accounts', 'uid', "TEXT NOT NULL DEFAULT ''");
   ensureColumn(db, 'accounts', 'avatar', "TEXT NOT NULL DEFAULT ''");
+  ensureColumn(db, 'accounts', 'owner_user_id', 'INTEGER REFERENCES users(id) ON DELETE RESTRICT');
+  db.exec(`
+    CREATE INDEX IF NOT EXISTS accounts_by_owner ON accounts(owner_user_id, id);
+    CREATE TRIGGER IF NOT EXISTS accounts_require_owner BEFORE INSERT ON accounts
+      WHEN NEW.owner_user_id IS NULL AND EXISTS (SELECT 1 FROM users)
+      BEGIN SELECT RAISE(ABORT, 'QQ account owner required'); END;
+    CREATE TRIGGER IF NOT EXISTS accounts_preserve_owner BEFORE UPDATE OF owner_user_id ON accounts
+      WHEN (OLD.owner_user_id IS NOT NULL AND OLD.owner_user_id IS NOT NEW.owner_user_id)
+        OR (NEW.owner_user_id IS NULL AND EXISTS (SELECT 1 FROM users))
+      BEGIN SELECT RAISE(ABORT, 'QQ account owner is immutable'); END;
+  `);
   ensureColumn(db, 'ranch_friend_observations', 'feed_quantity', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'ranch_friend_observations', 'feeding_guard', 'INTEGER NOT NULL DEFAULT 0');
   ensureColumn(db, 'ranch_friend_observations', 'revisit_at', 'INTEGER');
@@ -207,8 +253,34 @@ export function getDb(): DatabaseSync {
   return db;
 }
 
+export function inImmediateTransaction<T>(run: () => T): T {
+  const database = getDb();
+  database.exec('BEGIN IMMEDIATE');
+  try {
+    const result = run();
+    database.exec('COMMIT');
+    return result;
+  } catch (error) {
+    database.exec('ROLLBACK');
+    throw error;
+  }
+}
+
 export function listAccounts(): AccountRow[] {
   return getDb().prepare('SELECT * FROM accounts ORDER BY id').all() as unknown as AccountRow[];
+}
+
+export function listOwnedAccounts(ownerId: number): AccountRow[] {
+  return getDb().prepare('SELECT * FROM accounts WHERE owner_user_id = ? ORDER BY id').all(ownerId) as unknown as AccountRow[];
+}
+
+export function listEnabledAccounts(): AccountRow[] {
+  return getDb().prepare(`SELECT a.* FROM accounts a JOIN users u ON u.id = a.owner_user_id
+    WHERE u.disabled_at IS NULL ORDER BY a.id`).all() as unknown as AccountRow[];
+}
+
+export function getOwnedAccount(id: number, ownerId: number): AccountRow | undefined {
+  return getDb().prepare('SELECT * FROM accounts WHERE id = ? AND owner_user_id = ?').get(id, ownerId) as AccountRow | undefined;
 }
 
 export function getAccount(qq: string): AccountRow | undefined {
@@ -219,7 +291,14 @@ export function getAccountById(id: number): AccountRow | undefined {
   return getDb().prepare('SELECT * FROM accounts WHERE id = ?').get(id) as AccountRow | undefined;
 }
 
-export function upsertAccount(
+export function upsertAccount(...args: Parameters<typeof upsertAccountInTransaction>): AccountRow {
+  return inImmediateTransaction(() => upsertAccountInTransaction(...args));
+}
+
+export class AccountAlreadyBound extends Error {}
+
+/** Caller holds an immediate transaction, including any Web session recheck. */
+export function upsertAccountInTransaction(
   qq: string,
   nickname = '',
   remember = 0,
@@ -228,63 +307,58 @@ export function upsertAccount(
   avatar = '',
   desktopPlanting?: DesktopPlantingSettings,
   desktopDaily: readonly DesktopDailySnapshot[] = [],
+  ownerId: number | null = null,
 ): AccountRow {
   const d = getDb();
-  d.exec('BEGIN IMMEDIATE');
-  try {
-    const isNew = !getAccount(qq);
-    const account = d.prepare(`INSERT INTO accounts (qq, uid, nickname, avatar, remember, cookie) VALUES (?,?,?,?,?,?)
-              ON CONFLICT(qq) DO UPDATE SET
-                uid = CASE WHEN excluded.uid <> '' THEN excluded.uid ELSE accounts.uid END,
-                nickname = CASE WHEN excluded.nickname <> '' THEN excluded.nickname ELSE accounts.nickname END,
-                avatar = CASE WHEN excluded.avatar <> '' THEN excluded.avatar ELSE accounts.avatar END,
-                remember = excluded.remember,
-                cookie = CASE WHEN excluded.cookie <> '' THEN excluded.cookie ELSE accounts.cookie END
-              RETURNING *`).get(qq, uid, nickname, avatar, remember, cookie) as AccountRow | undefined;
-    if (!account) throw new Error('账号写入后未返回记录。');
-    if (isNew) {
-      const { farm, ranch } = createDesktopAccountOptions();
-      if (desktopPlanting) {
-        if (desktopPlanting.bossKey !== undefined) saveOptions(account.id, 'global', { bossKey: desktopPlanting.bossKey });
-        Object.assign(farm, desktopPlanting.farmOptions);
-        Object.assign(ranch, desktopPlanting.ranchOptions);
-        farm.farmPlotRules = desktopPlanting.farmPlotRules;
-        farm.timeLandRules = desktopPlanting.timeLandRules;
-        if (Object.keys(desktopPlanting.locks).length) {
-          const locks = new DesktopSeedBagLocks({ ...EMPTY_SEED_LOCKS, ...desktopPlanting.locks });
-          saveOptions(account.id, 'seedBagLocks', locks.document());
-        }
-        if (desktopPlanting.cubLocks) {
-          saveOptions(account.id, 'cubBagLocks', { ...EMPTY_CUB_LOCKS, ...desktopPlanting.cubLocks });
-        }
-        if (desktopPlanting.whiteList !== undefined || desktopPlanting.wishList !== undefined) {
-          saveOptions(account.id, 'friends', { ...EMPTY_FRIEND_LISTS, white: desktopPlanting.whiteList ?? [], bless: desktopPlanting.wishList ?? [] });
-        }
+  const isNew = !getAccount(qq);
+  const account = d.prepare(`INSERT INTO accounts (qq, uid, nickname, avatar, remember, cookie, owner_user_id) VALUES (?,?,?,?,?,?,?)
+            ON CONFLICT(qq) DO UPDATE SET
+              uid = CASE WHEN excluded.uid <> '' THEN excluded.uid ELSE accounts.uid END,
+              nickname = CASE WHEN excluded.nickname <> '' THEN excluded.nickname ELSE accounts.nickname END,
+              avatar = CASE WHEN excluded.avatar <> '' THEN excluded.avatar ELSE accounts.avatar END,
+              remember = excluded.remember,
+              cookie = CASE WHEN excluded.cookie <> '' THEN excluded.cookie ELSE accounts.cookie END
+            WHERE accounts.owner_user_id IS excluded.owner_user_id
+            RETURNING *`).get(qq, uid, nickname, avatar, remember, cookie, ownerId) as AccountRow | undefined;
+  if (!account) throw new AccountAlreadyBound('该 QQ 账号已绑定。');
+  if (isNew) {
+    const { farm, ranch } = createDesktopAccountOptions();
+    if (desktopPlanting) {
+      if (desktopPlanting.bossKey !== undefined) saveOptions(account.id, 'global', { bossKey: desktopPlanting.bossKey });
+      Object.assign(farm, desktopPlanting.farmOptions);
+      Object.assign(ranch, desktopPlanting.ranchOptions);
+      farm.farmPlotRules = desktopPlanting.farmPlotRules;
+      farm.timeLandRules = desktopPlanting.timeLandRules;
+      if (Object.keys(desktopPlanting.locks).length) {
+        const locks = new DesktopSeedBagLocks({ ...EMPTY_SEED_LOCKS, ...desktopPlanting.locks });
+        saveOptions(account.id, 'seedBagLocks', locks.document());
       }
-      saveOptions(account.id, 'farm', farm);
-      saveOptions(account.id, 'ranch', ranch);
-      if (account.uid) {
-        let savedLimits = EMPTY_EXPERIENCE_LIMITS;
-        for (const snapshot of desktopDaily) {
-          const { domain, day, totals, limits } = snapshot;
-          saveOptions(account.id, `${domain}Daily`, { ...totals, day, uid: account.uid });
-          if (limits) savedLimits = mergeDesktopExperienceLimits(savedLimits, account.uid, day, limits);
-          if (snapshot.domain === 'farm' && snapshot.tributeCount !== undefined) {
-            saveOptions(account.id, 'friendTribute', { uid: account.uid, day, count: snapshot.tributeCount });
-          }
-          if (snapshot.domain === 'ranch' && snapshot.helpLimits) {
-            saveOptions(account.id, 'ranchHelpLimits', { ...snapshot.helpLimits, day, uid: account.uid });
-          }
-        }
-        if (savedLimits !== EMPTY_EXPERIENCE_LIMITS) saveOptions(account.id, 'nativeExperienceLimits', savedLimits);
+      if (desktopPlanting.cubLocks) {
+        saveOptions(account.id, 'cubBagLocks', { ...EMPTY_CUB_LOCKS, ...desktopPlanting.cubLocks });
+      }
+      if (desktopPlanting.whiteList !== undefined || desktopPlanting.wishList !== undefined) {
+        saveOptions(account.id, 'friends', { ...EMPTY_FRIEND_LISTS, white: desktopPlanting.whiteList ?? [], bless: desktopPlanting.wishList ?? [] });
       }
     }
-    d.exec('COMMIT');
-    return account;
-  } catch (error) {
-    d.exec('ROLLBACK');
-    throw error;
+    saveOptions(account.id, 'farm', farm);
+    saveOptions(account.id, 'ranch', ranch);
+    if (account.uid) {
+      let savedLimits = EMPTY_EXPERIENCE_LIMITS;
+      for (const snapshot of desktopDaily) {
+        const { domain, day, totals, limits } = snapshot;
+        saveOptions(account.id, `${domain}Daily`, { ...totals, day, uid: account.uid });
+        if (limits) savedLimits = mergeDesktopExperienceLimits(savedLimits, account.uid, day, limits);
+        if (snapshot.domain === 'farm' && snapshot.tributeCount !== undefined) {
+          saveOptions(account.id, 'friendTribute', { uid: account.uid, day, count: snapshot.tributeCount });
+        }
+        if (snapshot.domain === 'ranch' && snapshot.helpLimits) {
+          saveOptions(account.id, 'ranchHelpLimits', { ...snapshot.helpLimits, day, uid: account.uid });
+        }
+      }
+      if (savedLimits !== EMPTY_EXPERIENCE_LIMITS) saveOptions(account.id, 'nativeExperienceLimits', savedLimits);
+    }
   }
+  return account;
 }
 
 export function clearAccountCookie(id: number): void {
@@ -304,6 +378,7 @@ export function deleteAccount(id: number): AccountRow | undefined {
     d.prepare('DELETE FROM logs WHERE account_id = ?').run(id);
     const keys = Array.from(new Set([acc.qq, acc.uid].filter(Boolean)));
     for (const k of keys) {
+      if (d.prepare('SELECT 1 FROM accounts WHERE id <> ? AND (qq = ? OR uid = ?)').get(id, k, k)) continue;
       d.prepare('DELETE FROM lands WHERE uId = ?').run(k);
       d.prepare('DELETE FROM animals WHERE uId = ?').run(k);
     }
@@ -495,13 +570,11 @@ export function appendLog(accountId: number, channel: string, text: string): voi
 }
 
 export function readLogs(accountId: number, channel: string | null, afterId: number, limit = 500): unknown[] {
-  const d = getDb();
-  if (channel) {
-    return d.prepare('SELECT * FROM logs WHERE account_id = ? AND channel = ? AND id > ? ORDER BY id LIMIT ?')
-      .all(accountId, channel, afterId, limit);
-  }
-  return d.prepare('SELECT * FROM logs WHERE account_id = ? AND id > ? ORDER BY id LIMIT ?')
-    .all(accountId, afterId, limit);
+  return getDb().prepare(`WITH account_logs AS (
+    SELECT row_number() OVER (ORDER BY id) AS id, account_id, channel, ts, text
+    FROM logs WHERE account_id = ?
+  ) SELECT * FROM account_logs WHERE id > ? AND (? IS NULL OR channel = ?)
+    ORDER BY id LIMIT ?`).all(accountId, afterId, channel, channel, limit);
 }
 
 export function upsertLands(rows: LandRow[]): void {

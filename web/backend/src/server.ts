@@ -5,18 +5,22 @@
  *   - 账号目录 data/accounts/<qq>/{authdata.txt, account.json, auto.run} 原子落盘
  *   - 全接口脱敏（绝不返回 cookie/token 原文或密文）
  *   - 单账号隔离工作器、热更新授权、独立授权过期 SSE 广播（auth_expires / auth_success）
- *   - 浏览器客户端不透明 owner Cookie 隔离扫码会话归属
+ *   - Web 会话与 QQ 账号属主隔离
  */
-import express, { type Request, type Response } from 'express';
+import express, { type NextFunction, type Request, type RequestHandler, type Response } from 'express';
 import { EMPTY_FRIEND_LISTS, friendInWhiteList, type FriendsLists } from './friendLists.js';
-import { randomBytes } from 'node:crypto';
 import { basename, join } from 'node:path';
 import {
   openDb,
-  listAccounts,
+  listEnabledAccounts,
+  listOwnedAccounts,
+  getOwnedAccount,
   getAccount,
   getAccountById,
-  upsertAccount,
+  getDb,
+  inImmediateTransaction,
+  upsertAccountInTransaction,
+  AccountAlreadyBound,
   clearAccountCookie,
   deleteAccount,
   loadAllOptions,
@@ -36,7 +40,7 @@ import { QqSession, QrAuthManager, verifyFarmAuth } from './qq/session.js';
 import {
   clearAccountAuthFile,
   decryptSharkAuth,
-  readAccountAuthFile,
+  encryptSharkAuth,
   scanDiskAccounts,
   trashAccountDir,
   validateAuthData,
@@ -70,6 +74,8 @@ import { ranchFamilyFields } from './workers/modules/ranchNative.js';
 import { validateActivityRunInput } from './workers/modules/activitiesCenter.js';
 import { GLOBAL_DEFAULTS, nativeOptionRangeError, type GlobalOptions } from './config.js';
 import { restoreDesktopFarmOptions, restoreDesktopRanchOptions } from './desktopOptionDefaults.js';
+import { createWebAuth, positiveId, readWebSession, sendWebError, WebAuthError, type WebSession } from './webAuth.js';
+import { withAccountKeyedLock } from './workers/nativeLocks.js';
 
 const DATA_DIR = process.env.QQHELPER_DATA ?? join(process.cwd(), 'data');
 const DESKTOP_ROOT = process.env.QQHELPER_DESKTOP_ROOT;
@@ -118,9 +124,7 @@ const workers = new Map<number, Ctx>();
 const farmWeeklyGiftKeys = new FarmWeeklyGiftKeys(undefined, publicSite);
 
 function makeCtx(acc: AccountRow): Ctx {
-  // 优先读取磁盘 authdata.txt，其次回退 SQLite cookie 列
-  const diskAuth = readAccountAuthFile(DATA_DIR, acc.qq);
-  const session = new QqSession(diskAuth ?? acc.cookie, DATA_DIR);
+  const session = new QqSession(acc.cookie, DATA_DIR);
   session.qq = acc.qq;
   session.uId = acc.uid ?? '';
   session.nickname = acc.nickname;
@@ -221,24 +225,10 @@ function presentAccount(acc: AccountRow) {
   };
 }
 
-/** 从请求 Cookie 中提取/签发不透明浏览器会话标识，用于隔离 QR 扫码归属 */
-const OWNER_COOKIE = 'qqhelper_owner';
-function getOrAssignOwnerId(req: Request, res: Response): string {
-  const raw = req.headers.cookie ?? '';
-  for (const part of raw.split(';')) {
-    const [k, ...rest] = part.trim().split('=');
-    if (k === OWNER_COOKIE) {
-      const val = rest.join('=').trim();
-      if (/^[0-9a-f]{32}$/i.test(val)) return val;
-    }
-  }
-  const fresh = randomBytes(16).toString('hex');
-  res.setHeader('Set-Cookie', `${OWNER_COOKIE}=${fresh}; Path=/; HttpOnly; SameSite=Lax; Max-Age=86400`);
-  return fresh;
-}
-
-function registerAccount(qq: string, nickname: string, remember: number, encryptedAuth: string, uid: string, avatar: string) {
-  const isNew = !getAccount(qq);
+function registerAccount(ownerId: number, qq: string, nickname: string, remember: number, encryptedAuth: string, uid: string, avatar: string) {
+  const existing = getAccount(qq);
+  if (existing && existing.owner_user_id !== ownerId) throw new AccountAlreadyBound();
+  const isNew = !existing;
   let desktop: ReturnType<typeof discoverDesktopPlantingSettings>;
   const daily: NonNullable<ReturnType<typeof discoverDesktopDaily>>[] = [];
   let desktopReadFailed = false;
@@ -260,67 +250,147 @@ function registerAccount(qq: string, nickname: string, remember: number, encrypt
       }
     }
   }
-  const acc = upsertAccount(qq, nickname, remember, encryptedAuth, uid, avatar, desktop?.settings, daily.map((item) => item.daily));
-  if (desktop) {
-    const source = /\.bak$/i.test(desktop.source) ? '原版设置备份' : '原版设置';
-    logs.push(acc.id, 'system', `已从${source}加载本账号的作业设置、播种规则和种子锁。`);
-  } else if (desktopReadFailed) {
-    logs.push(acc.id, 'system', '原版 setting.dat 和可用备份均无法读取，已加载网页默认设置。');
-  }
-  for (const item of daily) {
-    const domain = item.daily.domain === 'farm' ? '农场' : '牧场';
-    logs.push(acc.id, 'system', `已从原版 ${basename(item.source)} 恢复今日${domain}统计。`);
-  }
-  return { acc, isNew };
+  const acc = upsertAccountInTransaction(qq, nickname, remember, encryptedAuth, uid, avatar,
+    desktop?.settings, daily.map((item) => item.daily), ownerId);
+  const notices: string[] = [];
+  if (desktop) notices.push(`已从${/\.bak$/i.test(desktop.source) ? '原版设置备份' : '原版设置'}加载本账号的作业设置、播种规则和种子锁。`);
+  else if (desktopReadFailed) notices.push('原版 setting.dat 和可用备份均无法读取，已加载网页默认设置。');
+  for (const item of daily) notices.push(`已从原版 ${basename(item.source)} 恢复今日${item.daily.domain === 'farm' ? '农场' : '牧场'}统计。`);
+  return { acc, isNew, notices };
 }
 
-/** 原子保存授权凭据到 data/accounts/<qq>/{authdata.txt,account.json} + SQLite，并热更新运行中账号 */
+/** 校验站点会话及属主后登记 SQLite，再更新兼容镜像与运行上下文。 */
 function persistAndActivateAccount(
+  session: WebSession,
   auth: SharkAuthData,
   meta: { qq: string; uId: string; nickname: string; headsrc: string; raw?: unknown },
   loginOptions?: LoginOptions,
+  consumeQr?: () => boolean,
 ) {
-  const { encryptedAuth } = writeAccountAuthFiles(DATA_DIR, meta.qq, auth, {
-    uid: meta.uId,
-    nickname: meta.nickname,
-    headsrc: meta.headsrc,
+  return withAccountKeyedLock('qq-binding', meta.qq, async () => {
+    const { acc, isNew, notices } = inImmediateTransaction(() => {
+      assertCurrentSession(session);
+      if (consumeQr && !consumeQr()) throw new WebAuthError(409, 'QR_EXPIRED', '二维码已失效，请重新获取。');
+      return registerAccount(session.user.id, meta.qq, meta.nickname || meta.qq, 1, encryptSharkAuth(auth), meta.uId, meta.headsrc);
+    });
+    try {
+      writeAccountAuthFiles(DATA_DIR, meta.qq, auth, { uid: meta.uId, nickname: meta.nickname, headsrc: meta.headsrc });
+    } catch {
+      logs.push(acc.id, 'system', 'QQ 授权已保存，磁盘兼容镜像写入失败。');
+    }
+    for (const notice of notices) logs.push(acc.id, 'system', notice);
+    const ctx = ensureWorker(acc);
+    ctx.worker.applyAuth(auth, meta);
+    const autoWork = applyLoginOptions(acc, ctx, loginOptions);
+    ctx.worker.enableWarehouseStartup();
+    void ctx.session.syncServerTime();
+    if (meta.raw && ctx.worker.global.loginFarm) {
+      ctx.worker.hydrateFarmData(meta.raw);
+      void ctx.worker.initializeDesktopFarmLogin(meta.raw, autoWork);
+    }
+    if (ctx.worker.global.loginRanch) void ctx.worker.initializeRanchLogin();
+    mirrorAutoRun(acc, Boolean(ctx.worker.global.autoWorkAfterLogin));
+    if (autoWork && ctx.worker.status.state === 'idle') ctx.worker.start();
+    emitAccountEvent({
+      type: 'auth_success', accountId: acc.id, qq: acc.qq, nickname: acc.nickname, isNew,
+      loggedIn: true, state: ctx.worker.status.state, stateText: ctx.worker.status.stateText,
+    });
+    return { acc, ctx, isNew };
   });
-  const { acc, isNew } = registerAccount(meta.qq, meta.nickname || meta.qq, 1, encryptedAuth, meta.uId, meta.headsrc);
-  const ctx = ensureWorker(acc);
-  ctx.worker.applyAuth(auth, meta);
-  const autoWork = applyLoginOptions(acc, ctx, loginOptions);
-  ctx.worker.enableWarehouseStartup();
-  void ctx.session.syncServerTime();
-  if (meta.raw && ctx.worker.global.loginFarm) {
-    ctx.worker.hydrateFarmData(meta.raw);
-    void ctx.worker.initializeDesktopFarmLogin(meta.raw, autoWork);
-  }
-  if (ctx.worker.global.loginRanch) void ctx.worker.initializeRanchLogin();
-
-  writeAutoRunFlag(DATA_DIR, acc.qq, Boolean(ctx.worker.global.autoWorkAfterLogin));
-  if (autoWork && ctx.worker.status.state === 'idle') {
-    ctx.worker.start();
-  }
-  emitAccountEvent({
-    type: 'auth_success',
-    accountId: acc.id,
-    qq: acc.qq,
-    nickname: acc.nickname,
-    isNew,
-    loggedIn: true,
-    state: ctx.worker.status.state,
-    stateText: ctx.worker.status.stateText,
-  });
-  return { acc, ctx, isNew };
 }
 
-const app = express();
-app.use(express.json({ limit: '512kb' }));
+function mirrorAutoRun(acc: AccountRow, enabled: boolean) {
+  try { writeAutoRunFlag(DATA_DIR, acc.qq, enabled); }
+  catch { logs.push(acc.id, 'system', 'QQ 作业设置已保存，磁盘启动标记写入失败。'); }
+}
 
-app.get('/api/health', (_req, res) => res.json({ ok: true, accounts: listAccounts().length }));
+function assertCurrentSession(session: WebSession) {
+  if (readWebSession(session.key)?.user.id !== session.user.id) {
+    throw new WebAuthError(401, 'UNAUTHORIZED', '网站会话已结束。');
+  }
+}
+
+function migrateLegacyAccounts(ownerId: number) {
+  for (const disk of scanDiskAccounts(DATA_DIR)) {
+    const existing = getAccount(disk.qq);
+    const credential = disk.auth ? encryptSharkAuth(disk.auth) : '';
+    if (!existing) {
+      registerAccount(ownerId, disk.qq, disk.account.nickname || disk.qq,
+        disk.autoRun ? 1 : 0, credential, disk.account.uid, disk.account.headsrc);
+    } else if (!existing.cookie && credential) {
+      getDb().prepare('UPDATE accounts SET cookie = ? WHERE id = ? AND owner_user_id = ?').run(credential, existing.id, ownerId);
+    }
+  }
+}
+
+function restoreOwnedWorkers() {
+  for (const account of listEnabledAccounts()) {
+    const ctx = ensureWorker(account);
+    if (ctx.session.hasCredentials()) void ctx.session.syncServerTime();
+    const options = loadAllOptions(account.id);
+    if (options.global.autoWorkAfterLogin && account.remember && ctx.session.hasCredentials()) {
+      ctx.worker.enableWarehouseStartup();
+      ctx.worker.start();
+    }
+  }
+}
+
+interface EventStream { session: WebSession; accountId: number; close(): void }
+const streams = new Set<EventStream>();
+const app = express();
+const accountRoutes = express.Router();
+const ownedAccounts = new WeakMap<Request, AccountRow>();
+const webAuth = createWebAuth(app, {
+  migrateLegacyAccounts,
+  initialized: restoreOwnedWorkers,
+  revokeSession: key => {
+    qrAuth.revokeSession(key);
+    for (const stream of streams) if (stream.session.key === key) stream.close();
+  },
+  revokeUser: id => {
+    qrAuth.revokeUser(id);
+    for (const stream of streams) if (stream.session.user.id === id) stream.close();
+  },
+  disableUser: id => {
+    for (const account of listOwnedAccounts(id)) {
+      workers.get(account.id)?.worker.suspendForDisabledOwner();
+      workers.delete(account.id);
+    }
+  },
+});
+await webAuth.provisionEnvironmentAdmin();
+
+function requireOwnedAccount(req: Request): AccountRow {
+  const session = webAuth.requireRequest(req);
+  const id = positiveId(req.params.id);
+  const account = id === undefined ? undefined : getOwnedAccount(id, session.user.id);
+  if (!account) throw new WebAuthError(404, 'ACCOUNT_NOT_FOUND', '找不到该 QQ 账号。');
+  return account;
+}
+
+accountRoutes.param('id', (req, _res, next) => {
+  try { ownedAccounts.set(req, requireOwnedAccount(req)); next(); }
+  catch (error) { next(error); }
+});
+
+function ownedAccount(req: Request): AccountRow {
+  return ownedAccounts.get(req)!;
+}
+
+function asyncAccountRoute(handler: (req: Request, res: Response, next: NextFunction) => Promise<unknown>): RequestHandler {
+  return (req, res, next) => { void handler(req, res, next).catch(next); };
+}
+
+// Express dispatches HEAD to GET routes in the absence of an explicit HEAD handler.
+app.head(['/api/health', '/api/auth/status'], webAuth.requireLogin, (_req, _res, next) => next('route'));
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
+app.use('/api', (_req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
+webAuth.mountPublic();
+app.use('/api', webAuth.requireLogin, webAuth.writeGuard, express.json({ limit: '512kb' }));
+webAuth.mountPrivate();
 
 /* ---- REA 静态清单与协议元数据 ---- */
-app.get('/api/rea/coverage', (_req, res) => {
+app.get('/api/rea/coverage', webAuth.requireAdmin, (_req, res) => {
   res.json({
     qqhelper: {
       version: '1.5.4.603',
@@ -340,25 +410,22 @@ app.get('/api/gamedata/ranch-family/fields', (_req, res) => {
   res.json(ranchFamilyFields(gamedata));
 });
 
-app.post('/api/accounts/:id/farm-helper/panel', async (req, res, next) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.sendStatus(404); return; }
+accountRoutes.post('/:id/farm-helper/panel', asyncAccountRoute(async (req, res, next) => {
+  const acc = ownedAccount(req);
   try {
     const body = (req.body ?? {}) as FarmHelperPanelInput;
     res.json(await ensureWorker(acc).worker.farmHelperPanelAction(body));
   } catch (error) { next(error); }
-});
+}));
 
-app.get('/api/accounts/:id/time-farm/status', (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.sendStatus(404); return; }
+accountRoutes.get('/:id/time-farm/status', (req, res) => {
+  const acc = ownedAccount(req);
   res.set('Cache-Control', 'no-store');
   res.json(ensureWorker(acc).worker.getTimeFarmStatus());
 });
 
-app.post('/api/accounts/:id/time-farm/action', async (req, res, next) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.sendStatus(404); return; }
+accountRoutes.post('/:id/time-farm/action', asyncAccountRoute(async (req, res, next) => {
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as Record<string, unknown>;
   const action = String(body.action ?? '');
   const landId = body.landId === undefined ? undefined : Number(body.landId);
@@ -386,24 +453,24 @@ app.post('/api/accounts/:id/time-farm/action', async (req, res, next) => {
     const result = await worker.runTimeFarmAction(input);
     res.json({ result, status: worker.snapshot() });
   } catch (error) { next(error); }
-});
+}));
 
-app.get('/api/accounts/:id/lingbao/panel', async (req, res) => {
-  const account = getAccountById(Number(req.params.id));
+accountRoutes.get('/:id/lingbao/panel', asyncAccountRoute(async (req, res) => {
+  const account = ownedAccount(req);
   if (!account) { res.sendStatus(404); return; }
   try {
     const since = req.query.since !== undefined ? Number(req.query.since) : undefined;
     res.json(await ensureWorker(account).worker.lingbaoPanel(Number.isFinite(since) ? since : undefined, req.query.check === '1'));
   } catch (error) { res.status(409).json({ message: String(error) }); }
-});
+}));
 
-app.post('/api/accounts/:id/lingbao/organize', async (req, res) => {
-  const account = getAccountById(Number(req.params.id));
+accountRoutes.post('/:id/lingbao/organize', asyncAccountRoute(async (req, res) => {
+  const account = ownedAccount(req);
   if (!account) { res.sendStatus(404); return; }
   try {
     res.json(await ensureWorker(account).worker.organizeLingbao());
   } catch (error) { res.status(409).json({ message: String(error) }); }
-});
+}));
 
 app.get('/api/gamedata/activity-configs', (req, res) => {
   try {
@@ -416,8 +483,8 @@ app.get('/api/gamedata/activity-configs', (req, res) => {
   }
 });
 
-app.post('/api/accounts/:id/land-plant/panel', async (req, res) => {
-  const account = getAccountById(Number(req.params.id));
+accountRoutes.post('/:id/land-plant/panel', asyncAccountRoute(async (req, res) => {
+  const account = ownedAccount(req);
   if (!account) { res.status(404).json({ error: '账号不存在' }); return; }
   const { action, time, land, confirmed } = req.body ?? {};
   if (!['show', 'dig', 'ripe'].includes(action) || (action !== 'show' && confirmed !== true)
@@ -426,10 +493,10 @@ app.post('/api/accounts/:id/land-plant/panel', async (req, res) => {
     res.status(400).json({ error: '请确认操作并选择有效的地块' }); return;
   }
   res.json(await ensureWorker(account).worker.runLandPanel({ action, time, land, confirmed }));
-});
+}));
 
-app.post('/api/accounts/:id/dream-arena/:action', async (req, res) => {
-  const account = getAccountById(Number(req.params.id));
+accountRoutes.post('/:id/dream-arena/:action', asyncAccountRoute(async (req, res) => {
+  const account = ownedAccount(req);
   if (!account) { res.status(404).json({ error: '账号不存在' }); return; }
   const action = String(req.params.action ?? '');
   if (!['loadingTeam', 'up', 'down', 'calculationTime'].includes(action)) {
@@ -451,128 +518,106 @@ app.post('/api/accounts/:id/dream-arena/:action', async (req, res) => {
   try {
     res.json(await ensureWorker(account).worker.dreamArenaPanel(input));
   } catch (err) { res.status(400).json({ message: err instanceof Error ? err.message : '竞技场操作失败' }); }
+}));
+
+app.get('/api/accounts', (req, res) => {
+  res.json(listOwnedAccounts(webAuth.requireRequest(req).user.id).map(presentAccount));
 });
 
-app.get('/api/accounts', (_req, res) => {
-  res.json(listAccounts().map(presentAccount));
-});
-
-/* ---- 兼容导入鲨鱼 Next authdata.txt 密文或三元组 {appid, openid, token} ---- */
 app.post('/api/accounts/import-auth', async (req, res) => {
   try {
+    const session = webAuth.requireRequest(req);
     const body = (req.body ?? {}) as { authdata?: string; appid?: string; openid?: string; token?: string; loginOptions?: unknown };
     const loginOptions = readLoginOptions(body.loginOptions);
     if (typeof loginOptions === 'string') {
       res.status(400).json({ ok: false, account: null, message: loginOptions });
       return;
     }
-    let auth: SharkAuthData;
-    if (typeof body.authdata === 'string' && body.authdata.trim()) {
-      auth = decryptSharkAuth(body.authdata.trim());
-    } else {
-      auth = validateAuthData({
-        appid: body.appid || '101880988',
-        openid: body.openid,
-        token: body.token,
-      });
-    }
+    const auth = typeof body.authdata === 'string' && body.authdata.trim()
+      ? decryptSharkAuth(body.authdata.trim())
+      : validateAuthData({ appid: body.appid || '101880988', openid: body.openid, token: body.token });
     const verified = await verifyFarmAuth(auth, true);
-    const { acc } = persistAndActivateAccount(auth, verified, loginOptions);
-    res.json({ ok: true, account: presentAccount(acc), message: `账号 ${acc.qq} 授权导入成功` });
-  } catch (e) {
-    res.status(400).json({ ok: false, account: null, message: e instanceof Error ? e.message : String(e) });
+    const { acc } = await persistAndActivateAccount(session, auth, verified, loginOptions);
+    res.json({ ok: true, account: presentAccount(acc), message: 'QQ 账号授权导入成功。' });
+  } catch (error) {
+    if (error instanceof WebAuthError) { sendWebError(res, error); return; }
+    if (error instanceof AccountAlreadyBound) {
+      res.status(409).json({ ok: false, code: 'QQ_ALREADY_BOUND', account: null, message: '该 QQ 账号已绑定。' });
+      return;
+    }
+    res.status(400).json({ ok: false, account: null, message: 'QQ 授权导入失败，请检查凭据。' });
   }
 });
 
-/* ---- 1:1 鲨鱼 Next QQ 互联 OAuth2 扫码登录 ---- */
 app.post('/api/qr/start', async (req, res) => {
-  const ownerId = getOrAssignOwnerId(req, res);
-  const randomValue = typeof req.body?.randomValue === 'string' ? req.body.randomValue : undefined;
   try {
-    const r = await qrAuth.start(ownerId, randomValue);
-    // 保留 token 作为 sessionId 别名便于平滑兼容；绝不下发 qrsig/QQ Cookie
-    res.json({
-      ok: true,
-      sessionId: r.sessionId,
-      token: r.sessionId,
-      qrImage: r.qrImage,
-      expiresAt: r.expiresAt,
-      message: r.message,
-    });
-  } catch (e) {
-    res.json({
-      ok: false,
-      sessionId: '',
-      token: '',
-      qrImage: '',
-      expiresAt: 0,
-      message: `扫码初始化失败：${e instanceof Error ? e.message : String(e)}`,
-    });
+    const session = webAuth.requireRequest(req);
+    const owner = { userId: session.user.id, sessionKey: session.key };
+    const randomValue = typeof req.body?.randomValue === 'string' ? req.body.randomValue : undefined;
+    const result = await qrAuth.start(owner, randomValue, () => readWebSession(session.key)?.user.id === owner.userId);
+    assertCurrentSession(session);
+    res.json({ ok: true, ...result, token: result.sessionId });
+  } catch (error) {
+    if (error instanceof WebAuthError) { sendWebError(res, error); return; }
+    res.json({ ok: false, sessionId: '', token: '', qrImage: '', expiresAt: 0, message: '扫码初始化失败，请重试。' });
   }
 });
 
 app.post('/api/qr/poll', async (req, res) => {
-  const ownerId = getOrAssignOwnerId(req, res);
-  const body = (req.body ?? {}) as { sessionId?: string; token?: string; loginOptions?: unknown };
-  const sessionId = String(body.sessionId ?? body.token ?? '').trim();
-  if (!sessionId) {
-    res.status(400).json({ qrCodeState: -1, state: 'expired', account: null, login: { ok: false, message: '缺少扫码会话标识' } });
-    return;
-  }
-  const loginOptions = readLoginOptions(body.loginOptions);
-  if (typeof loginOptions === 'string') {
-    res.status(400).json({ qrCodeState: 0, state: 'waiting', account: null, login: { ok: false, message: loginOptions } });
-    return;
-  }
   try {
-    const r = await qrAuth.poll(sessionId, ownerId);
-    if (r.qrCodeState > 0 && r.auth && r.verified) {
-      const { acc } = persistAndActivateAccount(r.auth, r.verified, loginOptions);
-      res.json({
-        qrCodeState: 1,
-        state: 'success',
-        account: presentAccount(acc),
-        login: { ok: true, message: r.message },
-      });
+    const session = webAuth.requireRequest(req);
+    const owner = { userId: session.user.id, sessionKey: session.key };
+    const body = (req.body ?? {}) as { sessionId?: string; token?: string; loginOptions?: unknown };
+    const sessionId = String(body.sessionId ?? body.token ?? '').trim();
+    if (!sessionId) {
+      res.status(400).json({ qrCodeState: -1, state: 'expired', account: null, login: { ok: false, message: '缺少扫码会话标识' } });
       return;
     }
-    res.json({
-      qrCodeState: r.qrCodeState,
-      state: r.state,
-      account: null,
-      login: { ok: false, message: r.message },
+    const loginOptions = readLoginOptions(body.loginOptions);
+    if (typeof loginOptions === 'string') {
+      res.status(400).json({ qrCodeState: 0, state: 'waiting', account: null, login: { ok: false, message: loginOptions } });
+      return;
+    }
+    await withAccountKeyedLock('qr-poll', sessionId, async () => {
+      assertCurrentSession(session);
+      const result = await qrAuth.poll(sessionId, owner);
+      assertCurrentSession(session);
+      if (result.qrCodeState > 0 && result.auth && result.verified) {
+        const { acc } = await persistAndActivateAccount(session, result.auth, result.verified, loginOptions,
+          () => qrAuth.cancel(sessionId, owner));
+        res.json({ qrCodeState: 1, state: 'success', account: presentAccount(acc), login: { ok: true, message: result.message } });
+        return;
+      }
+      res.json({ qrCodeState: result.qrCodeState, state: result.state, account: null, login: { ok: false, message: result.message } });
     });
-  } catch (e) {
-    const message = e instanceof Error ? e.message : String(e);
-    res.json({
-      qrCodeState: -1,
-      state: 'error',
-      account: null,
-      login: { ok: false, message: `扫码状态检查失败：${message}` },
-    });
+  } catch (error) {
+    if (error instanceof AccountAlreadyBound) {
+      res.status(409).json({ qrCodeState: -1, state: 'error', code: 'QQ_ALREADY_BOUND', account: null,
+        login: { ok: false, message: '该 QQ 账号已绑定。' } });
+      return;
+    }
+    if (error instanceof WebAuthError) { sendWebError(res, error); return; }
+    res.json({ qrCodeState: -1, state: 'error', account: null, login: { ok: false, message: '扫码状态检查失败，请重试。' } });
   }
 });
 
 app.post('/api/qr/cancel', (req, res) => {
-  const ownerId = getOrAssignOwnerId(req, res);
-  const body = (req.body ?? {}) as { sessionId?: string; token?: string };
-  const sessionId = String(body.sessionId ?? body.token ?? '').trim();
-  const cancelled = sessionId ? qrAuth.cancel(sessionId, ownerId) : false;
+  const session = webAuth.requireRequest(req);
+  const sessionId = String(req.body?.sessionId ?? req.body?.token ?? '').trim();
+  const cancelled = sessionId ? qrAuth.cancel(sessionId, { userId: session.user.id, sessionKey: session.key }) : false;
   res.json({ ok: true, cancelled });
 });
 
-app.get('/api/accounts/:id', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id', (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
   res.json({ account: presentAccount(acc), options: loadAllOptions(id), status: ctx.worker.snapshot() });
 });
 
-app.put('/api/accounts/:id/options', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.put('/:id/options', (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const body = req.body ?? {};
   const previous = loadAllOptions(id);
   const rangeError = (body.farm && nativeOptionRangeError('farm', body.farm, previous.farm))
@@ -616,7 +661,7 @@ app.put('/api/accounts/:id/options', (req, res) => {
   if (body.global) {
     const mergedGlobal = Object.keys(body.global).length ? { ...previous.global, ...body.global } : GLOBAL_DEFAULTS;
     saveOptions(id, 'global', mergedGlobal);
-    writeAutoRunFlag(DATA_DIR, acc.qq, Boolean(mergedGlobal.autoWorkAfterLogin));
+    mirrorAutoRun(acc, Boolean(mergedGlobal.autoWorkAfterLogin));
   }
   const o = loadAllOptions(id);
   ctx.worker.farm = o.farm; ctx.worker.ranch = o.ranch; ctx.worker.global = o.global;
@@ -641,9 +686,9 @@ app.put('/api/accounts/:id/options', (req, res) => {
   res.json({ options: o });
 });
 
-app.post('/api/accounts/:id/start', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id); if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/start', (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const domain: unknown = req.body?.domain;
   if (domain !== undefined && domain !== 'farm' && domain !== 'ranch') { res.status(400).json({ message: '请选择农场或牧场' }); return; }
   const ctx = ensureWorker(acc);
@@ -657,11 +702,11 @@ app.post('/api/accounts/:id/start', (req, res) => {
   res.json({ ok: true, status: ctx.worker.snapshot() });
 });
 
-app.post('/api/accounts/:id/stop', (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.post('/:id/stop', (req, res) => {
+  const id = ownedAccount(req).id;
   const domain: unknown = req.body?.domain;
   if (domain !== undefined && domain !== 'farm' && domain !== 'ranch') { res.status(400).json({ message: '请选择农场或牧场' }); return; }
-  const acc = getAccountById(id);
+  const acc = ownedAccount(req);
   const ctx = workers.get(id);
   if (ctx) ctx.worker.stop(domain);
   if (acc && ctx) {
@@ -670,61 +715,62 @@ app.post('/api/accounts/:id/stop', (req, res) => {
   res.json({ status: ctx?.worker.snapshot() ?? null });
 });
 
-app.post('/api/accounts/:id/logout', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  const ctx = workers.get(id);
-  if (ctx) {
-    ctx.worker.stop();
-    ctx.session.clearAuth();
-    ctx.worker.clearRanchSession();
-    logs.push(id, 'system', '已退出登录并清除本地授权凭据');
-  }
-  clearAccountCookie(id);
-  if (acc) {
-    clearAccountAuthFile(DATA_DIR, acc.qq);
-    writeAutoRunFlag(DATA_DIR, acc.qq, false);
-    emitAccountEvent({ type: 'state_change', accountId: id, qq: acc.qq, state: 'idle', stateText: '未登录', loggedIn: false });
-  }
-  res.json({ ok: true, status: ctx?.worker.snapshot() ?? null });
-});
+accountRoutes.post('/:id/logout', asyncAccountRoute(async (req, res, next) => {
+  try {
+    await withAccountKeyedLock('qq-binding', ownedAccount(req).qq, async () => {
+      const acc = requireOwnedAccount(req);
+      const ctx = workers.get(acc.id);
+      if (ctx) {
+        ctx.worker.stop();
+        ctx.session.clearAuth();
+        ctx.worker.clearRanchSession();
+        logs.push(acc.id, 'system', '已退出登录并清除本地授权凭据');
+      }
+      clearAccountCookie(acc.id);
+      clearAccountAuthFile(DATA_DIR, acc.qq);
+      mirrorAutoRun(acc, false);
+      emitAccountEvent({ type: 'state_change', accountId: acc.id, qq: acc.qq, state: 'idle', stateText: '未登录', loggedIn: false });
+      res.json({ ok: true, status: ctx?.worker.snapshot() ?? null });
+    });
+  } catch (error) { next(error); }
+}));
 
-app.delete('/api/accounts/:id', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const ctx = workers.get(id);
-  if (ctx) {
-    ctx.worker.stop();
-    ctx.session.clearAuth();
-    ctx.worker.clearRanchSession();
-    workers.delete(id);
-  }
-  const removed = deleteAccount(id);
-  logs.clearAccount(id);
-  if (removed) {
-    trashAccountDir(DATA_DIR, removed.qq);
-  }
-  res.json({ ok: true });
-});
+accountRoutes.delete('/:id', asyncAccountRoute(async (req, res, next) => {
+  try {
+    await withAccountKeyedLock('qq-binding', ownedAccount(req).qq, async () => {
+      const acc = requireOwnedAccount(req);
+      trashAccountDir(DATA_DIR, acc.qq);
+      workers.get(acc.id)?.worker.suspendForDisabledOwner();
+      workers.delete(acc.id);
+      deleteAccount(acc.id);
+      logs.clearAccount(acc.id);
+      for (const stream of streams) if (stream.accountId === acc.id) stream.close();
+      res.json({ ok: true });
+    });
+  } catch (error) { next(error); }
+}));
 
-app.get('/api/accounts/:id/log', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const after = parseInt((req.query.after as string) ?? '0', 10);
+accountRoutes.get('/:id/log', (req, res) => {
+  const id = ownedAccount(req).id;
+  const after = req.query.after === undefined || req.query.after === '0' ? 0 : positiveId(req.query.after);
+  if (after === undefined) return res.status(400).json({ message: '日志游标无效。' });
   const channel = (req.query.channel as string) || null;
   const rows = logs.since(id, after, 500).filter(l => !channel || l.channel === channel);
   res.json({ lines: rows, lastId: rows.length ? rows[rows.length - 1].id : after });
 });
 
-app.get('/api/accounts/:id/log/history', (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.get('/:id/log/history', (req, res) => {
+  const id = ownedAccount(req).id;
   const channel = (req.query.channel as string) || null;
-  const limit = parseInt((req.query.limit as string) ?? '200', 10);
-  res.json({ rows: readLogs(id, channel, 0, limit) });
+  const limit = req.query.limit === undefined ? 200 : positiveId(req.query.limit);
+  if (limit === undefined) return res.status(400).json({ message: '日志页大小无效。' });
+  res.json({ rows: readLogs(id, channel, 0, Math.min(500, limit)) });
 });
 
-app.get('/api/accounts/:id/log/desktop', async (req, res) => {
-  const id = Number(req.params.id);
-  const account = Number.isSafeInteger(id) && id > 0 ? getAccountById(id) : undefined;
-  if (!account) return res.status(404).json({ message: '找不到该 QQ 账号。' });
+app.get('/api/accounts/:id/log/desktop', webAuth.requireAdmin, async (req, res, next) => {
+  let account: AccountRow;
+  try { account = requireOwnedAccount(req); }
+  catch (error) { next(error); return; }
   const { channel, version, format = 'txt' } = req.query;
   if (channel !== 'farm' && channel !== 'ranch') return res.status(400).json({ message: '请选择农场或牧场日志。' });
   if (format !== 'txt' && format !== 'rtf') return res.status(400).json({ message: '请选择文本或富文本日志。' });
@@ -734,57 +780,76 @@ app.get('/api/accounts/:id/log/desktop', async (req, res) => {
   if (!DESKTOP_ROOT) return res.status(404).json({ message: '后端尚未配置原版数据目录。' });
   try {
     const page = await readDesktopLogs(DESKTOP_ROOT, account.qq, channel, offset, format);
+    webAuth.requireRequest(req, true);
+    requireOwnedAccount(req);
     if (!page) return res.status(404).json({ message: '原版数据目录下找不到该账号的日志文件。' });
     if (version !== undefined && version !== page.version) {
       return res.status(409).json({ message: '原版日志已更新，请返回最新记录。' });
     }
     return res.json(page);
-  } catch {
+  } catch (error) {
+    if (error instanceof WebAuthError) return next(error);
     return res.status(422).json({ message: '无法读取或解码该账号的原版日志。' });
   }
 });
 
-/** SSE 实时流：按 accountId 隔离推送日志与账号事件。 */
+/** 日志和账号事件发出前均复核当前会话与账号属主。 */
 app.get('/api/events', (req, res) => {
-  const accountId = parseInt((req.query.account as string) ?? '0', 10);
-  res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
-  const unsubLog = logs.subscribe(line => {
-    if (!accountId || line.accountId === accountId) {
-      res.write(`data: ${JSON.stringify(line)}\n\n`);
-    }
-  });
-  const unsubEv = (ev: AccountEvent) => {
-    if (!accountId || ev.accountId === accountId) {
-      res.write(`event: ${ev.type}\ndata: ${JSON.stringify(ev)}\n\n`);
-    }
+  const session = webAuth.requireRequest(req);
+  const accountId = req.query.account === undefined || req.query.account === '0' ? 0 : positiveId(req.query.account);
+  if (accountId === undefined) throw new WebAuthError(400, 'INVALID_ACCOUNT', '账号标识无效。');
+  if (accountId && !getOwnedAccount(accountId, session.user.id)) {
+    throw new WebAuthError(404, 'ACCOUNT_NOT_FOUND', '找不到该 QQ 账号。');
+  }
+  if ([...streams].filter(stream => stream.session.user.id === session.user.id).length >= 12) {
+    throw new WebAuthError(429, 'TOO_MANY_STREAMS', '实时日志连接过多。');
+  }
+  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store', 'X-Accel-Buffering': 'no' });
+  res.flushHeaders();
+  const stream: EventStream = { session, accountId, close };
+  const live = () => {
+    if (readWebSession(session.key)?.user.id === session.user.id) return true;
+    close();
+    return false;
   };
-  eventListeners.add(unsubEv);
-  req.on('close', () => {
-    unsubLog();
-    eventListeners.delete(unsubEv);
+  const canSend = (id: number) => (!accountId || accountId === id) && live() && getOwnedAccount(id, session.user.id);
+  function write(value: string) {
+    if (!res.write(value)) close();
+  }
+  const unsubscribe = logs.subscribe(line => {
+    if (canSend(line.accountId)) write('data: ' + JSON.stringify(line) + '\n\n');
   });
+  const onEvent = (event: AccountEvent) => {
+    if (canSend(event.accountId)) write('event: ' + event.type + '\ndata: ' + JSON.stringify(event) + '\n\n');
+  };
+  const heartbeat = setInterval(() => { if (live()) write(': heartbeat\n\n'); }, 15_000);
+  function close() {
+    if (!streams.delete(stream)) return;
+    clearInterval(heartbeat);
+    unsubscribe();
+    eventListeners.delete(onEvent);
+    res.end();
+  }
+  streams.add(stream);
+  eventListeners.add(onEvent);
+  res.once('close', close);
+  write(': connected\n\n');
 });
 
 app.get('/api/gamedata', (_req, res) => {
   res.json({ crops: gamedata.crops.length, animals: gamedata.animals.length, lastFetch: gamedata.lastFetch, sample: { crops: gamedata.crops.slice(0, 8), animals: gamedata.animals.slice(0, 8) } });
 });
 
-/* ---- 快速恢复会话（检查本地 authdata.txt 并校验有效性） ---- */
-app.post('/api/accounts/:id/resume', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+/* ---- 快速恢复会话并校验 SQLite 中的 QQ 授权 ---- */
+accountRoutes.post('/:id/resume', asyncAccountRoute(async (req, res, next) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const loginOptions = readLoginOptions(req.body?.loginOptions);
   if (typeof loginOptions === 'string') {
     res.status(400).json({ ok: false, message: loginOptions });
     return;
   }
   const ctx = ensureWorker(acc);
-  // 若内存未加载但磁盘 authdata.txt 存在，尝试重新加载
-  if (!ctx.session.hasCredentials()) {
-    const diskAuth = readAccountAuthFile(DATA_DIR, acc.qq);
-    if (diskAuth) ctx.session.applyAuth(diskAuth, { qq: acc.qq, uId: acc.uid, nickname: acc.nickname, headsrc: acc.avatar });
-  }
   if (!ctx.session.hasCredentials()) {
     ctx.session.loggedIn = false;
     res.json({ ok: false, message: '该账号尚未授权或授权已清除，请使用手机 QQ 扫码登录', account: presentAccount(acc), status: ctx.worker.snapshot() });
@@ -793,7 +858,16 @@ app.post('/api/accounts/:id/resume', async (req, res) => {
   // 1:1 鲨鱼 Next：仅当农场接口返回 ecode === -10004 时判过期；临时网络波动继续使用本地缓存凭据
   let verifiedHome: unknown;
   if (ctx.session.auth && req.body?.verify !== false) {
-    const check = await ctx.session.verify();
+    const session = webAuth.requireRequest(req);
+    const auth = ctx.session.auth;
+    const check = await ctx.session.verify(() => readWebSession(session.key)?.user.id === session.user.id
+      && workers.get(id) === ctx && Boolean(getOwnedAccount(id, session.user.id)));
+    try {
+      requireOwnedAccount(req);
+      if (workers.get(id) !== ctx || (ctx.session.auth !== auth && !check.expired)) {
+        throw new WebAuthError(409, 'QQ_AUTH_CHANGED', 'QQ 授权已变更，请重试。');
+      }
+    } catch (error) { next(error); return; }
     if (check.expired) {
       ctx.worker.handleAuthExpired(check.error || '账号授权已过期，请重新扫码授权');
       res.json({ ok: false, message: '账号授权已过期，请重新扫码授权', account: presentAccount(acc), status: ctx.worker.snapshot() });
@@ -804,7 +878,7 @@ app.post('/api/accounts/:id/resume', async (req, res) => {
     } else if (!check.ok) {
       ctx.session.loggedIn = true;
       ctx.session.authExpired = false;
-      logs.push(id, 'system', `刷新失败，继续使用本地缓存：${check.error || '网络异常'}`);
+      logs.push(id, 'system', '刷新失败，继续使用本地缓存：网络异常');
     }
   } else {
     ctx.session.loggedIn = true;
@@ -820,32 +894,28 @@ app.post('/api/accounts/:id/resume', async (req, res) => {
   if (autoWork) ctx.worker.start();
   logs.push(id, 'system', `恢复授权会话：${acc.qq}`);
   res.json({ ok: true, account: presentAccount(acc), status: ctx.worker.snapshot() });
-});
+}));
 
 /* ---- 商店 / 背包 / 仓库 ---- */
-app.get('/api/accounts/:id/shop', (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.get('/:id/shop', (req, res) => {
   const page = parseInt((req.query.page as string) ?? '0', 10);
   const size = parseInt((req.query.size as string) ?? '50', 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
   res.json(ctx.worker.shopCrops(page, size));
 });
 
-app.get('/api/accounts/:id/shop/catalog', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/shop/catalog', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const worker = ensureWorker(acc).worker;
   if (req.query.kind === 'seed') { res.json(await worker.shopFarmSeeds()); return; }
   if (req.query.kind === 'fish') { res.json(await worker.shopFarmFish()); return; }
   if (req.query.kind === 'decor') { res.json(await worker.shopFarmDecor()); return; }
   res.status(400).json({ error: '未知农场商店分类' });
-});
+}));
 
-app.post('/api/accounts/:id/shop/purchase', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/shop/purchase', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const { kind, id, count, currency, maxUnitPrice, ids, maxPrice, confirmedUnlock, occurrences } = (req.body ?? {}) as {
     occurrences?: number[];
     kind?: unknown; id?: number; count?: number; currency?: unknown; maxUnitPrice?: number; ids?: number[]; maxPrice?: number;
@@ -874,55 +944,47 @@ app.post('/api/accounts/:id/shop/purchase', async (req, res) => {
     return;
   }
   res.status(400).json({ error: '请选择有效商品和购买数量' });
-});
+}));
 
-app.get('/api/accounts/:id/seed-essence/inventory', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/seed-essence/inventory', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.seedEssenceInventory());
-});
+}));
 
-app.get('/api/accounts/:id/fish-stock/choices', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/fish-stock/choices', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.fishStockChoices());
-});
+}));
 
-app.get('/api/accounts/:id/farm-fertilizer/choices', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/farm-fertilizer/choices', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.farmFertilizerChoices());
-});
+}));
 
-app.get('/api/accounts/:id/farm-sale/options', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/farm-sale/options', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const kind = req.query.kind;
   if (kind !== 'fruit' && kind !== 'seed') { res.status(400).json({ error: '请选择果实或种子' }); return; }
   res.json(await ensureWorker(acc).worker.farmSaleOptions(kind, req.query.owned === '1'));
-});
+}));
 
-app.get('/api/accounts/:id/workshop/recipes', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/workshop/recipes', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.workshopRecipes(req.query.refresh === '1'));
-});
+}));
 
-app.get('/api/accounts/:id/xiaotan/purchase-fruits', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/xiaotan/purchase-fruits', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.stallPurchaseFruits());
-});
+}));
 
-app.get('/api/accounts/:id/shop/seed-mix', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/shop/seed-mix', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.seedMixCatalog());
-});
+}));
 
-app.post('/api/accounts/:id/shop/seed-mix', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/shop/seed-mix', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const { targetId, count, useStock, purchaseLimit } = (req.body ?? {}) as Partial<SeedMixRequest>;
   if (typeof targetId !== 'number' || !Number.isSafeInteger(targetId) || targetId <= 0 ||
       typeof count !== 'number' || !Number.isSafeInteger(count) || typeof useStock !== 'boolean') {
@@ -930,20 +992,16 @@ app.post('/api/accounts/:id/shop/seed-mix', async (req, res) => {
     return;
   }
   res.json(await ensureWorker(acc).worker.mixSeeds({ targetId, count, useStock, purchaseLimit }));
-});
+}));
 
-app.get('/api/accounts/:id/bag', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/bag', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.bagData());
-});
+}));
 
-app.get('/api/accounts/:id/storage', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/storage', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const rawTab = String(req.query.tab ?? 'crop');
   const tab = (rawTab === 'fish' || rawTab === 'product' || rawTab === 'made' || rawTab === 'stone') ? rawTab : 'crop';
   const ctx = ensureWorker(acc);
@@ -960,11 +1018,10 @@ app.get('/api/accounts/:id/storage', async (req, res) => {
     return;
   }
   res.json({ tab, total: items.length, items, ...(error ? { error } : {}) });
-});
+}));
 
-app.get('/api/accounts/:id/storage/ranch-sale-options', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/storage/ranch-sale-options', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const { worker } = ensureWorker(acc);
   if (req.query.opening === '1') {
     res.json(await worker.ranchProductSaleSnapshot(req.query.owned === '1'));
@@ -980,19 +1037,16 @@ app.get('/api/accounts/:id/storage/ranch-sale-options', async (req, res) => {
     }
   }
   res.json({ rows: [...rows.values()], ...(error ? { error } : {}) });
-});
+}));
 
-app.post('/api/accounts/:id/storage/workshop/refresh', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const account = getAccountById(id);
-  if (!account) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/storage/workshop/refresh', asyncAccountRoute(async (req, res) => {
+  const account = ownedAccount(req);
   res.json(await ensureWorker(account).worker.refreshWorkshopStorage());
-});
+}));
 
-app.post('/api/accounts/:id/storage/sell', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/storage/sell', asyncAccountRoute(async (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { tab?: string; items?: Array<{ id: number; num: number; buyway?: 1; ranchRow?: string; occurrence?: number }>; fullSelectionConfirmed?: boolean; fromRanchWindow?: boolean };
   const fromRanchWindow = body.tab === 'product' && body.fromRanchWindow === true;
   if (body.items !== undefined && (!Array.isArray(body.items) || body.items.some((item) =>
@@ -1007,47 +1061,39 @@ app.post('/api/accounts/:id/storage/sell', async (req, res) => {
   const tab = (rawTab === 'fish' || rawTab === 'product' || rawTab === 'made' || rawTab === 'stone') ? rawTab : 'crop';
   const result = await ensureWorker(acc).worker.sellWarehouseStorage(tab, body.items, body.fullSelectionConfirmed === true, fromRanchWindow);
   res.json({ ok: true, ...result });
-});
+}));
 
-app.post('/api/accounts/:id/buy', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
+accountRoutes.post('/:id/buy', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const { seedId, num } = (req.body ?? {}) as { seedId: number; num: number };
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
   res.json({ message: await ctx.worker.buySeed(Number(seedId), Number(num)) });
-});
+}));
 
-app.post('/api/accounts/:id/sell', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
+accountRoutes.post('/:id/sell', asyncAccountRoute(async (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const { items } = (req.body ?? {}) as { items: Array<{ id: number; num: number }> };
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
   res.json({ message: await ctx.worker.sellSeeds(Array.isArray(items) ? items : []) });
-});
+}));
 
-app.post('/api/accounts/:id/lock', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
+accountRoutes.post('/:id/lock', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const { kind, ids } = (req.body ?? {}) as { kind: 'plant' | 'sell'; ids: number[] };
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
   if (kind !== 'plant' && kind !== 'sell') { res.status(400).json({ error: '无效的种子锁类型' }); return; }
   res.json({ message: await ctx.worker.lockSeeds(kind, Array.isArray(ids) ? ids : []) });
-});
+}));
 
-app.get('/api/accounts/:id/mc-research-options', (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/mc-research-options', (req, res) => {
+  const acc = ownedAccount(req);
   res.json(ensureWorker(acc).worker.ranchResearchOptions());
 });
 
 /* ---- 1:1 牧场商店 / 牧场背包 / 幼崽出售与放养 / 仓库单项锁定 ---- */
-app.get('/api/accounts/:id/mc-shop', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/mc-shop', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const page = Math.max(0, parseInt((req.query.page as string) ?? '0', 10) || 0);
   const size = Math.max(1, Math.min(5000, parseInt((req.query.size as string) ?? '5000', 10) || 5000));
   const worker = ensureWorker(acc).worker;
@@ -1055,35 +1101,29 @@ app.get('/api/accounts/:id/mc-shop', async (req, res) => {
   const animals = await worker.shopAnimals(page, size);
   if (req.query.kind === 'animal') { res.json(animals); return; }
   res.json({ ...animals, items: (await worker.shopRanchDecor()).items });
-});
+}));
 
-app.post('/api/accounts/:id/mc-buy', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/mc-buy', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const purchase = parseRanchShopPurchase(req.body);
   if (!purchase) { res.status(400).json({ error: '请先确认牧场商品、数量与报价' }); return; }
   res.json(await ensureWorker(acc).worker.buyRanchShop(purchase));
-});
+}));
 
-app.get('/api/accounts/:id/mc-bag', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/mc-bag', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
   const tab = req.query.tab;
   res.json(await ctx.worker.mcBagData(tab === 'cubs' || tab === 'mctools' ? tab : 'both', req.query.opening === '1'));
-});
+}));
 
-app.get('/api/accounts/:id/mc-bag/sale-options', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/mc-bag/sale-options', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   res.json(await ensureWorker(acc).worker.cubSaleOptions(req.query.owned === '1', req.query.opening === '1'));
-});
+}));
 
-app.post('/api/accounts/:id/mc-bag/lock', async (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/mc-bag/lock', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { kind?: 'raise' | 'sell'; ids?: number[]; lockedIds?: number[]; rowLocks?: boolean[] };
   if ((body.kind !== 'raise' && body.kind !== 'sell') || !Array.isArray(body.ids) ||
     body.ids.some((id) => !Number.isSafeInteger(id) || id <= 0 || id > 0x7fffffff)) {
@@ -1099,12 +1139,11 @@ app.post('/api/accounts/:id/mc-bag/lock', async (req, res) => {
   }
   const displayedLocks = body.rowLocks ?? (body.lockedIds === undefined ? undefined : new Set(body.lockedIds));
   res.json(await ensureWorker(acc).worker.updateCubLocks(body.kind, body.ids, undefined, displayedLocks));
-});
+}));
 
-app.post('/api/accounts/:id/mc-sell-cub', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/mc-sell-cub', asyncAccountRoute(async (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { items?: Array<{ id: number; num: number }>; saleAll?: boolean; fromRanchWindow?: boolean };
   const fromWindow = body.fromRanchWindow === true;
   if (body.items !== undefined && (!Array.isArray(body.items) || body.items.some((item) =>
@@ -1114,12 +1153,10 @@ app.post('/api/accounts/:id/mc-sell-cub', async (req, res) => {
   }
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.sellCubBagSelection(body.items ?? [], body.saleAll === true, fromWindow));
-});
+}));
 
-app.post('/api/accounts/:id/mc-raise-cub', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/mc-raise-cub', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { cId?: number; num?: number };
   const cId = Number(body.cId ?? 0);
   const num = Number(body.num ?? 1);
@@ -1128,12 +1165,11 @@ app.post('/api/accounts/:id/mc-raise-cub', async (req, res) => {
   }
   const ctx = ensureWorker(acc);
   res.json({ message: await ctx.worker.raiseMcCub(cId, num) });
-});
+}));
 
-app.post('/api/accounts/:id/storage/lock', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/storage/lock', asyncAccountRoute(async (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as {
     tab?: 'crop' | 'fish' | 'product' | 'made' | 'cub'; itemId?: number; lock?: boolean;
     items?: Array<{ id: number; buyway?: 1; ranchRow?: string; occurrence?: number; displayLocked?: boolean }>;
@@ -1158,15 +1194,14 @@ app.post('/api/accounts/:id/storage/lock', async (req, res) => {
   }
   const ctx = ensureWorker(acc);
   res.json({ message: await ctx.worker.toggleStorageLock(tab, itemId, body.lock) });
-});
+}));
 
-app.post('/api/accounts/:id/action', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
+accountRoutes.post('/:id/action', asyncAccountRoute(async (req, res) => {
+  const id = ownedAccount(req).id;
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as Record<string, unknown>;
   const label = String(body.label ?? '');
   const channel = (body.channel as 'farm' | 'ranch' | 'system') ?? 'farm';
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
   const addToWhiteList = body.menu === 'WhiteMenu' ? whiteListActions.get(label) : undefined;
   if (addToWhiteList !== undefined) {
@@ -1188,18 +1223,16 @@ app.post('/api/accounts/:id/action', async (req, res) => {
   }
   const result = await ctx.worker.executePopupAction(label, channel, body);
   res.json({ ok: result.ok, message: result.message, smallHandRows: result.smallHandRows, status: ctx.worker.snapshot() });
-});
+}));
 
 const CURRENT_VERSION = '1.5.4.603';
 app.get('/api/update-check', (_req, res) => {
   res.json({ current: CURRENT_VERSION, remote: null, newer: false, message: '纯本地离线版本' });
 });
 
-app.post('/api/accounts/:id/system', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
+accountRoutes.post('/:id/system', (req, res) => {
+  const acc = ownedAccount(req);
   const { action, seconds, on } = (req.body ?? {}) as { action: string; seconds?: number; on?: boolean };
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
   const ctx = ensureWorker(acc);
   if (action === 'clearStats') ctx.worker.clearYesterdayStats();
   else if (action === 'rest') ctx.worker.restNow(seconds ?? 300);
@@ -1228,10 +1261,10 @@ interface RealFriendRow {
   ranchLevel: number;
   fishLevel: number;
 }
-app.get('/api/accounts/:id/friends', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.get('/:id/friends', asyncAccountRoute(async (req, res) => {
+  const id = ownedAccount(req).id;
   const lists = readFriendsLists(id);
-  const acc = getAccountById(id);
+  const acc = ownedAccount(req);
   let chat: unknown[] = [];
   let friends: RealFriendRow[] = [];
   if (acc) {
@@ -1297,27 +1330,28 @@ app.get('/api/accounts/:id/friends', async (req, res) => {
     }
   }
   res.json({ lists, friends, chat });
-});
+}));
 
-app.get('/api/accounts/:id/friend-chat', (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ message: '未找到账号' }); return; }
+accountRoutes.get('/:id/friend-chat', (req, res) => {
+  const acc = ownedAccount(req);
   res.json(ensureWorker(acc).worker.friendChat.snapshot());
 });
 
-app.post('/api/accounts/:id/friend-chat', (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ message: '未找到账号' }); return; }
+accountRoutes.post('/:id/friend-chat', (req, res) => {
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
-  if (!ctx.session.loggedIn) { res.status(401).json({ message: '请登录农场后打开互加好友' }); return; }
+  if (!ctx.session.loggedIn) {
+    res.status(409).json({ ok: false, code: 'QQ_AUTH_REQUIRED', message: '请登录农场后打开互加好友' });
+    return;
+  }
   const action = (['open', 'hide', 'receive', 'automatic', 'send', 'clear'] as const).find((key) => key === req.body?.action);
   if (!action) { res.status(400).json({ message: '未知的互加好友操作' }); return; }
   const message = ctx.worker.friendChat.act(action, req.body?.enabled);
   res.json({ ok: message === undefined, message, chat: ctx.worker.friendChat.snapshot() });
 });
 
-app.post('/api/accounts/:id/friends', (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.post('/:id/friends', (req, res) => {
+  const id = ownedAccount(req).id;
   const { lists } = (req.body ?? {}) as { lists: FriendsLists };
   saveOptions(id, 'friends', lists ?? EMPTY_FRIEND_LISTS);
   const label = (req.body as Record<string, unknown>)?.['label'] as string | undefined;
@@ -1326,10 +1360,8 @@ app.post('/api/accounts/:id/friends', (req, res) => {
 });
 
 /* ---- 好友农场/牧场查看与手动操作 ---- */
-app.get('/api/accounts/:id/friend-inspect', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/friend-inspect', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const uid = farmFriendId(typeof req.query.uid === 'string' ? req.query.uid.trim() : undefined);
   const qq = String(req.query.qq ?? uid).trim();
   if (!uid) { res.status(400).json({ ok: false, message: '缺少好友 uid' }); return; }
@@ -1337,12 +1369,10 @@ app.get('/api/accounts/:id/friend-inspect', async (req, res) => {
   const ranchUid = req.query.ranchUid === undefined ? uid : farmFriendId(req.query.ranchUid);
   if (!ranchUid) { res.status(400).json({ ok: false, message: '牧场好友 uid 无效' }); return; }
   res.json(await ctx.worker.inspectFriend(uid, qq, ranchUid, req.query.ranchOpening === '1'));
-});
+}));
 
-app.post('/api/accounts/:id/friend-action', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/friend-action', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { uid?: string | number; qq?: string | number; kind?: string; target?: number };
   const uid = farmFriendId(typeof body.uid === 'string' ? body.uid.trim() : body.uid);
   const qq = String(body.qq ?? uid).trim();
@@ -1350,25 +1380,21 @@ app.post('/api/accounts/:id/friend-action', async (req, res) => {
   if (!uid || !kind) { res.status(400).json({ ok: false, message: '缺少好友 uid 或操作类型' }); return; }
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.executeFriendAction(uid, qq, kind, Number(body.target ?? 0)));
-});
+}));
 
 /* ---- 时光小院（TimeYard）状态同步与交互 ---- */
-app.get('/api/accounts/:id/timeyard', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/timeyard', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.getTimeYardData());
-});
+}));
 
-app.post('/api/accounts/:id/timeyard/action', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/timeyard/action', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { action?: string; roomId?: number; npcId?: number; giftId?: number; itemId?: number; stallId?: number };
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.executeTimeYardAction(String(body.action ?? ''), body));
-});
+}));
 
 /* ---- 原生业务子系统（矿山/魔法池扩展/灵宝/家族科技神兽/仓库批锁/节气/农场扩展/牧场家族/牧场扩展/老农梦境/精灵扩展） ---- */
 const NATIVE_MODULES = new Set<NativeModuleId>([
@@ -1395,39 +1421,32 @@ const NATIVE_MODULES = new Set<NativeModuleId>([
   'sprite_ext',
 ]);
 
-app.get('/api/accounts/:id/native/family/tech', (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/native/family/tech', (req, res) => {
+  const acc = ownedAccount(req);
   res.json(ensureWorker(acc).worker.getFamilyTechPanel());
 });
 
-app.get('/api/accounts/:id/native/mp_gem_yanling/panel', (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/native/mp_gem_yanling/panel', (req, res) => {
+  const acc = ownedAccount(req);
   res.json(ensureWorker(acc).worker.getGemPanel());
 });
 
-app.get('/api/accounts/:id/native/mp_gem_yanling/types', (req, res) => {
-  const acc = getAccountById(parseInt(req.params.id, 10));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/native/mp_gem_yanling/types', (req, res) => {
+  const acc = ownedAccount(req);
   res.json(ensureWorker(acc).worker.getGemPanelTypes());
 });
 
-app.get('/api/accounts/:id/native/:module', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.get('/:id/native/:module', asyncAccountRoute(async (req, res) => {
   const mod = String(req.params.module ?? '') as NativeModuleId;
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  const acc = ownedAccount(req);
   if (!NATIVE_MODULES.has(mod)) { res.status(400).json({ error: 'unknown native module' }); return; }
   const ctx = ensureWorker(acc);
   res.json(await ctx.worker.getNativeModule(mod));
-});
+}));
 
-app.post('/api/accounts/:id/native/:module/action', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
+accountRoutes.post('/:id/native/:module/action', asyncAccountRoute(async (req, res) => {
   const mod = String(req.params.module ?? '') as NativeModuleId;
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+  const acc = ownedAccount(req);
   if (!NATIVE_MODULES.has(mod)) { res.status(400).json({ error: 'unknown native module' }); return; }
   const body = (req.body ?? {}) as { action?: string; payload?: Record<string, unknown>; refreshSeparately?: boolean };
   const ctx = ensureWorker(acc);
@@ -1439,46 +1458,39 @@ app.post('/api/accounts/:id/native/:module/action', async (req, res) => {
   );
   const snapshot = mod !== 'storage_lock' && !gemControl && !separateRead ? await ctx.worker.getNativeModule(mod) : null;
   res.json({ result, snapshot, status: ctx.worker.snapshot() });
-});
+}));
 
-app.get('/api/accounts/:id/dragon-gate/help', (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/dragon-gate/help', (req, res) => {
+  const acc = ownedAccount(req);
   res.json(ensureWorker(acc).worker.getDragonGateHelp());
 });
 
-app.get('/api/accounts/:id/zxz', async (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/zxz', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const view = req.query.view ?? 'teams';
   if (!isZxzPanelView(view)) { res.status(400).json({ error: '未知诛仙阵面板' }); return; }
   res.json(await ensureWorker(acc).worker.getZxzPanel(view));
-});
+}));
 
-app.get('/api/accounts/:id/zxz/teams/:team', async (req, res) => {
-  const acc = getAccountById(Number(req.params.id));
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/zxz/teams/:team', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const team = Number(req.params.team);
   const part = req.query.part ?? 'heroes';
   if (![1, 2, 3].includes(team) || (part !== 'heroes' && part !== 'outfit')) {
     res.status(400).json({ error: '未知诛仙阵队伍或配置项' }); return;
   }
   res.json(await ensureWorker(acc).worker.getZxzTeamConfig(team, part === 'outfit', req.query.onlyEquip === '1'));
-});
+}));
 
 /* ---- 互动活动中心（农场活动 75 项 + 牧场活动 37 项独立管理与执行） ---- */
-app.get('/api/accounts/:id/activities', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.get('/:id/activities', (req, res) => {
+  const acc = ownedAccount(req);
   const ctx = ensureWorker(acc);
   res.json(ctx.worker.getActivitiesSnapshot());
 });
 
-app.post('/api/accounts/:id/activities/run', async (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const acc = getAccountById(id);
-  if (!acc) { res.status(404).json({ error: 'no account' }); return; }
+accountRoutes.post('/:id/activities/run', asyncAccountRoute(async (req, res) => {
+  const acc = ownedAccount(req);
   const body = (req.body ?? {}) as { domain?: unknown; activityId?: unknown };
   if ((body.domain !== undefined && typeof body.domain !== 'string')
     || (body.activityId !== undefined && typeof body.activityId !== 'string')) {
@@ -1494,7 +1506,7 @@ app.post('/api/accounts/:id/activities/run', async (req, res) => {
   const result = await ctx.worker.runActivities(validated.domain, validated.activityId, true);
   const snapshot = ctx.worker.getActivitiesSnapshot();
   res.json({ result, snapshot, status: ctx.worker.snapshot() });
-});
+}));
 
 app.get('/api/gamedata/farm-coupon-exchange', (_req, res) => {
   res.json({ tiers: gamedata.farmCouponExchangeTiers() });
@@ -1581,9 +1593,28 @@ app.get('/api/gamedata/list', (req, res) => {
   res.json({ kind: 'crops', total: gamedata.crops.length, items: filtered });
 });
 
+app.use('/api/accounts', accountRoutes);
 app.use('/api', (_req, res) => {
   res.status(404).json({ ok: false, error: 'not found' });
 });
+const apiErrorHandler: express.ErrorRequestHandler = (error, _req, res, next) => {
+  if (res.headersSent) return next(error);
+  if (error instanceof WebAuthError) { sendWebError(res, error); return; }
+  if (error?.type === 'entity.parse.failed') {
+    sendWebError(res, new WebAuthError(400, 'INVALID_JSON', 'JSON 请求无效。'));
+    return;
+  }
+  if (error?.type === 'entity.too.large') {
+    sendWebError(res, new WebAuthError(413, 'BODY_TOO_LARGE', '请求内容过大。'));
+    return;
+  }
+  if (error instanceof URIError) {
+    sendWebError(res, new WebAuthError(404, 'ACCOUNT_NOT_FOUND', '找不到请求资源。'));
+    return;
+  }
+  sendWebError(res, new WebAuthError(500, 'INTERNAL_ERROR', '服务暂时无法处理请求。'));
+};
+app.use('/api', apiErrorHandler);
 app.use(express.static(FRONT));
 app.get('*', (req, res) => {
   if (/\.[a-z0-9]+$/i.test(req.path)) {
@@ -1599,29 +1630,7 @@ app.listen(PORT, () => {
   // 0. 优先同步加载本地 XML 作物与动物配置，避免首个小循环缺少中文名与成长时间
   void gamedata.refresh();
 
-  // 1. 扫描 data/accounts/<qq>/ 目录，自动发现鲨鱼 Next 兼容格式账号与 authdata.txt
-  for (const disk of scanDiskAccounts(DATA_DIR)) {
-    const encrypted = disk.auth ? new QqSession(disk.auth).exportEncryptedAuth() : '';
-    registerAccount(
-      disk.qq,
-      disk.account.nickname || disk.qq,
-      disk.autoRun ? 1 : 0,
-      encrypted,
-      disk.account.uid,
-      disk.account.headsrc,
-    );
-  }
-
-  // 2. 恢复所有独立账号运行时上下文
-  for (const a of listAccounts()) {
-    const ctx = ensureWorker(a);
-    void ctx.session.syncServerTime();
-    const g = loadAllOptions(a.id);
-    if (g.global.autoWorkAfterLogin && a.remember && ctx.session.hasCredentials()) {
-      ctx.worker.enableWarehouseStartup();
-      ctx.worker.start();
-    }
-  }
+  restoreOwnedWorkers();
 
   const retryEmpty = setInterval(() => {
     if (!gamedata.crops.length || !gamedata.animals.length) void gamedata.refresh();
