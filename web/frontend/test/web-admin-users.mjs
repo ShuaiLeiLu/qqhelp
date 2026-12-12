@@ -68,11 +68,11 @@ const browser = await chromium.launch({ headless: true, executablePath: process.
 
 const adminUser = {
   id: 1, username: 'root_admin', role: 'admin', disabled: false,
-  createdAt: 1700000000000, lastLoginAt: 1700000050000,
+  createdAt: 1765477000, lastLoginAt: 1765477050,
 };
 const normalUser = {
   id: 2, username: 'alice', role: 'user', disabled: false,
-  createdAt: 1700000010000, lastLoginAt: 1700000060000,
+  createdAt: 1765477010, lastLoginAt: 1765477060,
 };
 
 try {
@@ -112,7 +112,7 @@ try {
     const users = [
       { ...adminUser, accountCount: 2 },
       { ...normalUser, accountCount: 3 },
-      { id: 3, username: 'bob_admin', role: 'admin', disabled: false, accountCount: 1, createdAt: 1700000020000, lastLoginAt: null },
+      { id: 3, username: 'bob_admin', role: 'admin', disabled: false, accountCount: 1, createdAt: 1765477020000, lastLoginAt: null },
     ];
     const apiLog = [];
 
@@ -141,6 +141,10 @@ try {
       if (url.pathname === '/api/admin/users/2' && req.method() === 'PATCH') {
         const body = req.postDataJSON();
         users[1] = { ...users[1], disabled: Boolean(body.disabled) };
+        if (body.disabled) {
+          const { accountCount: _omitted, ...partial } = users[1];
+          return route.fulfill({ json: { ok: true, user: partial } });
+        }
         return route.fulfill({ json: { ok: true, user: users[1] } });
       }
       if (url.pathname === '/api/admin/users/3' && req.method() === 'PATCH') {
@@ -159,6 +163,12 @@ try {
     await page.getByRole('heading', { name: '站点用户管理' }).or(page.getByText('站点用户管理')).waitFor();
     await page.getByText('共 3 位用户 · 启用 3 位 · 托管 QQ 总数 6 个').waitFor();
 
+    // Verify Unix seconds and ms timestamps render real 202x year (never 1970) and null renders '—'
+    const tableText = await page.locator('table[aria-label="站点用户列表"]').innerText();
+    assert.match(tableText, /2025\//, 'Unix 秒级与毫秒级时间戳应渲染为真实年份 202x');
+    assert.doesNotMatch(tableText, /1970/, '时间戳不得误按毫秒解析成 1970 年');
+    await page.getByRole('row').filter({ hasText: 'bob_admin' }).getByRole('cell', { name: '—', exact: true }).waitFor();
+
     // Verify self disable button is disabled
     const selfRow = page.getByRole('row').filter({ hasText: 'root_admin' });
     await selfRow.getByText('当前').waitFor();
@@ -175,11 +185,13 @@ try {
     assert.match(settingsReq.ct, /application\/json/i);
     assert.deepEqual(JSON.parse(settingsReq.body), { allowRegistration: false });
 
-    // Disable normal user alice -> PATCH /api/admin/users/2
+    // Disable normal user alice -> PATCH /api/admin/users/2 (also verifies accountCount preserved even if omitted)
     const aliceRow = page.getByRole('row').filter({ hasText: 'alice' });
     await aliceRow.getByRole('cell', { name: '3', exact: true }).waitFor();
     await aliceRow.getByRole('button', { name: '禁用' }).click();
     await aliceRow.getByText('已禁用').waitFor();
+    await aliceRow.getByRole('cell', { name: '3', exact: true }).waitFor();
+    await page.getByText('共 3 位用户 · 启用 2 位 · 托管 QQ 总数 6 个').waitFor();
     await page.getByRole('status').getByText(/已禁用用户「alice」/).waitFor();
     const patchReq = apiLog.find((r) => r.method === 'PATCH' && r.path === '/api/admin/users/2');
     assert.deepEqual(JSON.parse(patchReq.body), { disabled: true });
@@ -187,6 +199,7 @@ try {
     // Re-enable alice
     await aliceRow.getByRole('button', { name: '启用' }).click();
     await aliceRow.getByText('正常').waitFor();
+    await aliceRow.getByRole('cell', { name: '3', exact: true }).waitFor();
 
     // Backend 400 LAST_ADMIN_PROTECTED renders friendly alert
     const bobRow = page.getByRole('row').filter({ hasText: 'bob_admin' });

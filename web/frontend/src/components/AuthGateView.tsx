@@ -33,7 +33,7 @@ export function formatAuthError(err: unknown): string {
   if (code === 'INVALID_CURRENT_PASSWORD') return '当前密码不正确';
   if (code === 'SELF_LOCKOUT_FORBIDDEN') return '不能禁用或降级当前登录的管理员账号';
   if (code === 'LAST_ADMIN_PROTECTED') return '站内至少需保留一名启用状态的管理员';
-  if (code === 'SETUP_TOKEN_INVALID') return '初始化令牌无效，请检查后重试';
+  if (code === 'SETUP_TOKEN_INVALID' || code === 'INVALID_SETUP_TOKEN') return '初始化令牌无效，请检查后重试';
   if (code === 'RATE_LIMITED' || e?.status === 429) {
     if (typeof e?.retryAfterSec === 'number' && e.retryAfterSec > 0) {
       return `请求过于频繁，请 ${e.retryAfterSec} 秒后再试`;

@@ -13,8 +13,9 @@ interface AdminUsersModalProps {
 }
 
 function formatDateTime(ts: number | null | undefined): string {
-  if (!ts) return '—';
-  const d = new Date(ts);
+  if (ts == null || !Number.isFinite(ts) || ts <= 0) return '—';
+  const ms = ts < 1e12 ? ts * 1000 : ts;
+  const d = new Date(ms);
   if (Number.isNaN(d.getTime())) return '—';
   return d.toLocaleString('zh-CN', { hour12: false });
 }
@@ -110,7 +111,11 @@ export function AdminUsersModal({
     try {
       const nextDisabled = !target.disabled;
       const res = await api.adminUpdateUser(target.id, { disabled: nextDisabled });
-      setUsers((prev) => prev.map((u) => (u.id === target.id ? res.user : u)));
+      setUsers((prev) => prev.map((u) => (
+        u.id === target.id
+          ? { ...u, ...res.user, accountCount: typeof res.user.accountCount === 'number' ? res.user.accountCount : u.accountCount }
+          : u
+      )));
       setNotice(
         nextDisabled
           ? `已禁用用户「${target.username}」，其网站会话已吊销且名下挂机已停止`

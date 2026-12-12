@@ -93,6 +93,7 @@ test('首次引导原子迁移账号，验证初始化、Cookie、注册和管�
   assert.equal(results.find(value => value.status === 409).json.code, 'SETUP_COMPLETE');
   assert.equal((await api('auth/setup', 'POST', credentials)).json.code, 'SETUP_COMPLETE');
   assert.equal(admin.json.user.role, 'admin');
+  assert.equal(admin.json.allowRegistration, true);
   assert.match(admin.cookieHeader, /Max-Age=604800/);
   assert.match(admin.cookieHeader, /Path=\/.*HttpOnly.*SameSite=Lax/);
   assert.doesNotMatch(admin.cookieHeader, /;\s*Secure/);
@@ -115,6 +116,7 @@ test('首次引导原子迁移账号，验证初始化、Cookie、注册和管�
   const registered = await api('auth/register', 'POST', { ...userCredentials, role: 'admin', rememberMe: true });
   assert.equal(registered.status, 201);
   assert.equal(registered.json.user.role, 'user');
+  assert.equal(registered.json.allowRegistration, true);
   assert.match(registered.cookieHeader, /Max-Age=2592000/);
   assert.equal((await api('auth/register', 'POST', { ...userCredentials, username: ' aLiCe ' })).json.code, 'USERNAME_TAKEN');
   for (const input of [{ username: 'alice.dot' }, { password: 'short' }, { password: ' '.repeat(9) },
@@ -148,12 +150,14 @@ test('环境预置只在空库生效，改密、禁用、重置和过期会吊�
   const admin = await api('auth/login', 'POST', credentials);
   const second = await api('auth/login', 'POST', { ...credentials, rememberMe: true });
   assert.equal(admin.status, 200);
+  assert.equal(admin.json.allowRegistration, true);
   const wrong = await api('auth/password', 'POST', { currentPassword: 'wrong', newPassword: nextPassword }, admin.cookie);
   assert.equal(wrong.status, 400);
   assert.equal(wrong.json.code, 'INVALID_CURRENT_PASSWORD');
   assert.equal((await api('auth/me', 'GET', undefined, admin.cookie)).status, 200);
   const updated = await api('auth/password', 'POST', { currentPassword: password, newPassword: nextPassword }, admin.cookie);
   assert.equal(updated.status, 200);
+  assert.equal(updated.json.allowRegistration, true);
   assert.notEqual(updated.cookie, admin.cookie);
   const restarted = await f.restart();
   for (const cookie of [admin.cookie, second.cookie]) assert.equal((await restarted('auth/me', 'GET', undefined, cookie)).status, 401);
@@ -165,6 +169,7 @@ test('环境预置只在空库生效，改密、禁用、重置和过期会吊�
   const id = user.json.user.id;
   const disabled = await restarted('admin/users/' + id, 'PATCH', { disabled: true }, valid.cookie);
   assert.equal(disabled.json.user.disabled, true);
+  assert.equal(disabled.json.user.accountCount, 0);
   assert.ok(f.revoked.some(value => Array.isArray(value) && value[1] === id));
   assert.equal((await restarted('auth/me', 'GET', undefined, user.cookie)).status, 401);
   const unknown = await restarted('auth/login', 'POST', { username: 'unknown', password });
@@ -178,6 +183,7 @@ test('环境预置只在空库生效，改密、禁用、重置和过期会吊�
   assert.equal(again.status, 200);
   const reset = await restarted('admin/users/' + id + '/reset-password', 'POST', { newPassword: nextPassword }, valid.cookie);
   assert.equal(reset.status, 200);
+  assert.equal(reset.json.user.accountCount, 0);
   assert.equal((await restarted('auth/me', 'GET', undefined, again.cookie)).status, 401);
   const renewed = await restarted('auth/login', 'POST', { username: 'Alice', password: nextPassword });
   assert.equal(renewed.status, 200);
@@ -196,7 +202,7 @@ test('初始化令牌、同源 JSON、可信代理与登录失败频控', async 
     assert.equal((await api('auth/setup', 'POST', credentials, undefined, headers)).json.code, 'INVALID_ORIGIN');
   }
   assert.equal((await api('auth/setup', 'POST', credentials, undefined, { 'Content-Type': 'text/plain' })).status, 415);
-  assert.equal((await api('auth/setup', 'POST', { ...credentials, setupToken: 'wrong' })).json.code, 'INVALID_SETUP_TOKEN');
+  assert.equal((await api('auth/setup', 'POST', { ...credentials, setupToken: 'wrong' })).json.code, 'SETUP_TOKEN_INVALID');
   assert.equal((await api('auth/setup', 'POST', { ...credentials, setupToken })).status, 201);
   for (let count = 0; count < 5; count++) {
     const result = await api('auth/login', 'POST', { ...credentials, password: 'wrong' }, undefined, {

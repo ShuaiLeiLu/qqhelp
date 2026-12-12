@@ -240,6 +240,7 @@ export default function App() {
   }, [clearWorkspaceState]);
 
   const handleAuthenticated = useCallback((user: PublicWebUser, opts?: { allowRegistration?: boolean }) => {
+    bootstrapGenRef.current++;
     api.resetUnauthorizedGuard();
     if (typeof opts?.allowRegistration === 'boolean') {
       setAllowRegistration(opts.allowRegistration);
@@ -252,6 +253,7 @@ export default function App() {
   }, [clearWorkspaceState]);
 
   const handleLogoutWeb = useCallback(async () => {
+    const gen = ++bootstrapGenRef.current;
     try {
       await api.authLogout();
     } catch {
@@ -261,6 +263,14 @@ export default function App() {
     setWebUser(null);
     setAuthPhase('auth');
     setAuthNotice('已退出网站登录，后台 QQ 挂机任务仍在继续运行');
+    try {
+      const st = await api.authStatus();
+      if (gen !== bootstrapGenRef.current) return;
+      setAllowRegistration(Boolean(st.allowRegistration));
+      setSetupTokenRequired(Boolean(st.setupTokenRequired));
+    } catch {
+      /* ignore */
+    }
   }, [clearWorkspaceState]);
 
   useEffect(() => {

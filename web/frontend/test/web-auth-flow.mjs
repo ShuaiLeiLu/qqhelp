@@ -88,9 +88,10 @@ const adminUser = {
 };
 
 try {
-  // 1. loading failure + retry -> setup (without setupToken) -> app (0 QQ accounts)
+  // 1. loading failure + retry -> setup (without setupToken) -> app (0 QQ accounts) -> immediate logout shows Register Tab
   {
     let statusCalls = 0;
+    let initialized = false;
     const calls = [];
     let setupBody = null;
     let setupContentType = '';
@@ -103,15 +104,19 @@ try {
         }
         return route.fulfill({
           json: {
-            ok: true, initialized: false, setupRequired: true,
-            allowRegistration: false, setupTokenRequired: false, user: null, expiresAt: null,
+            ok: true, initialized, setupRequired: !initialized,
+            allowRegistration: initialized, setupTokenRequired: false, user: null, expiresAt: null,
           },
         });
       }
       if (url.pathname === '/api/auth/setup' && req.method() === 'POST') {
         setupContentType = req.headers()['content-type'] || '';
         setupBody = req.postDataJSON();
+        initialized = true;
         return route.fulfill({ status: 201, json: { ok: true, user: adminUser, expiresAt: Date.now() + 86400000, allowRegistration: true } });
+      }
+      if (url.pathname === '/api/auth/logout' && req.method() === 'POST') {
+        return route.fulfill({ json: { ok: true } });
       }
       if (url.pathname === '/api/accounts') {
         return route.fulfill({ json: [] });
@@ -156,11 +161,17 @@ try {
     assert.match(setupContentType, /application\/json/i);
     assert.deepEqual(setupBody, { username: 'admin', password: 'StrongPass#1', rememberMe: true });
     assert.equal(await page.evaluate(() => window.__sseInstances.length), 1, '登录后才建立 SSE 连接');
+
+    // Immediate logout after initial setup must display Register Tab without page reload
+    await page.getByRole('button', { name: /当前站点用户 admin/ }).click();
+    await page.getByRole('button', { name: /退出网站登录/ }).click();
+    await page.getByRole('heading', { name: '站点登录' }).waitFor();
+    await page.getByRole('tab', { name: '注册账号' }).waitFor();
     assert.deepEqual(pageErrors, []);
     await page.close();
   }
 
-  // 2. setupTokenRequired=true + 409 SETUP_COMPLETE -> transitions to auth
+  // 2. setupTokenRequired=true + 403 SETUP_TOKEN_INVALID + 409 SETUP_COMPLETE -> transitions to auth
   {
     let initialized = false;
     let receivedToken = null;
@@ -175,6 +186,9 @@ try {
       }
       if (url.pathname === '/api/auth/setup') {
         receivedToken = req.postDataJSON().setupToken;
+        if (receivedToken === 'bad-token') {
+          return route.fulfill({ status: 403, json: { ok: false, code: 'SETUP_TOKEN_INVALID', error: '初始化令牌无效。' } });
+        }
         initialized = true;
         return route.fulfill({ status: 409, json: { ok: false, code: 'SETUP_COMPLETE', error: 'already setup' } });
       }
@@ -189,6 +203,10 @@ try {
     await page.fill('#setup-username', 'admin');
     await page.fill('#setup-password', 'StrongPass#1');
     await page.fill('#setup-confirm', 'StrongPass#1');
+    await page.fill('#setup-token', 'bad-token');
+    await page.getByRole('button', { name: '创建管理员并进入控制台' }).click();
+    await page.getByRole('alert').getByText('初始化令牌无效，请检查后重试').waitFor();
+
     await page.fill('#setup-token', 'token-1234567890abcdef');
     await page.getByRole('button', { name: '创建管理员并进入控制台' }).click();
 

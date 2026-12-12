@@ -17,6 +17,10 @@ function publicUser(row: UserRow) {
   return { id: row.id, username: row.username, role: row.role, disabled: row.disabled_at !== null,
     createdAt: row.created_at, lastLoginAt: row.last_login_at };
 }
+function adminUser(row: UserRow) {
+  const rowCount = getDb().prepare('SELECT count(*) AS count FROM accounts WHERE owner_user_id = ?').get(row.id) as { count: number };
+  return { ...publicUser(row), accountCount: rowCount.count };
+}
 
 export interface WebSession {
   key: string;
@@ -287,7 +291,7 @@ export function createWebAuth(app: Express, lifecycle: AuthLifecycle, env = proc
 
   function sendSession(req: Request, res: Response, status: number, result: IssuedSession) {
     res.cookie(COOKIE, result.token, { ...cookieOptions(req), maxAge: (result.remember ? MONTH : WEEK) * 1000 });
-    res.status(status).json({ ok: true, user: result.user, expiresAt: result.expiresAt });
+    res.status(status).json({ ok: true, user: result.user, expiresAt: result.expiresAt, allowRegistration: allowRegistration() });
   }
 
   function bootstrap(name: string, secret: string) {
@@ -334,7 +338,7 @@ export function createWebAuth(app: Express, lifecycle: AuthLifecycle, env = proc
         const supplied = typeof body.setupToken === 'string' ? body.setupToken : '';
         const digest = (value: string) => createHash('sha256').update(value).digest();
         if (!timingSafeEqual(digest(supplied), digest(setupToken))) {
-          throw new WebAuthError(403, 'INVALID_SETUP_TOKEN', '初始化令牌无效。');
+          throw new WebAuthError(403, 'SETUP_TOKEN_INVALID', '初始化令牌无效。');
         }
       }
       const name = usernameOf(body.username);
@@ -455,13 +459,13 @@ export function createWebAuth(app: Express, lifecycle: AuthLifecycle, env = proc
         const row = getDb().prepare('UPDATE users SET disabled_at = ?, role = ? WHERE id = ? RETURNING *')
           .get(disabledAt, role ?? user.role, id) as unknown as UserRow;
         if (disabled === true) deleteUserSessions(id);
-        return row;
+        return adminUser(row);
       });
       if (disabled === true) {
         lifecycle.revokeUser(id);
         lifecycle.disableUser(id);
       }
-      res.json({ ok: true, user: publicUser(updated) });
+      res.json({ ok: true, user: updated });
     }));
     app.post('/api/admin/users/:id/reset-password', authHandler(async (req, res) => {
       const id = positiveId(req.params.id);
@@ -474,7 +478,7 @@ export function createWebAuth(app: Express, lifecycle: AuthLifecycle, env = proc
         const updated = getDb().prepare('UPDATE users SET password_hash = ? WHERE id = ? RETURNING *')
           .get(secret, id) as unknown as UserRow;
         deleteUserSessions(id);
-        return publicUser(updated);
+        return adminUser(updated);
       });
       if (tokenKey(req) && !readWebSession(tokenKey(req))) res.clearCookie(COOKIE, cookieOptions(req));
       lifecycle.revokeUser(id);
