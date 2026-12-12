@@ -1,7 +1,18 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { api, type Account, type LoginOptions, type Options, type Status, type WorkDomain } from './api';
+import {
+  api,
+  ApiError,
+  type Account,
+  type LoginOptions,
+  type Options,
+  type PublicWebUser,
+  type Status,
+  type WorkDomain,
+} from './api';
 import { DEFAULT_BOSS_KEY, matchesBossKey } from './bossKey';
 import { ActivitiesView } from './components/ActivitiesView';
+import { AdminUsersModal } from './components/AdminUsersModal';
+import { AuthGateView, formatAuthError } from './components/AuthGateView';
 import { ConsoleDrawer } from './components/ConsoleDrawer';
 import { FriendsView } from './components/FriendsView';
 import { LoginView } from './components/LoginView';
@@ -12,6 +23,9 @@ import { Sidebar, type NavView } from './components/Sidebar';
 import { createStorageWindows } from './components/StorageView';
 import { System20View } from './components/System20View';
 import { Titlebar, type MainTab } from './components/Titlebar';
+import { ChangePasswordModal } from './components/UserMenu';
+
+type AuthPhase = 'loading' | 'setup' | 'auth' | 'app';
 
 function parseHashView(): NavView | null {
   const h = window.location.hash.replace(/^#/, '');
@@ -22,6 +36,16 @@ function parseHashView(): NavView | null {
 }
 
 export default function App() {
+  const [authPhase, setAuthPhase] = useState<AuthPhase>('loading');
+  const [webUser, setWebUser] = useState<PublicWebUser | null>(null);
+  const [allowRegistration, setAllowRegistration] = useState(false);
+  const [setupTokenRequired, setSetupTokenRequired] = useState(false);
+  const [authNotice, setAuthNotice] = useState('');
+  const [bootstrapError, setBootstrapError] = useState('');
+  const bootstrapGenRef = useRef(0);
+  const [changePwdOpen, setChangePwdOpen] = useState(false);
+  const [adminUsersOpen, setAdminUsersOpen] = useState(false);
+
   const [accounts, setAccounts] = useState<Account[]>([]);
   const accountListRequests = useRef({ next: 0, applied: 0 });
   const [storageWindows] = useState(createStorageWindows);
@@ -129,12 +153,124 @@ export default function App() {
     }
   }, [sel, selection]);
 
-  useEffect(() => {
-    void refreshAccounts();
-  }, [refreshAccounts]);
+  const clearWorkspaceState = useCallback(() => {
+    accountListRequests.current.next++;
+    accountListRequests.current.applied = accountListRequests.current.next;
+    loginSelectionRevision.current++;
+    keepLoginOpen.current = false;
+    setAccounts([]);
+    setSel(null);
+    setDetail(null);
+    setPrefillQq('');
+    setLoginNotice('');
+    setWorkNotice(null);
+    setGlobalConfigOpen(false);
+    setChangePwdOpen(false);
+    setAdminUsersOpen(false);
+    setBossHidden(false);
+    setBossKeyAccountId(null);
+    setMobileOpen(false);
+    storageWindows.retain(new Set());
+  }, [storageWindows]);
 
-  // 订阅后端单账号隔离事件（auth_expires / auth_success / state_change）
+  const bootstrapAuth = useCallback(async () => {
+    const gen = ++bootstrapGenRef.current;
+    setBootstrapError('');
+    try {
+      const st = await api.authStatus();
+      if (gen !== bootstrapGenRef.current) return;
+      setAllowRegistration(Boolean(st.allowRegistration));
+      setSetupTokenRequired(Boolean(st.setupTokenRequired));
+      if (st.setupRequired || !st.initialized) {
+        setWebUser(null);
+        setAuthPhase('setup');
+        return;
+      }
+      if (st.user && !st.user.disabled) {
+        api.resetUnauthorizedGuard();
+        setWebUser(st.user);
+        setAuthPhase('app');
+        return;
+      }
+      try {
+        const me = await api.authMe();
+        if (gen !== bootstrapGenRef.current) return;
+        if (typeof me.allowRegistration === 'boolean') {
+          setAllowRegistration(me.allowRegistration);
+        }
+        if (me.user && !me.user.disabled) {
+          api.resetUnauthorizedGuard();
+          setWebUser(me.user);
+          setAuthPhase('app');
+          return;
+        }
+        setWebUser(null);
+        setAuthPhase('auth');
+      } catch (err) {
+        if (gen !== bootstrapGenRef.current) return;
+        if (err instanceof ApiError && err.status === 401) {
+          setWebUser(null);
+          setAuthPhase('auth');
+          return;
+        }
+        setBootstrapError(formatAuthError(err));
+        setAuthPhase('loading');
+      }
+    } catch (err) {
+      if (gen !== bootstrapGenRef.current) return;
+      setBootstrapError(formatAuthError(err));
+      setAuthPhase('loading');
+    }
+  }, []);
+
   useEffect(() => {
+    void bootstrapAuth();
+  }, [bootstrapAuth]);
+
+  useEffect(() => {
+    api.setUnauthorizedHandler(({ message }) => {
+      clearWorkspaceState();
+      setWebUser(null);
+      setAuthPhase('auth');
+      setAuthNotice(message && !message.includes('-> 401') ? message : '登录状态已失效，请重新登录');
+    });
+    return () => {
+      api.setUnauthorizedHandler(null);
+    };
+  }, [clearWorkspaceState]);
+
+  const handleAuthenticated = useCallback((user: PublicWebUser, opts?: { allowRegistration?: boolean }) => {
+    api.resetUnauthorizedGuard();
+    if (typeof opts?.allowRegistration === 'boolean') {
+      setAllowRegistration(opts.allowRegistration);
+    }
+    setAuthNotice('');
+    setBootstrapError('');
+    clearWorkspaceState();
+    setWebUser(user);
+    setAuthPhase('app');
+  }, [clearWorkspaceState]);
+
+  const handleLogoutWeb = useCallback(async () => {
+    try {
+      await api.authLogout();
+    } catch {
+      /* ignore */
+    }
+    clearWorkspaceState();
+    setWebUser(null);
+    setAuthPhase('auth');
+    setAuthNotice('已退出网站登录，后台 QQ 挂机任务仍在继续运行');
+  }, [clearWorkspaceState]);
+
+  useEffect(() => {
+    if (authPhase !== 'app') return;
+    void refreshAccounts();
+  }, [authPhase, refreshAccounts]);
+
+  // 订阅后端单账号隔离事件（仅已登录站点后连接 SSE）
+  useEffect(() => {
+    if (authPhase !== 'app') return;
     return api.accountEvents((ev) => {
       if (ev.type === 'auth_expires') {
         storageWindows.discard(ev.accountId);
@@ -161,20 +297,21 @@ export default function App() {
         void refreshAccounts();
       }
     });
-  }, [refreshAccounts, storageWindows]);
+  }, [authPhase, refreshAccounts, storageWindows]);
 
   useEffect(() => {
+    if (authPhase !== 'app') return;
     void refreshDetail();
-  }, [refreshDetail]);
+  }, [authPhase, refreshDetail]);
 
   useEffect(() => {
-    if (sel == null) return;
+    if (authPhase !== 'app' || sel == null) return;
     const t = window.setInterval(() => {
       void refreshDetail();
       void refreshAccounts();
     }, 5000);
     return () => window.clearInterval(t);
-  }, [sel, refreshDetail, refreshAccounts]);
+  }, [authPhase, sel, refreshDetail, refreshAccounts]);
 
   const applyOptions = (options: Options) => {
     setDetail(current => activeSelection.current === selection && current?.account.id === selection.id
@@ -192,13 +329,25 @@ export default function App() {
 
   // 标题栏状态徽标
   useEffect(() => {
+    if (authPhase === 'loading') {
+      document.title = 'QQ农牧助手';
+      return;
+    }
+    if (authPhase === 'setup') {
+      document.title = 'QQ农牧助手 · 初始化管理员';
+      return;
+    }
+    if (authPhase === 'auth') {
+      document.title = 'QQ农牧助手 · 站点登录';
+      return;
+    }
     document.title = bossHidden ? 'QQ农牧助手' : st
       ? `${st.stateText} · ${detail?.account.qq || 'QQ农牧助手'}`
-      : 'QQ农牧助手 · 请登录账号';
-  }, [st, detail, bossHidden]);
+      : 'QQ农牧助手 · 添加 QQ 挂机账号';
+  }, [authPhase, st, detail, bossHidden]);
 
   useEffect(() => {
-    if (!bossKey || bossKeyDialogOpen || globalConfigOpen) return;
+    if (authPhase !== 'app' || !bossKey || bossKeyDialogOpen || globalConfigOpen || changePwdOpen || adminUsersOpen) return;
     const onKey = (e: KeyboardEvent) => {
       if (matchesBossKey(bossKey, e)) {
         e.preventDefault();
@@ -207,7 +356,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [bossKey, bossKeyDialogOpen, globalConfigOpen]);
+  }, [authPhase, bossKey, bossKeyDialogOpen, globalConfigOpen, changePwdOpen, adminUsersOpen]);
 
   const handleSelectAccount = async (a: Account) => {
     loginSelectionRevision.current++;
@@ -279,7 +428,7 @@ export default function App() {
       keepLoginOpen.current = true;
       setSel(null);
       setDetail(null);
-      setLoginNotice('已退出当前账号，后台任务已停止');
+      setLoginNotice('已注销当前 QQ 挂机账号，后台任务已停止');
     }
     await refreshAccounts();
   };
@@ -332,6 +481,24 @@ export default function App() {
     await Promise.all([refreshDetail(), refreshAccounts()]);
   };
 
+  if (authPhase !== 'app') {
+    return (
+      <AuthGateView
+        phase={authPhase}
+        allowRegistration={allowRegistration}
+        setupTokenRequired={setupTokenRequired}
+        bootstrapError={bootstrapError}
+        notice={authNotice}
+        isDark={isDark}
+        onToggleTheme={() => setIsDark((d) => !d)}
+        onRetryBootstrap={() => void bootstrapAuth()}
+        onRefreshStatus={bootstrapAuth}
+        onRegistrationDisabled={() => setAllowRegistration(false)}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
   return (
     <div className="mac-shell" data-workspace-hidden={bossHidden}>
       {bossHidden && (
@@ -371,6 +538,7 @@ export default function App() {
           status={st}
           mainTab={mainTab}
           isDark={isDark}
+          webUser={webUser}
           onChangeMainTab={setMainTab}
           onOpenMobileMenu={() => setMobileOpen(true)}
           onToggleWork={(domain) => void handleToggleWork(domain)}
@@ -379,6 +547,9 @@ export default function App() {
           onToggleTheme={() => setIsDark((d) => !d)}
           onConfigureBossKey={() => setBossKeyAccountId(sel)}
           onHideWorkspace={() => setBossHidden(true)}
+          onOpenChangePassword={() => setChangePwdOpen(true)}
+          onOpenAdminUsers={() => setAdminUsersOpen(true)}
+          onLogoutWeb={() => void handleLogoutWeb()}
         />
 
         {hasAccount && workNotice?.selection === selection && (
@@ -490,7 +661,7 @@ export default function App() {
                 </span>
               </>
             ) : (
-              <span className="mac-statusbar-item">未登录 · 请先登录 QQ 账号后再开始托管</span>
+              <span className="mac-statusbar-item">尚未选择 QQ 挂机账号 · 请在左侧选择或扫码添加 QQ 挂机账号</span>
             )}
           </div>
           {st && (
@@ -502,6 +673,25 @@ export default function App() {
           )}
         </footer>
       </div>
+
+      {webUser && (
+        <ChangePasswordModal
+          open={changePwdOpen}
+          username={webUser.username}
+          onClose={() => setChangePwdOpen(false)}
+          onPasswordChanged={(nextUser) => setWebUser(nextUser)}
+        />
+      )}
+
+      {webUser && webUser.role === 'admin' && (
+        <AdminUsersModal
+          open={adminUsersOpen}
+          currentUser={webUser}
+          allowRegistration={allowRegistration}
+          onAllowRegistrationChange={setAllowRegistration}
+          onClose={() => setAdminUsersOpen(false)}
+        />
+      )}
     </div>
   );
 }

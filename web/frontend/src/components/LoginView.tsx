@@ -375,8 +375,8 @@ export function LoginView({
           <div className="mac-app-emblem">
             <IconSprout size={28} />
           </div>
-          <h2>QQ 账号授权登录</h2>
-          <p>采用 QQ 互联 OAuth2 独立凭据授权，多账号数据、会话与日志完全隔离</p>
+          <h2>添加 / 授权 QQ 挂机账号</h2>
+          <p>采用 QQ 互联 OAuth2 独立凭据授权，仅归属当前站点用户，账号与日志严格隔离</p>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'center' }}>
@@ -542,7 +542,7 @@ export function LoginView({
                 })}
               </fieldset>
             ) : (
-              <div className="mac-notice">暂无已保存账号，请扫码登录或导入授权凭据。</div>
+              <div className="mac-notice">当前站点用户尚未添加 QQ 挂机账号，请扫码授权或导入凭据。</div>
             )}
             <button type="submit" className="mac-btn mac-btn--primary mac-btn--lg" disabled={!selectedAccount || !canLogIn || resumingAccountId !== undefined}>
               {resumingAccountId !== undefined ? '正在验证授权…'

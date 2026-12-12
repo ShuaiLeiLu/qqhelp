@@ -1,5 +1,5 @@
 import React from 'react';
-import type { Status, WorkDomain } from '../api';
+import type { PublicWebUser, Status, WorkDomain } from '../api';
 import {
   IconMenu,
   IconMoon,
@@ -15,6 +15,7 @@ import {
 import { SegmentedControl, StatusPill } from './MacControls';
 import { QuickActions } from './QuickActions';
 import type { NavView } from './Sidebar';
+import { UserMenu } from './UserMenu';
 
 export type MainTab = 'NC' | 'MC' | 'SYS20';
 
@@ -24,6 +25,7 @@ interface TitlebarProps {
   status: Status | null;
   mainTab: MainTab;
   isDark: boolean;
+  webUser?: PublicWebUser | null;
   onChangeMainTab: (tab: MainTab) => void;
   onOpenMobileMenu: () => void;
   onToggleWork: (domain?: WorkDomain) => void;
@@ -32,6 +34,9 @@ interface TitlebarProps {
   onToggleTheme: () => void;
   onConfigureBossKey: () => void;
   onHideWorkspace: () => void;
+  onOpenChangePassword?: () => void;
+  onOpenAdminUsers?: () => void;
+  onLogoutWeb?: () => void;
 }
 
 const VIEW_META: Record<NavView, { title: string; subtitle: string }> = {
@@ -46,6 +51,7 @@ export function Titlebar({
   status,
   mainTab,
   isDark,
+  webUser,
   onChangeMainTab,
   onOpenMobileMenu,
   onToggleWork,
@@ -54,10 +60,13 @@ export function Titlebar({
   onToggleTheme,
   onConfigureBossKey,
   onHideWorkspace,
+  onOpenChangePassword,
+  onOpenAdminUsers,
+  onLogoutWeb,
 }: TitlebarProps) {
   const meta = hasAccount
     ? VIEW_META[currentView]
-    : { title: '账号登录', subtitle: '普通密码、扫码或恢复会话' };
+    : { title: '添加 QQ 挂机账号', subtitle: '扫码、快速恢复或导入 QQ 授权凭据' };
 
   const domain = currentView === 'main' && mainTab !== 'SYS20' ? (mainTab === 'NC' ? 'farm' : 'ranch') : undefined;
   const domainStatus = domain ? status?.workDomains?.[domain] : undefined;
@@ -152,6 +161,14 @@ export function Titlebar({
         >
           {isDark ? <IconSun size={15} /> : <IconMoon size={15} />}
         </button>
+        {webUser && (
+          <UserMenu
+            user={webUser}
+            onOpenChangePassword={() => onOpenChangePassword?.()}
+            onOpenAdminUsers={() => onOpenAdminUsers?.()}
+            onLogoutWeb={() => onLogoutWeb?.()}
+          />
+        )}
         <QuickActions
           hasAccount={hasAccount}
           onConfigureBossKey={onConfigureBossKey}
