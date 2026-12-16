@@ -4,25 +4,20 @@ import { api, type Land, type Options, type SmallHandRow, type Status } from '..
 import { FarmLandQuickBar } from './FarmLandQuickBar';
 import { TimeFarmQuickBar } from './TimeFarmQuickBar';
 import { RanchBookPanel } from './RanchBookPanel';
-import { BagView } from './BagView';
 import { DesktopFriendId, DesktopSortHeader, matchesDesktopFriend, useDesktopRowOrder } from './DesktopList';
 import { FriendInspectModal, type FriendTarget } from './FriendInspectModal';
 import { getLandStyle, LandBadge, LandSummaryBar } from './LandBadge';
 import {
-  IconArchive,
-  IconBag,
   IconMore,
   IconRadar,
   IconRefresh,
   IconSparkles,
   IconSprout,
-  IconStore,
   IconUsers,
 } from './Icons';
 import { ContextMenu, EmptyState, SearchField, SegmentedControl, TablePager, useContextMenu, usePagination } from './MacControls';
 import { NativeModulePanel } from './NativeModulePanel';
-import { ShopView } from './ShopView';
-import { StorageView, type StorageWindows } from './StorageView';
+import type { StorageWindows } from './StorageView';
 import { GearConfigButton, TabConfigModal, type TabConfigSpec } from './TabConfigModal';
 import { formatCnNumber, formatExactNumber } from '../utils/format';
 import { friendListTime, ranchCountdown, ranchDayFromMilliseconds, useFriendListClock } from '../utils/friendListTime';
@@ -38,9 +33,9 @@ interface MainWorkspaceProps {
   onStatusUpdate?: (s: Status) => void;
 }
 
-type FarmPage = 'FarmPage' | 'FarmTimePage' | 'TimeYardPage' | 'JieqiPage' | 'FarmExtPage' | 'FarmBag' | 'FarmStorage' | 'FarmShop';
+type FarmPage = 'FarmPage' | 'FarmTimePage' | 'TimeYardPage' | 'JieqiPage' | 'FarmExtPage';
 
-type RanchPage = 'MyRanch' | 'Friends' | 'RanchExtPage' | 'RanchBag' | 'RanchStorage' | 'RanchShop';
+type RanchPage = 'MyRanch' | 'Friends' | 'RanchExtPage';
 type RanchFriend = Status['ranch']['friends'][number];
 type RanchFriendColumn = 'position' | 'nick' | 'level' | 'time';
 
@@ -80,24 +75,31 @@ export function MainWorkspace({ visible, ...props }: MainWorkspaceProps & { visi
   const { id, status, tab } = props;
   useEffect(() => {
     if (visible) return;
-    setPage(current => current === 'FarmShop' ? current : 'FarmPage');
-    setRanchPage(current => current === 'RanchShop' ? current : 'MyRanch');
+    setPage('FarmPage');
+    setRanchPage('MyRanch');
   }, [visible]);
 
   return (
     <div className="mac-stage-scroll" style={visible ? undefined : { display: 'none' }}>
       {visible && <WorkspacePages {...props} page={page} setPage={setPage} ranchPage={ranchPage} setRanchPage={setRanchPage} />}
-      <BagView key={`MCBag|${id}|${status.authorizationRevision ?? 0}`} id={id} domain="MC"
-        visible={visible && tab === 'MC' && ranchPage === 'RanchBag'} embedded />
-      <ShopView key={`NC|${id}|${status.authorizationRevision ?? 0}`} id={id} domain="NC"
-        visible={visible && tab === 'NC' && page === 'FarmShop'} embedded />
-      <ShopView key={`MC|${id}|${status.authorizationRevision ?? 0}`} id={id} domain="MC"
-        visible={visible && tab === 'MC' && ranchPage === 'RanchShop'} embedded />
     </div>
   );
 }
 
-function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindows, onSavedOptions, onStatusUpdate,
+/** 关键指标一行展示，次要指标收进「更多数据」。 */
+function MetricStrip({ label, primary, secondary }: { label: string; primary: React.ReactNode; secondary: React.ReactNode }) {
+  return (
+    <section className="mac-metric-block" aria-label={label}>
+      <div className="mac-metric-ribbon">{primary}</div>
+      <details className="mac-metric-more">
+        <summary>更多数据</summary>
+        <div className="mac-metric-ribbon mac-metric-ribbon--secondary">{secondary}</div>
+      </details>
+    </section>
+  );
+}
+
+function WorkspacePages({ id, status, ranchTimeMode, tab, options, onSavedOptions, onStatusUpdate,
   page, setPage, ranchPage, setRanchPage }: MainWorkspaceProps & {
   page: FarmPage; setPage: (page: FarmPage) => void;
   ranchPage: RanchPage; setRanchPage: (page: RanchPage) => void;
@@ -422,16 +424,6 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
       });
       return;
     }
-    if (page === 'FarmBag' || page === 'FarmStorage' || page === 'FarmShop') {
-      setConfigSpec({
-        title: page === 'FarmShop' ? '农场商店 · 购买与播种配置' : '农场背包 / 仓库 · 出售配置',
-        domain: 'farm',
-        scope: '1.0',
-        allowedTabIds: ['Sale', 'FarmsPage'],
-        initialTab: page === 'FarmShop' ? 'FarmsPage' : 'Sale',
-      });
-      return;
-    }
     setConfigSpec({
       title: '农场菜地 · 配置',
       subtitle: '我的农场、好友互动、播种规则、白名单与常规系统设置',
@@ -464,16 +456,6 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
         scope: '1.0',
         allowedTabIds: ['Base', 'Animals', 'System'],
         initialTab: 'Base',
-      });
-      return;
-    }
-    if (ranchPage === 'RanchBag' || ranchPage === 'RanchStorage' || ranchPage === 'RanchShop') {
-      setConfigSpec({
-        title: ranchPage === 'RanchShop' ? '牧场商店 · 购买与动物配置' : '牧场背包 / 仓库 · 出售配置',
-        domain: 'ranch',
-        scope: '1.0',
-        allowedTabIds: ['Sale', 'Animals'],
-        initialTab: ranchPage === 'RanchShop' ? 'Animals' : 'Sale',
       });
       return;
     }
@@ -530,7 +512,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
       {tab === 'NC' ? (
         <>
           {/* 农场关键指标带 */}
-          <div className="mac-metric-ribbon" aria-label="农场状态概览">
+          <MetricStrip label="农场状态概览" primary={<>
             <div className={f.today?.exact?.harvestExp || f.today?.exact?.helpExp ? 'mac-metric-cell mac-metric-cell--exact' : 'mac-metric-cell'}>
               <span className="mac-metric-label">今日经验</span>
               <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm mac-metric-value mac-metric-value--green"
@@ -558,6 +540,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
               <span className="mac-metric-label">农场等级</span>
               <span className="mac-metric-value">Lv.{f.level}</span>
             </div>
+          </>} secondary={<>
             <div className="mac-metric-cell">
               <span className="mac-metric-label">用户</span>
               <span className="mac-metric-value" style={{ fontSize: 13.5 }}>
@@ -580,7 +563,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
                 {onlineMin}分 · {serverTimeStr}
               </span>
             </div>
-          </div>
+          </>} />
           {operationWarning('farm')}
           {farmReset?.message && <div className="mac-subbar" role="status">{farmReset.message}</div>}
 
@@ -596,9 +579,6 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
                 { value: 'TimeYardPage', label: '时光小院', badge: timeYard?.rooms?.length || undefined },
                 { value: 'JieqiPage', label: '节气系统', icon: <IconSparkles size={13} /> },
                 { value: 'FarmExtPage', label: '功能与包裹' },
-                { value: 'FarmBag', label: '农场背包', icon: <IconBag size={13} /> },
-                { value: 'FarmStorage', label: '农场仓库', icon: <IconArchive size={13} /> },
-                { value: 'FarmShop', label: '农场商店', icon: <IconStore size={13} /> },
               ]}
             />
             <div className="mac-subbar-group">
@@ -1000,21 +980,11 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
             />
           )}
 
-          {page === 'FarmBag' && <BagView key={id} id={id} domain="NC" embedded />}
-          {page === 'FarmStorage' && <StorageView key={id} id={id} domain="NC" embedded
-            window={storageWindows.get(id, status.authorizationRevision ?? 0, 'NC')}
-            onOpenLockConfig={() => setConfigSpec({
-              domain: 'farm',
-              scope: '1.0',
-              allowedTabIds: ['Sale'],
-              initialTab: 'Sale',
-              title: '仓库分类锁定 · 配置',
-            })} />}
         </>
       ) : (
         <>
           {/* 牧场关键指标带 */}
-          <div className="mac-metric-ribbon" aria-label="牧场状态概览">
+          <MetricStrip label="牧场状态概览" primary={<>
             <div className={r.today?.exact?.harvestExp || r.today?.exact?.helpExp ? 'mac-metric-cell mac-metric-cell--exact' : 'mac-metric-cell'}>
               <span className="mac-metric-label">今日经验 · 收获+帮忙</span>
               <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm mac-metric-value"
@@ -1051,15 +1021,16 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
               )}
             </div>
             <div className="mac-metric-cell">
-              <span className="mac-metric-label">昵称</span>
-              <span className="mac-metric-value" style={{ fontSize: 13.5 }}>
-                {r.userName || status.qq}
-              </span>
-            </div>
-            <div className="mac-metric-cell">
               <span className="mac-metric-label">金钻 / 猎人</span>
               <span className="mac-metric-value" style={{ fontSize: 13.5 }} title={`${r.goldDiamondExact ? BigInt(r.goldDiamondExact).toLocaleString('zh-CN') : formatExactNumber(r.wage)} · ${r.hunter || '—'}`}>
                 {formatCnNumber(r.wage)} · {r.hunter || '—'}
+              </span>
+            </div>
+          </>} secondary={<>
+            <div className="mac-metric-cell">
+              <span className="mac-metric-label">昵称</span>
+              <span className="mac-metric-value" style={{ fontSize: 13.5 }}>
+                {r.userName || status.qq}
               </span>
             </div>
             <div className="mac-metric-cell">
@@ -1074,7 +1045,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
                 {serverTimeStr}
               </span>
             </div>
-          </div>
+          </>} />
           {operationWarning('ranch')}
           {r.purchaseStopWarning && (
             <div className="mac-notice mac-notice--warn" aria-label="牧场购崽警告">
@@ -1097,9 +1068,6 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
                 { value: 'MyRanch', label: '动物', badge: r.animals.length || undefined },
                 { value: 'Friends', label: '牧场好友', badge: r.friends.length || undefined },
                 { value: 'RanchExtPage', label: '图鉴与增强', icon: <IconSparkles size={13} /> },
-                { value: 'RanchBag', label: '牧场背包', icon: <IconBag size={13} /> },
-                { value: 'RanchStorage', label: '牧场仓库', icon: <IconArchive size={13} /> },
-                { value: 'RanchShop', label: '牧场商店', icon: <IconStore size={13} /> },
               ]}
             />
             <div className="mac-subbar-group">
@@ -1271,8 +1239,6 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, storageWindow
             </>
           )}
 
-          {ranchPage === 'RanchStorage' && <StorageView key={id} id={id} domain="MC" embedded
-            window={storageWindows.get(id, status.authorizationRevision ?? 0, 'MC')} />}
         </>
       )}
 

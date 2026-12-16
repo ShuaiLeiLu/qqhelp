@@ -6,11 +6,12 @@ import { build } from 'esbuild';
 const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT_MODULE || 'playwright-core');
 const root = fileURLToPath(new URL('../', import.meta.url));
 const components = {
-  Sidebar: `export function Sidebar({accounts,onSelectAccount,onLogout,onAddAccount}) {
+  Sidebar: `export function Sidebar({accounts,onSelectAccount,onAddAccount}) {
     return <>{accounts.map(a => <button key={a.id} data-logged-in={a.loggedIn} onClick={() => onSelectAccount(a)}>{a.qq}</button>)}
-      <button onClick={onAddAccount}>accounts</button><button onClick={onLogout}>logout</button></>;
+      <button onClick={onAddAccount}>accounts</button></>;
   }`,
-  Titlebar: 'export function Titlebar({onResume,onToggleWork}) { return <><button onClick={onResume}>resume</button><button onClick={() => onToggleWork("farm")}>start farm</button></>; }',
+  // 注销 QQ 已从侧栏移到标题栏的账号菜单（onLogoutQq）。
+  Titlebar: 'export function Titlebar({onResume,onToggleWork,onLogoutQq}) { return <><button onClick={onResume}>resume</button><button onClick={() => onToggleWork("farm")}>start farm</button><button onClick={onLogoutQq}>logout</button></>; }',
   LoginView: 'export function LoginView({externalNotice,accounts,onDeleteAccount}) { return <><aside>{externalNotice}</aside>{accounts.map(a => <button key={a.id} onClick={() => onDeleteAccount(a)}>delete {a.qq}</button>)}</>; }',
   MainWorkspace: `export function MainWorkspace(props) {
     if (props.id === 1 && !window.oldWorkspace) window.oldWorkspace = props;

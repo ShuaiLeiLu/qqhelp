@@ -16,24 +16,22 @@ import { AuthGateView, formatAuthError } from './components/AuthGateView';
 import { ConsoleDrawer } from './components/ConsoleDrawer';
 import { FriendsView } from './components/FriendsView';
 import { LoginView } from './components/LoginView';
+import { AssetsView } from './components/AssetsView';
 import { MainWorkspace } from './components/MainWorkspace';
+import { MobileTabBar } from './components/MobileTabBar';
+import { OverviewView } from './components/OverviewView';
 import { BossKeyDialog } from './components/QuickActions';
+import { SettingsPage } from './components/SettingsPage';
 import { GlobalConfigModal } from './components/SettingsView';
-import { Sidebar, type NavView } from './components/Sidebar';
+import { Sidebar } from './components/Sidebar';
 import { createStorageWindows } from './components/StorageView';
 import { System20View } from './components/System20View';
-import { Titlebar, type MainTab } from './components/Titlebar';
+import { Titlebar } from './components/Titlebar';
 import { ChangePasswordModal } from './components/UserMenu';
+import { parseHashView, type NavView } from './navigation';
 
 type AuthPhase = 'loading' | 'setup' | 'auth' | 'app';
 
-function parseHashView(): NavView | null {
-  const h = window.location.hash.replace(/^#/, '');
-  if (h === 'friends' || h === 'main' || h === 'activities') {
-    return h;
-  }
-  return null;
-}
 
 export default function App() {
   const [authPhase, setAuthPhase] = useState<AuthPhase>('loading');
@@ -58,8 +56,7 @@ export default function App() {
     return () => { activeSelection.current = null; };
   }, [selection]);
   const [detail, setDetail] = useState<{ account: Account; options: Options; status: Status } | null>(null);
-  const [view, setView] = useState<NavView>(() => parseHashView() ?? 'main');
-  const [mainTab, setMainTab] = useState<MainTab>('NC');
+  const [view, setView] = useState<NavView>(() => parseHashView() ?? 'overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [prefillQq, setPrefillQq] = useState('');
   const [loginNotice, setLoginNotice] = useState('');
@@ -402,7 +399,7 @@ export default function App() {
     if (revision !== loginSelectionRevision.current) return;
     keepLoginOpen.current = false;
     setSel(a.id);
-    setView('main');
+    setView('overview');
   };
 
   const handleLoginDone = useCallback((account: Account) => {
@@ -414,7 +411,7 @@ export default function App() {
       if (revision !== loginSelectionRevision.current) return;
       keepLoginOpen.current = false;
       setSel(account.id);
-      setView('main');
+      setView('overview');
     });
   }, [refreshAccounts]);
 
@@ -524,7 +521,6 @@ export default function App() {
         selectedId={sel}
         hasLoggedInActive={hasAccount}
         currentView={view}
-        isMonitoring={st?.state === 'monitoring'}
         mobileOpen={mobileOpen}
         onCloseMobile={() => setMobileOpen(false)}
         onSelectAccount={(a) => void handleSelectAccount(a)}
@@ -537,8 +533,6 @@ export default function App() {
           setLoginNotice('');
         }}
         onSelectView={setView}
-        onSystemAction={(a) => void handleSystemAction(a)}
-        onLogout={() => void handleLogout()}
       />
 
       <div className="mac-main-pane">
@@ -546,17 +540,19 @@ export default function App() {
           currentView={view}
           hasAccount={hasAccount}
           status={st}
-          mainTab={mainTab}
+          mainTab={view === 'ranch' ? 'MC' : view === 'system20' ? 'SYS20' : 'NC'}
           isDark={isDark}
           webUser={webUser}
-          onChangeMainTab={setMainTab}
+          onChangeMainTab={(next) => setView(next === 'MC' ? 'ranch' : next === 'SYS20' ? 'system20' : 'farm')}
           onOpenMobileMenu={() => setMobileOpen(true)}
           onToggleWork={(domain) => void handleToggleWork(domain)}
           onResume={() => void handleResumeActive()}
-          onOpenGlobalSettings={() => setGlobalConfigOpen(true)}
+          onOpenGlobalSettings={() => setView('settings')}
           onToggleTheme={() => setIsDark((d) => !d)}
           onConfigureBossKey={() => setBossKeyAccountId(sel)}
           onHideWorkspace={() => setBossHidden(true)}
+          onSystemAction={(a) => void handleSystemAction(a)}
+          onLogoutQq={() => void handleLogout()}
           onOpenChangePassword={() => setChangePwdOpen(true)}
           onOpenAdminUsers={() => setAdminUsersOpen(true)}
           onLogoutWeb={() => void handleLogoutWeb()}
@@ -577,19 +573,29 @@ export default function App() {
             />
           ) : (
             <>
+              {view === 'overview' && <OverviewView status={detail.status} onOpen={setView} />}
               <MainWorkspace
                 key={sel}
                 ranchTimeMode={ranchTimeMode}
-                visible={view === 'main' && mainTab !== 'SYS20'}
+                visible={view === 'farm' || view === 'ranch'}
                 id={sel}
                 status={detail.status}
-                tab={mainTab === 'MC' ? 'MC' : 'NC'}
+                tab={view === 'ranch' ? 'MC' : 'NC'}
                 options={detail.options}
                 storageWindows={storageWindows}
                 onSavedOptions={applyOptions}
                 onStatusUpdate={applyStatus}
               />
-              {view === 'main' && mainTab === 'SYS20' && (
+              <AssetsView
+                key={`assets|${sel}`}
+                id={sel}
+                status={detail.status}
+                options={detail.options}
+                storageWindows={storageWindows}
+                visible={view === 'assets'}
+                onSavedOptions={applyOptions}
+              />
+              {view === 'system20' && (
                 <System20View
                   id={sel}
                   ranchTimeMode={ranchTimeMode}
@@ -617,7 +623,8 @@ export default function App() {
                   onSavedOptions={applyOptions}
                 />
               )}
-              <ConsoleDrawer accountId={sel} />
+              {view === 'logs' && <ConsoleDrawer accountId={sel} canReadDesktopLog={webUser?.role === 'admin'} />}
+              {view === 'settings' && <SettingsPage key={sel} id={sel} options={detail.options} onSaved={applyOptions} />}
               <GlobalConfigModal
                 id={sel}
                 options={detail.options}
@@ -637,6 +644,8 @@ export default function App() {
             </>
           )}
         </main>
+
+        {hasAccount && <MobileTabBar current={view} onSelect={setView} onOpenMore={() => setMobileOpen(true)} />}
 
         {/* 底部状态栏 */}
         <footer className="mac-statusbar">

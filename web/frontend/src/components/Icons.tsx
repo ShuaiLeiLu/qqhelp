@@ -38,6 +38,14 @@ export function IconPaw({ size = 15, className }: IconProps) {
   );
 }
 
+export function IconActivity({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M3 10h3l1.5-4 3 8 1.7-4H17" />
+    </svg>
+  );
+}
+
 export function IconGrid({ size = 15, className }: IconProps) {
   return (
     <svg {...base(size)} className={className}>

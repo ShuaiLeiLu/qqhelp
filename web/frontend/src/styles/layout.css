@@ -230,6 +230,8 @@
 .mac-acc-dot--monitoring { background: var(--indigo); }
 .mac-acc-dot--resting { background: var(--orange); }
 .mac-acc-dot--striking { background: var(--red); }
+.mac-acc-dot--idle { background: var(--text-quaternary); }
+.mac-acc-item.is-offline { opacity: 0.72; }
 
 .mac-acc-meta {
   flex: 1;
@@ -260,12 +262,19 @@
 }
 
 .mac-acc-empty {
-  padding: 10px 10px;
-  font-size: 12px;
-  color: var(--text-tertiary);
+  width: 100%;
+  padding: 12px 10px;
+  border: 1px dashed var(--border-control);
   border-radius: var(--radius-md);
-  background: var(--bg-subtle);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 12px;
   text-align: center;
+}
+
+.mac-acc-empty:hover {
+  border-color: var(--accent);
+  color: var(--accent-text);
 }
 
 /* Quick Controls Grid in Sidebar */
@@ -542,4 +551,37 @@
   .mac-hide-xs {
     display: none !important;
   }
+}
+
+/* Quiet Orchard shell: calmer hierarchy and more breathing room. */
+.mac-sidebar {
+  width: 232px;
+  background: color-mix(in srgb, var(--bg-sidebar) 92%, transparent);
+}
+.mac-sidebar-scroll { padding: 10px 12px 16px; gap: 22px; }
+.mac-side-section { gap: 4px; }
+.mac-side-heading { padding: 6px 9px 5px; letter-spacing: 0; font-size: 11px; }
+.mac-account-section { padding-bottom: 4px; border-bottom: 1px solid var(--border-hairline); }
+.mac-nav-section { gap: 3px; }
+.mac-sidebar-footer-nav { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-hairline); }
+.mac-main-pane { background: var(--bg-canvas); }
+.mac-titlebar { height: 64px; padding: 0 28px; background: var(--bg-window); }
+.mac-view-title { font-size: 17px; letter-spacing: -0.02em; }
+.mac-view-subtitle { margin-top: 3px; font-size: 12px; }
+.mac-statusbar { height: 32px; padding: 0 28px; background: var(--bg-window); }
+
+/* Pages scroll full width, but their content stays in a readable centered column. */
+.mac-stage-scroll {
+  padding: 28px max(32px, calc((100% - 1180px) / 2)) 40px;
+  gap: 20px;
+}
+.mac-stage-scroll .mac-stage-scroll,
+.mac-embedded-stack .mac-stage-scroll {
+  padding: 0;
+  overflow: visible;
+}
+
+@media (max-width: 920px) {
+  .mac-titlebar { padding: 0 16px; }
+  .mac-stage-scroll { padding: 20px 16px 28px; }
 }
