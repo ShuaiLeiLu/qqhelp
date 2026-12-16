@@ -892,7 +892,7 @@ export class QqSession {
    * - 仅当响应 ecode === -10004 (SharkAuthExpiredError) 时判定授权过期并 markExpired()
    * - 网络波动/临时错误不误判过期，继续保留本地授权凭据
    */
-  async verify(active = () => true): Promise<{ ok: boolean; expired: boolean; verified?: VerifiedFarmAccount; error?: string }> {
+  async verify(active = () => true, mutate = true): Promise<{ ok: boolean; expired: boolean; verified?: VerifiedFarmAccount; error?: string }> {
     const auth = this.auth;
     if (!auth || this.ownerSuspended || !active()) return { ok: false, expired: false, error: '未加载授权凭据' };
     const current = () => !this.ownerSuspended && this.auth === auth && active();
@@ -900,15 +900,17 @@ export class QqSession {
       const v = await verifyFarmAuth(auth, false);
       if (!current()) return { ok: false, expired: false, error: '授权已变更' };
       if (this.qq && v.qq !== this.qq) return { ok: false, expired: true, error: '授权与该 QQ 账号不匹配' };
-      this.qq = v.qq;
-      this.uId = v.uId;
-      if (v.nickname) this.nickname = v.nickname;
-      this.loggedIn = true;
-      this.authExpired = false;
+      if (mutate) {
+        this.qq = v.qq;
+        this.uId = v.uId;
+        if (v.nickname) this.nickname = v.nickname;
+        this.loggedIn = true;
+        this.authExpired = false;
+      }
       return { ok: true, expired: false, verified: v };
     } catch (err) {
       if (err instanceof SharkAuthExpiredError && current()) {
-        this.markExpired();
+        if (mutate) this.markExpired();
         return { ok: false, expired: true, error: err.message };
       }
       return { ok: false, expired: false, error: err instanceof Error ? err.message : String(err) };

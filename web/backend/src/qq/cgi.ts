@@ -63,6 +63,7 @@ export interface CgiRuntimeEvents {
   onBanDetected?: (untilMs: number, direction: string) => void;
   ranchSessionRevision?: () => number;
   onDesktopAuthExpired?: (reason: string) => void;
+  onAuthWarning?: (detail: string) => void;
   onRanchNativeReply?: (action: McActionName, reply: CgiReply) => void | Promise<void>;
   onFarmNativeReply?: (action: NcActionName, reply: CgiReply, params: Readonly<Record<string, string | number>>) => void;
 }
@@ -521,6 +522,8 @@ export class CgiClient {
   private pacingEnabled = false;
   private maxRetries?: number;
   private desktopLogin: DesktopLoginState = { misses: 0, firstAt: 0, nextCheckAt: 0 };
+  private oauthVerifyState?: { auth: unknown; validUntil: number; inFlight?: Promise<'valid' | 'expired'> };
+  private oauthWarnAt = new Map<string, number>();
   private cropWarehouse = new Map<boolean, CropWarehousePage>();
   private cropWarehouseLastRead = new Map<boolean, number>();
   private cropWarehouseRevision = 0;
@@ -584,6 +587,51 @@ export class CgiClient {
     if (state.misses++ === 0) state.firstAt = Date.now();
   }
 
+  private emitAuthWarning(key: string, detail: string, throttleMs = 60_000): void {
+    if (!this.events.onAuthWarning) return;
+    const now = Date.now();
+    if (throttleMs > 0 && now - (this.oauthWarnAt.get(key) ?? 0) < throttleMs) return;
+    this.oauthWarnAt.set(key, now);
+    try { this.events.onAuthWarning(detail); } catch { /* ignore */ }
+  }
+
+  /**
+   * 收到单接口 ecode=-10004 时，对 OAuth 主凭据做一次去重二次校验，防止腾讯接口偶发 -10004 误杀正常在线会话。
+   * 仅当 QqSession 持有 OAuth auth 且具备 verify() 方法时启用（兼容无 auth 的 mock/旧会话单测）。
+   */
+  private async confirmOAuthExpired(actionKey: string, url: string, raw: string): Promise<'valid' | 'expired'> {
+    const auth = this.sess.auth;
+    if (!auth || typeof this.sess.verify !== 'function') return 'expired';
+    if (!this.oauthVerifyState || this.oauthVerifyState.auth !== auth) {
+      this.oauthVerifyState = { auth, validUntil: 0 };
+    }
+    const state = this.oauthVerifyState;
+    const shortUrl = (() => { try { const u = new URL(url); return `${u.pathname}${u.search}`.slice(0, 80); } catch { return url.slice(0, 80); } })();
+    const snippet = raw.replace(/\s+/g, ' ').slice(0, 120);
+    if (Date.now() < state.validUntil) {
+      this.emitAuthWarning(actionKey, `接口 ${actionKey}(${shortUrl}) 返回 ecode=-10004，主授权刚校验有效，已忽略误报`);
+      return 'valid';
+    }
+    if (!state.inFlight) {
+      state.inFlight = (async (): Promise<'valid' | 'expired'> => {
+        await sleep(600);
+        if (this.sess.auth !== auth) return 'valid';
+        const check = await this.sess.verify(() => this.sess.auth === auth, false);
+        if (this.sess.auth !== auth) return 'valid';
+        if (check.expired) return 'expired';
+        if (check.ok) state.validUntil = Date.now() + 15_000;
+        return 'valid';
+      })().finally(() => { state.inFlight = undefined; });
+    }
+    const verdict = await state.inFlight;
+    if (verdict === 'expired') {
+      this.emitAuthWarning(`expired:${actionKey}`, `接口 ${actionKey}(${shortUrl}) 返回 ecode=-10004（${snippet}），主授权二次校验确认已失效`, 0);
+    } else {
+      this.emitAuthWarning(actionKey, `接口 ${actionKey}(${shortUrl}) 返回 ecode=-10004（${snippet}），二次校验主授权仍有效，已忽略误报并继续运行`);
+    }
+    return verdict;
+  }
+
   private expireDesktopAuthorization(reply: CgiReply): CgiReply {
     this.events.onDesktopAuthExpired?.(authExpiredMessage);
     return { ...reply, ok: false, authExpired: true, message: authExpiredMessage };
@@ -600,7 +648,22 @@ export class CgiClient {
         ? await this.request('nc', NC_ACTIONS.GetMyFarm.url, this.farmHomeForm('0', ''), 'GetMyFarm', false, false, 1, options)
         : await this.request('mc', MC_ACTIONS.GetMyPasture.url, { flag: 1, newitem: 2 }, 'GetMyPasture', false, false, 1, options);
       if (state.revision !== this.events.ranchSessionRevision?.() || qq !== this.sess.qq || uId !== this.sess.uId) return 'unavailable';
-      if (reply.authExpired || desktopLoginRefused(domain, reply.raw, reply.data)) return 'expired';
+      if (reply.authExpired || desktopLoginRefused(domain, reply.raw, reply.data)) {
+        if (this.sess.auth && typeof this.sess.verify === 'function') {
+          const verdict = await this.confirmOAuthExpired(
+            domain === 'farm' ? 'GetMyFarm(verify)' : 'GetMyPasture(verify)',
+            domain === 'farm' ? NC_ACTIONS.GetMyFarm.url : MC_ACTIONS.GetMyPasture.url,
+            reply.raw,
+          );
+          if (state.revision !== this.events.ranchSessionRevision?.() || qq !== this.sess.qq || uId !== this.sess.uId) return 'unavailable';
+          if (verdict === 'valid') {
+            state.misses = 0;
+            state.nextCheckAt = 0;
+            return 'valid';
+          }
+        }
+        return 'expired';
+      }
       if (!reply.ok || isRetryableError(reply.data)) return 'unavailable';
       const home = reply.data as { user?: { uId?: string | number; uinLogin?: string | number; uin?: string | number } } | null;
       const user = home?.user;
@@ -979,6 +1042,14 @@ export class CgiClient {
 
         const authExpired = detectAuthExpired(data);
         if (authExpired) {
+          if (options?.desktopRecovery !== false && this.sess.auth && typeof this.sess.verify === 'function') {
+            releaseWire?.();
+            const verdict = await this.confirmOAuthExpired(actionKey, url, raw);
+            if (revision !== this.events.ranchSessionRevision?.()) return { ...lastReply, attempts };
+            if (verdict === 'valid') {
+              return { ok: false, raw, data, message: dir || '接口返回临时授权异常(-10004)，主授权仍有效已跳过', rttMs, attempts };
+            }
+          }
           return { ok: false, raw, data, message: authExpiredMessage, authExpired: true, rttMs, attempts };
         }
 

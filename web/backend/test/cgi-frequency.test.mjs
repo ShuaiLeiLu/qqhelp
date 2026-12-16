@@ -600,3 +600,62 @@ test('普通繁忙消息中断连续警告计数', async () => {
   assert.equal(cooldowns.length, 1);
   assert.equal(calls.length, 6);
 });
+
+test('OAuth 会话遇单次 ecode=-10004 先二次校验，主授权有效时忽略误报并缓存 15 秒', async t => {
+  const tick = cgiClock(t);
+  const warnings = [];
+  const verifyCalls = [];
+  const { client, session } = mockClient(
+    ['{"ecode":-10004,"errorContent":"请重新登录"}', '{"ecode":-10004,"errorContent":"请重新登录"}'],
+    { onAuthWarning: detail => warnings.push(detail) },
+  );
+  session.auth = { appid: '101880988', openid: 'oid', token: 'tok' };
+  session.verify = async (_active, mutate) => {
+    verifyCalls.push(mutate);
+    return { ok: true, expired: false };
+  };
+
+  const first = client.callNCOnce('BuyFish', { fid: 2, num: 1 });
+  await setImmediate();
+  await tick(600);
+  const r1 = await first;
+  assert.equal(r1.ok, false);
+  assert.equal(r1.authExpired, undefined);
+  assert.deepEqual(verifyCalls, [false]);
+  assert.equal(warnings.length, 1);
+  assert.match(warnings[0], /BuyFish.*主授权仍有效/);
+
+  // 15 秒内再次遇到 -10004 直接命中有效缓存，不重复调用 verify
+  const r2 = await client.callNCOnce('BuyFish', { fid: 2, num: 1 });
+  assert.equal(r2.ok, false);
+  assert.equal(r2.authExpired, undefined);
+  assert.equal(verifyCalls.length, 1);
+});
+
+test('OAuth 会话遇 ecode=-10004 且二次校验确认过期时标记 authExpired，网络波动不误判', async t => {
+  const tick = cgiClock(t);
+  const warnings = [];
+  const verifyResults = [
+    { ok: false, expired: false, error: 'network timeout' },
+    { ok: false, expired: true, error: '账号授权已过期 (ecode=-10004)' },
+  ];
+  const { client, session } = mockClient(
+    ['{"ecode":-10004}', '{"ecode":-10004}'],
+    { onAuthWarning: detail => warnings.push(detail) },
+  );
+  session.auth = { appid: '101880988', openid: 'oid', token: 'tok' };
+  session.verify = async () => verifyResults.shift();
+
+  const p1 = client.callNCOnce('BuyFish', { fid: 2, num: 1 });
+  await setImmediate();
+  await tick(600);
+  const r1 = await p1;
+  assert.equal(r1.authExpired, undefined);
+
+  const p2 = client.callNCOnce('BuyFish', { fid: 2, num: 1 });
+  await setImmediate();
+  await tick(600);
+  const r2 = await p2;
+  assert.equal(r2.authExpired, true);
+  assert.match(warnings.at(-1) ?? '', /主授权二次校验确认已失效/);
+});

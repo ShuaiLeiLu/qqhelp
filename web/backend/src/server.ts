@@ -132,6 +132,7 @@ function makeCtx(acc: AccountRow): Ctx {
   const cgi = new CgiClient(session, '', {
     ranchSessionRevision: () => worker.ranchSessionRevision,
     onDesktopAuthExpired: reason => worker.handleAuthExpired(reason),
+    onAuthWarning: detail => logs.push(acc.id, 'system', detail),
     onRanchNativeReply: (action, reply) => worker.observeRanchNativeReply(action, reply),
     onFarmNativeReply: (action, reply, params) => worker.observeFarmNativeReply(action, reply, params),
   });
