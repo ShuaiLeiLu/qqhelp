@@ -190,7 +190,7 @@ export function LandPlantingSettings({
           onClick={() => setPicker({ landId: id, field: 'fallbackSeedId' })}>选择备选种子{fallbackSeed ? ` #${fallbackSeed}` : ''}</button>}
       </div>
       {onRangeRulesChange && (
-        <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--border-subtle, #e5e7eb)', paddingTop: 8 }}>
+        <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--border-subtle)', paddingTop: 8 }}>
           <div style={rowStyle}>
             <label htmlFor={`${prefix}-range-rules`}>范围规则（支持 #1/#2/#3 节气占位）</label>
             <input
@@ -229,7 +229,7 @@ export function LandPlantingSettings({
         </div>
       )}
       {!time && onStrategyChange && (
-        <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--border-subtle, #e5e7eb)', paddingTop: 8 }}>
+        <div style={{ display: 'grid', gap: 6, borderTop: '1px solid var(--border-subtle)', paddingTop: 8 }}>
           <div style={rowStyle}>
             <label htmlFor={`${prefix}-refuse-harvest`}>拒收作物 ID</label>
             <input

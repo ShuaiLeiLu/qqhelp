@@ -40,7 +40,7 @@
 | | `--bg-window` | `#ffffff` | `#1e1e20` | 主窗体、顶栏、模态框容器 |
 | | `--bg-elevated` | `#ffffff` | `#26262a` | 卡片、按钮、标题头、悬浮控件 |
 | | `--bg-sidebar` / `--bg-titlebar` | `rgba(240,240,245,.86)` / `rgba(250,250,252,.86)` | `rgba(34,34,38,.88)` / `rgba(30,30,34,.88)` | 侧栏与磨砂顶栏 |
-| | `--bg-popover` / `--bg-scrim` | `rgba(248,248,250,.95)` / `rgba(0,0,0,.32)` | `rgba(42,42,46,.96)` / `rgba(0,0,0,.58)` | 浮层/Tooltip、全部模态遮罩 |
+| | `--bg-popover` / `--bg-scrim` | `rgba(248,248,250,.92)` / `rgba(0,0,0,.28)` | `rgba(42,42,46,.94)` / `rgba(0,0,0,.55)` | 浮层/Tooltip、全部模态遮罩 |
 | | `--bg-subtle` / `--bg-hover` / `--bg-active` | 3.5% / 5.5% / 9% 叠色 | 4.5% / 7.5% / 12% 叠色 | 弱背景、悬停态、按压态 |
 | | `--bg-input` / `--bg-segmented` | `#ffffff` / `rgba(118,118,128,.12)` | `rgba(255,255,255,.06)` / `rgba(255,255,255,.09)` | 输入框底、分段控件轨道 |
 | **文字层级** | `--text-primary` | `#1d1d1f` | `#f5f5f7` | 标题、正文、核心数值 |
@@ -50,10 +50,10 @@
 | | `--text-on-accent` | `#ffffff` | `#ffffff` | 实心强调/危险/成功按钮与选中态前景色 |
 | **边框层级** | `--border-hairline`（别名 `--border-subtle`） | `rgba(0,0,0,.085)` | `rgba(255,255,255,.09)` | 区域分割线、表行分割 |
 | | `--border-card` / `--border-control` / `--border-strong` | 7.5% / 14% / 22% | 8.5% / 15% / 24% | 卡片框、默认控件框、悬停/强调框 |
-| **交互与语义色** | `--accent` / `--accent-solid` / `--accent-text` / `--accent-soft` / `--accent-ring` | `#007aff` / `#0066d6`（AA 5.55:1）/ `#0066d6` / 12% / 35% | `#0a84ff` / `#0071e3`（AA 4.78:1）/ `#64b5ff` / 22% / 45% | 主按钮实心底用 `--accent-solid` 保 AA ≥ 4.5:1 |
-| | `--green` / `--green-solid` / `--green-text` / `--green-soft` | `#34c759` / `#167936` / `#167936` / 14% | `#30d158` / `#1b8a3f` / `#4cd96e` / 18% | 成功、运行中、自动托管开启 |
+| **交互与语义色** | `--accent` / `--accent-solid` / `--accent-text` / `--accent-soft` / `--accent-ring` | `#007aff` / `#0066d6`（AA 5.42:1）/ `#0066d6` / 12% / 35% | `#0a84ff` / `#0071e3`（AA 4.70:1）/ `#64b5ff` / 22% / 45% | 主按钮实心底用 `--accent-solid` 保 AA ≥ 4.5:1 |
+| | `--green` / `--green-solid` / `--green-text` / `--green-soft` | `#34c759` / `#167936`（AA 5.49:1）/ `#167936` / 14% | `#30d158` / `#188038`（AA 4.92:1）/ `#4cd96e` / 18% | 成功实心按钮用 `--green-solid` 保 AA ≥ 4.5:1 |
 | | `--orange` / `--orange-text` / `--orange-soft` | `#ff9500` / `#a85500` / 14% | `#ff9f0a` / `#ffb340` / 18% | 警告、休息中 |
-| | `--red` / `--red-solid` / `--red-text` / `--red-soft` | `#ff3b30` / `#c4231b`（AA 5.86:1）/ `#c4231b` / 12% | `#ff453a` / `#d92d20`（AA 4.65:1）/ `#ff6961` / 18% | 危险实心按钮用 `--red-solid` 保 AA ≥ 4.5:1 |
+| | `--red` / `--red-solid` / `--red-text` / `--red-soft` | `#ff3b30` / `#c4231b`（AA 5.83:1）/ `#c4231b` / 12% | `#ff453a` / `#d92d20`（AA 4.83:1）/ `#ff6961` / 18% | 危险实心按钮用 `--red-solid` 保 AA ≥ 4.5:1 |
 | | `--indigo` / `--indigo-text` / `--indigo-soft` | `#5856d6` / `#4240b8` / 13% | `#5e5ce6` / `#8c8aff` / 22% | 监控模式、表格选中高亮混色 |
 | | `--brand-gradient` / `--switch-thumb` | 品牌绿渐变 / `#ffffff` | 品牌绿渐变 / `#ffffff` | 侧栏品牌标、认证页徽标、开关滑块 |
 | **土地品阶令牌** | `--land-{yellow,red,black,gold,purple,blue,blackgold,vip}-{dot,bg,fg,border}` | 亮色品阶语义值（对比度 ≥ 4.5:1） | 暗色亮化品阶语义值（在 `#26262a` 上对比度均 ≥ 4.5:1） | `LandBadge` 与农地品阶行条，严禁在 TSX 硬编码色值 |

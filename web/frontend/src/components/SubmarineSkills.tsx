@@ -74,24 +74,27 @@ export function SubmarineSkills({ rows, ships, busy, run }: Props) {
       onClose={() => setInstall(null)}
       footer={install && (
         <>
-          <button type="button" className="mac-btn" onClick={() => setInstall(null)}>取消</button>
-          <button
-            type="button"
-            className="mac-btn mac-btn--primary"
-            disabled={busy}
-            onClick={() => {
-              if (!install.ship || !install.slot) {
-                setWarning('请先选择潜艇和槽位!');
-                return;
-              }
-              const shipIndex = install.ship;
-              const shipName = selectedShip?.shipName ?? '';
-              setInstall(null);
-              void run('skill_install', '安装', { skillindex: install.skillindex, name: install.name, shipIndex, shipName, bit: Number(install.slot) });
-            }}
-          >
-            确定安装
-          </button>
+          <span />
+          <div className="mac-modal-footer-actions">
+            <button type="button" className="mac-btn" onClick={() => setInstall(null)}>取消</button>
+            <button
+              type="button"
+              className="mac-btn mac-btn--primary"
+              disabled={busy}
+              onClick={() => {
+                if (!install.ship || !install.slot) {
+                  setWarning('请先选择潜艇和槽位!');
+                  return;
+                }
+                const shipIndex = install.ship;
+                const shipName = selectedShip?.shipName ?? '';
+                setInstall(null);
+                void run('skill_install', '安装', { skillindex: install.skillindex, name: install.name, shipIndex, shipName, bit: Number(install.slot) });
+              }}
+            >
+              确定安装
+            </button>
+          </div>
         </>
       )}
     >

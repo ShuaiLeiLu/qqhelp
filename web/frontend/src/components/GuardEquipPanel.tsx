@@ -229,12 +229,15 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
         onClose={() => setToWear(undefined)}
         footer={
           <>
-            <button type="button" className="mac-btn" onClick={() => setToWear(undefined)}>
-              取消
-            </button>
-            <button type="submit" form="guard-wear-form" className="mac-btn mac-btn--primary">
-              穿戴
-            </button>
+            <span />
+            <div className="mac-modal-footer-actions">
+              <button type="button" className="mac-btn" onClick={() => setToWear(undefined)}>
+                取消
+              </button>
+              <button type="submit" form="guard-wear-form" className="mac-btn mac-btn--primary">
+                穿戴
+              </button>
+            </div>
           </>
         }
       >

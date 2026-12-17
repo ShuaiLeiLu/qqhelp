@@ -40,18 +40,34 @@ const bundle = await build({
         qq: '10001',
         nickname: '测试农牧账号非常长昵称截断检查测试',
         loggedIn: true,
-        farmRunning: true,
-        ranchRunning: false,
+        state: 'working',
+        stateText: '工作中……',
       };
       const mockStatus = {
         accountId: 1,
         qq: '10001',
+        nickname: '测试农牧账号非常长昵称截断检查测试',
         loggedIn: true,
-        stateText: '挂机中',
+        state: 'working',
+        stateText: '工作中……',
+        workDomains: {
+          farm: { state: 'working' },
+          ranch: { state: 'idle' },
+        },
         farm: { running: true, level: 40, gold: 10000, exp: 5000, lands: [], timeLands: [], friends: [] },
         ranch: { running: false, level: 20, gold: 5000, exp: 1000, animals: [], friends: [] },
         serverTime: Date.now(),
       };
+      const LAND_TIERS = [
+        ['yellow', '普通黄土'],
+        ['red', '红土地'],
+        ['black', '黑土地'],
+        ['gold', '金土地'],
+        ['purple', '紫晶土地'],
+        ['blue', '蓝晶土地'],
+        ['blackgold', '黑金土地'],
+        ['vip', 'VIP 土地'],
+      ];
 
       function Harness() {
         const [isDark, setIsDark] = useState(false);
@@ -76,28 +92,29 @@ const bundle = await build({
             <Sidebar
               accounts={[mockAccount]}
               selectedId={1}
-              activePage="workspace"
+              hasLoggedInActive={true}
+              currentView="farm"
               mobileOpen={sidebarOpen}
               onCloseMobile={() => setSidebarOpen(false)}
               onSelectAccount={() => {}}
               onAddAccount={() => {}}
-              onNavigate={() => {}}
-              isDark={isDark}
-              onToggleTheme={() => setIsDark((v) => !v)}
+              onSelectView={() => {}}
             />
-            <div className="mac-main">
+            <div className="mac-main-pane">
               <Titlebar
-                account={mockAccount}
+                currentView="farm"
+                hasAccount={true}
                 status={mockStatus}
-                activePage="workspace"
                 isDark={isDark}
-                onToggleTheme={() => setIsDark((v) => !v)}
-                onToggleSidebar={() => setSidebarOpen((v) => !v)}
+                webUser={mockUser}
+                onOpenMobileMenu={() => setSidebarOpen((v) => !v)}
                 onToggleWork={() => {}}
                 onResume={() => {}}
+                onToggleTheme={() => setIsDark((v) => !v)}
+                onConfigureBossKey={() => {}}
+                onHideWorkspace={() => {}}
+                onSystemAction={() => {}}
                 onLogoutQq={() => {}}
-                onAddAccount={() => {}}
-                webUser={mockUser}
                 onOpenChangePassword={() => {}}
                 onOpenAdminUsers={() => setAdminOpen(true)}
                 onLogoutWeb={() => {}}
@@ -105,12 +122,13 @@ const bundle = await build({
               <main className="mac-stage">
                 <div className="mac-stage-scroll">
                   <div className="mac-card" data-testid="land-card" style={{ padding: 14, display: 'flex', flexWrap: 'wrap', gap: 8 }}>
-                    {[0, 1, 2, 3, 4, 5, 6, 7].map((tier) => (
-                      <LandBadge key={tier} bitmap={tier} />
+                    {LAND_TIERS.map(([color, label]) => (
+                      <LandBadge key={color} color={color} label={label} />
                     ))}
                   </div>
                   <div className="mac-subbar" style={{ marginTop: 10 }}>
                     <button type="button" className="mac-btn mac-btn--primary" data-testid="btn-primary">主要按钮</button>
+                    <button type="button" className="mac-btn mac-btn--success" data-testid="btn-success">成功按钮</button>
                     <button type="button" className="mac-btn mac-btn--danger" data-testid="btn-danger">危险按钮</button>
                     <button type="button" className="mac-btn" data-testid="open-confirm" onClick={() => setConfirmOpen(true)}>打开确认窗</button>
                     <button type="button" className="mac-btn" data-testid="open-admin" onClick={() => setAdminOpen(true)}>打开用户管理</button>
@@ -279,8 +297,11 @@ try {
 
       const cardBg = parseRgba(getComputedStyle(document.querySelector('[data-testid="land-card"]')).backgroundColor);
       const out = [];
+      const tierClasses = [];
 
       for (const el of document.querySelectorAll('.mac-land-badge')) {
+        const tierCls = [...el.classList].find((c) => c.startsWith('mac-land-badge--')) ?? '';
+        tierClasses.push(tierCls);
         const cs = getComputedStyle(el);
         const fg = parseRgba(cs.color);
         let bg = parseRgba(cs.backgroundColor);
@@ -289,27 +310,39 @@ try {
           if (firstStop) bg = firstStop;
         }
         const effectiveBg = bg ? blend(bg, cardBg) : cardBg;
-        out.push({ label: el.textContent?.trim(), ratio: Number(ratio(fg, effectiveBg).toFixed(2)) });
+        out.push({ label: `${tierCls}:${el.textContent?.trim()}`, ratio: Number(ratio(fg, effectiveBg).toFixed(2)) });
       }
 
-      for (const id of ['btn-primary', 'btn-danger']) {
+      for (const id of ['btn-primary', 'btn-success', 'btn-danger']) {
         const el = document.querySelector(`[data-testid="${id}"]`);
         const cs = getComputedStyle(el);
         const fg = parseRgba(cs.color);
         const bg = blend(parseRgba(cs.backgroundColor), cardBg);
         out.push({ label: id, ratio: Number(ratio(fg, bg).toFixed(2)) });
       }
-      return out;
+      return { out, tierClasses };
     });
 
-    for (const item of results) {
+    const expectedTiers = [
+      'mac-land-badge--yellow',
+      'mac-land-badge--red',
+      'mac-land-badge--black',
+      'mac-land-badge--gold',
+      'mac-land-badge--purple',
+      'mac-land-badge--blue',
+      'mac-land-badge--blackgold',
+      'mac-land-badge--vip',
+    ];
+    assert.deepEqual(results.tierClasses, expectedTiers, `[${themeName}] 必须渲染全部 8 个互异土地品阶类`);
+
+    for (const item of results.out) {
       assert.ok(item.ratio >= 4.5, `[${themeName}] ${item.label} 对比度 ${item.ratio}:1 低于 WCAG AA (4.5:1)`);
     }
-    return results;
+    return results.out;
   }
 
   const lightContrast = await checkContrast('Light');
-  assert.equal(lightContrast.length, 10);
+  assert.equal(lightContrast.length, 11);
 
   // 3. Keyboard focus-visible highlight on .mac-form-input inside .mac-form-row
   await page.locator('#test-focus-input').focus();
@@ -370,10 +403,19 @@ try {
   await pickerDialog.waitFor({ state: 'detached' });
   assert.equal(await page.getByTestId('picked-val').innerText(), '1');
 
-  // 5. Mobile 390x844: zero horizontal overflow + UserMenu theme toggle + meta[name="theme-color"] sync + Dark contrast >= 4.5:1
+  // 5. Mobile 390x844: full logged-in Titlebar zero horizontal overflow + UserMenu theme toggle + meta[name="theme-color"] sync + Dark contrast >= 4.5:1
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  assert.ok(mobileOverflow <= 0, `390px 移动端存在水平溢出: ${mobileOverflow}px`);
+  await page.getByRole('button', { name: '停止农场' }).waitFor();
+  await page.getByRole('button', { name: '刷新会话' }).waitFor();
+  const mobileLayout = await page.evaluate(() => {
+    const tb = document.querySelector('.mac-titlebar');
+    return {
+      docOverflow: document.documentElement.scrollWidth - window.innerWidth,
+      titlebarOverflow: tb ? tb.scrollWidth - tb.clientWidth : 999,
+    };
+  });
+  assert.ok(mobileLayout.docOverflow <= 0, `390px 移动端页面存在水平溢出: ${mobileLayout.docOverflow}px`);
+  assert.ok(mobileLayout.titlebarOverflow <= 0, `390px 移动端完整顶栏存在水平溢出: ${mobileLayout.titlebarOverflow}px`);
 
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#f5f5f7');
   await page.getByRole('button', { name: /当前站点用户/ }).click();
@@ -381,9 +423,9 @@ try {
   assert.equal(await page.evaluate(() => document.body.classList.contains('dark')), true);
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#1a1a1d');
 
-  // Verify Dark mode contrast >= 4.5:1 for all 8 LandBadge tiers + Primary/Danger buttons
+  // Verify Dark mode contrast >= 4.5:1 for all 8 distinct LandBadge tiers + Primary/Success/Danger buttons
   const darkContrast = await checkContrast('Dark');
-  assert.equal(darkContrast.length, 10);
+  assert.equal(darkContrast.length, 11);
 
   // Toggle back to Light via UserMenu
   await page.getByRole('button', { name: /当前站点用户/ }).click();
@@ -392,7 +434,7 @@ try {
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute('content'), '#f5f5f7');
 
   assert.deepEqual(errors, []);
-  console.log('ui-design-consistency.mjs PASS (双主题 8 级土地/按钮 AA≥4.5:1、1280 顶侧对齐≤1px、390 零溢出+菜单切肤+theme-color、焦点高亮、弹窗 Escape/按钮顺序)');
+  console.log('ui-design-consistency.mjs PASS (双主题 8 级互异土地+3 实心按钮 AA≥4.5:1、1280 顶侧对齐≤1px、390 完整顶栏零溢出+菜单切肤+theme-color、焦点高亮、弹窗 Escape/回焦/按钮顺序)');
 } finally {
   await browser.close();
 }

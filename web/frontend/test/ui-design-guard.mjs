@@ -75,13 +75,14 @@ for (const file of sourceFiles) {
       violations.push(`${rel}:${lineNo} 禁止使用未定义类 module-card: ${line.trim()}`);
     }
 
-    // 2d. Zero standalone hardcoded hex or rgb/rgba color literals in TSX
+    // 2d. Zero hardcoded hex/rgb/rgba color literals and zero inline zIndex in TSX
     if (file.endsWith('.tsx')) {
-      const stripped = line
-        .replace(/\/\/.*$/, '')
-        .replace(/var\(\s*--[a-zA-Z0-9-]+\s*,\s*[^)]+\)/g, '');
+      const stripped = line.replace(/\/\/.*$/, '');
       if (/#[0-9a-fA-F]{3,8}\b/.test(stripped) || /\brgba?\s*\(/.test(stripped)) {
         violations.push(`${rel}:${lineNo} TSX 禁止硬编码色值: ${line.trim()}`);
+      }
+      if (/\bzIndex\s*:/.test(stripped)) {
+        violations.push(`${rel}:${lineNo} TSX 禁止内联 zIndex，请统一通过 CSS var(--z-*) 管理: ${line.trim()}`);
       }
     }
   });

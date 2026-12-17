@@ -866,9 +866,14 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
             size="md"
             onClose={() => setCfgDetail(null)}
             footer={
-              <button type="button" className="mac-btn" onClick={() => setCfgDetail(null)}>
-                关闭详情
-              </button>
+              <>
+                <span />
+                <div className="mac-modal-footer-actions">
+                  <button type="button" className="mac-btn" onClick={() => setCfgDetail(null)}>
+                    关闭详情
+                  </button>
+                </div>
+              </>
             }
           >
             {cfgDetail && (
