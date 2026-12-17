@@ -81,8 +81,8 @@ jobs:
           ssh_dir=$(mktemp -d)
           trap 'rm -rf "$ssh_dir"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
-          printf '%s\n' '43.155.204.215 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIJua5BwkuAaQSfTxcRT+TMksNy06HB0hYeSVspfyE97o' > "$ssh_dir/known_hosts"
-          docker save "qqhelper:$GITHUB_SHA" | gzip -1 | ssh -T -F /dev/null -i "$ssh_dir/key" \
+          printf '%s\n' '[43.155.204.215]:7002 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBd1QEWQWMvhgGz7NtEg3B4KzravkbXvui3lkG+em94r' > "$ssh_dir/known_hosts"
+          docker save "qqhelper:$GITHUB_SHA" | gzip -1 | ssh -T -p 7002 -F /dev/null -i "$ssh_dir/key" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=15 \
-            root@43.155.204.215 "deploy $GITHUB_SHA"
+            -o ServerAliveCountMax=3 coco@43.155.204.215 "deploy $GITHUB_SHA"

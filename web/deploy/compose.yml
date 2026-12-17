@@ -1,6 +1,7 @@
 services:
   qqhelp:
     image: qqhelper:${QQHELP_RELEASE:?Set the release SHA}
+    container_name: qqhelp
     ports:
       - "127.0.0.1:18080:8080"
     environment:
@@ -10,13 +11,19 @@ services:
       - QQHELP_TRUST_PROXY
       - QQHELP_PUBLIC_ORIGIN
     volumes:
-      - ../data:/data
+      - qqhelp_data:/data
+    networks:
+      - default
+      - zhisuan-local
     restart: unless-stopped
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(async r => { if (!r.ok || !(await r.json()).ok) process.exitCode = 1 }).catch(() => process.exitCode = 1)"]
-      interval: 5s
-      timeout: 3s
-      retries: 6
-      start_period: 5s
+
+volumes:
+  qqhelp_data:
+    external: true
+    name: zhisuan_qqhelp_data
+
+networks:
+  zhisuan-local:
+    external: true

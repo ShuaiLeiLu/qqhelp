@@ -48,6 +48,8 @@ ENV QQHELPER_DATA=/data \
     NO_PROXY=*
 VOLUME /data
 EXPOSE 8080
+HEALTHCHECK --interval=5s --timeout=3s --retries=6 --start-period=5s \
+    CMD ["node", "-e", "fetch('http://127.0.0.1:8080/api/health').then(async r => { if (!r.ok || !(await r.json()).ok) process.exit(1) }).catch(() => process.exit(1))"]
 CMD ["node", "dist/server.js"]
 
 # ---- CI 发布镜像（构建时传入 gamedata=./xml）----
