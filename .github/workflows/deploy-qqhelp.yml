@@ -21,16 +21,26 @@ jobs:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           persist-credentials: false
 
       - name: 构建发布镜像
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:$GITHUB_SHA"
           docker build --target release --build-context gamedata=./xml \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" --label "io.qqhelp.web-auth=1" \
-            --tag "qqhelper:$GITHUB_SHA" ./web
+            --tag "qqhelper:$GITHUB_SHA" --tag "$image" ./web
+          printf '%s\n' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$image"
 
       - name: 在隔离容器中运行冒烟测试
         run: |
@@ -76,13 +86,14 @@ jobs:
         if: steps.deploy-config.outputs.configured == 'true'
         env:
           DEPLOY_KEY: ${{ secrets.QQHELP_DEPLOY_SSH_KEY }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           umask 077
           ssh_dir=$(mktemp -d)
           trap 'rm -rf "$ssh_dir"' EXIT
           printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/key"
           printf '%s\n' '[43.155.204.215]:7002 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBd1QEWQWMvhgGz7NtEg3B4KzravkbXvui3lkG+em94r' > "$ssh_dir/known_hosts"
-          docker save "qqhelper:$GITHUB_SHA" | gzip -1 | ssh -T -p 7002 -F /dev/null -i "$ssh_dir/key" \
+          printf '%s\n%s\n' "$GITHUB_ACTOR" "$GHCR_TOKEN" | ssh -T -p 7002 -F /dev/null -i "$ssh_dir/key" \
             -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
             -o "UserKnownHostsFile=$ssh_dir/known_hosts" -o ConnectTimeout=15 -o ServerAliveInterval=15 \
             -o ServerAliveCountMax=3 coco@43.155.204.215 "deploy $GITHUB_SHA"

@@ -1,6 +1,6 @@
 # Forced OpenSSH command on the Windows Docker Desktop host for QQ Helper.
-# Receives a gzip-compressed Docker image on stdin and deploys it as the
-# standalone container "qqhelp" (no Compose project grouping/prefix).
+# Receives GHCR credentials on stdin, pulls the release image, and deploys it
+# as the standalone container "qqhelp" (no Compose project grouping/prefix).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -87,32 +87,35 @@ function Wait-Healthy {
 
 $lock = [IO.File]::Open((Join-Path $deployDir 'deploy.lock'), 'OpenOrCreate', 'Write', 'None')
 try {
-    $inputPath = Join-Path $env:TEMP ('qqhelp-release-' + [guid]::NewGuid().ToString('N') + '.tar')
-    try {
-        $source = [Console]::OpenStandardInput()
-        $target = [IO.File]::Open($inputPath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-        try {
-            $source.CopyTo($target, 1048576)
-        } finally {
-            $target.Dispose()
-            $source.Dispose()
-        }
-        if ((Get-Item -LiteralPath $inputPath).Length -eq 0) {
-            throw 'No release image was received on stdin.'
-        }
-        $null = Invoke-Docker load -i $inputPath
-    } finally {
-        Remove-Item -LiteralPath $inputPath -Force -ErrorAction SilentlyContinue
+    $registryUser = [Console]::ReadLine()
+    $registryToken = [Console]::ReadLine()
+    if ($registryUser -cnotmatch '^[a-zA-Z0-9_\[\]-]{1,80}\z' -or
+        $registryToken -cnotmatch '^[!-~]{20,512}\z') {
+        throw 'Expected GitHub Container Registry credentials on stdin.'
     }
 
-    $imageInfo = Get-Image $image
+    $reference = "ghcr.io/shuaileilu/qqhelp:$revision"
+    $endpoint = Get-DockerOutput context inspect --format '{{.Endpoints.docker.Host}}'
+    $directory = Join-Path $env:TEMP ('qqhelp-docker-' + [guid]::NewGuid().ToString('N'))
+    [IO.Directory]::CreateDirectory($directory) | Out-Null
+    try {
+        $auth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${registryUser}:$registryToken"))
+        $configJson = @{ auths = @{'ghcr.io' = @{ auth = $auth } } } | ConvertTo-Json -Depth 4
+        [IO.File]::WriteAllText((Join-Path $directory 'config.json'), $configJson)
+        $null = Invoke-Docker --config $directory --host $endpoint image pull $reference
+    } finally {
+        Remove-Item -LiteralPath $directory -Recurse -Force -ErrorAction SilentlyContinue
+    }
+
+    $imageInfo = Get-Image $reference
     $revisionLabel = $null
     if ($imageInfo -and $imageInfo.Config.Labels) {
         $revisionLabel = $imageInfo.Config.Labels.'org.opencontainers.image.revision'
     }
     if ($revisionLabel -cne $revision) {
-        throw 'Image revision does not match the requested release.'
+        throw 'Registry image label does not match the requested Git revision.'
     }
+    $null = Invoke-Docker image tag $reference $image
 
     $existing = Get-Container $containerName
     $previousRevision = $null
