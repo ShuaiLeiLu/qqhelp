@@ -19,6 +19,7 @@ import {
 } from '../data/activityCenterCatalog';
 import { IconPaw, IconPlay, IconRefresh, IconSparkles, IconSprout } from './Icons';
 import { EmptyState, SearchField, SegmentedControl, TablePager, usePagination } from './MacControls';
+import { MacModal } from './ConfirmDialog';
 import { GearConfigButton, TabConfigModal, type TabConfigSpec } from './TabConfigModal';
 
 interface ActivitiesViewProps {
@@ -477,14 +478,15 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
             value={search}
             onChange={setSearch}
             placeholder="搜索活动名、ID 或协议…"
-            style={{ width: 200 }}
+            style={{ width: 200, maxWidth: '100%' }}
           />
         </div>
 
         <div className="mac-subbar-group" style={{ flexWrap: 'wrap', gap: 10 }}>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: 'pointer' }}>
+          <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={eveningEnabled}
               disabled={saving}
               onChange={(e) =>
@@ -496,9 +498,10 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
             />
             <span>20点场次</span>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5 }}>
+          <label className="mac-field-inline">
             <span>失败重试</span>
             <select
+              className="mac-select"
               aria-label="失败重试间隔"
               value={retryMinutes}
               disabled={saving}
@@ -506,7 +509,6 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                 const mins = Number(e.target.value) === 5 ? 5 : 60;
                 void patchFarmOptions({ activityRetryMinutes: mins }, `失败重试间隔已设为 ${mins} 分钟`);
               }}
-              style={{ fontSize: 12, padding: '2px 6px' }}
             >
               {ACTIVITY_RETRY_OPTIONS.map((opt) => (
                 <option key={opt.value} value={opt.value}>
@@ -515,36 +517,40 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
               ))}
             </select>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: 'pointer' }}>
+          <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={Boolean(effectiveFarm.activityAutoLottery)}
               disabled={saving}
               onChange={(e) => void patchFarmOptions({ activityAutoLottery: e.target.checked })}
             />
             <span>自动免费抽奖</span>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: 'pointer' }}>
+          <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={Boolean(effectiveFarm.activityAutoExchange)}
               disabled={saving}
               onChange={(e) => void patchFarmOptions({ activityAutoExchange: e.target.checked })}
             />
             <span>自动积分兑换</span>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: 'pointer' }}>
+          <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={Boolean(effectiveFarm.activityLastDayOnly)}
               disabled={saving}
               onChange={(e) => void patchFarmOptions({ activityLastDayOnly: e.target.checked })}
             />
             <span>仅末日兑换</span>
           </label>
-          <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: 'pointer' }}>
+          <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={Boolean(effectiveFarm.activityEarlyWarning)}
               disabled={saving}
               onChange={(e) => void patchFarmOptions({ activityEarlyWarning: e.target.checked })}
@@ -587,21 +593,22 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, justifyContent: 'space-between' }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12 }}>
               <strong style={{ fontSize: 13 }}>碎片兑换（矿山工具转换器）原生配置</strong>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5, cursor: 'pointer' }}>
+              <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
                 <input
                   type="checkbox"
+                  className="mac-checkbox"
                   checked={convEnable}
                   onChange={(e) => setConvEnable(e.target.checked)}
                 />
                 <span>启用工具转换器兑换</span>
               </label>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5 }}>
+              <label className="mac-field-inline">
                 <span>兑换模式</span>
                 <select
+                  className="mac-select"
                   aria-label="碎片兑换模式"
                   value={convMode}
                   onChange={(e) => setConvMode(e.target.value === 'selected' ? 'selected' : 'preset')}
-                  style={{ fontSize: 12, padding: '2px 6px' }}
                 >
                   {PART_CONV_MODE_OPTIONS.map((m) => (
                     <option key={m.value} value={m.value}>
@@ -610,15 +617,16 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   ))}
                 </select>
               </label>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12.5 }}>
+              <label className="mac-field-inline">
                 <span>末日兑换时间</span>
                 <input
                   type="text"
+                  className="mac-input"
                   aria-label="末日兑换时间"
                   value={convExTime}
                   onChange={(e) => setConvExTime(e.target.value)}
                   placeholder="21:30"
-                  style={{ width: 72, fontSize: 12, padding: '2px 6px' }}
+                  style={{ width: 84, maxWidth: '100%' }}
                 />
               </label>
             </div>
@@ -702,6 +710,7 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
               <strong style={{ fontSize: 13 }}>官方活动配置库（共 {cfgTotal} 条）</strong>
               <select
+                className="mac-select"
                 aria-label="配置来源"
                 value={cfgSource}
                 onChange={(e) => {
@@ -710,15 +719,15 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   setCfgPage(1);
                   void loadActivityConfigs({ source: next, page: 1, refresh: false });
                 }}
-                style={{ fontSize: 12, padding: '2px 6px' }}
               >
                 <option value="all">全部来源</option>
                 <option value="farm">农场配置</option>
                 <option value="ranch">牧场配置</option>
               </select>
-              <label style={{ display: 'inline-flex', alignItems: 'center', gap: 5, fontSize: 12, cursor: 'pointer' }}>
+              <label className="mac-field-inline" style={{ cursor: 'pointer' }}>
                 <input
                   type="checkbox"
+                  className="mac-checkbox"
                   checked={cfgOnlyActive}
                   onChange={(e) => {
                     const next = e.target.checked;
@@ -731,6 +740,7 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
               </label>
               <input
                 type="search"
+                className="mac-input"
                 aria-label="搜索配置任意字段"
                 value={cfgSearch}
                 onChange={(e) => {
@@ -743,7 +753,7 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   }, 300);
                 }}
                 placeholder="搜索配置名称/模块…"
-                style={{ fontSize: 12, padding: '3px 8px', width: 180 }}
+                style={{ width: 180, maxWidth: '100%' }}
               />
             </div>
             <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
@@ -796,9 +806,9 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   <tr key={`${String(row.module || row.name || idx)}-${idx}`}>
                     <td>{String(row.source || '—')}</td>
                     <td>{String(row.name || '—')}</td>
-                    <td className="mono" style={{ fontSize: 11.5 }}>{String(row.module || '—')}</td>
-                    <td style={{ fontSize: 11.5 }}>{String(row.start_time || '—')}</td>
-                    <td style={{ fontSize: 11.5 }}>{String(row.expire_time || '—')}</td>
+                    <td className="mono" style={{ fontSize: 12 }}>{String(row.module || '—')}</td>
+                    <td className="tabular" style={{ fontSize: 12 }}>{String(row.start_time || '—')}</td>
+                    <td className="tabular" style={{ fontSize: 12 }}>{String(row.expire_time || '—')}</td>
                     <td style={{ textAlign: 'right' }}>
                       <button type="button" className="mac-btn mac-btn--sm" onClick={() => setCfgDetail(row)}>
                         详情
@@ -849,28 +859,24 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
             </div>
           </div>
 
-          {cfgDetail && (
-            <div
-              role="dialog"
-              aria-label="活动配置详情"
-              style={{
-                border: '1px solid var(--border-subtle)',
-                borderRadius: 8,
-                padding: 10,
-                background: 'var(--bg-canvas)',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <h4 style={{ margin: 0, fontSize: 13 }}>{String(cfgDetail.name || '活动配置')} - 详情</h4>
-                <button type="button" className="mac-btn mac-btn--sm" onClick={() => setCfgDetail(null)}>
-                  关闭详情
-                </button>
-              </div>
-              <pre style={{ margin: 0, maxHeight: 220, overflow: 'auto', fontSize: 11.5 }}>
+          <MacModal
+            open={Boolean(cfgDetail)}
+            title={`${String(cfgDetail?.name || '活动配置')} - 详情`}
+            ariaLabel="活动配置详情"
+            size="md"
+            onClose={() => setCfgDetail(null)}
+            footer={
+              <button type="button" className="mac-btn" onClick={() => setCfgDetail(null)}>
+                关闭详情
+              </button>
+            }
+          >
+            {cfgDetail && (
+              <pre style={{ margin: 0, maxHeight: 340, overflow: 'auto', fontSize: 12 }}>
                 {JSON.stringify(cfgDetail, null, 2)}
               </pre>
-            </div>
-          )}
+            )}
+          </MacModal>
         </section>
       )}
 
@@ -908,6 +914,7 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   <td>
                     <input
                       type="checkbox"
+                      className="mac-checkbox"
                       aria-label={`启用${it.name}`}
                       checked={it.enabled}
                       disabled={saving}
@@ -917,12 +924,12 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   <td style={{ fontWeight: 500 }}>
                     <span>{it.name}</span>
                     {it.requiresLottery && (
-                      <span className="mac-pill" style={{ marginLeft: 6, fontSize: 10.5 }}>
+                      <span className="mac-pill" style={{ marginLeft: 6, fontSize: 12 }}>
                         抽奖
                       </span>
                     )}
                     {it.requiresExchange && (
-                      <span className="mac-pill" style={{ marginLeft: 6, fontSize: 10.5 }}>
+                      <span className="mac-pill" style={{ marginLeft: 6, fontSize: 12 }}>
                         兑换
                       </span>
                     )}
@@ -930,10 +937,10 @@ export function ActivitiesView({ id, options, onSavedOptions, onStatusUpdate }: 
                   <td>
                     <span className="mac-pill">{ACTIVITY_GROUP_LABELS[it.group]}</span>
                   </td>
-                  <td className="mono" style={{ fontSize: 11.5, color: 'var(--text-tertiary)' }}>
+                  <td className="mono" style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
                     {it.protocol}
                   </td>
-                  <td style={{ fontSize: 11.5 }}>
+                  <td style={{ fontSize: 12 }}>
                     {it.configActive === true ? (
                       <span style={{ color: 'var(--green)', fontWeight: 500 }}>进行中</span>
                     ) : it.configActive === false ? (

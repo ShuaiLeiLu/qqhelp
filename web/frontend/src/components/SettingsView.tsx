@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { api, type Options } from '../api';
 import { DEFAULT_BOSS_KEY } from '../bossKey';
-import { IconPaw, IconSettings, IconSparkles, IconSprout, IconX } from './Icons';
+import { IconPaw, IconSettings, IconSparkles, IconSprout } from './Icons';
 import { MacSwitch } from './MacControls';
 import { OptionFormPanel } from './OptionFormPanel';
 
@@ -97,7 +97,10 @@ function GlobalSettingsForm({ id, options, onSaved, docked = false }: GlobalForm
         </div>
       </section>
       <div className={`mac-settings-bar${docked ? ' mac-settings-bar--docked' : ''}`}>
-        <div style={{ fontSize: 12.5, color: msg && !msg.startsWith('保存失败') ? 'var(--green-text)' : 'var(--text-secondary)' }}>
+        <div
+          role={msg.startsWith('保存失败') ? 'alert' : 'status'}
+          style={{ fontSize: 12.5, color: msg.startsWith('保存失败') ? 'var(--red-text)' : msg ? 'var(--green-text)' : 'var(--text-secondary)' }}
+        >
           {msg || (dirty ? '有未保存的修改' : '这些设置只作用于当前 QQ 账号')}
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
@@ -144,45 +147,6 @@ export function SettingsView({ id, options, onSaved }: SettingsViewProps) {
           {section === 'ranch' && <OptionFormPanel key="ranch" id={id} domain="ranch" scope="1.0" options={options} onSaved={onSaved} />}
           {section === 'ranch20' && <OptionFormPanel key="ranch20" id={id} domain="ranch" scope="2.0" options={options} onSaved={onSaved} />}
           {section === 'global' && <GlobalSettingsForm id={id} options={options} onSaved={onSaved} />}
-        </div>
-      </div>
-    </div>
-  );
-}
-
-interface GlobalConfigModalProps {
-  id: number;
-  options: Options;
-  open: boolean;
-  onSaved: (o: Options) => void;
-  onClose: () => void;
-}
-
-/** 全局设置的弹窗版本，供其他入口快速打开。 */
-export function GlobalConfigModal({ id, options, open, onSaved, onClose }: GlobalConfigModalProps) {
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
-
-  if (!open) return null;
-
-  return (
-    <div role="dialog" aria-modal="true" aria-label="全局系统配置" className="mac-sheet-scrim" onClick={onClose}>
-      <div className="mac-sheet" onClick={(e) => e.stopPropagation()}>
-        <div className="mac-sheet-head">
-          <div>
-            <div className="mac-sheet-title">全局设置</div>
-            <div className="mac-sheet-sub">安全、发包节拍、老板键与定时控制</div>
-          </div>
-          <button type="button" className="mac-btn mac-btn--ghost mac-btn--icon" aria-label="关闭全局配置" onClick={onClose}>
-            <IconX size={16} />
-          </button>
-        </div>
-        <div className="mac-sheet-body">
-          <GlobalSettingsForm id={id} options={options} onSaved={onSaved} docked />
         </div>
       </div>
     </div>

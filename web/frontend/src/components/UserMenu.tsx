@@ -1,10 +1,13 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { api, type PublicWebUser } from '../api';
 import { formatAuthError, validatePassword } from './AuthGateView';
-import { IconChevron, IconKey, IconLogOut, IconShield, IconX } from './Icons';
+import { MacModal } from './ConfirmDialog';
+import { IconChevron, IconKey, IconLogOut, IconMoon, IconShield, IconSun } from './Icons';
 
 interface UserMenuProps {
   user: PublicWebUser;
+  isDark?: boolean;
+  onToggleTheme?: () => void;
   onOpenChangePassword: () => void;
   onOpenAdminUsers: () => void;
   onLogoutWeb: () => void;
@@ -12,6 +15,8 @@ interface UserMenuProps {
 
 export function UserMenu({
   user,
+  isDark = false,
+  onToggleTheme,
   onOpenChangePassword,
   onOpenAdminUsers,
   onLogoutWeb,
@@ -112,6 +117,21 @@ export function UserMenu({
           </span>
         </button>
 
+        {onToggleTheme && (
+          <button
+            type="button"
+            onClick={() => {
+              setOpen(false);
+              onToggleTheme();
+            }}
+          >
+            <span className="mac-user-menu-row">
+              {isDark ? <IconSun size={14} /> : <IconMoon size={14} />}
+              <span>{isDark ? '切换为亮色外观' : '切换为暗色外观'}</span>
+            </span>
+          </button>
+        )}
+
         <div className="mac-user-menu-sep" />
 
         <button
@@ -152,7 +172,7 @@ export function ChangePasswordModal({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const titleId = useId();
+  const formId = useId();
 
   useEffect(() => {
     if (!open) return;
@@ -163,15 +183,6 @@ export function ChangePasswordModal({
     setSuccess('');
     setSaving(false);
   }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !saving) onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, saving, onClose]);
 
   if (!open) return null;
 
@@ -204,94 +215,73 @@ export function ChangePasswordModal({
   };
 
   return (
-    <div
-      className="mac-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !saving) onClose();
-      }}
-    >
-      <div className="mac-modal mac-modal--sm">
-        <div className="mac-modal-header">
-          <div className="mac-modal-title-group">
-            <span className="mac-modal-icon">
-              <IconKey size={15} />
-            </span>
-            <div>
-              <div id={titleId} className="mac-modal-title">修改站点密码</div>
-              <div className="mac-modal-subtitle">账号：{username} · 修改后将保留当前会话并注销其他设备</div>
-            </div>
-          </div>
-          <button
-            type="button"
-            className="mac-btn mac-btn--ghost mac-btn--icon"
-            aria-label="关闭修改密码弹窗"
-            disabled={saving}
-            onClick={onClose}
-          >
-            <IconX size={16} />
-          </button>
-        </div>
-
-        <form onSubmit={(e) => void submit(e)}>
-          <div className="mac-modal-body">
-            {error && <div className="mac-notice mac-notice--danger" role="alert">{error}</div>}
-            {success && <div className="mac-notice mac-notice--success" role="status">{success}</div>}
-
-            <div className="mac-form-group">
-              <div className="mac-form-row">
-                <label className="mac-form-label mac-form-label--wide" htmlFor="pwd-current">当前密码</label>
-                <input
-                  id="pwd-current"
-                  type="password"
-                  className="mac-form-input"
-                  autoComplete="current-password"
-                  autoFocus
-                  disabled={saving}
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="请输入当前密码"
-                />
-              </div>
-              <div className="mac-form-row">
-                <label className="mac-form-label mac-form-label--wide" htmlFor="pwd-new">新密码</label>
-                <input
-                  id="pwd-new"
-                  type="password"
-                  className="mac-form-input"
-                  autoComplete="new-password"
-                  disabled={saving}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="8–128 位字符，不可纯空格"
-                />
-              </div>
-              <div className="mac-form-row">
-                <label className="mac-form-label mac-form-label--wide" htmlFor="pwd-confirm">确认新密码</label>
-                <input
-                  id="pwd-confirm"
-                  type="password"
-                  className="mac-form-input"
-                  autoComplete="new-password"
-                  disabled={saving}
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="请再次输入新密码"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="mac-settings-bar mac-settings-bar--docked">
+    <MacModal
+      open={open}
+      title="修改站点密码"
+      subtitle={`账号：${username} · 修改后将保留当前会话并注销其他设备`}
+      icon={<IconKey size={15} />}
+      size="sm"
+      busy={saving}
+      onClose={onClose}
+      footer={
+        <>
+          <span />
+          <div className="mac-modal-footer-actions">
             <button type="button" className="mac-btn" disabled={saving} onClick={onClose}>取消</button>
-            <button type="submit" className="mac-btn mac-btn--primary" disabled={saving}>
+            <button type="submit" form={formId} className="mac-btn mac-btn--primary" disabled={saving}>
               {saving ? '保存中…' : '确认修改密码'}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+        </>
+      }
+    >
+      <form id={formId} className="mac-auth-form" onSubmit={(e) => void submit(e)}>
+        {error && <div className="mac-notice mac-notice--danger" role="alert">{error}</div>}
+        {success && <div className="mac-notice mac-notice--success" role="status">{success}</div>}
+
+        <div className="mac-form-group">
+          <div className="mac-form-row">
+            <label className="mac-form-label mac-form-label--wide" htmlFor="pwd-current">当前密码</label>
+            <input
+              id="pwd-current"
+              type="password"
+              className="mac-form-input"
+              autoComplete="current-password"
+              autoFocus
+              disabled={saving}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="请输入当前密码"
+            />
+          </div>
+          <div className="mac-form-row">
+            <label className="mac-form-label mac-form-label--wide" htmlFor="pwd-new">新密码</label>
+            <input
+              id="pwd-new"
+              type="password"
+              className="mac-form-input"
+              autoComplete="new-password"
+              disabled={saving}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="8–128 位字符，不可纯空格"
+            />
+          </div>
+          <div className="mac-form-row">
+            <label className="mac-form-label mac-form-label--wide" htmlFor="pwd-confirm">确认新密码</label>
+            <input
+              id="pwd-confirm"
+              type="password"
+              className="mac-form-input"
+              autoComplete="new-password"
+              disabled={saving}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="请再次输入新密码"
+            />
+          </div>
+        </div>
+      </form>
+    </MacModal>
   );
 }

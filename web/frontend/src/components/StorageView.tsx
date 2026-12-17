@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState, useSyncExternalStore 
 import { api, type StorageItem } from '../api';
 import { IconArchive, IconRefresh } from './Icons';
 import { EmptyState, SearchField, SegmentedControl, TablePager, usePagination } from './MacControls';
+import { ConfirmDialog } from './ConfirmDialog';
 import { compareDesktopListValues } from '../utils/desktopListSort';
 import { formatExactNumber } from '../utils/format';
 
@@ -131,6 +132,12 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
   const { tab, panes } = useSyncExternalStore(storageWindow.subscribe, storageWindow.snapshot);
   const { rows, sort, selected, loading, busy: selectionBusy, message: msg } = panes[tab] ?? EMPTY_PANE;
   const [search, setSearch] = useState('');
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    message: string;
+    detail?: string;
+    onConfirm: () => void;
+  } | null>(null);
   const selectionTab = tab === 'stone' ? undefined : tab;
   const columns = COLUMNS[tab];
 
@@ -203,7 +210,7 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
   });
   const renderCell = (item: StorageItem, { key, title }: StorageColumn) => {
     switch (key) {
-      case 'selected': return <input type="checkbox" aria-label={`选择 ${rowLabel(item)}`}
+      case 'selected': return <input type="checkbox" className="mac-checkbox" aria-label={`选择 ${rowLabel(item)}`}
         disabled={loading || selectionBusy} checked={selected.has(storageRowKey(item))}
         onChange={(event) => chooseRow(storageRowKey(item), event.target.checked)} />;
       case 'name': return <span style={{ fontWeight: 500 }} title={`${rowLabel(item)} · #${item.id}${item.desc ? ` · ${item.desc}` : ''}`}>
@@ -219,23 +226,21 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
     }
   };
   const canSellSelection = !!selectionTab && (selectionTab !== 'product' || selectedRows.length > 0);
-  const runSelectionAction = async (action: 'lock' | 'sell' | 'all') => {
-    if (!storageWindow.isCurrent() || !selectionTab || selectionBusy || loading) return;
-    if ((action === 'sell' && !canSellSelection) || (action === 'lock' && !selectedRows.length)) return;
-    if (action === 'lock' && selectionTab === 'made') return;
-    if (action === 'sell' && !window.confirm(SALE_PROMPTS[selectionTab])) return;
-    const fullRanchSelection = action === 'sell' && selectionTab === 'product' && selectedRows.length > 1 && selectedRows.length === rows.length;
-    if ((action === 'all' || fullRanchSelection) && !window.confirm('您确定要出售仓库中的全部副产品吗？')) return;
-    storageWindow.update(selectionTab, (pane) => ({ ...pane, busy: true }));
+  const executeSelectionAction = async (
+    action: 'lock' | 'sell' | 'all',
+    targetTab: Exclude<StorageTab, 'stone'>,
+    fullRanchSelection: boolean,
+  ) => {
+    storageWindow.update(targetTab, (pane) => ({ ...pane, busy: true }));
     try {
       const items = action === 'all' ? undefined : selectedRows.map(({ id, num, buyway, ranchRow, occurrence, state }) => ({
         id, num, buyway, ranchRow, occurrence,
-        ...(action === 'lock' && selectionTab === 'product' && { displayLocked: state === '已锁定' }),
+        ...(action === 'lock' && targetTab === 'product' && { displayLocked: state === '已锁定' }),
       }));
-      if (action === 'lock' && selectionTab !== 'made') {
-        const result = await api.toggleStorageSelection(id, selectionTab, items ?? []);
+      if (action === 'lock' && targetTab !== 'made') {
+        const result = await api.toggleStorageSelection(id, targetTab, items ?? []);
         const changes = new Map(result.changes?.map((row) => [storageRowKey(row), row.locked]));
-        storageWindow.update(selectionTab, (pane) => ({
+        storageWindow.update(targetTab, (pane) => ({
           ...pane,
           rows: pane.rows.map((row) => {
             const locked = changes.get(storageRowKey(row));
@@ -244,20 +249,52 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
           message: result.message,
         }));
       } else {
-        const result = await api.sellStorage(id, selectionTab, items, fullRanchSelection);
-        storageWindow.update(selectionTab, (pane) => ({
+        const result = await api.sellStorage(id, targetTab, items, fullRanchSelection);
+        storageWindow.update(targetTab, (pane) => ({
           ...pane,
           rows: result.items ?? pane.rows,
-          selected: result.items || selectionTab === 'made' ? EMPTY_PANE.selected : pane.selected,
+          selected: result.items || targetTab === 'made' ? EMPTY_PANE.selected : pane.selected,
           sort: result.items && pane.sort ? { direction: pane.sort.direction } : pane.sort,
           message: result.message,
         }));
       }
     } catch (e) {
-      storageWindow.update(selectionTab, (pane) => ({ ...pane, message: String(e) }));
+      storageWindow.update(targetTab, (pane) => ({ ...pane, message: String(e) }));
     } finally {
-      storageWindow.update(selectionTab, (pane) => ({ ...pane, busy: false }));
+      storageWindow.update(targetTab, (pane) => ({ ...pane, busy: false }));
     }
+  };
+
+  const runSelectionAction = (action: 'lock' | 'sell' | 'all') => {
+    if (!storageWindow.isCurrent() || !selectionTab || selectionBusy || loading) return;
+    if ((action === 'sell' && !canSellSelection) || (action === 'lock' && !selectedRows.length)) return;
+    if (action === 'lock' && selectionTab === 'made') return;
+    const fullRanchSelection = action === 'sell' && selectionTab === 'product' && selectedRows.length > 1 && selectedRows.length === rows.length;
+    if (action === 'all' || fullRanchSelection) {
+      setConfirmState({
+        title: '出售全部牧场副产品',
+        message: '您确定要出售仓库中的全部副产品吗？',
+        detail: '出售后不可撤销，请确认需要清空全部未锁定副产品。',
+        onConfirm: () => {
+          setConfirmState(null);
+          void executeSelectionAction(action, selectionTab, fullRanchSelection);
+        },
+      });
+      return;
+    }
+    if (action === 'sell') {
+      setConfirmState({
+        title: '出售仓库物品',
+        message: SALE_PROMPTS[selectionTab],
+        detail: '出售后不可撤销。',
+        onConfirm: () => {
+          setConfirmState(null);
+          void executeSelectionAction(action, selectionTab, false);
+        },
+      });
+      return;
+    }
+    void executeSelectionAction(action, selectionTab, false);
   };
 
   const pager = usePagination(filtered, 20, `${id}|${domain}|${tab}|${search}|${sort?.key}|${sort?.direction}`);
@@ -279,7 +316,7 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
             value={search}
             onChange={setSearch}
             placeholder={`搜索${TABS[tab]}名称、等级或编号…`}
-            style={{ width: 210 }}
+            style={{ width: 210, maxWidth: '100%' }}
           />
           <button
             type="button"
@@ -345,7 +382,7 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
       )}
 
       {msg && (
-        <div className="mac-notice mac-notice--warn">
+        <div className="mac-notice mac-notice--warn" role="alert">
           <span>{msg}</span>
           <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm"
             onClick={() => storageWindow.update(tab, (pane) => ({ ...pane, message: '' }))}>
@@ -390,6 +427,16 @@ export function StorageView({ id, domain, window: storageWindow, embedded, onOpe
         </table>
       </div>
       <TablePager pagination={pager} />
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title ?? ''}
+        message={confirmState?.message ?? ''}
+        detail={confirmState?.detail}
+        tone="danger"
+        confirmLabel="确认卖出"
+        onCancel={() => setConfirmState(null)}
+        onConfirm={() => confirmState?.onConfirm()}
+      />
     </div>
   );
 }

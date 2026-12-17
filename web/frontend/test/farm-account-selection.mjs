@@ -23,6 +23,7 @@ const components = {
   AuthGateView: 'export const AuthGateView = () => null; export const formatAuthError = (e) => String(e);',
   UserMenu: 'export const UserMenu = () => null; export const ChangePasswordModal = () => null;',
   AdminUsersModal: 'export const AdminUsersModal = () => null;',
+  ConfirmDialog: 'export function ConfirmDialog({open,onConfirm,onCancel,confirmLabel}) { return open ? <div role="dialog" aria-modal="true"><button type="button" onClick={onCancel}>取消</button><button type="button" onClick={onConfirm}>{confirmLabel || "确认"}</button></div> : null; }',
 };
 const bundle = await build({
   stdin: { contents: "import React from 'react'; import {createRoot} from 'react-dom/client'; import App from './src/App'; createRoot(document.body.appendChild(document.createElement('main'))).render(<App/>);", resolveDir: root, loader: 'tsx' },
@@ -135,8 +136,8 @@ try {
   await page.clock.runFor(5100);
   assert.equal(await page.evaluate(() => typeof window.releaseList), 'function');
   await page.getByRole('button', {name:'accounts', exact:true}).click();
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', {name:'delete QQ1'}).click();
+  await page.getByRole('dialog').getByRole('button', {name:'确认移除', exact:true}).click();
   await page.getByRole('button', {name:'QQ2', exact:true}).click();
   await page.getByText('2/key2/state2', {exact:true}).waitFor();
   await page.evaluate(() => window.finishDelete());

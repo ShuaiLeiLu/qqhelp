@@ -394,7 +394,7 @@ export function LoginView({
         </div>
 
         {(notice || (mode === 'qr' && prefillQq)) && (
-          <div className="mac-notice mac-notice--danger" role="status" style={{ fontSize: 12, lineHeight: 1.5 }}>
+          <div className="mac-notice mac-notice--danger" role="alert" style={{ fontSize: 12, lineHeight: 1.5 }}>
             {notice || `请使用手机 QQ 重新扫码授权账号 ${prefillQq}`}
           </div>
         )}
@@ -404,7 +404,7 @@ export function LoginView({
           <div>
             {LOGIN_OPTION_FIELDS.map(([key, label]) => (
               <label key={key}>
-                <input type="checkbox" checked={loginChoices[key]} onChange={(event) => {
+                <input type="checkbox" className="mac-checkbox" checked={loginChoices[key]} onChange={(event) => {
                   setLoginEdits({ ...loginEdits, [key]: event.target.checked });
                 }} />
                 {label}

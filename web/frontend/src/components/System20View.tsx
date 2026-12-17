@@ -18,6 +18,7 @@ import { SpriteRankBadge } from './SpriteRankBadge';
 import { ZxzPanel } from './ZxzPanel';
 import { DragonGateHelpPanel } from './DragonGateHelpPanel';
 import { GearConfigButton, TabConfigModal, type TabConfigSpec } from './TabConfigModal';
+import { ConfirmDialog } from './ConfirmDialog';
 import { DesktopSortHeader, useDesktopRowOrder } from './DesktopList';
 import { formatCnNumber, formatExactNumber } from '../utils/format';
 
@@ -165,6 +166,7 @@ export function System20View({
   const [showDeepSeaTime, setShowDeepSeaTime] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
+  const [confirmEssenceRefresh, setConfirmEssenceRefresh] = useState(false);
   const ranchGeneration = useRef(0);
   const lastActionDomain = useRef<'farm' | 'ranch'>();
   useLayoutEffect(() => {
@@ -248,8 +250,8 @@ export function System20View({
   };
 
   const refreshEssenceList = () => {
-    if (busy || !canRefreshEssence || !window.confirm('刷新列表将消耗 200点券！')) return;
-    void runAction('刷新合成列表', 'farm', { menu: 'FuseMenu', confirmed: true });
+    if (busy || !canRefreshEssence) return;
+    setConfirmEssenceRefresh(true);
   };
 
   const openNormalConfig = (initialTab?: string) => {
@@ -1744,6 +1746,19 @@ export function System20View({
         spec={configSpec}
         onSaved={onSavedOptions}
         onClose={() => setConfigSpec(null)}
+      />
+      <ConfirmDialog
+        open={confirmEssenceRefresh}
+        tone="danger"
+        title="刷新种子精华列表"
+        message="确认刷新种子精华合成列表吗？"
+        detail="本次刷新将消耗 200 点券，确认后不可撤销。"
+        confirmLabel="确认刷新"
+        onCancel={() => setConfirmEssenceRefresh(false)}
+        onConfirm={() => {
+          setConfirmEssenceRefresh(false);
+          void runAction('刷新合成列表', 'farm', { menu: 'FuseMenu', confirmed: true });
+        }}
       />
     </div>
   );

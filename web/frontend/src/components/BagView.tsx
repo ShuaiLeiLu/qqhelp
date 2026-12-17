@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
 import { IconBag, IconLock, IconPaw, IconRefresh, IconSparkles } from './Icons';
 import { EmptyState, SegmentedControl, TablePager, usePagination } from './MacControls';
+import { ConfirmDialog } from './ConfirmDialog';
 import { compareDesktopListValues } from '../utils/desktopListSort';
 import { formatCnNumber, formatExactNumber } from '../utils/format';
 
@@ -129,9 +130,18 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
     setCubSel(new Set());
   }, [setCubs]);
   const [msg, setMsg] = useState('');
+  const [msgError, setMsgError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [seedBusy, setSeedBusy] = useState(false);
   const [cubBusy, setCubBusy] = useState(false);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    message: string;
+    detail?: string;
+    tone: 'danger' | 'primary';
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
   const [farmTab, setFarmTab] = useState<FarmBagTab>('seeds');
   const [ranchTab, setRanchTab] = useState<RanchBagTab>('cubs');
   const ranchReads = useRef(new Set<RanchBagTab>());
@@ -142,6 +152,7 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
     try {
       const r = await api.bag(id);
       if (r.error) {
+        setMsgError(true);
         setMsg([notice, r.error].filter(Boolean).join('。'));
         return;
       }
@@ -151,8 +162,10 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
       setTools(Array.isArray(r.tools) ? r.tools.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
       setFishtools(Array.isArray(r.fishtools) ? r.fishtools.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
       setSel(new Set());
+      setMsgError(false);
       setMsg(notice);
     } catch (e) {
+      setMsgError(true);
       setMsg(String(e));
     } finally {
       setLoading(false);
@@ -167,6 +180,7 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
     try {
       const r = await api.mcBag(id, tab, opening);
       if (r.error) {
+        setMsgError(true);
         setMsg([notice, r.error].filter(Boolean).join('。'));
         return;
       }
@@ -176,8 +190,10 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
       if (tab !== 'cubs') {
         setMcTools(Array.isArray(r.tools) ? r.tools.map((row, index) => ({ ...row, ordinal: index + 1 })) : []);
       }
+      setMsgError(false);
       setMsg(notice);
     } catch (e) {
+      setMsgError(true);
       setMsg(String(e));
     } finally {
       if (tab !== 'mctools') pending.delete('cubs');
@@ -211,9 +227,7 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
   const toggleAllSeeds = () => setSel(new Set(rows.map((r) => r.id)));
   const invertSeeds = () => setSel(new Set(rows.filter((r) => !sel.has(r.id)).map((r) => r.id)));
 
-  const sellSelectedSeeds = async () => {
-    if (!window.confirm('您确定要出售背包中的种子吗？')) return;
-    if (!window.confirm('卖出种子后只能花金币购买种子，是否继续？')) return;
+  const executeSellSelectedSeeds = async () => {
     const items = rows.filter((row) => sel.has(row.id) && row.num > 0 && !row.lockSell && !row.serverSaleLocked);
     if (!items.length) {
       await loadFarm();
@@ -224,14 +238,28 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
       const res = await api.sell(id, items.map(({ id, num }) => ({ id, num })));
       await loadFarm(res.message);
     } catch (error) {
+      setMsgError(true);
       setMsg(String(error));
     } finally {
       setSeedBusy(false);
     }
   };
 
-  const lockSelectedSeeds = async (kind: 'plant' | 'sell') => {
-    if (kind === 'plant' && !window.confirm('种子若上锁，则无法用于播种，是否继续？')) return;
+  const sellSelectedSeeds = () => {
+    setConfirmState({
+      title: '出售背包种子',
+      message: '您确定要出售背包中选中的种子吗？',
+      detail: '卖出种子后只能花金币重新购买种子，且操作不可撤回。',
+      tone: 'danger',
+      confirmLabel: '确认卖出',
+      onConfirm: () => {
+        setConfirmState(null);
+        void executeSellSelectedSeeds();
+      },
+    });
+  };
+
+  const executeLockSelectedSeeds = async (kind: 'plant' | 'sell') => {
     if (!sel.size) {
       setRows(seedInventory.current);
       return;
@@ -241,10 +269,28 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
       const res = await api.lock(id, kind, rows.filter((row) => sel.has(row.id)).map(({ id }) => id));
       await loadFarm(res.message);
     } catch (error) {
+      setMsgError(true);
       setMsg(String(error));
     } finally {
       setSeedBusy(false);
     }
+  };
+
+  const lockSelectedSeeds = (kind: 'plant' | 'sell') => {
+    if (kind === 'plant') {
+      setConfirmState({
+        title: '锁定种子种植',
+        message: '种子若上锁，则无法用于播种，是否继续？',
+        tone: 'primary',
+        confirmLabel: '确认锁定',
+        onConfirm: () => {
+          setConfirmState(null);
+          void executeLockSelectedSeeds('plant');
+        },
+      });
+      return;
+    }
+    void executeLockSelectedSeeds(kind);
   };
 
   // 牧场幼崽操作
@@ -254,21 +300,36 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
   const toggleAllCubs = () => setCubSel(new Set(cubs.map((c) => c.ordinal)));
   const invertCubs = () => setCubSel(new Set(cubs.filter((c) => !cubSel.has(c.ordinal)).map((c) => c.ordinal)));
 
-  const sellSelectedCubs = async (saleAll = false) => {
+  const executeSellSelectedCubs = async (saleAll = false) => {
     if (loading || cubBusy) return;
-    const prompt = saleAll ? '您确定要半价回收仓库中的全部幼崽吗？' : '您确定要出售背包中的幼崽吗？';
-    if (!window.confirm(prompt)) return;
     setCubBusy(true);
     try {
       const items = saleAll ? [] : selectedCubs.map(({ id, num }) => ({ id, num }));
       const result = await api.mcSellCub(id, items, saleAll);
       if (result.cubs) replaceCubRows(result.cubs);
+      setMsgError(false);
       setMsg(result.message);
     } catch (e) {
+      setMsgError(true);
       setMsg(String(e));
     } finally {
       setCubBusy(false);
     }
+  };
+
+  const sellSelectedCubs = (saleAll = false) => {
+    if (loading || cubBusy) return;
+    setConfirmState({
+      title: saleAll ? '半价回收全部幼崽' : '出售背包幼崽',
+      message: saleAll ? '您确定要半价回收仓库中的全部幼崽吗？' : '您确定要出售背包中的幼崽吗？',
+      detail: '出售后不可撤销。',
+      tone: 'danger',
+      confirmLabel: '确认卖出',
+      onConfirm: () => {
+        setConfirmState(null);
+        void executeSellSelectedCubs(saleAll);
+      },
+    });
   };
 
   const lockSelectedCubs = async (kind: 'raise' | 'sell') => {
@@ -280,8 +341,10 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
       // The response contains the processed prefix of the selection, in the order sent.
       const locks = new Map(result.changes.map(({ locked }, index) => [selectedCubs[index].ordinal, locked]));
       cubSort.updateRows(cub => locks.has(cub.ordinal) ? { ...cub, [field]: locks.get(cub.ordinal)! } : cub);
+      setMsgError(false);
       setMsg(result.message);
     } catch (error) {
+      setMsgError(true);
       setMsg(String(error));
     } finally {
       setCubBusy(false);
@@ -353,7 +416,7 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
           </div>
 
           {msg && (
-            <div className="mac-notice">
+            <div className={msgError ? 'mac-notice mac-notice--danger' : 'mac-notice'} role={msgError ? 'alert' : 'status'}>
               <span>{msg}</span>
               <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setMsg('')}>关闭</button>
             </div>
@@ -368,10 +431,10 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
                     {seedColumns.map(({ key, label, width }) => (
                       <th key={key} style={{ width }} aria-sort={seedSort?.key === key ? seedSort.direction === 1 ? 'ascending' : 'descending' : undefined}>
                         {key === 'selected' && (
-                          <input type="checkbox" aria-label="全选所有种子"
+                          <input type="checkbox" className="mac-checkbox" aria-label="全选所有种子"
                             checked={rows.length > 0 && sel.size === rows.length}
                             onChange={(e) => (e.target.checked ? toggleAllSeeds() : setSel(new Set()))}
-                            style={{ accentColor: 'var(--accent)', marginInlineEnd: 3 }} />
+                            style={{ marginInlineEnd: 3 }} />
                         )}
                         <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0 }}
                           onClick={() => seedSort.toggle(key)}>
@@ -389,9 +452,9 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
                         <td>
                           <input
                             type="checkbox"
+                            className="mac-checkbox"
                             checked={isSel}
                             aria-label={`选择 ${r.name || r.id}`}
-                            style={{ accentColor: 'var(--accent)' }}
                             onChange={(e) => {
                               const next = new Set(sel);
                               if (e.target.checked) next.add(r.id);
@@ -553,7 +616,7 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
           </div>
 
           {msg && (
-            <div className="mac-notice">
+            <div className={msgError ? 'mac-notice mac-notice--danger' : 'mac-notice'} role={msgError ? 'alert' : 'status'}>
               <span>{msg}</span>
               <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setMsg('')}>关闭</button>
             </div>
@@ -567,10 +630,10 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
                   <tr>
                     {cubColumns.map(({ key, label, width }) => (
                       <th key={key} style={{ width }} aria-sort={cubSort?.key === key ? cubSort.direction === 1 ? 'ascending' : 'descending' : undefined}>
-                        {key === 'selected' && <input type="checkbox" aria-label="全选幼崽"
+                        {key === 'selected' && <input type="checkbox" className="mac-checkbox" aria-label="全选幼崽"
                           checked={cubs.length > 0 && cubSel.size === cubs.length}
                           onChange={(e) => (e.target.checked ? toggleAllCubs() : setCubSel(new Set()))}
-                          style={{ accentColor: 'var(--accent)', marginInlineEnd: 3 }} />}
+                          style={{ marginInlineEnd: 3 }} />}
                         <button type="button" className="mac-btn mac-btn--sm mac-btn--ghost" style={{ padding: 0, whiteSpace: 'nowrap' }}
                           onClick={() => cubSort.toggle(key)}>
                           {label}{cubSort?.key === key && <span aria-hidden="true"> {cubSort.direction === 1 ? '↑' : '↓'}</span>}
@@ -587,10 +650,10 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
                         <td>
                           <input
                             type="checkbox"
+                            className="mac-checkbox"
                             checked={isSel}
                             disabled={loading || cubBusy}
                             aria-label={`选择 ${c.name}`}
-                            style={{ accentColor: 'var(--accent)' }}
                             onChange={(e) => {
                               const next = new Set(cubSel);
                               if (e.target.checked) next.add(c.ordinal);
@@ -667,6 +730,16 @@ export function BagView({ id, domain, embedded = false, visible = true }: BagVie
           )}
         </>
       )}
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title ?? ''}
+        message={confirmState?.message ?? ''}
+        detail={confirmState?.detail}
+        tone={confirmState?.tone ?? 'danger'}
+        confirmLabel={confirmState?.confirmLabel}
+        onCancel={() => setConfirmState(null)}
+        onConfirm={() => confirmState?.onConfirm()}
+      />
     </div>
   );
 }

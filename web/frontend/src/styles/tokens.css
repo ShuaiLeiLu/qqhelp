@@ -11,6 +11,7 @@
   --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
   /* Surfaces (macOS Sequoia Light) */
+  --theme-color: #f5f5f7;
   --bg-window: #ffffff;
   --bg-canvas: #f5f5f7;
   --bg-surface: #f5f5f7;
@@ -46,16 +47,21 @@
 
   /* Apple System Accents */
   --accent: #007aff;
+  --accent-solid: #0066d6;
   --accent-text: #0066d6;
-  --accent-hover: #0066d6;
-  --accent-active: #0055b3;
+  --accent-hover: #0055b3;
+  --accent-active: #004494;
   --accent-soft: rgba(0, 122, 255, 0.12);
   --accent-soft-hover: rgba(0, 122, 255, 0.18);
   --accent-ring: rgba(0, 122, 255, 0.35);
   --switch-off-bg: rgba(120, 120, 128, 0.28);
+  --switch-thumb: #ffffff;
+  --brand-gradient: linear-gradient(145deg, #34c759 0%, #16a34a 100%);
+  --brand-emblem-gradient: linear-gradient(155deg, #34c759 0%, #15803d 100%);
 
   /* Semantic System Colors */
   --green: #34c759;
+  --green-solid: #167936;
   --green-text: #167936;
   --green-soft: rgba(52, 199, 89, 0.14);
 
@@ -64,8 +70,10 @@
   --orange-soft: rgba(255, 149, 0, 0.14);
 
   --red: #ff3b30;
+  --red-solid: #c4231b;
   --red-text: #c4231b;
   --red-soft: rgba(255, 59, 48, 0.12);
+  --red-soft-hover: rgba(255, 59, 48, 0.22);
 
   --indigo: #5856d6;
   --indigo-text: #4240b8;
@@ -74,6 +82,53 @@
   --teal: #30b0c7;
   --teal-text: #0f6f82;
   --teal-soft: rgba(48, 176, 199, 0.14);
+
+  /* Explicit White Surface Exceptions (QR / Captcha / Desktop RTF Paper) */
+  --surface-qr: #ffffff;
+  --surface-captcha: #ffffff;
+  --surface-paper: #ffffff;
+  --ink-paper: #1f1f1f;
+
+  /* Farm Land Tier Semantic Tokens (WCAG AA >= 4.5:1) */
+  --land-yellow-dot: #d97706;
+  --land-yellow-bg: rgba(245, 158, 11, 0.14);
+  --land-yellow-fg: #854d0e;
+  --land-yellow-border: rgba(217, 119, 6, 0.38);
+
+  --land-red-dot: #dc2626;
+  --land-red-bg: rgba(239, 68, 68, 0.12);
+  --land-red-fg: #991b1b;
+  --land-red-border: rgba(220, 38, 38, 0.38);
+
+  --land-black-dot: #1f2937;
+  --land-black-bg: rgba(55, 65, 81, 0.12);
+  --land-black-fg: #1f2937;
+  --land-black-border: rgba(55, 65, 81, 0.4);
+
+  --land-gold-dot: #ca8a04;
+  --land-gold-bg: rgba(234, 179, 8, 0.16);
+  --land-gold-fg: #713f12;
+  --land-gold-border: rgba(202, 138, 4, 0.48);
+
+  --land-purple-dot: #9333ea;
+  --land-purple-bg: rgba(147, 51, 234, 0.12);
+  --land-purple-fg: #6b21a8;
+  --land-purple-border: rgba(147, 51, 234, 0.4);
+
+  --land-blue-dot: #2563eb;
+  --land-blue-bg: rgba(37, 99, 235, 0.12);
+  --land-blue-fg: #1e40af;
+  --land-blue-border: rgba(37, 99, 235, 0.4);
+
+  --land-blackgold-dot: #f59e0b;
+  --land-blackgold-bg: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+  --land-blackgold-fg: #fbbf24;
+  --land-blackgold-border: rgba(245, 158, 11, 0.65);
+
+  --land-vip-dot: #facc15;
+  --land-vip-bg: linear-gradient(135deg, #9f1239 0%, #be123c 100%);
+  --land-vip-fg: #fef08a;
+  --land-vip-border: rgba(250, 204, 21, 0.65);
 
   /* Elevation / Shadows */
   --shadow-control: 0 0.5px 1px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.04);
@@ -90,10 +145,20 @@
   --radius-xl: 14px;
   --radius-pill: 999px;
 
-  /* Spacing & Shell Dimensions */
-  --sidebar-w: 244px;
-  --titlebar-h: 52px;
-  --statusbar-h: 28px;
+  /* Spacing & Shell Dimensions (Single Source of Truth) */
+  --sidebar-w: 232px;
+  --titlebar-h: 64px;
+  --statusbar-h: 32px;
+
+  /* Z-Index Semantic Ladder */
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-sidebar: 30;
+  --z-scrim: 40;
+  --z-drawer: 50;
+  --z-modal: 80;
+  --z-modal-nested: 90;
+  --z-popover: 100;
 
   /* Motion */
   --ease-mac: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -107,6 +172,7 @@ body.dark {
   color-scheme: dark;
 
   /* Surfaces (macOS Sequoia Dark) */
+  --theme-color: #1a1a1d;
   --bg-window: #1e1e20;
   --bg-canvas: #171719;
   --bg-surface: #171719;
@@ -142,9 +208,10 @@ body.dark {
 
   /* Apple System Accents (Dark) */
   --accent: #0a84ff;
+  --accent-solid: #0071e3;
   --accent-text: #64b5ff;
-  --accent-hover: #2994ff;
-  --accent-active: #0071e3;
+  --accent-hover: #005ec4;
+  --accent-active: #004ea3;
   --accent-soft: rgba(10, 132, 255, 0.22);
   --accent-soft-hover: rgba(10, 132, 255, 0.3);
   --accent-ring: rgba(10, 132, 255, 0.45);
@@ -152,6 +219,7 @@ body.dark {
 
   /* Semantic System Colors (Dark) */
   --green: #30d158;
+  --green-solid: #1b8a3f;
   --green-text: #4cd96e;
   --green-soft: rgba(48, 209, 88, 0.18);
 
@@ -160,8 +228,10 @@ body.dark {
   --orange-soft: rgba(255, 159, 10, 0.18);
 
   --red: #ff453a;
+  --red-solid: #d92d20;
   --red-text: #ff6961;
   --red-soft: rgba(255, 69, 58, 0.18);
+  --red-soft-hover: rgba(255, 69, 58, 0.28);
 
   --indigo: #5e5ce6;
   --indigo-text: #8c8aff;
@@ -170,6 +240,47 @@ body.dark {
   --teal: #64d2ff;
   --teal-text: #70d7ff;
   --teal-soft: rgba(100, 210, 255, 0.18);
+
+  /* Farm Land Tier Semantic Tokens (Dark WCAG AA >= 4.5:1 on #26262a) */
+  --land-yellow-dot: #fbbf24;
+  --land-yellow-bg: rgba(245, 158, 11, 0.18);
+  --land-yellow-fg: #fcd34d;
+  --land-yellow-border: rgba(251, 191, 36, 0.45);
+
+  --land-red-dot: #f87171;
+  --land-red-bg: rgba(239, 68, 68, 0.2);
+  --land-red-fg: #fca5a5;
+  --land-red-border: rgba(248, 113, 113, 0.45);
+
+  --land-black-dot: #9ca3af;
+  --land-black-bg: rgba(148, 163, 184, 0.2);
+  --land-black-fg: #e5e7eb;
+  --land-black-border: rgba(156, 163, 175, 0.45);
+
+  --land-gold-dot: #facc15;
+  --land-gold-bg: rgba(234, 179, 8, 0.2);
+  --land-gold-fg: #fde047;
+  --land-gold-border: rgba(250, 204, 21, 0.48);
+
+  --land-purple-dot: #c084fc;
+  --land-purple-bg: rgba(168, 85, 247, 0.22);
+  --land-purple-fg: #d8b4fe;
+  --land-purple-border: rgba(192, 132, 252, 0.48);
+
+  --land-blue-dot: #60a5fa;
+  --land-blue-bg: rgba(59, 130, 246, 0.22);
+  --land-blue-fg: #93c5fd;
+  --land-blue-border: rgba(96, 165, 250, 0.48);
+
+  --land-blackgold-dot: #f59e0b;
+  --land-blackgold-bg: linear-gradient(135deg, #18181b 0%, #27272a 100%);
+  --land-blackgold-fg: #fbbf24;
+  --land-blackgold-border: rgba(245, 158, 11, 0.65);
+
+  --land-vip-dot: #facc15;
+  --land-vip-bg: linear-gradient(135deg, #9f1239 0%, #be123c 100%);
+  --land-vip-fg: #fef08a;
+  --land-vip-border: rgba(250, 204, 21, 0.65);
 
   /* Elevation (Dark) */
   --shadow-control: 0 1px 2px rgba(0, 0, 0, 0.35), inset 0 0.5px 0 rgba(255, 255, 255, 0.09);

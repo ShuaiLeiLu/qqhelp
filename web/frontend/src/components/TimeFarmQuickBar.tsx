@@ -130,7 +130,7 @@ export function TimeFarmQuickBar({ accountId, status, disabled = false, onAction
         <button type="button" className="mac-btn mac-btn--sm" disabled={disabled || busy} onClick={() => setPendingConfirm('ripen')}>
           {landId ? `秒熟 #${landId}` : '一键秒熟'}
         </button>
-        <button type="button" className="mac-btn mac-btn--sm" disabled={disabled || busy} onClick={() => setPendingConfirm('dig')}>
+        <button type="button" className="mac-btn mac-btn--sm mac-btn--danger" disabled={disabled || busy} onClick={() => setPendingConfirm('dig')}>
           {landId ? `铲除 #${landId}` : '一键铲除'}
         </button>
         <button
@@ -144,15 +144,15 @@ export function TimeFarmQuickBar({ accountId, status, disabled = false, onAction
       {pendingConfirm && (
         <div role="group" aria-label="确认时光农地操作" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <span>确认对{landId ? `第 ${landId} 号时光地` : '全部时光地'}执行{pendingConfirm === 'dig' ? '铲除' : '秒熟'}？</span>
-          <button
-            type="button"
-            className="mac-btn mac-btn--sm mac-btn--primary"
-            disabled={busy}
-            onClick={() => void runAction(pendingConfirm, true)}
-          >确认执行</button>
           <button type="button" className="mac-btn mac-btn--sm" disabled={busy} onClick={() => setPendingConfirm(null)}>
             取消
           </button>
+          <button
+            type="button"
+            className={`mac-btn mac-btn--sm ${pendingConfirm === 'dig' ? 'mac-btn--danger' : 'mac-btn--primary'}`}
+            disabled={busy}
+            onClick={() => void runAction(pendingConfirm, true)}
+          >确认执行</button>
         </div>
       )}
 
@@ -163,7 +163,7 @@ export function TimeFarmQuickBar({ accountId, status, disabled = false, onAction
       )}
 
       {showOverview && (
-        <div style={{ display: 'grid', gap: 4, fontSize: 12, padding: '6px 8px', borderTop: '1px solid var(--border-subtle, #e5e7eb)' }}>
+        <div style={{ display: 'grid', gap: 4, fontSize: 12, padding: '6px 8px', borderTop: '1px solid var(--border-subtle)' }}>
           <div>时光地数量：{status?.lands?.length ?? 0} 块 · 状态：{status?.running ? '巡检中' : '待机'}</div>
           <div>好友偷节气种子：{status?.steal?.summary || '暂无今日记录'}</div>
           {status?.logs && status.logs.length > 0 && (

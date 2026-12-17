@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { api, type EssenceSeedStockRow, type FishStockChoice, type StallPurchaseFruit } from '../api';
-import { IconX } from './Icons';
+import { MacModal } from './ConfirmDialog';
 import { SearchField, TablePager, usePagination } from './MacControls';
 
 interface ItemPickerModalProps {
@@ -176,72 +176,52 @@ export function ItemPickerModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 85,
-        background: 'rgba(15, 23, 42, 0.45)',
-        backdropFilter: 'blur(4px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
-    >
-      <div
-        className="mac-card"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: fromFish ? 'min(1060px, 94vw)' : fromBag ? 'min(960px, 94vw)' : 'min(680px, 94vw)',
-          maxHeight: '82vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          padding: 0,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--border-hairline)',
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 14.5 }}>{title}</div>
-            <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-              {fromFish ? '放养候选' : fromBag ? '背包候选' : fromStall ? '小摊买入候选' : fromSale ? '售出候选' : '全量图鉴'} {total} 项 · 已勾选 {selected.size} 项
-            </div>
+    <MacModal
+      open
+      nested
+      title={title}
+      ariaLabel={title}
+      subtitle={`${fromFish ? '放养候选' : fromBag ? '背包候选' : fromStall ? '小摊买入候选' : fromSale ? '售出候选' : '全量图鉴'} ${total} 项 · 已勾选 ${selected.size} 项`}
+      size={fromFish || fromBag ? 'xl' : 'md'}
+      onClose={onClose}
+      footer={
+        <>
+          <span style={{ fontSize: 12, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '65%' }}>
+            预览：{selectedText || '未选择'}
+          </span>
+          <div className="mac-modal-footer-actions">
+            <button type="button" className="mac-btn mac-btn--sm" onClick={onClose}>取消</button>
+            <button
+              type="button"
+              className="mac-btn mac-btn--primary mac-btn--sm"
+              onClick={() => {
+                onSelect(selectedText);
+                onClose();
+              }}
+            >
+              确认写入
+            </button>
           </div>
-          <button type="button" className="mac-btn mac-btn--ghost mac-btn--icon" onClick={onClose} aria-label="关闭">
-            <IconX size={14} />
-          </button>
-        </div>
+        </>
+      }
+    >
+      <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+        <SearchField value={q} onChange={setQ}
+          placeholder={kind === 'crops' ? '搜索作物名称或编号…' : kind === 'fishes' ? '搜索鱼苗名称或编号…' : '搜索动物名称或编号…'}
+          style={{ flex: 1, minWidth: 160, maxWidth: '100%' }} />
+        {(fromStall || fromSale) && <>
+          <button type="button" className="mac-btn mac-btn--sm" disabled={fromSale ? !items.some(item => !isSelected(item)) : !items.length} onClick={() => selectAvailable('all')}>{fromSale ? '全部售出' : '全选'}</button>
+          {fromStall && <button type="button" className="mac-btn mac-btn--sm" disabled={!items.length} onClick={() => selectAvailable('invert')}>反选</button>}
+          {fromSale && <button type="button" className="mac-btn mac-btn--sm" disabled={!items.some(item => isSelected(item))} onClick={() => selectAvailable('none')}>全部保留</button>}
+        </>}
+        {!fromFarmSale && <button type="button" className="mac-btn mac-btn--sm" onClick={() => setSelected(new Set())}>
+          清空已选
+        </button>}
+      </div>
 
-        <div style={{ padding: '10px 16px', borderBottom: '1px solid var(--border-hairline)', display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-          <SearchField value={q} onChange={setQ}
-            placeholder={kind === 'crops' ? '搜索作物名称或编号…' : kind === 'fishes' ? '搜索鱼苗名称或编号…' : '搜索动物名称或编号…'}
-            style={{ flex: 1 }} />
-          {(fromStall || fromSale) && <>
-            <button type="button" className="mac-btn mac-btn--sm" disabled={fromSale ? !items.some(item => !isSelected(item)) : !items.length} onClick={() => selectAvailable('all')}>{fromSale ? '全部售出' : '全选'}</button>
-            {fromStall && <button type="button" className="mac-btn mac-btn--sm" disabled={!items.length} onClick={() => selectAvailable('invert')}>反选</button>}
-            {fromSale && <button type="button" className="mac-btn mac-btn--sm" disabled={!items.some(item => isSelected(item))} onClick={() => selectAvailable('none')}>全部保留</button>}
-          </>}
-          {!fromFarmSale && <button type="button" className="mac-btn mac-btn--sm" onClick={() => setSelected(new Set())}>
-            清空已选
-          </button>}
-        </div>
-
-        <div style={{ overflow: 'auto', flex: 1, padding: '8px 16px' }}>
-          {message && <p role="status">{message}</p>}
-          <table className="mac-table mac-table--compact" style={{ tableLayout: sortableColumns ? 'auto' : 'fixed', minWidth: fromFish ? 880 : fromBag ? 700 : fromStall ? 480 : undefined }}>
+      {message && <p role="status">{message}</p>}
+      <div className="mac-table-wrap">
+        <table className="mac-table mac-table--compact" style={{ tableLayout: sortableColumns ? 'auto' : 'fixed', minWidth: fromFish ? 880 : fromBag ? 700 : fromStall ? 480 : undefined }}>
             <thead>
               <tr>{sortableColumns ? sortableColumns.map(([key, label]) => (
                 <th key={key} scope="col" aria-sort={sort?.key === key ? sort.direction === 1 ? 'ascending' : 'descending' : undefined}>
@@ -266,9 +246,20 @@ export function ItemPickerModal({
                 const cannotAdd = fromFarmSale && it.bulkSaleBlocked && !checked;
                 const source = it.source === 'bag' ? '背包' : '商店';
                 return (
-                  <tr key={it.rowKey ?? pickerItemKey(it)} onClick={() => toggle(it)} style={{ cursor: cannotAdd ? 'default' : 'pointer' }}>
+                  <tr
+                    key={it.rowKey ?? pickerItemKey(it)}
+                    tabIndex={cannotAdd ? undefined : 0}
+                    onClick={() => toggle(it)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        toggle(it);
+                      }
+                    }}
+                    style={{ cursor: cannotAdd ? 'default' : 'pointer' }}
+                  >
                     <td>
-                      <input type="checkbox" aria-label={`选定${it.name}${fromFish ? `（${source}）` : ''}`} checked={checked} disabled={cannotAdd} onChange={() => toggle(it)} onClick={(e) => e.stopPropagation()} />
+                      <input type="checkbox" className="mac-checkbox" aria-label={`选定${it.name}${fromFish ? `（${source}）` : ''}`} checked={checked} disabled={cannotAdd} onChange={() => toggle(it)} onClick={(e) => e.stopPropagation()} />
                     </td>
                     <td className="mono">{it.id}</td>
                     <td style={{ fontWeight: 500 }}>{it.name}</td>
@@ -292,36 +283,8 @@ export function ItemPickerModal({
               })}
             </tbody>
           </table>
-          <TablePager pagination={pager} compact />
-        </div>
-
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '10px 16px',
-            borderTop: '1px solid var(--border-hairline)',
-          }}
-        >
-          <span style={{ fontSize: 12, color: 'var(--text-tertiary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '65%' }}>
-            预览：{selectedText || '未选择'}
-          </span>
-          <div style={{ display: 'flex', gap: 8 }}>
-            <button type="button" className="mac-btn mac-btn--sm" onClick={onClose}>取消</button>
-            <button
-              type="button"
-              className="mac-btn mac-btn--primary mac-btn--sm"
-              onClick={() => {
-                onSelect(selectedText);
-                onClose();
-              }}
-            >
-              确认写入
-            </button>
-          </div>
-        </div>
       </div>
-    </div>
+      <TablePager pagination={pager} compact />
+    </MacModal>
   );
 }

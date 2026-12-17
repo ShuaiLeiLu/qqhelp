@@ -14,6 +14,7 @@ import { StallShelfSettings } from './StallShelfSettings';
 import { LandPlantingSettings } from './LandPlantingSettings';
 import { WorkshopRecipeTable } from './WorkshopRecipeTable';
 import { MacSwitch, SearchField, SegmentedControl } from './MacControls';
+import { ConfirmDialog } from './ConfirmDialog';
 
 const legacyFertilizer = new Map<unknown, string>([['normal', '1'], ['speed', '2'], ['high', '3'], ['super', '7']]);
 
@@ -273,8 +274,9 @@ export function OptionFormPanel({
     }
   };
 
-  const reset = async () => {
-    if (!window.confirm(`确实要还原${domain === 'farm' ? '农场' : '牧场'}默认设置吗？`)) return;
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const executeReset = async () => {
     setSaving(true);
     try {
       const payload = domain === 'farm' ? { farm: {} } : { ranch: {} };
@@ -283,9 +285,15 @@ export function OptionFormPanel({
       setEdits({});
       setConfirmedTimer(undefined);
       setMsg('已还原原版默认设置');
+    } catch (e) {
+      setMsg(`保存失败：${String(e)}`);
     } finally {
       setSaving(false);
     }
+  };
+
+  const reset = () => {
+    setConfirmReset(true);
   };
 
   const currentTabObj = tabs.find((t) => t.id === activeTab) ?? tabs[0];
@@ -412,7 +420,7 @@ export function OptionFormPanel({
           <legend className="mac-setting-title">{f.label}</legend>
           {rewards.map(reward => (
             <label key={reward}>
-              <input type="checkbox" checked={selected.includes(reward)} onChange={event => {
+              <input type="checkbox" className="mac-checkbox" checked={selected.includes(reward)} onChange={event => {
                 const checked = event.currentTarget.checked;
                 setVal(f.key, rewards.filter(item => item === reward ? checked : selected.includes(item)));
               }} />
@@ -656,7 +664,7 @@ export function OptionFormPanel({
               <input
                 type="text"
                 className="mac-input"
-                style={{ width: 220 }}
+                style={{ width: 220, maxWidth: '100%' }}
                 value={String(draft[f.key] ?? '')}
                 aria-label={f.label}
                 disabled={stallPickerDisabled}
@@ -930,19 +938,21 @@ export function OptionFormPanel({
     </>
   );
 
+  const msgIsError = msg.startsWith('保存失败');
   const footerNode = (
     <div className={inModal ? 'mac-settings-bar mac-settings-bar--docked' : 'mac-settings-bar'}>
       <div
+        role={msgIsError ? 'alert' : msg ? 'status' : undefined}
         style={{
           fontSize: 12.5,
-          color: msg ? 'var(--green-text)' : 'var(--text-secondary)',
+          color: msgIsError ? 'var(--red)' : msg ? 'var(--green-text)' : 'var(--text-secondary)',
           fontWeight: msg ? 550 : 400,
         }}
       >
         {msg || (dirty ? '修改尚未保存，点击右侧「保存设置」立即生效。' : scope === '2.0' ? `当前为${domain === 'farm' ? '农场 2.0' : '牧场 2.0'}专属设置。` : `当前为原版 1:1 ${domain === 'farm' ? '农场设置（TNCOptionForm）' : '牧场设置（TMCOptionForm）'}。`)}
       </div>
       <div className="mac-subbar-group">
-        <button type="button" className="mac-btn" disabled={saving} onClick={() => void reset()}>
+        <button type="button" className="mac-btn" disabled={saving} onClick={reset}>
           还原默认设置
         </button>
         <button
@@ -982,6 +992,23 @@ export function OptionFormPanel({
     />
   );
 
+  const confirmResetNode = (
+    <ConfirmDialog
+      open={confirmReset}
+      nested={inModal}
+      tone="danger"
+      title="还原默认设置"
+      message={`确实要还原${domain === 'farm' ? '农场' : '牧场'}默认设置吗？`}
+      detail="当前已修改的配置将被重置为原版默认值。"
+      confirmLabel="确认还原"
+      onCancel={() => setConfirmReset(false)}
+      onConfirm={() => {
+        setConfirmReset(false);
+        void executeReset();
+      }}
+    />
+  );
+
   if (inModal) {
     return (
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, background: 'var(--bg-canvas)' }}>
@@ -1013,6 +1040,7 @@ export function OptionFormPanel({
         </div>
         {footerNode}
         {pickerNode}
+        {confirmResetNode}
       </div>
     );
   }
@@ -1023,6 +1051,7 @@ export function OptionFormPanel({
       {groupsNode}
       {footerNode}
       {pickerNode}
+      {confirmResetNode}
     </div>
   );
 }

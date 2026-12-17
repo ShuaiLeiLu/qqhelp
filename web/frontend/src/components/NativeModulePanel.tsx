@@ -146,14 +146,16 @@ function NativeModuleSession({
         </div>
         <div className="mac-subbar-group" style={{ flexWrap: 'wrap' }}>
           {autoToggle && (
-            <span
-              className="mac-pill"
+            <button
+              type="button"
+              className={`mac-pill ${autoToggle.enabled ? 'mac-pill--green' : 'mac-pill--muted'}`}
+              aria-pressed={autoToggle.enabled}
+              disabled={toggling}
               style={{
-                background: autoToggle.enabled ? 'rgba(52, 199, 89, 0.14)' : 'rgba(142, 142, 147, 0.15)',
-                color: autoToggle.enabled ? 'var(--green)' : 'var(--text-secondary)',
+                border: 'none',
                 fontWeight: 600,
                 padding: '4px 10px',
-                cursor: 'pointer',
+                cursor: toggling ? 'wait' : 'pointer',
               }}
               title={autoToggle.enabled ? '后台已自动定时托管，点击可暂停' : '已暂停，点击恢复自动托管'}
               onClick={() => {
@@ -171,7 +173,7 @@ function NativeModuleSession({
               }}
             >
               ● {autoToggle.enabled ? '后台自动托管中' : '自动托管已暂停（点此恢复）'}
-            </span>
+            </button>
           )}
           {quickActions.map((qa) => (
             <button
@@ -216,15 +218,19 @@ function NativeModuleSession({
       )}
 
       {module === 'deepsea' && visible?.explorationErrorRow ? (
-        <table className="mac-table mac-table--compact"><caption>深海探险</caption>
-          <tbody><tr><td>{visible.explorationErrorRow}</td></tr></tbody>
-        </table>
+        <div className="mac-table-wrap">
+          <table className="mac-table mac-table--compact"><caption className="mac-table-caption">深海探险</caption>
+            <tbody><tr><td>{visible.explorationErrorRow}</td></tr></tbody>
+          </table>
+        </div>
       ) : module === 'deepsea' && visible?.exploration ? (
-        <table className="mac-table mac-table--compact"><caption>深海探险</caption>
-          <tbody>{visible.exploration.map(([label,value,secondLabel,secondValue]) => <tr key={label}>
-            <td>{label}</td><td>{value}</td><td>{secondLabel}</td><td>{secondValue}</td>
-          </tr>)}</tbody>
-        </table>
+        <div className="mac-table-wrap">
+          <table className="mac-table mac-table--compact"><caption className="mac-table-caption">深海探险</caption>
+            <tbody>{visible.exploration.map(([label,value,secondLabel,secondValue]) => <tr key={label}>
+              <td>{label}</td><td>{value}</td><td>{secondLabel}</td><td>{secondValue}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
       ) : metrics.length > 0 && (
         <div className="mac-metric-ribbon">
           {metrics.map((m) => (
@@ -248,10 +254,17 @@ function NativeModuleSession({
         </div>
       )}
 
-      {module === 'deepsea' && (loading || submarineReadError) && <div role="status">{loading ? '正在同步深海数据…' : submarineReadError}</div>}
+      {module === 'deepsea' && (loading || submarineReadError) && (
+        <div
+          className={submarineReadError && !loading ? 'mac-notice mac-notice--danger' : 'mac-notice mac-notice--info'}
+          role="status"
+        >
+          {loading ? '正在同步深海数据…' : submarineReadError}
+        </div>
+      )}
       {voyageTable ? <div className="mac-table-wrap">
         <table className="mac-table mac-table--compact">
-          <caption>我的潜艇</caption>
+          <caption className="mac-table-caption">我的潜艇</caption>
           <thead><tr>{['编号','潜艇','经验等级','状态','剩余工作时间','信息','技能'].map(label => <th key={label}>{label}</th>)}</tr></thead>
           <tbody>{tableRows.map(row => {
             const voyage = row.voyage!;

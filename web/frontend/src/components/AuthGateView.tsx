@@ -231,7 +231,7 @@ export function AuthGateView({
                 </div>
               )}
 
-              <form onSubmit={(e) => void handleSetupSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <form onSubmit={(e) => void handleSetupSubmit(e)} className="mac-auth-form">
                 <div className="mac-form-group">
                   <div className="mac-form-row">
                     <label className="mac-form-label mac-form-label--wide" htmlFor="setup-username">用户名</label>
@@ -292,6 +292,7 @@ export function AuthGateView({
                 <label className="mac-check mac-auth-check">
                   <input
                     type="checkbox"
+                    className="mac-checkbox"
                     checked={rememberMe}
                     disabled={busy}
                     onChange={(e) => setRememberMe(e.target.checked)}
@@ -347,7 +348,7 @@ export function AuthGateView({
               )}
 
               {mode === 'login' ? (
-                <form onSubmit={(e) => void handleLoginSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <form onSubmit={(e) => void handleLoginSubmit(e)} className="mac-auth-form">
                   <div className="mac-form-group">
                     <div className="mac-form-row">
                       <label className="mac-form-label mac-form-label--wide" htmlFor="auth-username">用户名</label>
@@ -380,6 +381,7 @@ export function AuthGateView({
                   <label className="mac-check mac-auth-check">
                     <input
                       type="checkbox"
+                      className="mac-checkbox"
                       checked={rememberMe}
                       disabled={busy}
                       onChange={(e) => setRememberMe(e.target.checked)}
@@ -401,7 +403,7 @@ export function AuthGateView({
                   )}
                 </form>
               ) : (
-                <form onSubmit={(e) => void handleRegisterSubmit(e)} style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                <form onSubmit={(e) => void handleRegisterSubmit(e)} className="mac-auth-form">
                   <div className="mac-form-group">
                     <div className="mac-form-row">
                       <label className="mac-form-label mac-form-label--wide" htmlFor="reg-username">用户名</label>
@@ -447,6 +449,7 @@ export function AuthGateView({
                   <label className="mac-check mac-auth-check">
                     <input
                       type="checkbox"
+                      className="mac-checkbox"
                       checked={rememberMe}
                       disabled={busy}
                       onChange={(e) => setRememberMe(e.target.checked)}

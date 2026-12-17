@@ -13,6 +13,7 @@ import { DEFAULT_BOSS_KEY, matchesBossKey } from './bossKey';
 import { ActivitiesView } from './components/ActivitiesView';
 import { AdminUsersModal } from './components/AdminUsersModal';
 import { AuthGateView, formatAuthError } from './components/AuthGateView';
+import { ConfirmDialog } from './components/ConfirmDialog';
 import { ConsoleDrawer } from './components/ConsoleDrawer';
 import { FriendsView } from './components/FriendsView';
 import { LoginView } from './components/LoginView';
@@ -22,7 +23,6 @@ import { MobileTabBar } from './components/MobileTabBar';
 import { OverviewView } from './components/OverviewView';
 import { BossKeyDialog } from './components/QuickActions';
 import { SettingsPage } from './components/SettingsPage';
-import { GlobalConfigModal } from './components/SettingsView';
 import { Sidebar } from './components/Sidebar';
 import { createStorageWindows } from './components/StorageView';
 import { System20View } from './components/System20View';
@@ -66,7 +66,9 @@ export default function App() {
   const loginSelectionRevision = useRef(0);
   const [bossHidden, setBossHidden] = useState(false);
   const [bossKeyAccountId, setBossKeyAccountId] = useState<number | null>(null);
-  const [globalConfigOpen, setGlobalConfigOpen] = useState(false);
+  const [pendingDeleteAccount, setPendingDeleteAccount] = useState<Account | null>(null);
+  const [busyWork, setBusyWork] = useState(false);
+  const [busyResume, setBusyResume] = useState(false);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return localStorage.getItem('qqhelper-skin') === 'dark' || window.location.hash.includes('dark');
@@ -75,9 +77,14 @@ export default function App() {
     }
   });
 
-  // 同步暗色/亮色主题到 body.dark
+  // 同步暗色/亮色主题到 body.dark 及 meta[name="theme-color"]
   useEffect(() => {
     document.body.classList.toggle('dark', isDark);
+    const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+    if (meta) {
+      const tokenColor = getComputedStyle(document.body).getPropertyValue('--theme-color').trim();
+      if (tokenColor) meta.content = tokenColor;
+    }
     try {
       localStorage.setItem('qqhelper-skin', isDark ? 'dark' : 'light');
     } catch {
@@ -161,7 +168,9 @@ export default function App() {
     setPrefillQq('');
     setLoginNotice('');
     setWorkNotice(null);
-    setGlobalConfigOpen(false);
+    setPendingDeleteAccount(null);
+    setBusyWork(false);
+    setBusyResume(false);
     setChangePwdOpen(false);
     setAdminUsersOpen(false);
     setBossHidden(false);
@@ -354,7 +363,7 @@ export default function App() {
   }, [authPhase, st, detail, bossHidden]);
 
   useEffect(() => {
-    if (authPhase !== 'app' || !bossKey || bossKeyDialogOpen || globalConfigOpen || changePwdOpen || adminUsersOpen) return;
+    if (authPhase !== 'app' || !bossKey || bossKeyDialogOpen || changePwdOpen || adminUsersOpen || pendingDeleteAccount) return;
     const onKey = (e: KeyboardEvent) => {
       if (matchesBossKey(bossKey, e)) {
         e.preventDefault();
@@ -363,7 +372,7 @@ export default function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [authPhase, bossKey, bossKeyDialogOpen, globalConfigOpen, changePwdOpen, adminUsersOpen]);
+  }, [authPhase, bossKey, bossKeyDialogOpen, changePwdOpen, adminUsersOpen, pendingDeleteAccount]);
 
   const handleSelectAccount = async (a: Account) => {
     loginSelectionRevision.current++;
@@ -415,8 +424,14 @@ export default function App() {
     });
   }, [refreshAccounts]);
 
-  const handleDeleteAccount = async (a: Account) => {
-    if (!window.confirm(`确定要移除账号记录「${a.nickname || a.qq}」吗？`)) return;
+  const handleDeleteAccount = (a: Account) => {
+    setPendingDeleteAccount(a);
+  };
+
+  const confirmDeleteAccount = async () => {
+    const a = pendingDeleteAccount;
+    if (!a) return;
+    setPendingDeleteAccount(null);
     await api.deleteAccount(a.id);
     storageWindows.discard(a.id);
     if (activeSelection.current === selection && sel === a.id) {
@@ -441,11 +456,12 @@ export default function App() {
   };
 
   const handleToggleWork = async (domain?: WorkDomain) => {
-    if (sel == null || !st) return;
+    if (sel == null || !st || busyWork) return;
     const domainStatus = domain ? st.workDomains?.[domain] : undefined;
     const state = domainStatus?.state ?? st.state;
     const request = ++workRequest.current;
     setWorkNotice(null);
+    setBusyWork(true);
     let message: string | undefined;
     try {
       if (state === 'working' || state === 'resting' || domainStatus?.reason) {
@@ -456,6 +472,8 @@ export default function App() {
       }
     } catch (error) {
       message = error instanceof Error ? error.message : '任务请求失败';
+    } finally {
+      if (request === workRequest.current) setBusyWork(false);
     }
     if (message && activeSelection.current === selection && request === workRequest.current) {
       setWorkNotice({ selection, message });
@@ -464,22 +482,27 @@ export default function App() {
   };
 
   const handleResumeActive = async () => {
-    if (sel == null || !detail) return;
-    const r = await api.resume(sel);
-    if (activeSelection.current !== selection) {
-      await refreshAccounts();
-      return;
+    if (sel == null || !detail || busyResume) return;
+    setBusyResume(true);
+    try {
+      const r = await api.resume(sel);
+      if (activeSelection.current !== selection) {
+        await refreshAccounts();
+        return;
+      }
+      if (r.ok === false || !r.status.loggedIn) {
+        keepLoginOpen.current = true;
+        setPrefillQq(detail.account.qq);
+        setLoginNotice(r.message ?? '登录态已失效，请重新登录');
+        setSel(null);
+        setDetail(null);
+        await refreshAccounts();
+        return;
+      }
+      await Promise.all([refreshDetail(), refreshAccounts()]);
+    } finally {
+      setBusyResume(false);
     }
-    if (r.ok === false || !r.status.loggedIn) {
-      keepLoginOpen.current = true;
-      setPrefillQq(detail.account.qq);
-      setLoginNotice(r.message ?? '登录态已失效，请重新登录');
-      setSel(null);
-      setDetail(null);
-      await refreshAccounts();
-      return;
-    }
-    await Promise.all([refreshDetail(), refreshAccounts()]);
   };
 
   const handleSystemAction = async (action: 'clearStats' | 'rest' | 'monitor') => {
@@ -540,14 +563,13 @@ export default function App() {
           currentView={view}
           hasAccount={hasAccount}
           status={st}
-          mainTab={view === 'ranch' ? 'MC' : view === 'system20' ? 'SYS20' : 'NC'}
           isDark={isDark}
+          busyWork={busyWork}
+          busyResume={busyResume}
           webUser={webUser}
-          onChangeMainTab={(next) => setView(next === 'MC' ? 'ranch' : next === 'SYS20' ? 'system20' : 'farm')}
           onOpenMobileMenu={() => setMobileOpen(true)}
           onToggleWork={(domain) => void handleToggleWork(domain)}
           onResume={() => void handleResumeActive()}
-          onOpenGlobalSettings={() => setView('settings')}
           onToggleTheme={() => setIsDark((d) => !d)}
           onConfigureBossKey={() => setBossKeyAccountId(sel)}
           onHideWorkspace={() => setBossHidden(true)}
@@ -625,13 +647,6 @@ export default function App() {
               )}
               {view === 'logs' && <ConsoleDrawer accountId={sel} canReadDesktopLog={webUser?.role === 'admin'} />}
               {view === 'settings' && <SettingsPage key={sel} id={sel} options={detail.options} onSaved={applyOptions} />}
-              <GlobalConfigModal
-                id={sel}
-                options={detail.options}
-                open={globalConfigOpen}
-                onSaved={applyOptions}
-                onClose={() => setGlobalConfigOpen(false)}
-              />
               {bossKeyDialogOpen && (
                 <BossKeyDialog
                   key={sel}
@@ -711,6 +726,17 @@ export default function App() {
           onClose={() => setAdminUsersOpen(false)}
         />
       )}
+
+      <ConfirmDialog
+        open={pendingDeleteAccount !== null}
+        title="移除 QQ 账号记录"
+        message={pendingDeleteAccount ? `确定要移除账号记录「${pendingDeleteAccount.nickname || pendingDeleteAccount.qq}」吗？` : ''}
+        detail="移除后将清除此 QQ 账号的本地授权记录，需重新扫码或导入凭据才可恢复挂机。"
+        confirmLabel="确认移除"
+        tone="danger"
+        onConfirm={() => void confirmDeleteAccount()}
+        onCancel={() => setPendingDeleteAccount(null)}
+      />
     </div>
   );
 }

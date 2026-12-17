@@ -159,50 +159,55 @@ export function DreamArenaPanel({ id }: { id: number }) {
     });
 
   return (
-    <details className="module-card" open>
+    <details className="mac-panel-card" open>
       <summary>梦幻竞技场 · 规则、队伍与矿山估算</summary>
-      <fieldset disabled={busy || !ready}>
-        <p>
-          <label>
+      <fieldset className="mac-fieldset-body" disabled={busy || !ready}>
+        <p style={{ margin: 0 }}>
+          <label className="mac-field-inline">
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={cfg.mpDreamArenaEnable}
               onChange={(e) => update('mpDreamArenaEnable', e.target.checked)}
-            />{' '}
+            />
             启用梦幻竞技场自动挑战（0~6点自动休战）
           </label>
         </p>
 
-        <fieldset>
+        <fieldset className="mac-fieldset">
           <legend>挑战目标与查榜</legend>
-          <label>
-            常规战力上限{' '}
+          <label className="mac-field-inline">
+            常规战力上限
             <input
+              className="mac-input"
               type="number"
               min={0}
               value={cfg.mpDreamArenaMaxPower}
               onChange={(e) => update('mpDreamArenaMaxPower', Math.max(0, Number(e.target.value) || 0))}
             />
           </label>
-          <label>
-            排除 QQ{' '}
+          <label className="mac-field-inline">
+            排除 QQ
             <input
+              className="mac-input"
               value={cfg.mpDreamArenaExcludeQQs}
               placeholder="多个用逗号分隔"
               onChange={(e) => update('mpDreamArenaExcludeQQs', e.target.value)}
             />
           </label>
-          <label>
-            前 200 查找 QQ{' '}
+          <label className="mac-field-inline">
+            前 200 查找 QQ
             <input
+              className="mac-input"
               value={cfg.mpDreamArenaSpecifyQQs}
               placeholder="多个用逗号分隔"
               onChange={(e) => update('mpDreamArenaSpecifyQQs', e.target.value)}
             />
           </label>
-          <label>
-            指定排名{' '}
+          <label className="mac-field-inline">
+            指定排名
             <input
+              className="mac-input"
               type="number"
               min={0}
               max={200}
@@ -210,42 +215,47 @@ export function DreamArenaPanel({ id }: { id: number }) {
               onChange={(e) => update('mpDreamArenaPkIndex', Math.max(0, Math.min(200, Number(e.target.value) || 0)))}
             />
           </label>
-          <label>
-            排名战力上限{' '}
+          <label className="mac-field-inline">
+            排名战力上限
             <input
+              className="mac-input"
               type="number"
               min={0}
               value={cfg.mpDreamArenaPkPower}
               onChange={(e) => update('mpDreamArenaPkPower', Math.max(0, Number(e.target.value) || 0))}
             />
           </label>
-          <label>
+          <label className="mac-field-inline">
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={cfg.mpDreamArenaMonthRewardSkip}
               onChange={(e) => update('mpDreamArenaMonthRewardSkip', e.target.checked)}
-            />{' '}
+            />
             月榜已第一时跳过指定排名
           </label>
-          <label>
-            指定 QQ{' '}
+          <label className="mac-field-inline">
+            指定 QQ
             <input
+              className="mac-input"
               value={cfg.mpDreamArenaPkQQNumbers}
               onChange={(e) => update('mpDreamArenaPkQQNumbers', e.target.value)}
             />
           </label>
-          <label>
-            QQ 战力上限{' '}
+          <label className="mac-field-inline">
+            QQ 战力上限
             <input
+              className="mac-input"
               type="number"
               min={0}
               value={cfg.mpDreamArenaPkQQPower}
               onChange={(e) => update('mpDreamArenaPkQQPower', Math.max(0, Number(e.target.value) || 0))}
             />
           </label>
-          <label>
-            自身排名门槛{' '}
+          <label className="mac-field-inline">
+            自身排名门槛
             <input
+              className="mac-input"
               type="number"
               min={0}
               value={cfg.mpDreamArenaMinSelfRank}
@@ -266,40 +276,44 @@ export function DreamArenaPanel({ id }: { id: number }) {
           </button>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="mac-fieldset">
           <legend>防守与队伍管理</legend>
-          <label>
-            阵容 1{' '}
+          <label className="mac-field-inline">
+            阵容 1
             <input
+              className="mac-input"
               value={cfg.mpDreamArenaGroup1}
               onChange={(e) => update('mpDreamArenaGroup1', e.target.value)}
             />
           </label>
-          <label>
-            阵容 2{' '}
+          <label className="mac-field-inline">
+            阵容 2
             <input
+              className="mac-input"
               value={cfg.mpDreamArenaGroup2}
               onChange={(e) => update('mpDreamArenaGroup2', e.target.value)}
             />
           </label>
-          <label>
-            阵容 3{' '}
+          <label className="mac-field-inline">
+            阵容 3
             <input
+              className="mac-input"
               value={cfg.mpDreamArenaGroup3}
               onChange={(e) => update('mpDreamArenaGroup3', e.target.value)}
             />
           </label>
-          <label>
+          <label className="mac-field-inline">
             <input
               type="checkbox"
+              className="mac-checkbox"
               checked={cfg.mpDreamArenaAutoUnset}
               onChange={(e) => update('mpDreamArenaAutoUnset', e.target.checked)}
-            />{' '}
+            />
             自动下阵防守队伍
           </label>
-          <label>
-            队伍{' '}
-            <select value={team} onChange={(e) => setTeam(Number(e.target.value) as 1 | 2 | 3 | 4)}>
+          <label className="mac-field-inline">
+            队伍
+            <select className="mac-select" value={team} onChange={(e) => setTeam(Number(e.target.value) as 1 | 2 | 3 | 4)}>
               {[1, 2, 3, 4].map((i) => (
                 <option key={i} value={i}>
                   {i}
@@ -348,29 +362,34 @@ export function DreamArenaPanel({ id }: { id: number }) {
           ))}
         </fieldset>
 
-        <button
-          type="button"
-          className="mac-btn"
-          onClick={() =>
-            run(async () => {
-              await save();
-              return '已保存竞技场规则';
-            })
-          }
-        >
-          保存规则
-        </button>
+        <div>
+          <button
+            type="button"
+            className="mac-btn mac-btn--primary"
+            onClick={() =>
+              run(async () => {
+                await save();
+                return '已保存竞技场规则';
+              })
+            }
+          >
+            保存规则
+          </button>
+        </div>
 
-        <fieldset>
+        <fieldset className="mac-fieldset">
           <legend>挖矿时间计算</legend>
-          <label>
-            矿工 ID <input value={miners} onChange={(e) => setMiners(e.target.value)} placeholder="1,2;3,4" />
+          <label className="mac-field-inline">
+            矿工 ID
+            <input className="mac-input" value={miners} onChange={(e) => setMiners(e.target.value)} placeholder="1,2;3,4" />
           </label>
-          <label>
-            装备 ID <input value={gear} onChange={(e) => setGear(e.target.value)} placeholder="1,2;3,4" />
+          <label className="mac-field-inline">
+            装备 ID
+            <input className="mac-input" value={gear} onChange={(e) => setGear(e.target.value)} placeholder="1,2;3,4" />
           </label>
-          <label>
-            <input type="checkbox" checked={csv} onChange={(e) => setCsv(e.target.checked)} /> 导出 CSV
+          <label className="mac-field-inline">
+            <input type="checkbox" className="mac-checkbox" checked={csv} onChange={(e) => setCsv(e.target.checked)} />
+            导出 CSV
           </label>
           <button type="button" className="mac-btn" onClick={() => calculate('3')}>
             导出矿工以及装备信息
@@ -383,7 +402,7 @@ export function DreamArenaPanel({ id }: { id: number }) {
           </button>
         </fieldset>
       </fieldset>
-      {message && <p role="status">{message}</p>}
+      {message && <p className="mac-notice mac-notice--info" role="status">{message}</p>}
     </details>
   );
 }

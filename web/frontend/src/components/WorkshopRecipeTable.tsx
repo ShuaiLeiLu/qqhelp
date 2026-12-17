@@ -78,8 +78,19 @@ export function WorkshopRecipeTable({ accountId, selected, onSelect }: {
               ))}</tr>
             </thead>
             <tbody>{pager.pageItems.map((row) => (
-              <tr key={row.id} onClick={() => onSelect(selectedRow === row ? 0 : row.id)} style={{ cursor: 'pointer' }}>
-                <td><input type="checkbox" aria-label={`选定${row.name}`} checked={selectedRow === row}
+              <tr
+                key={row.id}
+                tabIndex={0}
+                onClick={() => onSelect(selectedRow === row ? 0 : row.id)}
+                onKeyDown={(event) => {
+                  if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    onSelect(selectedRow === row ? 0 : row.id);
+                  }
+                }}
+                style={{ cursor: 'pointer' }}
+              >
+                <td><input type="checkbox" className="mac-checkbox" aria-label={`选定${row.name}`} checked={selectedRow === row}
                   onClick={(event) => event.stopPropagation()}
                   onChange={() => onSelect(selectedRow === row ? 0 : row.id)} /></td>
                 <td>{row.name}</td>

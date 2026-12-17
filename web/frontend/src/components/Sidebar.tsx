@@ -105,8 +105,8 @@ export function Sidebar({
                   onClick={() => { onSelectAccount(a); onCloseMobile(); }}>
                   <span className="mac-acc-avatar">{initial}<span className={stateDotClass(a)} /></span>
                   <span className="mac-acc-meta">
-                    <span className="mac-acc-name">{display}</span>
-                    <span className="mac-acc-state">{a.loggedIn ? a.stateText : '未登录 · 点击登录'}</span>
+                    <span className="mac-acc-name" title={display}>{display}</span>
+                    <span className="mac-acc-state" title={a.loggedIn ? a.stateText : '未登录 · 点击登录'}>{a.loggedIn ? a.stateText : '未登录 · 点击登录'}</span>
                   </span>
                 </button>
               );

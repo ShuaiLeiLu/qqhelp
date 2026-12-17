@@ -175,27 +175,33 @@ export function GemPanel({ id, reader, run }: Props) {
   return (
     <>
       {messages.map((message) => (
-        <p key={message.id} role={message.warning ? 'alert' : 'status'}>
+        <p
+          key={message.id}
+          className={message.warning ? 'mac-notice mac-notice--danger' : 'mac-notice mac-notice--info'}
+          role={message.warning ? 'alert' : 'status'}
+        >
           {message.text}
         </p>
       ))}
-      {offline && <p role="alert">宝石库存暂未同步，请稍后重试。</p>}
+      {offline && <p className="mac-notice mac-notice--danger" role="alert">宝石库存暂未同步，请稍后重试。</p>}
       <div className="mac-subbar">
         <strong>宝石库存</strong>
         <span>{statusText[panel?.status ?? 'idle'] ?? panel?.status}</span>
-        <span>背包 {sum(types.map((t) => sum(t.levels.map((g) => g.count))))} 颗</span>
-        <span>装备 {equipment.reduce((total, [, count]) => total + (Number(count) || 0), 0)} 颗</span>
+        <span className="tabular">背包 {sum(types.map((t) => sum(t.levels.map((g) => g.count))))} 颗</span>
+        <span className="tabular">装备 {equipment.reduce((total, [, count]) => total + (Number(count) || 0), 0)} 颗</span>
         {equipment.map(([h, n]) => (
-          <span key={h}>
+          <span key={h} className="tabular">
             守卫 {h} · {n} 颗
           </span>
         ))}
       </div>
       <div className="mac-subbar">
-        <label>
-          守卫编号 <input value={hero} onChange={(e) => setHero(e.target.value)} placeholder="留空操作全部装备" />
+        <label className="mac-field-inline">
+          守卫编号
+          <input className="mac-input" value={hero} onChange={(e) => setHero(e.target.value)} placeholder="留空操作全部装备" />
         </label>
         <button
+          type="button"
           className="mac-btn"
           disabled={pendingKeys.has('equipment')}
           onClick={() => equipAction('gem_embed_all', '逐孔装载')}
@@ -203,6 +209,7 @@ export function GemPanel({ id, reader, run }: Props) {
           逐孔装载
         </button>
         <button
+          type="button"
           className="mac-btn"
           disabled={pendingKeys.has('equipment')}
           title="手动卸载包括所有等级的宝石"
@@ -213,9 +220,10 @@ export function GemPanel({ id, reader, run }: Props) {
       </div>
       {types.map(({ type, running, target, levels }) => (
         <div key={type} className="mac-subbar">
-          <label>
-            {type}目标{' '}
+          <label className="mac-field-inline">
+            {type}目标
             <select
+              className="mac-select"
               value={targets[type] ?? target}
               onChange={(e) => setTargets((prev) => ({ ...prev, [type]: Number(e.target.value) }))}
             >
@@ -226,13 +234,14 @@ export function GemPanel({ id, reader, run }: Props) {
               ))}
             </select>
           </label>
-          <span>
+          <span className="tabular">
             库存 {sum(levels.map((g) => g.count))} 颗 ·{' '}
             {running
               ? '合成中'
               : `可合成 ${sum(levels.slice(0, -1).map((g) => Math.floor(Number(g.count) / synthCost)))} 次`}
           </span>
           <button
+            type="button"
             className="mac-btn"
             disabled={running}
             onClick={() => void run('gem_start_type', '自动合成', { type, targetLv: targets[type] ?? target })}
@@ -240,7 +249,7 @@ export function GemPanel({ id, reader, run }: Props) {
             自动合成
           </button>
           {running && (
-            <button className="mac-btn" onClick={() => void run('gem_stop_type', '停止', { type })}>
+            <button type="button" className="mac-btn" onClick={() => void run('gem_stop_type', '停止', { type })}>
               停止
             </button>
           )}
@@ -267,9 +276,10 @@ export function GemPanel({ id, reader, run }: Props) {
                     const single = `${gemId}:s`;
                     const batch = `${gemId}:b`;
                     return (
-                      <td key={t.type}>
+                      <td key={t.type} className="tabular">
                         {count} 颗{' '}
                         <button
+                          type="button"
                           className="mac-btn mac-btn--sm"
                           title="合成一次(3合1)"
                           disabled={!(Number(count) >= synthCost) || pendingKeys.has(single)}
@@ -278,6 +288,7 @@ export function GemPanel({ id, reader, run }: Props) {
                           合成
                         </button>{' '}
                         <button
+                          type="button"
                           className="mac-btn mac-btn--sm"
                           title="服务器批量合成"
                           disabled={!(Number(count) >= synthCost) || pendingKeys.has(batch)}
@@ -288,7 +299,7 @@ export function GemPanel({ id, reader, run }: Props) {
                       </td>
                     );
                   })}
-                  <td>{sum(types.map((t) => t.levels[i].count))}</td>
+                  <td className="tabular">{sum(types.map((t) => t.levels[i].count))}</td>
                 </tr>
               ))}
             </tbody>

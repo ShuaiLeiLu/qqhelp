@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useId, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { api, ApiError, type AdminUserRow, type PublicWebUser } from '../api';
 import { formatAuthError, validatePassword } from './AuthGateView';
-import { IconRefresh, IconShield, IconX } from './Icons';
+import { MacModal } from './ConfirmDialog';
+import { IconRefresh, IconShield } from './Icons';
 import { MacSwitch } from './MacControls';
 
 interface AdminUsersModalProps {
@@ -38,7 +39,6 @@ export function AdminUsersModal({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [forbidden, setForbidden] = useState(false);
-  const titleId = useId();
 
   useEffect(() => {
     setRegEnabled(allowRegistration);
@@ -75,15 +75,6 @@ export function AdminUsersModal({
     setResetPwd('');
     void loadUsers();
   }, [open, loadUsers]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [open, onClose]);
 
   if (!open) return null;
 
@@ -157,39 +148,24 @@ export function AdminUsersModal({
   const totalAccounts = users.reduce((sum, u) => sum + (u.accountCount || 0), 0);
 
   return (
-    <div
-      className="mac-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-    >
-      <div className="mac-modal mac-modal--lg">
-        <div className="mac-modal-header">
-          <div className="mac-modal-title-group">
-            <span className="mac-modal-icon">
-              <IconShield size={15} />
-            </span>
-            <div>
-              <div id={titleId} className="mac-modal-title">站点用户管理</div>
-              <div className="mac-modal-subtitle">管理站点成员权限、启停状态、重置密码与自助注册开关（用户间 QQ 数据严格隔离）</div>
-            </div>
+    <MacModal
+      open={open}
+      title="站点用户管理"
+      subtitle="管理站点成员权限、启停状态、重置密码与自助注册开关（用户间 QQ 数据严格隔离）"
+      icon={<IconShield size={15} />}
+      size="lg"
+      onClose={onClose}
+      footer={
+        <>
+          <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
+            禁用用户将立即吊销其会话并停止其名下 QQ 挂机任务（数据保留）
           </div>
-          <button
-            type="button"
-            className="mac-btn mac-btn--ghost mac-btn--icon"
-            aria-label="关闭用户管理弹窗"
-            onClick={onClose}
-          >
-            <IconX size={16} />
-          </button>
-        </div>
-
-        <div className="mac-modal-body">
-          {error && <div className="mac-notice mac-notice--danger" role="alert">{error}</div>}
-          {notice && <div className="mac-notice mac-notice--success" role="status">{notice}</div>}
+          <button type="button" className="mac-btn" onClick={onClose}>关闭</button>
+        </>
+      }
+    >
+      {error && <div className="mac-notice mac-notice--danger" role="alert">{error}</div>}
+      {notice && <div className="mac-notice mac-notice--success" role="status">{notice}</div>}
 
           {!forbidden && (
             <>
@@ -243,13 +219,6 @@ export function AdminUsersModal({
                       onChange={(e) => setResetPwd(e.target.value)}
                     />
                     <button
-                      type="submit"
-                      className="mac-btn mac-btn--primary mac-btn--sm"
-                      disabled={busyUserId === resetTarget.id}
-                    >
-                      {busyUserId === resetTarget.id ? '重置中…' : '确认重置'}
-                    </button>
-                    <button
                       type="button"
                       className="mac-btn mac-btn--sm"
                       disabled={busyUserId === resetTarget.id}
@@ -259,6 +228,13 @@ export function AdminUsersModal({
                       }}
                     >
                       取消
+                    </button>
+                    <button
+                      type="submit"
+                      className="mac-btn mac-btn--primary mac-btn--sm"
+                      disabled={busyUserId === resetTarget.id}
+                    >
+                      {busyUserId === resetTarget.id ? '重置中…' : '确认重置'}
                     </button>
                   </div>
                 </form>
@@ -355,15 +331,6 @@ export function AdminUsersModal({
               )}
             </>
           )}
-        </div>
-
-        <div className="mac-settings-bar mac-settings-bar--docked">
-          <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-            禁用用户将立即吊销其会话并停止其名下 QQ 挂机任务（数据保留）
-          </div>
-          <button type="button" className="mac-btn" onClick={onClose}>关闭</button>
-        </div>
-      </div>
-    </div>
+    </MacModal>
   );
 }

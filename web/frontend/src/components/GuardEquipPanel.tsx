@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { api, type GuardEquipItem, type NativeModuleSnapshot, type Status } from '../api';
+import { ConfirmDialog, MacModal } from './ConfirmDialog';
 
 type Snapshot = NonNullable<NativeModuleSnapshot['guard']> & {
   safeMode?: boolean;
@@ -54,14 +55,13 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
   const [toWear, setToWear] = useState<GuardEquipItem>();
   const [targetText, setTargetText] = useState('');
   const [invalidTarget, setInvalidTarget] = useState(false);
-  const wearDialog = useRef<HTMLDialogElement>(null);
-
-  useEffect(() => {
-    const dialog = wearDialog.current;
-    if (!toWear || !dialog) return;
-    dialog.showModal();
-    return () => dialog.close();
-  }, [toWear]);
+  const [confirmState, setConfirmState] = useState<{
+    title: string;
+    message: string;
+    detail?: string;
+    confirmLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
 
   const active = useRef(false);
   const pending = useRef(false);
@@ -134,9 +134,15 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
 
   function single(eq: GuardEquipItem) {
     if (eq.heroIndex) {
-      if (window.confirm(`卸下 ${eq.name} (#${eq.equipIndex})？`)) {
-        void run('guard_unequip_one', `已卸下 ${eq.name}`, { equipIndex: eq.equipIndex, heroIndex: eq.heroIndex });
-      }
+      setConfirmState({
+        title: '卸下装备',
+        message: `确认卸下 ${eq.name} (#${eq.equipIndex}) 吗？`,
+        confirmLabel: '确认卸下',
+        onConfirm: () => {
+          setConfirmState(null);
+          void run('guard_unequip_one', `已卸下 ${eq.name}`, { equipIndex: eq.equipIndex, heroIndex: eq.heroIndex });
+        },
+      });
     } else {
       setTargetText('');
       setInvalidTarget(false);
@@ -145,38 +151,40 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
   }
 
   function table(items: GuardEquipItem[], worn: boolean) {
-    if (!items.length) return <p>{worn ? '该守卫无符合条件的装备' : '无未穿戴装备'}</p>;
+    if (!items.length) return <p style={{ fontSize: 12.5, color: 'var(--text-tertiary)' }}>{worn ? '该守卫无符合条件的装备' : '无未穿戴装备'}</p>;
     return (
-      <table className="mac-table">
-        <thead>
-          <tr>
-            {['编号', '名称', '品质', '部位', '星级', '等级', '聚灵', ...(worn ? ['宝石'] : []), '操作'].map((c) => (
-              <th key={c}>{c}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {items.map((eq) => (
-            <tr key={eq.equipIndex}>
-              <td>{eq.equipIndex}</td>
-              <td>{eq.name}</td>
-              <td>{eq.qualityName}</td>
-              <td>{eq.typeName}</td>
-              <td>
-                {eq.star}/{eq.maxStar}
-              </td>
-              <td>{eq.lv}</td>
-              <td>{eq.juling}</td>
-              {worn && <td>{eq.gems.filter((g) => g > 0).length}/3</td>}
-              <td>
-                <button className="mac-btn mac-btn--sm" disabled={disabled} onClick={() => single(eq)}>
-                  {worn ? '卸下' : '穿戴'}
-                </button>
-              </td>
+      <div className="mac-table-wrap">
+        <table className="mac-table">
+          <thead>
+            <tr>
+              {['编号', '名称', '品质', '部位', '星级', '等级', '聚灵', ...(worn ? ['宝石'] : []), '操作'].map((c) => (
+                <th key={c}>{c}</th>
+              ))}
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {items.map((eq) => (
+              <tr key={eq.equipIndex}>
+                <td className="tabular">{eq.equipIndex}</td>
+                <td>{eq.name}</td>
+                <td>{eq.qualityName}</td>
+                <td>{eq.typeName}</td>
+                <td className="tabular">
+                  {eq.star}/{eq.maxStar}
+                </td>
+                <td className="tabular">{eq.lv}</td>
+                <td className="tabular">{eq.juling}</td>
+                {worn && <td className="tabular">{eq.gems.filter((g) => g > 0).length}/3</td>}
+                <td>
+                  <button type="button" className="mac-btn mac-btn--sm" disabled={disabled} onClick={() => single(eq)}>
+                    {worn ? '卸下' : '穿戴'}
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     );
   }
 
@@ -189,25 +197,51 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
         <span>
           守卫 {data.heroCount ?? data.heroes.length} · 装备 {data.equipCount ?? data.equips.length} · 未穿戴 {data.freeCount}
         </span>
-        <button className="mac-btn" disabled={disabled} onClick={() => void run('guard_equip', '装备数据已同步')}>
+        <button type="button" className="mac-btn" disabled={disabled} onClick={() => void run('guard_equip', '装备数据已同步')}>
           同步数据
         </button>
         <button
-          className="mac-btn"
+          type="button"
+          className="mac-btn mac-btn--danger"
           disabled={disabled || !totalWorn}
           onClick={() => {
-            if (window.confirm(`确认卸下【所有守卫】的全部 ${totalWorn} 件装备？此操作不可撤销！`)) {
-              void run('guard_unequip_all', '所有装备已卸下');
-            }
+            setConfirmState({
+              title: '一键卸下所有装备',
+              message: `确认卸下【所有守卫】的全部 ${totalWorn} 件装备吗？`,
+              detail: '此操作不可撤销，执行后所有守卫装备将回到未穿戴列表。',
+              confirmLabel: '确认全部卸下',
+              onConfirm: () => {
+                setConfirmState(null);
+                void run('guard_unequip_all', '所有装备已卸下');
+              },
+            });
           }}
         >
           一键卸下所有装备({totalWorn})
         </button>
       </div>
-      {notice && <p role="status">{notice}</p>}
-      {toWear && (
-        <dialog ref={wearDialog} aria-label="穿戴装备" onCancel={() => setToWear(undefined)}>
+      {notice && <p className="mac-notice mac-notice--info" role="status">{notice}</p>}
+      <MacModal
+        open={Boolean(toWear)}
+        title="穿戴装备"
+        ariaLabel="穿戴装备"
+        size="sm"
+        onClose={() => setToWear(undefined)}
+        footer={
+          <>
+            <button type="button" className="mac-btn" onClick={() => setToWear(undefined)}>
+              取消
+            </button>
+            <button type="submit" form="guard-wear-form" className="mac-btn mac-btn--primary">
+              穿戴
+            </button>
+          </>
+        }
+      >
+        {toWear && (
           <form
+            id="guard-wear-form"
+            style={{ display: 'flex', flexDirection: 'column', gap: 10 }}
             onSubmit={(e) => {
               e.preventDefault();
               const heroIndex = Number(targetText);
@@ -219,9 +253,10 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
               void run('guard_equip_one', `已穿戴到守卫#${heroIndex}`, { equipIndex: toWear.equipIndex, heroIndex });
             }}
           >
-            <label>
-              将【{toWear.name}】穿戴到哪个守卫？{' '}
+            <label className="mac-field-inline">
+              将【{toWear.name}】穿戴到哪个守卫？
               <input
+                className="mac-input"
                 autoFocus
                 inputMode="numeric"
                 aria-label="守卫编号"
@@ -232,36 +267,48 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
                 }}
               />
             </label>
-            {invalidTarget && <p role="alert">请输入有效的正整数守卫编号</p>}
-            <button type="button" onClick={() => setToWear(undefined)}>
-              取消
-            </button>
-            <button type="submit">穿戴</button>
+            {invalidTarget && <p className="mac-notice mac-notice--danger" role="alert">请输入有效的正整数守卫编号</p>}
           </form>
-        </dialog>
-      )}
+        )}
+      </MacModal>
+      <ConfirmDialog
+        open={Boolean(confirmState)}
+        title={confirmState?.title ?? ''}
+        message={confirmState?.message ?? ''}
+        detail={confirmState?.detail}
+        confirmLabel={confirmState?.confirmLabel}
+        tone="danger"
+        onCancel={() => setConfirmState(null)}
+        onConfirm={() => confirmState?.onConfirm()}
+      />
       <div className="mac-subbar">
-        <input aria-label="搜索守卫" placeholder="搜索守卫名称或编号" value={search} onChange={(e) => setSearch(e.target.value)} />
+        <input
+          className="mac-input"
+          aria-label="搜索守卫"
+          placeholder="搜索守卫名称或编号"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
         {search && (
           <button type="button" className="mac-btn mac-btn--sm" onClick={() => setSearch('')}>
             清空搜索
           </button>
         )}
-        <select aria-label="部位" value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
+        <select className="mac-select" aria-label="部位" value={slot} onChange={(e) => setSlot(Number(e.target.value))}>
           {['全部部位', '武器', '护甲', '戒指', '饰品'].map((x, i) => (
             <option key={x} value={i}>
               {x}
             </option>
           ))}
         </select>
-        <select aria-label="品质" value={quality} onChange={(e) => setQuality(Number(e.target.value))}>
+        <select className="mac-select" aria-label="品质" value={quality} onChange={(e) => setQuality(Number(e.target.value))}>
           {['全部品质', '普通', '精良', '史诗'].map((x, i) => (
             <option key={x} value={i}>
               {x}
             </option>
           ))}
         </select>
-        <select aria-label="穿戴装备排序" value={order} onChange={(e) => setOrder(e.target.value as Order)}>
+        <select className="mac-select" aria-label="穿戴装备排序" value={order} onChange={(e) => setOrder(e.target.value as Order)}>
           <option value="quality">品质优先</option>
           <option value="star">星级优先</option>
           <option value="lv">等级优先</option>
@@ -277,12 +324,19 @@ export function GuardEquipPanel({ id, onStatusUpdate }: { id: number; onStatusUp
               {g.level ? `Lv.${g.level}` : ''} 穿戴 {g.count} 件
             </span>
             <button
-              className="mac-btn"
+              type="button"
+              className="mac-btn mac-btn--danger mac-btn--sm"
               disabled={disabled || !g.count}
               onClick={() => {
-                if (window.confirm(`卸下 ${g.name} 的全部 ${g.count} 件装备？`)) {
-                  void run('guard_unequip_hero', `守卫【${g.name}】装备已全部卸下`, { heroIndex: g.id });
-                }
+                setConfirmState({
+                  title: '一键卸下守卫装备',
+                  message: `确认卸下 ${g.name} 的全部 ${g.count} 件装备吗？`,
+                  confirmLabel: '确认卸下',
+                  onConfirm: () => {
+                    setConfirmState(null);
+                    void run('guard_unequip_hero', `守卫【${g.name}】装备已全部卸下`, { heroIndex: g.id });
+                  },
+                });
               }}
             >
               一键卸下

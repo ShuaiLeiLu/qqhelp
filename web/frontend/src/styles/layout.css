@@ -5,7 +5,8 @@
 .mac-shell {
   display: flex;
   height: 100vh;
-  width: 100vw;
+  height: 100dvh;
+  width: 100%;
   overflow: hidden;
   background: var(--bg-window);
   position: relative;
@@ -17,12 +18,12 @@
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-sidebar);
+  background: color-mix(in srgb, var(--bg-sidebar) 92%, transparent);
   backdrop-filter: saturate(180%) blur(24px);
   -webkit-backdrop-filter: saturate(180%) blur(24px);
   border-right: 1px solid var(--border-hairline);
   user-select: none;
-  z-index: 30;
+  z-index: var(--z-sidebar);
   transition: transform var(--dur-slow) var(--ease-spring);
 }
 
@@ -47,8 +48,8 @@
   width: 26px;
   height: 26px;
   border-radius: 7px;
-  background: linear-gradient(145deg, #34c759 0%, #16a34a 100%);
-  color: #ffffff;
+  background: var(--brand-gradient);
+  color: var(--text-on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -186,7 +187,7 @@
 }
 
 .mac-acc-item.is-active {
-  background: var(--accent);
+  background: var(--accent-solid);
   color: var(--text-on-accent);
   box-shadow: 0 1px 3px rgba(0, 122, 255, 0.28);
 }
@@ -208,7 +209,7 @@
 
 .mac-acc-item.is-active .mac-acc-avatar {
   background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  color: var(--text-on-accent);
 }
 
 .mac-acc-dot {
@@ -323,7 +324,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  background: var(--bg-window);
+  background: var(--bg-canvas);
   overflow: hidden;
 }
 
@@ -335,12 +336,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 0 18px;
-  background: var(--bg-titlebar);
+  padding: 0 28px;
+  background: var(--bg-window);
   backdrop-filter: saturate(180%) blur(20px);
   -webkit-backdrop-filter: saturate(180%) blur(20px);
   border-bottom: 1px solid var(--border-hairline);
-  z-index: 20;
+  z-index: var(--z-header);
 }
 
 .mac-titlebar-left {
@@ -365,9 +366,9 @@
 
 .mac-view-title {
   margin: 0;
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.02em;
   color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
@@ -375,6 +376,7 @@
 }
 
 .mac-view-subtitle {
+  margin-top: 3px;
   font-size: 12px;
   color: var(--text-tertiary);
   white-space: nowrap;
@@ -423,10 +425,16 @@
   min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  padding: 16px 20px;
+  padding: 28px max(32px, calc((100% - 1180px) / 2)) 40px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 20px;
+}
+
+.mac-stage-scroll .mac-stage-scroll,
+.mac-embedded-stack .mac-stage-scroll {
+  padding: 0;
+  overflow: visible;
 }
 
 .mac-stage-scroll > * {
@@ -441,8 +449,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 0 16px;
-  background: var(--bg-titlebar);
+  padding: 0 28px;
+  background: var(--bg-window);
   border-top: 1px solid var(--border-hairline);
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -493,7 +501,7 @@
     background: var(--bg-elevated);
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
-    z-index: 50;
+    z-index: var(--z-drawer);
     transform: none;
     visibility: hidden;
     pointer-events: none;
@@ -512,11 +520,11 @@
     position: fixed;
     inset: 0;
     background: var(--bg-scrim);
-    z-index: 40;
+    z-index: var(--z-scrim);
   }
 
   .mac-titlebar {
-    padding: 0 12px;
+    padding: 0 16px;
     gap: 8px;
   }
 
@@ -525,7 +533,7 @@
   }
 
   .mac-stage-scroll {
-    padding: 12px;
+    padding: 20px 16px 28px;
   }
 }
 
@@ -553,35 +561,7 @@
   }
 }
 
-/* Quiet Orchard shell: calmer hierarchy and more breathing room. */
-.mac-sidebar {
-  width: 232px;
-  background: color-mix(in srgb, var(--bg-sidebar) 92%, transparent);
-}
-.mac-sidebar-scroll { padding: 10px 12px 16px; gap: 22px; }
-.mac-side-section { gap: 4px; }
-.mac-side-heading { padding: 6px 9px 5px; letter-spacing: 0; font-size: 11px; }
+/* Sidebar sections rhythm (merged without overriding shell dimensions) */
 .mac-account-section { padding-bottom: 4px; border-bottom: 1px solid var(--border-hairline); }
 .mac-nav-section { gap: 3px; }
 .mac-sidebar-footer-nav { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-hairline); }
-.mac-main-pane { background: var(--bg-canvas); }
-.mac-titlebar { height: 64px; padding: 0 28px; background: var(--bg-window); }
-.mac-view-title { font-size: 17px; letter-spacing: -0.02em; }
-.mac-view-subtitle { margin-top: 3px; font-size: 12px; }
-.mac-statusbar { height: 32px; padding: 0 28px; background: var(--bg-window); }
-
-/* Pages scroll full width, but their content stays in a readable centered column. */
-.mac-stage-scroll {
-  padding: 28px max(32px, calc((100% - 1180px) / 2)) 40px;
-  gap: 20px;
-}
-.mac-stage-scroll .mac-stage-scroll,
-.mac-embedded-stack .mac-stage-scroll {
-  padding: 0;
-  overflow: visible;
-}
-
-@media (max-width: 920px) {
-  .mac-titlebar { padding: 0 16px; }
-  .mac-stage-scroll { padding: 20px 16px 28px; }
-}

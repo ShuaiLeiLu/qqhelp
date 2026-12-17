@@ -69,8 +69,8 @@ try {
   await page.getByText('已写锁', { exact: true }).waitFor();
   assert.equal(await row('动物3').getByRole('cell').nth(2).locator('[aria-hidden]').innerText(), '√');
   assert.equal(await row('动物5').getByRole('cell').nth(2).locator('[aria-hidden]').innerText(), '');
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: '卖出', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '确认卖出', exact: true }).click();
   await page.getByText('已出售', { exact: true }).waitFor();
   await row('动物3').getByRole('checkbox').uncheck();
   const empty = page.getByRole('row').filter({ has: page.locator('[title=" · #0"]') });
@@ -78,11 +78,11 @@ try {
   assert.equal(await empty.getByRole('cell').nth(4).innerText(), '0');
   await empty.getByRole('checkbox').check();
   await total('0');
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: '卖出', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '确认卖出', exact: true }).click();
   await page.getByText('库存为空', { exact: true }).waitFor();
-  page.once('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: '全部卖出', exact: true }).click();
+  await page.getByRole('dialog').getByRole('button', { name: '确认卖出', exact: true }).click();
   await page.getByText('已全部出售', { exact: true }).waitFor();
   console.log('Pasture warehouse numeric cells, locks, selection totals and window sale requests passed.');
 } finally {

@@ -329,7 +329,7 @@ export function FriendsView({ id, status, options, onSavedOptions }: FriendsView
               setSelectedGiftQqs([]);
             }}
             placeholder={tab === 'white' ? '搜索 QQ 号、UID 或昵称…' : '搜索 QQ 号码或好友昵称…'}
-            style={{ width: 220 }}
+            style={{ width: 220, maxWidth: '100%' }}
           />
           <button type="button" className="mac-btn mac-btn--sm" onClick={() => {
             if (tab === 'chat') void api.friendChat(id).then(setChat).catch((error) => setMsg(String(error)));
@@ -377,7 +377,7 @@ export function FriendsView({ id, status, options, onSavedOptions }: FriendsView
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') addQq();
                 }}
-                style={{ width: 180 }}
+                style={{ width: 180, maxWidth: '100%' }}
               />
               <button type="button" className="mac-btn mac-btn--primary" onClick={addQq}>
                 <IconPlus size={13} />
@@ -418,7 +418,10 @@ export function FriendsView({ id, status, options, onSavedOptions }: FriendsView
       )}
 
       {msg && (
-        <div className="mac-notice">
+        <div
+          className={msg.includes('失败') ? 'mac-notice mac-notice--danger' : 'mac-notice'}
+          role={msg.includes('失败') ? 'alert' : 'status'}
+        >
           <span>{msg}</span>
           <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setMsg('')}>
             关闭
@@ -469,7 +472,7 @@ export function FriendsView({ id, status, options, onSavedOptions }: FriendsView
                     style={{ cursor: 'pointer' }}
                   >
                     <td onDoubleClick={(e) => e.stopPropagation()}>{giftQq && (
-                      <input type="checkbox" aria-label={`选择好友 ${f.nick || giftQq}`}
+                      <input type="checkbox" className="mac-checkbox" aria-label={`选择好友 ${f.nick || giftQq}`}
                         disabled={gifting} checked={giftSelected} onChange={(e) => {
                           const checked = e.currentTarget.checked;
                           setSelectedGiftQqs((selected) => checked ? [...selected, giftQq] : selected.filter((qq) => qq !== giftQq));

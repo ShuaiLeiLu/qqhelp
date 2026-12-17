@@ -113,7 +113,7 @@ export function SeedMixView({ visible, active, id, navigation }: { visible: bool
         </div>
       </div>
 
-      {catalogError && <div className="mac-notice mac-notice--warn" role="status">{catalogError}</div>}
+      {catalogError && <div className="mac-notice mac-notice--warn" role="alert">{catalogError}</div>}
 
       <div className="mac-subbar">
         <div className="mac-subbar-group">
@@ -129,9 +129,9 @@ export function SeedMixView({ visible, active, id, navigation }: { visible: bool
             <input className="mac-input mac-input--num" type="number" min={1} max={10_000} step={1} value={countText} disabled={busy}
               onChange={(event) => { setCountText(event.target.value); setPurchase(undefined); }} />
           </label>
-          <label>
-            <input type="checkbox" checked={useStock} disabled={busy}
-              onChange={(event) => { setUseStock(event.target.checked); setPurchase(undefined); }} />{' '}
+          <label className="mac-field-inline">
+            <input type="checkbox" className="mac-checkbox" checked={useStock} disabled={busy}
+              onChange={(event) => { setUseStock(event.target.checked); setPurchase(undefined); }} />
             使用现有种子
           </label>
         </div>
@@ -160,7 +160,7 @@ export function SeedMixView({ visible, active, id, navigation }: { visible: bool
         </div>
       )}
 
-      {notice && <div className={`mac-notice ${notice.ok ? 'mac-notice--success' : 'mac-notice--danger'}`} role="status">{notice.message}</div>}
+      {notice && <div className={`mac-notice ${notice.ok ? 'mac-notice--success' : 'mac-notice--danger'}`} role={notice.ok ? 'status' : 'alert'}>{notice.message}</div>}
 
       <div className="mac-table-wrap">
         <table className="mac-table">

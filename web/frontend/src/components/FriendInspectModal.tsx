@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api';
-import { IconPaw, IconRefresh, IconSprout, IconX } from './Icons';
+import { MacModal } from './ConfirmDialog';
+import { IconPaw, IconRefresh, IconSprout } from './Icons';
 import { getLandStyle, LandBadge, LandSummaryBar } from './LandBadge';
 import { EmptyState, SegmentedControl, TablePager, usePagination } from './MacControls';
 import { formatCnNumber, formatExactNumber } from '../utils/format';
@@ -92,83 +93,41 @@ function OpenFriendInspect({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`查看好友农牧场 - ${friend.nick}`}
-      onClick={onClose}
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 80,
-        background: 'rgba(15, 23, 42, 0.45)',
-        backdropFilter: 'blur(4px)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 20,
-      }}
+    <MacModal
+      open
+      title={`好友农牧场实地查看 · ${friend.nick || friend.qq}`}
+      ariaLabel={`查看好友农牧场 - ${friend.nick}`}
+      subtitle={`QQ: ${friend.qq || '—'} · UID: ${(tab === 'ranch' ? friend.ranchUid || friend.uid : friend.uid) || '—'}`}
+      size="xl"
+      onClose={onClose}
+      headerExtra={
+        <>
+          <SegmentedControl
+            ariaLabel="好友农牧场切换"
+            value={tab}
+            onChange={setTab}
+            options={[
+              { value: 'farm', label: '对方农场', icon: <IconSprout size={13} /> },
+              { value: 'ranch', label: '对方牧场', icon: <IconPaw size={13} /> },
+            ]}
+          />
+          <button type="button" className="mac-btn mac-btn--sm" onClick={() => void load()} disabled={loading || pendingAction === 'mcFeed'}>
+            <IconRefresh size={12} />
+            <span>{loading ? '加载中…' : '刷新'}</span>
+          </button>
+        </>
+      }
     >
-      <div
-        className="mac-card"
-        onClick={(e) => e.stopPropagation()}
-        style={{
-          width: 'min(920px, 95vw)',
-          maxHeight: '86vh',
-          display: 'flex',
-          flexDirection: 'column',
-          overflow: 'hidden',
-          padding: 0,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '12px 16px',
-            borderBottom: '1px solid var(--border-hairline)',
-            gap: 12,
-          }}
-        >
-          <div>
-            <div style={{ fontWeight: 600, fontSize: 15 }}>
-              好友农牧场实地查看 · {friend.nick || friend.qq}
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--text-tertiary)' }}>
-              QQ: {friend.qq || '—'} · UID: {(tab === 'ranch' ? friend.ranchUid || friend.uid : friend.uid) || '—'}
-            </div>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <SegmentedControl
-              ariaLabel="好友农牧场切换"
-              value={tab}
-              onChange={setTab}
-              options={[
-                { value: 'farm', label: '对方农场', icon: <IconSprout size={13} /> },
-                { value: 'ranch', label: '对方牧场', icon: <IconPaw size={13} /> },
-              ]}
-            />
-            <button type="button" className="mac-btn mac-btn--sm" onClick={() => void load()} disabled={loading || pendingAction === 'mcFeed'}>
-              <IconRefresh size={12} />
-              <span>{loading ? '加载中…' : '刷新'}</span>
-            </button>
-            <button type="button" className="mac-btn mac-btn--ghost mac-btn--icon" onClick={onClose} aria-label="关闭">
-              <IconX size={14} />
-            </button>
-          </div>
+      {notice && (
+        <div className="mac-notice" role={notice.startsWith('执行失败') || notice.startsWith('读取') ? 'alert' : 'status'}>
+          <span>{notice}</span>
+          <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setNotice('')}>
+            关闭
+          </button>
         </div>
+      )}
 
-        {notice && (
-          <div className="mac-notice" style={{ margin: '10px 16px 0' }}>
-            <span>{notice}</span>
-            <button type="button" className="mac-btn mac-btn--ghost mac-btn--sm" onClick={() => setNotice('')}>
-              关闭
-            </button>
-          </div>
-        )}
-
-        <div style={{ padding: 16, overflowY: 'auto', flex: 1 }}>
+      <div>
           {tab === 'farm' ? (
             <>
               <div className="mac-metric-ribbon" style={{ marginBottom: 12 }}>
@@ -340,8 +299,7 @@ function OpenFriendInspect({
               <TablePager pagination={ranchAnimalsPager} compact />
             </>
           )}
-        </div>
       </div>
-    </div>
+    </MacModal>
   );
 }

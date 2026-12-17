@@ -165,7 +165,7 @@ export function RanchShopView({ visible, id }: { visible: boolean; id: number })
       </div>
       <div className="mac-subbar">
         <div className="mac-subbar-group">
-          <SearchField value={query} onChange={setQuery} placeholder="搜索编号或商品名称…" style={{ width: 210 }} />
+          <SearchField value={query} onChange={setQuery} placeholder="搜索编号或商品名称…" style={{ width: 210, maxWidth: '100%' }} />
           {!decor && <label>购买数量{' '}
             <input className="mac-input mac-input--num" type="number" min={1} max={99} step={1} value={countText} disabled={buying}
               onChange={(event) => { setCountText(event.target.value); setQuote(undefined); }} />
@@ -177,8 +177,8 @@ export function RanchShopView({ visible, id }: { visible: boolean; id: number })
         </div>}
       </div>
 
-      {catalog.error && <div role="status" className="mac-notice mac-notice--warn">{catalog.error}</div>}
-      {notice && <div role="status" className={`mac-notice mac-notice--${notice.kind}`}>{notice.text}</div>}
+      {catalog.error && <div role="alert" className="mac-notice mac-notice--warn">{catalog.error}</div>}
+      {notice && <div role={notice.kind === 'danger' ? 'alert' : 'status'} className={`mac-notice mac-notice--${notice.kind}`}>{notice.text}</div>}
       {quote && <div role="group" aria-label="确认牧场购买" className="mac-notice mac-notice--warn">
         <span>购买 {quote.name}，最多花费 {displayNumber(quote.total)} 金币。</span>
         <div className="mac-subbar-group">
@@ -196,7 +196,7 @@ export function RanchShopView({ visible, id }: { visible: boolean; id: number })
           ))}</tr></thead>
           <tbody>
             {pager.pageItems.map((row) => <tr key={rowKey(row)}>{isDecor(row) ? <>
-              <td><input type="checkbox" aria-label={`选择${row.name.trim() ? row.name : `装饰 ${row.id} 第 ${(row.occurrence ?? 0) + 1} 行`}`} checked={selection.includes(rowKey(row))} disabled={row.active !== false || row.price <= 0 || loading || buying}
+              <td><input type="checkbox" className="mac-checkbox" aria-label={`选择${row.name.trim() ? row.name : `装饰 ${row.id} 第 ${(row.occurrence ?? 0) + 1} 行`}`} checked={selection.includes(rowKey(row))} disabled={row.active !== false || row.price <= 0 || loading || buying}
                 onChange={(event) => {
                   setSelection(event.target.checked ? [...selection, rowKey(row)] : selection.filter(value => value !== rowKey(row)));
                   setQuote(undefined);

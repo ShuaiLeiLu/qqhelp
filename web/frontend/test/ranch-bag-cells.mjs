@@ -118,11 +118,11 @@ try {
     { kind: 'sell', ids: [31, 31], rowLocks: [true, false] }]);
   await row('金钻动物').getByRole('checkbox').uncheck();
   const sell = page.getByRole('button', { name: '卖出', exact: true });
-  page.once('dialog', dialog => dialog.dismiss());
   await sell.click();
+  await page.getByRole('dialog').getByRole('button', { name: '取消', exact: true }).click();
   assert.deepEqual(sales, []);
-  page.once('dialog', dialog => dialog.accept());
   await sell.click();
+  await page.getByRole('dialog').getByRole('button', { name: '确认卖出', exact: true }).click();
   await page.getByText('已确认卖出选中行', { exact: true }).waitFor();
   await page.getByText('暂无牧场幼崽库存', { exact: true }).waitFor();
   assert.deepEqual(sales, [{ items: [{ id: 31, num: 2000 }], saleAll: false, fromRanchWindow: true }]);

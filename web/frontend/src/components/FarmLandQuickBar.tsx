@@ -100,7 +100,7 @@ export function FarmLandQuickBar({ accountId, landIds, disabled = false, onExecu
       >{targetLand ? `秒熟 #${targetLand}` : '一键秒熟'}</button>
       <button
         type="button"
-        className="mac-btn mac-btn--sm"
+        className="mac-btn mac-btn--sm mac-btn--danger"
         disabled={disabled || busy}
         onClick={() => setPendingConfirm('dig')}
       >{targetLand ? `铲除 #${targetLand}` : '一键铲除'}</button>
@@ -110,16 +110,16 @@ export function FarmLandQuickBar({ accountId, landIds, disabled = false, onExecu
           <span>确认执行{pendingConfirm === 'dig' ? '铲除' : '秒熟'}{targetLand ? `（第 ${targetLand} 号地）` : '（全部菜地）'}？</span>
           <button
             type="button"
-            className="mac-btn mac-btn--sm mac-btn--primary"
-            disabled={busy}
-            onClick={() => void run(pendingConfirm, true)}
-          >确认执行</button>
-          <button
-            type="button"
             className="mac-btn mac-btn--sm"
             disabled={busy}
             onClick={() => setPendingConfirm(null)}
           >取消</button>
+          <button
+            type="button"
+            className={`mac-btn mac-btn--sm ${pendingConfirm === 'dig' ? 'mac-btn--danger' : 'mac-btn--primary'}`}
+            disabled={busy}
+            onClick={() => void run(pendingConfirm, true)}
+          >确认执行</button>
         </span>
       )}
 

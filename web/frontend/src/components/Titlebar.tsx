@@ -13,14 +13,16 @@ interface TitlebarProps {
   currentView: NavView;
   hasAccount: boolean;
   status: Status | null;
-  mainTab: MainTab;
+  mainTab?: MainTab;
   isDark: boolean;
+  busyWork?: boolean;
+  busyResume?: boolean;
   webUser?: PublicWebUser | null;
-  onChangeMainTab: (tab: MainTab) => void;
+  onChangeMainTab?: (tab: MainTab) => void;
   onOpenMobileMenu: () => void;
   onToggleWork: (domain?: WorkDomain) => void;
   onResume: () => void;
-  onOpenGlobalSettings: () => void;
+  onOpenGlobalSettings?: () => void;
   onToggleTheme: () => void;
   onConfigureBossKey: () => void;
   onHideWorkspace: () => void;
@@ -55,6 +57,8 @@ export function Titlebar({
   hasAccount,
   status,
   isDark,
+  busyWork = false,
+  busyResume = false,
   webUser,
   onOpenMobileMenu,
   onToggleWork,
@@ -103,12 +107,12 @@ export function Titlebar({
         {hasAccount && status && status.loggedIn && (
           <>
             <button type="button" className={`mac-btn ${isWorking ? 'mac-btn--danger' : 'mac-btn--primary'}`}
-              onClick={() => onToggleWork(domain)}>
+              disabled={busyWork} onClick={() => onToggleWork(domain)}>
               {isWorking ? <IconStop size={12} /> : <IconPlay size={12} />}
-              <span>{isWorking ? '停止' : '开始'}{workLabel}</span>
+              <span>{busyWork ? '处理中…' : `${isWorking ? '停止' : '开始'}${workLabel}`}</span>
             </button>
-            <button type="button" className="mac-btn mac-btn--ghost mac-btn--icon" onClick={onResume}
-              title="刷新登录会话并同步状态" aria-label="刷新会话">
+            <button type="button" className="mac-btn mac-btn--ghost mac-btn--icon" disabled={busyResume} onClick={onResume}
+              title={busyResume ? '正在刷新会话…' : '刷新登录会话并同步状态'} aria-label="刷新会话">
               <IconRefresh size={14} />
             </button>
             {onSystemAction && onLogoutQq && (
@@ -123,8 +127,14 @@ export function Titlebar({
           {isDark ? <IconSun size={15} /> : <IconMoon size={15} />}
         </button>
         {webUser && (
-          <UserMenu user={webUser} onOpenChangePassword={() => onOpenChangePassword?.()}
-            onOpenAdminUsers={() => onOpenAdminUsers?.()} onLogoutWeb={() => onLogoutWeb?.()} />
+          <UserMenu
+            user={webUser}
+            isDark={isDark}
+            onToggleTheme={onToggleTheme}
+            onOpenChangePassword={() => onOpenChangePassword?.()}
+            onOpenAdminUsers={() => onOpenAdminUsers?.()}
+            onLogoutWeb={() => onLogoutWeb?.()}
+          />
         )}
         <QuickActions hasAccount={hasAccount} onConfigureBossKey={onConfigureBossKey} onHideWorkspace={onHideWorkspace} />
       </div>

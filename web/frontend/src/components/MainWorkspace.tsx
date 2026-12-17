@@ -282,14 +282,13 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, onSavedOption
     );
   };
   const resetExperienceDetection = async (channel: 'farm' | 'ranch') => {
-    if (status.loggedIn) window.alert('重置经验上限检测开关');
     const update = (busy: boolean, message?: string) => setExperienceReset((states) => ({
       ...states, [channel]: { id, busy, message },
     }));
-    update(true);
+    update(true, status.loggedIn ? '正在重置经验上限检测开关…' : undefined);
     try {
       const result = await api.action(id, '重置经验上限检测开关', channel);
-      update(false, result.message);
+      update(false, result.message || '已重置经验上限检测开关');
       if (result.status?.accountId === id) onStatusUpdate?.(result.status);
     } catch (error) {
       update(false, `重置失败：${String(error)}`);
@@ -1076,7 +1075,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, onSavedOption
                   value={mcSearch}
                   onChange={setMcSearch}
                   placeholder="搜索 QQ 号码或好友昵称…"
-                  style={{ width: 220 }}
+                  style={{ width: 220, maxWidth: '100%' }}
                 />
               )}
               {smallHandButton}
@@ -1137,7 +1136,7 @@ function WorkspacePages({ id, status, ranchTimeMode, tab, options, onSavedOption
                       style={{ cursor: uid ? 'pointer' : undefined }}
                     >
                       <td onDoubleClick={(e) => e.stopPropagation()}>
-                        {uid && <input type="checkbox" aria-label={`选择好友 ${fr.nick || uid}`} disabled={feedingRanchFriends}
+                        {uid && <input type="checkbox" className="mac-checkbox" aria-label={`选择好友 ${fr.nick || uid}`} disabled={feedingRanchFriends}
                           checked={selectedRanchFriends.includes(uid)} onChange={(e) => {
                             const checked = e.currentTarget.checked;
                             setSelectedRanchFriends((current) => checked ? [...current, uid] : current.filter((item) => item !== uid));

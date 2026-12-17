@@ -1,6 +1,9 @@
 import React from 'react';
 
+export type LandColorKey = 'yellow' | 'red' | 'black' | 'gold' | 'purple' | 'blue' | 'blackgold' | 'vip';
+
 export interface LandStyleSpec {
+  key: LandColorKey;
   dot: string;
   bg: string;
   fg: string;
@@ -8,70 +11,35 @@ export interface LandStyleSpec {
   rowStripe: string;
 }
 
-const LAND_STYLES: Record<string, LandStyleSpec> = {
-  yellow: {
-    dot: '#d97706',
-    bg: 'rgba(245, 158, 11, 0.14)',
-    fg: '#b45309',
-    border: 'rgba(217, 119, 6, 0.38)',
-    rowStripe: '#d97706',
-  },
-  red: {
-    dot: '#dc2626',
-    bg: 'rgba(239, 68, 68, 0.14)',
-    fg: '#b91c1c',
-    border: 'rgba(220, 38, 38, 0.4)',
-    rowStripe: '#dc2626',
-  },
-  black: {
-    dot: '#1f2937',
-    bg: 'rgba(55, 65, 81, 0.16)',
-    fg: '#1f2937',
-    border: 'rgba(55, 65, 81, 0.42)',
-    rowStripe: '#374151',
-  },
-  gold: {
-    dot: '#eab308',
-    bg: 'rgba(234, 179, 8, 0.2)',
-    fg: '#a16207',
-    border: 'rgba(202, 138, 4, 0.5)',
-    rowStripe: '#eab308',
-  },
-  purple: {
-    dot: '#9333ea',
-    bg: 'rgba(147, 51, 234, 0.14)',
-    fg: '#7e22ce',
-    border: 'rgba(147, 51, 234, 0.42)',
-    rowStripe: '#9333ea',
-  },
-  blue: {
-    dot: '#2563eb',
-    bg: 'rgba(37, 99, 235, 0.14)',
-    fg: '#1d4ed8',
-    border: 'rgba(37, 99, 235, 0.42)',
-    rowStripe: '#2563eb',
-  },
-  blackgold: {
-    dot: '#f59e0b',
-    bg: 'linear-gradient(135deg, #18181b 0%, #27272a 100%)',
-    fg: '#fbbf24',
-    border: 'rgba(245, 158, 11, 0.65)',
-    rowStripe: '#18181b',
-  },
-  vip: {
-    dot: '#facc15',
-    bg: 'linear-gradient(135deg, #9f1239 0%, #be123c 100%)',
-    fg: '#fef08a',
-    border: 'rgba(250, 204, 21, 0.65)',
-    rowStripe: '#be123c',
-  },
-};
+const VALID_KEYS: ReadonlySet<string> = new Set<LandColorKey>([
+  'yellow',
+  'red',
+  'black',
+  'gold',
+  'purple',
+  'blue',
+  'blackgold',
+  'vip',
+]);
 
-export function getLandStyle(color?: string): LandStyleSpec {
-  return LAND_STYLES[color || 'yellow'] ?? LAND_STYLES.yellow;
+function normalizeLandKey(color?: string): LandColorKey {
+  if (color && VALID_KEYS.has(color)) return color as LandColorKey;
+  return 'yellow';
 }
 
-export function magicLandColorByLevel(lv: number): string {
+export function getLandStyle(color?: string): LandStyleSpec {
+  const key = normalizeLandKey(color);
+  return {
+    key,
+    dot: `var(--land-${key}-dot)`,
+    bg: `var(--land-${key}-bg)`,
+    fg: `var(--land-${key}-fg)`,
+    border: `var(--land-${key}-border)`,
+    rowStripe: `var(--land-${key}-dot)`,
+  };
+}
+
+export function magicLandColorByLevel(lv: number): LandColorKey {
   if (lv >= 6) return 'blackgold';
   if (lv === 5) return 'gold';
   if (lv === 4) return 'purple';
@@ -87,33 +55,10 @@ export function LandBadge({
   color?: string;
   label?: string;
 }) {
-  const s = getLandStyle(color);
+  const key = normalizeLandKey(color);
   return (
-    <span
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: 5,
-        padding: '2px 8px',
-        borderRadius: 999,
-        fontSize: 11.5,
-        fontWeight: 600,
-        lineHeight: 1.4,
-        background: s.bg,
-        color: s.fg,
-        border: `1px solid ${s.border}`,
-        whiteSpace: 'nowrap',
-      }}
-    >
-      <span
-        style={{
-          width: 7,
-          height: 7,
-          borderRadius: '50%',
-          background: s.dot,
-          flexShrink: 0,
-        }}
-      />
+    <span className={`mac-land-badge mac-land-badge--${key}`}>
+      <span className="mac-land-badge-dot" aria-hidden="true" />
       <span>{label || '普通黄土'}</span>
     </span>
   );
@@ -136,8 +81,8 @@ export function LandSummaryBar({
   }
   const items = [...map.values()].sort((a, b) => b.tier - a.tier);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
-      <span style={{ fontSize: 12, color: 'var(--text-tertiary)', marginRight: 2 }}>土地分布：</span>
+    <div className="mac-land-summary">
+      <span className="mac-land-summary-label">土地分布：</span>
       {items.map((it) => (
         <LandBadge key={`${it.color}-${it.label}`} color={it.color} label={`${it.label} × ${it.count}`} />
       ))}

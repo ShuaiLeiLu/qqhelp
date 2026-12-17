@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { api, type LogLine } from '../api';
 import { IconTerminal, IconTrash } from './Icons';
-import { EmptyState, SearchField, SegmentedControl } from './MacControls';
+import { EmptyState, MacSwitch, SearchField, SegmentedControl } from './MacControls';
 import { DesktopLogDialog } from './DesktopLogDialog';
 
 interface ConsoleDrawerProps {
@@ -107,11 +107,11 @@ export function ConsoleDrawer({ accountId, canReadDesktopLog = false }: ConsoleD
             ]}
           />
           <div className="mac-console-tools">
-            <SearchField value={query} onChange={setQuery} placeholder="过滤日志…" style={{ width: 200 }} />
-            <label className="mac-console-follow">
-              <input type="checkbox" checked={follow} onChange={(e) => setFollow(e.target.checked)} />
-              跟随最新
-            </label>
+            <SearchField value={query} onChange={setQuery} placeholder="过滤日志…" style={{ width: 200, maxWidth: '100%' }} />
+            <div className="mac-console-follow">
+              <MacSwitch checked={follow} onChange={setFollow} ariaLabel="跟随最新日志" />
+              <span>跟随最新</span>
+            </div>
           </div>
         </div>
 

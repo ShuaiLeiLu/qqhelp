@@ -212,7 +212,7 @@ export function FarmShopView({ visible, active, id, kind, navigation, countText,
 
       <div className="mac-subbar">
         <div className="mac-subbar-group">
-          <SearchField value={query} onChange={setQuery} placeholder="搜索编号或商品名称…" style={{ width: 210 }} />
+          <SearchField value={query} onChange={setQuery} placeholder="搜索编号或商品名称…" style={{ width: 210, maxWidth: '100%' }} />
         </div>
         {kind !== 'decor' && (
           <div className="mac-subbar-group">
@@ -233,7 +233,7 @@ export function FarmShopView({ visible, active, id, kind, navigation, countText,
         )}
       </div>
 
-      {notice && <div className={`mac-notice mac-notice--${notice.kind}`} role="status">{notice.text}</div>}
+      {notice && <div className={`mac-notice mac-notice--${notice.kind}`} role={notice.kind === 'danger' ? 'alert' : 'status'}>{notice.text}</div>}
       {quantityItem && quantityTarget && (
         <form className="mac-notice" aria-label="确认购买数量" onSubmit={event => {
           event.preventDefault();
