@@ -65,7 +65,7 @@ HTTPS 反代部署设置 QQHELP_PUBLIC_ORIGIN 为浏览器使用的完整 origin
 
 ## GitHub Actions 生产发布
 
-推送 `main` 或手动触发「发布 QQ Helper」会构建带游戏 XML 的镜像并推送到 GHCR，在独立容器中运行冒烟测试，再通过 SSH 让 Windows Docker Desktop 宿主机（`43.155.204.215:7002`，用户 `coco`）拉取镜像并部署。部署脚本将镜像部署为独立容器 `qqhelp`（不创建 Compose 项目分组或前缀），数据保存在外部卷 `zhisuan_qqhelp_data`，容器加入 `zhisuan-local` 网络，反代连接 `127.0.0.1:18080`。发布冒烟在断网容器内使用随机测试密码，并验证迁入测试 QQ 号及普通用户隔离。
+推送 `main` 或手动触发「发布 QQ Helper」会构建带游戏 XML 的镜像并推送到公开的 GHCR 仓库，在独立容器中运行冒烟测试，再通过 SSH 让 Windows Docker Desktop 宿主机（`43.155.204.215:7002`，用户 `coco`）拉取镜像并部署。部署脚本将镜像部署为独立容器 `qqhelp`（不创建 Compose 项目分组或前缀），数据保存在外部卷 `zhisuan_qqhelp_data`，容器加入 `zhisuan-local` 网络，反代连接 `127.0.0.1:18080`。发布冒烟在断网容器内使用随机测试密码，并验证迁入测试 QQ 号及普通用户隔离。
 
 首次部署时，将 `deploy/qqhelp-deploy.ps1` 安装到 `C:\ProgramData\ssh\qqhelp-deploy.ps1`，并确保部署目录 `C:\Users\coco\zhisuan-services\apps\qqhelp\deploy\` 存在。把专用部署公钥加入 `C:\ProgramData\ssh\administrators_authorized_keys`，在公钥行前加上 `restrict,command="powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File C:/ProgramData/ssh/qqhelp-deploy.ps1"`。将对应私钥保存到仓库的 Actions Secret `QQHELP_DEPLOY_SSH_KEY`，然后触发发布。可在部署目录的 `.env` 中配置 `QQHELP_*` 环境变量（未配置时沿用现有容器中的 `QQHELP_*` 变量）。服务器完成健康检查后才会记录新版本；鉴权版本首次尝试启动后，仅允许部署或回滚到支持站点鉴权的版本。
 

@@ -1,6 +1,6 @@
 # Forced OpenSSH command on the Windows Docker Desktop host for QQ Helper.
-# Receives GHCR credentials on stdin, pulls the release image, and deploys it
-# as the standalone container "qqhelp" (no Compose project grouping/prefix).
+# Pulls the public GHCR release image and deploys it as the standalone
+# container "qqhelp" (no Compose project grouping/prefix).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
 
@@ -87,21 +87,13 @@ function Wait-Healthy {
 
 $lock = [IO.File]::Open((Join-Path $deployDir 'deploy.lock'), 'OpenOrCreate', 'Write', 'None')
 try {
-    $registryUser = [Console]::ReadLine()
-    $registryToken = [Console]::ReadLine()
-    if ($registryUser -cnotmatch '^[a-zA-Z0-9_\[\]-]{1,80}\z' -or
-        $registryToken -cnotmatch '^[!-~]{20,512}\z') {
-        throw 'Expected GitHub Container Registry credentials on stdin.'
-    }
-
     $reference = "ghcr.io/shuaileilu/qqhelp:$revision"
     $endpoint = Get-DockerOutput context inspect --format '{{.Endpoints.docker.Host}}'
     $directory = Join-Path $env:TEMP ('qqhelp-docker-' + [guid]::NewGuid().ToString('N'))
     [IO.Directory]::CreateDirectory($directory) | Out-Null
     try {
-        $auth = [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes("${registryUser}:$registryToken"))
-        $configJson = @{ auths = @{'ghcr.io' = @{ auth = $auth } } } | ConvertTo-Json -Depth 4
-        [IO.File]::WriteAllText((Join-Path $directory 'config.json'), $configJson)
+        # Explicit empty GHCR entry pulls anonymously without the interactive credential helper.
+        [IO.File]::WriteAllText((Join-Path $directory 'config.json'), '{"auths":{"ghcr.io":{"auth":""}}}')
         $null = Invoke-Docker --config $directory --host $endpoint image pull $reference
     } finally {
         Remove-Item -LiteralPath $directory -Recurse -Force -ErrorAction SilentlyContinue
@@ -195,7 +187,7 @@ try {
             $null = Invoke-Docker rename $existing.Id $backupName
         }
         try {
-            $created = Get-DockerOutput create @createArgs
+            $created = Get-DockerOutput @createArgs
         } finally {
             if ($tempEnv) {
                 Remove-Item -LiteralPath $tempEnv -Force -ErrorAction SilentlyContinue
