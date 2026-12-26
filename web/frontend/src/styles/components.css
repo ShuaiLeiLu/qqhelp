@@ -1351,21 +1351,375 @@
   gap: 4px;
 }
 
-/* ---------- Site Auth Gate, User Menu & Admin Modals ---------- */
+/* ---------- Site Auth Gate (Full-Page Split Layout), User Menu & Admin Modals ---------- */
 .mac-auth-gate {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
-  display: flex;
-  flex-direction: column;
-  background: var(--bg-canvas);
+  background: var(--bg-window);
 }
 
-.mac-auth-theme-btn {
-  position: fixed;
-  top: 14px;
-  right: 16px;
-  z-index: var(--z-header);
+.mac-auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(420px, 0.88fr);
+}
+
+.mac-auth-showcase {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--auth-showcase-glow), var(--auth-showcase-bg);
+  border-right: 1px solid var(--auth-showcase-border);
+}
+
+.mac-auth-contour {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  color: var(--auth-showcase-pattern);
+  pointer-events: none;
+}
+
+.mac-auth-showcase-inner {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 40px;
+  padding: 40px clamp(36px, 5vw, 68px);
+  max-width: 620px;
+}
+
+.mac-auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mac-auth-emblem {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-lg);
+  background: var(--brand-emblem-gradient);
+  color: var(--text-on-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: var(--shadow-card);
+}
+
+.mac-auth-emblem--sm {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-md);
+}
+
+.mac-auth-brand-text {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mac-auth-brand-name {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.mac-auth-brand-tag {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  padding: 2px 9px;
+  border-radius: var(--radius-pill);
+  background: var(--auth-showcase-badge-bg);
+  border: 1px solid var(--auth-showcase-border);
+}
+
+.mac-auth-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mac-auth-headline {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.24;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text-primary);
+}
+
+.mac-auth-lead {
+  margin: 0;
+  max-width: 46ch;
+  font-size: 14.5px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.mac-auth-highlights {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  border-top: 1px solid var(--border-hairline);
+}
+
+.mac-auth-highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.mac-auth-highlight-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-md);
+  background: var(--auth-showcase-icon-bg);
+  color: var(--green-text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.mac-auth-highlight-body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.mac-auth-highlight-body strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mac-auth-highlight-body span {
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.mac-auth-showcase-foot {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+
+.mac-auth-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100dvh;
+  background: var(--bg-window);
+}
+
+.mac-auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 20px 28px;
+}
+
+.mac-auth-mobile-brand {
+  display: none;
+  align-items: center;
+  gap: 10px;
+}
+
+.mac-auth-theme-toggle {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-hairline);
+  color: var(--text-secondary);
+  font-size: 12.5px;
+}
+
+.mac-auth-theme-toggle:hover {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.mac-auth-panel-body {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 32px 32px;
+}
+
+.mac-auth-form-wrap {
+  width: 100%;
+  max-width: 380px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.mac-auth-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.mac-auth-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mac-auth-header h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.25;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+.mac-auth-header p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.mac-auth-switcher {
+  display: flex;
+}
+
+.mac-auth-switcher .mac-segmented {
+  width: 100%;
+  padding: 3px;
+  border-radius: var(--radius-md);
+}
+
+.mac-auth-switcher .mac-segmented-btn {
+  flex: 1;
+  height: 34px;
+  font-size: 13.5px;
+  justify-content: center;
+}
+
+.mac-auth-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.mac-auth-field-label {
+  font-size: 13px;
+  font-weight: 550;
+  color: var(--text-primary);
+}
+
+.mac-auth-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.mac-auth-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--auth-field-bg);
+  box-shadow: var(--auth-field-shadow);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease-mac),
+    box-shadow var(--dur-fast) var(--ease-mac),
+    background var(--dur-fast) var(--ease-mac);
+}
+
+.mac-auth-input:hover:not(:disabled):not(:focus) {
+  border-color: var(--border-strong);
+  background: var(--auth-field-bg-hover);
+}
+
+.mac-auth-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.mac-auth-input::placeholder {
+  color: var(--text-quaternary);
+}
+
+.mac-auth-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.mac-auth-input--with-action {
+  padding-right: 44px;
+}
+
+.mac-auth-eye-btn {
+  position: absolute;
+  right: 6px;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-tertiary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color var(--dur-fast) var(--ease-mac), background var(--dur-fast) var(--ease-mac);
+}
+
+.mac-auth-eye-btn:hover:not(:disabled) {
+  color: var(--text-primary);
+  background: var(--bg-hover);
+}
+
+.mac-auth-eye-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.mac-auth-submit {
+  width: 100%;
+  height: 44px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  margin-top: 4px;
+}
+
+.mac-auth-panel-foot {
+  padding: 18px 28px 24px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+  border-top: 1px solid var(--border-hairline);
 }
 
 .mac-form-label--wide {
@@ -1373,15 +1727,17 @@
 }
 
 .mac-auth-check {
-  padding: 2px 4px;
-  font-size: 12px;
+  padding: 2px 0;
+  font-size: 13px;
   color: var(--text-secondary);
 }
 
 .mac-auth-hint {
   text-align: center;
-  font-size: 12px;
+  font-size: 12.5px;
+  line-height: 1.5;
   color: var(--text-tertiary);
+  padding-top: 4px;
 }
 
 .mac-user-chip {
@@ -2184,7 +2540,7 @@ button.mac-pill:hover:not(:disabled) {
 .mac-auth-form {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 16px;
 }
 
 .mac-fluid-input {
@@ -2195,6 +2551,26 @@ button.mac-pill:hover:not(:disabled) {
 .mac-tabbar { display: none; }
 
 @media (max-width: 920px) {
+  .mac-auth-page {
+    grid-template-columns: 1fr;
+  }
+  .mac-auth-showcase {
+    display: none;
+  }
+  .mac-auth-topbar {
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+  .mac-auth-mobile-brand {
+    display: inline-flex;
+  }
+  .mac-auth-panel-body {
+    padding: 28px 20px 32px;
+  }
+  .mac-auth-panel-foot {
+    padding: 16px 20px 22px;
+  }
   .mac-settings-layout { grid-template-columns: 1fr; gap: 16px; }
   .mac-settings-nav {
     position: static;

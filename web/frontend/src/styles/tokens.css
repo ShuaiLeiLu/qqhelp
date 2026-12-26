@@ -59,6 +59,18 @@
   --brand-gradient: linear-gradient(145deg, #34c759 0%, #16a34a 100%);
   --brand-emblem-gradient: linear-gradient(155deg, #34c759 0%, #15803d 100%);
 
+  /* Full-Page Auth Showcase & Form Surfaces (Light) */
+  --auth-showcase-bg: linear-gradient(158deg, #eff6f1 0%, #e6f0ea 52%, #ecf2f7 100%);
+  --auth-showcase-glow: radial-gradient(circle at 18% 18%, rgba(52, 199, 89, 0.16), transparent 48%),
+    radial-gradient(circle at 86% 82%, rgba(0, 122, 255, 0.11), transparent 52%);
+  --auth-showcase-pattern: rgba(22, 121, 54, 0.12);
+  --auth-showcase-border: rgba(22, 121, 54, 0.14);
+  --auth-showcase-badge-bg: rgba(255, 255, 255, 0.78);
+  --auth-showcase-icon-bg: rgba(22, 121, 54, 0.1);
+  --auth-field-bg: #ffffff;
+  --auth-field-bg-hover: #fbfbfd;
+  --auth-field-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+
   /* Semantic System Colors */
   --green: #34c759;
   --green-solid: #167936;
@@ -216,6 +228,18 @@ body.dark {
   --accent-soft-hover: rgba(10, 132, 255, 0.3);
   --accent-ring: rgba(10, 132, 255, 0.45);
   --switch-off-bg: rgba(120, 120, 128, 0.42);
+
+  /* Full-Page Auth Showcase & Form Surfaces (Dark) */
+  --auth-showcase-bg: linear-gradient(158deg, #151d18 0%, #141918 52%, #151820 100%);
+  --auth-showcase-glow: radial-gradient(circle at 18% 18%, rgba(48, 209, 88, 0.15), transparent 48%),
+    radial-gradient(circle at 86% 82%, rgba(10, 132, 255, 0.14), transparent 52%);
+  --auth-showcase-pattern: rgba(76, 217, 110, 0.13);
+  --auth-showcase-border: rgba(255, 255, 255, 0.08);
+  --auth-showcase-badge-bg: rgba(255, 255, 255, 0.07);
+  --auth-showcase-icon-bg: rgba(48, 209, 88, 0.15);
+  --auth-field-bg: rgba(255, 255, 255, 0.05);
+  --auth-field-bg-hover: rgba(255, 255, 255, 0.075);
+  --auth-field-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
 
   /* Semantic System Colors (Dark) */
   --green: #30d158;

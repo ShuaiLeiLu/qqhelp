@@ -91,7 +91,7 @@
 ## 3. 布局骨架与 3 档响应式断点
 
 ### 3.1 页面骨架
-1. **认证门禁（`AuthGateView`，`authPhase !== 'app'`）**：全屏 `.mac-auth-gate` 居中卡片，右上角常驻主题切换键；未登录前严禁挂载工作区外壳与发起业务请求/SSE。
+1. **认证门禁（`AuthGateView`，`authPhase !== 'app'`）**：全屏分栏落地页 `.mac-auth-gate.mac-auth-page`（桌面端左侧品牌与能力概览面 + 右侧开放式表单面，窄屏 `<= 920px` 自动切换为带品牌顶栏的全屏单栏登录页），顶栏常驻主题切换键；未登录前严禁挂载工作区外壳与发起业务请求/SSE。
 2. **主工作台（`App.tsx`，`authPhase === 'app'`）**：左侧固定 `.mac-sidebar`（`var(--sidebar-w)`）+ 右侧 `.mac-main-pane`（顶栏 `.mac-titlebar` + 唯一主纵向滚动舞台 `.mac-stage > .mac-stage-scroll` + 桌面状态栏 `.mac-statusbar` 或移动端 `.mac-tabbar`）。
 
 ### 3.2 3 档统一响应式断点（严禁使用离散 `640px` 等其他断点）

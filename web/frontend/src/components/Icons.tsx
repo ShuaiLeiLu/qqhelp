@@ -309,3 +309,23 @@ export function IconLogOut({ size = 15, className }: IconProps) {
     </svg>
   );
 }
+
+export function IconEye({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M2.5 10s2.8-4.5 7.5-4.5S17.5 10 17.5 10s-2.8 4.5-7.5 4.5S2.5 10 2.5 10Z" />
+      <circle cx="10" cy="10" r="2.2" />
+    </svg>
+  );
+}
+
+export function IconEyeOff({ size = 15, className }: IconProps) {
+  return (
+    <svg {...base(size)} className={className}>
+      <path d="M8.4 5.7A7.4 7.4 0 0 1 10 5.5c4.7 0 7.5 4.5 7.5 4.5a13.2 13.2 0 0 1-2.2 2.7" />
+      <path d="M11.6 14.3A7.4 7.4 0 0 1 10 14.5c-4.7 0-7.5-4.5-7.5-4.5a13.3 13.3 0 0 1 2.7-3.1" />
+      <path d="M8.5 8.5a2.1 2.1 0 0 0 3 3" />
+      <path d="m3.5 3.5 13 13" />
+    </svg>
+  );
+}

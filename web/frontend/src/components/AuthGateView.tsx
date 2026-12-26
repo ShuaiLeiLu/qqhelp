@@ -1,6 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import { api, ApiError, type PublicWebUser } from '../api';
-import { IconMoon, IconRefresh, IconSprout, IconSun } from './Icons';
+import {
+  IconClock,
+  IconEye,
+  IconEyeOff,
+  IconMoon,
+  IconRefresh,
+  IconShield,
+  IconSprout,
+  IconSun,
+} from './Icons';
 import { SegmentedControl } from './MacControls';
 
 export const USERNAME_RE = /^[a-zA-Z0-9_-]{3,32}$/;
@@ -60,6 +69,27 @@ export interface AuthGateViewProps {
 
 type AuthMode = 'login' | 'register';
 
+function AuthContourArt() {
+  return (
+    <svg
+      className="mac-auth-contour"
+      viewBox="0 0 640 820"
+      fill="none"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <path d="M-40 610C95 560 205 645 340 595C475 545 555 460 690 485" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M-40 660C115 612 225 692 365 642C505 592 570 520 690 540" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M-40 712C135 668 248 740 390 690C532 640 595 578 690 596" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M-40 764C155 724 275 788 415 740C555 692 618 638 690 652" stroke="currentColor" strokeWidth="1.2" />
+      <path d="M-40 165C95 190 190 115 325 142C460 169 545 92 690 112" stroke="currentColor" strokeWidth="1" strokeDasharray="4 6" />
+      <path d="M-40 210C105 235 205 162 340 188C475 214 560 144 690 162" stroke="currentColor" strokeWidth="1" />
+      <circle cx="520" cy="148" r="68" stroke="currentColor" strokeWidth="1" />
+      <circle cx="520" cy="148" r="108" stroke="currentColor" strokeWidth="0.8" strokeDasharray="3 7" />
+    </svg>
+  );
+}
+
 export function AuthGateView({
   phase,
   allowRegistration,
@@ -79,6 +109,8 @@ export function AuthGateView({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [setupToken, setSetupToken] = useState('');
   const [rememberMe, setRememberMe] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -93,6 +125,8 @@ export function AuthGateView({
     setError('');
     setPassword('');
     setConfirmPassword('');
+    setShowPassword(false);
+    setShowConfirm(false);
   };
 
   const handleSetupSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -176,68 +210,132 @@ export function AuthGateView({
   };
 
   return (
-    <div className="mac-auth-gate">
-      <button
-        type="button"
-        className="mac-btn mac-btn--ghost mac-btn--icon mac-auth-theme-btn"
-        onClick={onToggleTheme}
-        title={isDark ? '切换为亮色外观' : '切换为暗色外观'}
-        aria-label={isDark ? '切换为亮色外观' : '切换为暗色外观'}
-      >
-        {isDark ? <IconSun size={15} /> : <IconMoon size={15} />}
-      </button>
+    <div className="mac-auth-gate mac-auth-page">
+      <aside className="mac-auth-showcase" aria-label="QQ农牧助手介绍">
+        <AuthContourArt />
+        <div className="mac-auth-showcase-inner">
+          <div className="mac-auth-brand">
+            <div className="mac-auth-emblem">
+              <IconSprout size={21} />
+            </div>
+            <div className="mac-auth-brand-text">
+              <span className="mac-auth-brand-name">QQ农牧助手</span>
+              <span className="mac-auth-brand-tag">Web 托管控制台</span>
+            </div>
+          </div>
 
-      <div className="mac-login-stage">
-        <div className="mac-login-sheet">
-          {phase === 'loading' ? (
-            <>
-              <div className="mac-login-hero">
-                <div className="mac-app-emblem">
-                  <IconSprout size={28} />
+          <div className="mac-auth-copy">
+            <h1 className="mac-auth-headline">
+              全天候服务端
+              <br />
+              农牧托管工作台
+            </h1>
+            <p className="mac-auth-lead">
+              农田播种、牧场养殖、深海鱼塘与日常活动在服务端按策略持续运行，退出网页或关闭浏览器均不中断挂机。
+            </p>
+
+            <ul className="mac-auth-highlights">
+              <li className="mac-auth-highlight">
+                <span className="mac-auth-highlight-icon">
+                  <IconShield size={16} />
+                </span>
+                <div className="mac-auth-highlight-body">
+                  <strong>多用户与多账号严格隔离</strong>
+                  <span>每位站点用户独立管理名下 QQ 挂机凭据、作物策略与历史日志。</span>
                 </div>
-                <h2>QQ农牧助手</h2>
-                <p>{bootstrapError ? '无法连接控制台服务' : '正在检查站点登录状态…'}</p>
+              </li>
+              <li className="mac-auth-highlight">
+                <span className="mac-auth-highlight-icon">
+                  <IconSprout size={16} />
+                </span>
+                <div className="mac-auth-highlight-body">
+                  <strong>农场牧场全周期自动巡检</strong>
+                  <span>覆盖普通菜地、时光农地、牧场动物、蜂巢鱼塘与互动活动中心。</span>
+                </div>
+              </li>
+              <li className="mac-auth-highlight">
+                <span className="mac-auth-highlight-icon">
+                  <IconClock size={16} />
+                </span>
+                <div className="mac-auth-highlight-body">
+                  <strong>网页会话与后台挂机解耦</strong>
+                  <span>随时登录查看实时收益、调整策略，登出网页后服务端继续自动作业。</span>
+                </div>
+              </li>
+            </ul>
+          </div>
+
+          <div className="mac-auth-showcase-foot">
+            <span>服务端常驻运行</span>
+            <span>亮暗双主题适配</span>
+          </div>
+        </div>
+      </aside>
+
+      <main className="mac-auth-panel">
+        <header className="mac-auth-topbar">
+          <div className="mac-auth-mobile-brand">
+            <div className="mac-auth-emblem mac-auth-emblem--sm">
+              <IconSprout size={17} />
+            </div>
+            <span className="mac-auth-brand-name">QQ农牧助手</span>
+          </div>
+
+          <button
+            type="button"
+            className="mac-btn mac-btn--ghost mac-auth-theme-toggle"
+            onClick={onToggleTheme}
+            title={isDark ? '切换为亮色外观' : '切换为暗色外观'}
+            aria-label={isDark ? '切换为亮色外观' : '切换为暗色外观'}
+          >
+            {isDark ? <IconSun size={15} /> : <IconMoon size={15} />}
+            <span>{isDark ? '亮色外观' : '暗色外观'}</span>
+          </button>
+        </header>
+
+        <div className="mac-auth-panel-body">
+          <div className="mac-auth-form-wrap">
+            {phase === 'loading' ? (
+              <div className="mac-auth-loading">
+                <div className="mac-auth-header">
+                  <h2>QQ农牧助手</h2>
+                  <p>{bootstrapError ? '无法连接控制台服务，请检查服务状态后重试' : '正在检查站点登录状态…'}</p>
+                </div>
+                {bootstrapError && (
+                  <>
+                    <div className="mac-notice mac-notice--danger" role="alert">
+                      {bootstrapError}
+                    </div>
+                    <button
+                      type="button"
+                      className="mac-btn mac-btn--primary mac-auth-submit"
+                      onClick={onRetryBootstrap}
+                    >
+                      <IconRefresh size={14} />
+                      <span>重新检测</span>
+                    </button>
+                  </>
+                )}
               </div>
-              {bootstrapError && (
-                <>
+            ) : phase === 'setup' ? (
+              <>
+                <div className="mac-auth-header">
+                  <h2>初始化站点管理员</h2>
+                  <p>当前站点尚未配置管理员，请创建首个管理员账号后进入挂机控制台</p>
+                </div>
+
+                {error && (
                   <div className="mac-notice mac-notice--danger" role="alert">
-                    {bootstrapError}
+                    {error}
                   </div>
-                  <button
-                    type="button"
-                    className="mac-btn mac-btn--primary mac-btn--lg"
-                    style={{ width: '100%' }}
-                    onClick={onRetryBootstrap}
-                  >
-                    <IconRefresh size={13} />
-                    <span>重新检测</span>
-                  </button>
-                </>
-              )}
-            </>
-          ) : phase === 'setup' ? (
-            <>
-              <div className="mac-login-hero">
-                <div className="mac-app-emblem">
-                  <IconSprout size={28} />
-                </div>
-                <h2>初始化站点管理员</h2>
-                <p>当前站点尚未配置管理员，请创建首个管理员账号后进入挂机控制台</p>
-              </div>
+                )}
 
-              {error && (
-                <div className="mac-notice mac-notice--danger" role="alert">
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={(e) => void handleSetupSubmit(e)} className="mac-auth-form">
-                <div className="mac-form-group">
-                  <div className="mac-form-row">
-                    <label className="mac-form-label mac-form-label--wide" htmlFor="setup-username">用户名</label>
+                <form onSubmit={(e) => void handleSetupSubmit(e)} className="mac-auth-form">
+                  <div className="mac-auth-field">
+                    <label className="mac-auth-field-label" htmlFor="setup-username">用户名</label>
                     <input
                       id="setup-username"
-                      className="mac-form-input"
+                      className="mac-auth-input"
                       autoComplete="username"
                       autoFocus
                       disabled={busy}
@@ -246,39 +344,66 @@ export function AuthGateView({
                       placeholder="3–32 位字母、数字、_ 或 -"
                     />
                   </div>
-                  <div className="mac-form-row">
-                    <label className="mac-form-label mac-form-label--wide" htmlFor="setup-password">管理员密码</label>
-                    <input
-                      id="setup-password"
-                      type="password"
-                      className="mac-form-input"
-                      autoComplete="new-password"
-                      disabled={busy}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="8–128 位字符，不可纯空格"
-                    />
+
+                  <div className="mac-auth-field">
+                    <label className="mac-auth-field-label" htmlFor="setup-password">管理员密码</label>
+                    <div className="mac-auth-input-wrap">
+                      <input
+                        id="setup-password"
+                        type={showPassword ? 'text' : 'password'}
+                        className="mac-auth-input mac-auth-input--with-action"
+                        autoComplete="new-password"
+                        disabled={busy}
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="8–128 位字符，不可纯空格"
+                      />
+                      <button
+                        type="button"
+                        className="mac-auth-eye-btn"
+                        disabled={busy}
+                        onClick={() => setShowPassword((v) => !v)}
+                        aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                        title={showPassword ? '隐藏密码' : '显示密码'}
+                      >
+                        {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                      </button>
+                    </div>
                   </div>
-                  <div className="mac-form-row">
-                    <label className="mac-form-label mac-form-label--wide" htmlFor="setup-confirm">确认密码</label>
-                    <input
-                      id="setup-confirm"
-                      type="password"
-                      className="mac-form-input"
-                      autoComplete="new-password"
-                      disabled={busy}
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="请再次输入管理员密码"
-                    />
+
+                  <div className="mac-auth-field">
+                    <label className="mac-auth-field-label" htmlFor="setup-confirm">确认密码</label>
+                    <div className="mac-auth-input-wrap">
+                      <input
+                        id="setup-confirm"
+                        type={showConfirm ? 'text' : 'password'}
+                        className="mac-auth-input mac-auth-input--with-action"
+                        autoComplete="new-password"
+                        disabled={busy}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        placeholder="请再次输入管理员密码"
+                      />
+                      <button
+                        type="button"
+                        className="mac-auth-eye-btn"
+                        disabled={busy}
+                        onClick={() => setShowConfirm((v) => !v)}
+                        aria-label={showConfirm ? '隐藏确认密码' : '显示确认密码'}
+                        title={showConfirm ? '隐藏确认密码' : '显示确认密码'}
+                      >
+                        {showConfirm ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                      </button>
+                    </div>
                   </div>
+
                   {setupTokenRequired && (
-                    <div className="mac-form-row">
-                      <label className="mac-form-label mac-form-label--wide" htmlFor="setup-token">初始化令牌</label>
+                    <div className="mac-auth-field">
+                      <label className="mac-auth-field-label" htmlFor="setup-token">初始化令牌</label>
                       <input
                         id="setup-token"
                         type="password"
-                        className="mac-form-input mono"
+                        className="mac-auth-input mono"
                         autoComplete="off"
                         disabled={busy}
                         value={setupToken}
@@ -287,74 +412,72 @@ export function AuthGateView({
                       />
                     </div>
                   )}
-                </div>
 
-                <label className="mac-check mac-auth-check">
-                  <input
-                    type="checkbox"
-                    className="mac-checkbox"
-                    checked={rememberMe}
+                  <label className="mac-check mac-auth-check">
+                    <input
+                      type="checkbox"
+                      className="mac-checkbox"
+                      checked={rememberMe}
+                      disabled={busy}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                    />
+                    <span>记住登录（30 天免登，未勾选默认保持 7 天）</span>
+                  </label>
+
+                  <button
+                    type="submit"
+                    className="mac-btn mac-btn--primary mac-auth-submit"
                     disabled={busy}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                  />
-                  <span>记住登录（30 天免登，未勾选默认保持 7 天）</span>
-                </label>
-
-                <button
-                  type="submit"
-                  className="mac-btn mac-btn--primary mac-btn--lg"
-                  style={{ width: '100%' }}
-                  disabled={busy}
-                >
-                  {busy ? '正在初始化…' : '创建管理员并进入控制台'}
-                </button>
-              </form>
-            </>
-          ) : (
-            <>
-              <div className="mac-login-hero">
-                <div className="mac-app-emblem">
-                  <IconSprout size={28} />
+                  >
+                    {busy ? '正在初始化…' : '创建管理员并进入控制台'}
+                  </button>
+                </form>
+              </>
+            ) : (
+              <>
+                <div className="mac-auth-header">
+                  <h2>{mode === 'register' ? '注册站点账号' : '站点登录'}</h2>
+                  <p>
+                    {mode === 'register'
+                      ? '创建你的站点控制台账号，用于管理名下 QQ 挂机任务'
+                      : '登录后管理你名下的 QQ 挂机账号，多用户数据与日志完全隔离'}
+                  </p>
                 </div>
-                <h2>{mode === 'register' ? '注册站点账号' : '站点登录'}</h2>
-                <p>登录后管理你名下的 QQ 挂机账号，多用户数据与日志完全隔离</p>
-              </div>
 
-              {allowRegistration && (
-                <div style={{ display: 'flex', justifyContent: 'center' }}>
-                  <SegmentedControl
-                    ariaLabel="站点认证方式"
-                    size="lg"
-                    value={mode}
-                    onChange={switchMode}
-                    options={[
-                      { value: 'login', label: '登录' },
-                      { value: 'register', label: '注册账号' },
-                    ]}
-                  />
-                </div>
-              )}
+                {allowRegistration && (
+                  <div className="mac-auth-switcher">
+                    <SegmentedControl
+                      ariaLabel="站点认证方式"
+                      size="lg"
+                      value={mode}
+                      onChange={switchMode}
+                      options={[
+                        { value: 'login', label: '登录' },
+                        { value: 'register', label: '注册账号' },
+                      ]}
+                    />
+                  </div>
+                )}
 
-              {notice && !error && (
-                <div className="mac-notice" role="status">
-                  {notice}
-                </div>
-              )}
+                {notice && !error && (
+                  <div className="mac-notice" role="status">
+                    {notice}
+                  </div>
+                )}
 
-              {error && (
-                <div className="mac-notice mac-notice--danger" role="alert">
-                  {error}
-                </div>
-              )}
+                {error && (
+                  <div className="mac-notice mac-notice--danger" role="alert">
+                    {error}
+                  </div>
+                )}
 
-              {mode === 'login' ? (
-                <form onSubmit={(e) => void handleLoginSubmit(e)} className="mac-auth-form">
-                  <div className="mac-form-group">
-                    <div className="mac-form-row">
-                      <label className="mac-form-label mac-form-label--wide" htmlFor="auth-username">用户名</label>
+                {mode === 'login' ? (
+                  <form onSubmit={(e) => void handleLoginSubmit(e)} className="mac-auth-form">
+                    <div className="mac-auth-field">
+                      <label className="mac-auth-field-label" htmlFor="auth-username">用户名</label>
                       <input
                         id="auth-username"
-                        className="mac-form-input"
+                        className="mac-auth-input"
                         autoComplete="username"
                         autoFocus
                         disabled={busy}
@@ -363,53 +486,63 @@ export function AuthGateView({
                         placeholder="请输入站点用户名"
                       />
                     </div>
-                    <div className="mac-form-row">
-                      <label className="mac-form-label mac-form-label--wide" htmlFor="auth-password">密码</label>
-                      <input
-                        id="auth-password"
-                        type="password"
-                        className="mac-form-input"
-                        autoComplete="current-password"
-                        disabled={busy}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="请输入站点密码"
-                      />
+
+                    <div className="mac-auth-field">
+                      <label className="mac-auth-field-label" htmlFor="auth-password">密码</label>
+                      <div className="mac-auth-input-wrap">
+                        <input
+                          id="auth-password"
+                          type={showPassword ? 'text' : 'password'}
+                          className="mac-auth-input mac-auth-input--with-action"
+                          autoComplete="current-password"
+                          disabled={busy}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="请输入站点密码"
+                        />
+                        <button
+                          type="button"
+                          className="mac-auth-eye-btn"
+                          disabled={busy}
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                          title={showPassword ? '隐藏密码' : '显示密码'}
+                        >
+                          {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                        </button>
+                      </div>
                     </div>
-                  </div>
 
-                  <label className="mac-check mac-auth-check">
-                    <input
-                      type="checkbox"
-                      className="mac-checkbox"
-                      checked={rememberMe}
+                    <label className="mac-check mac-auth-check">
+                      <input
+                        type="checkbox"
+                        className="mac-checkbox"
+                        checked={rememberMe}
+                        disabled={busy}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                      />
+                      <span>记住登录（30 天免登，未勾选默认保持 7 天）</span>
+                    </label>
+
+                    <button
+                      type="submit"
+                      className="mac-btn mac-btn--primary mac-auth-submit"
                       disabled={busy}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                    />
-                    <span>记住登录（30 天免登，未勾选默认保持 7 天）</span>
-                  </label>
+                    >
+                      {busy ? '正在登录…' : '登录控制台'}
+                    </button>
 
-                  <button
-                    type="submit"
-                    className="mac-btn mac-btn--primary mac-btn--lg"
-                    style={{ width: '100%' }}
-                    disabled={busy}
-                  >
-                    {busy ? '正在登录…' : '登录控制台'}
-                  </button>
-
-                  {!allowRegistration && (
-                    <div className="mac-auth-hint">当前站点已关闭自助注册，请联系管理员开通账号</div>
-                  )}
-                </form>
-              ) : (
-                <form onSubmit={(e) => void handleRegisterSubmit(e)} className="mac-auth-form">
-                  <div className="mac-form-group">
-                    <div className="mac-form-row">
-                      <label className="mac-form-label mac-form-label--wide" htmlFor="reg-username">用户名</label>
+                    {!allowRegistration && (
+                      <div className="mac-auth-hint">当前站点已关闭自助注册，请联系管理员开通账号</div>
+                    )}
+                  </form>
+                ) : (
+                  <form onSubmit={(e) => void handleRegisterSubmit(e)} className="mac-auth-form">
+                    <div className="mac-auth-field">
+                      <label className="mac-auth-field-label" htmlFor="reg-username">用户名</label>
                       <input
                         id="reg-username"
-                        className="mac-form-input"
+                        className="mac-auth-input"
                         autoComplete="username"
                         autoFocus
                         disabled={busy}
@@ -418,59 +551,88 @@ export function AuthGateView({
                         placeholder="3–32 位字母、数字、_ 或 -"
                       />
                     </div>
-                    <div className="mac-form-row">
-                      <label className="mac-form-label mac-form-label--wide" htmlFor="reg-password">密码</label>
-                      <input
-                        id="reg-password"
-                        type="password"
-                        className="mac-form-input"
-                        autoComplete="new-password"
-                        disabled={busy}
-                        value={password}
-                        onChange={(e) => setPassword(e.target.value)}
-                        placeholder="8–128 位字符，不可纯空格"
-                      />
-                    </div>
-                    <div className="mac-form-row">
-                      <label className="mac-form-label mac-form-label--wide" htmlFor="reg-confirm">确认密码</label>
-                      <input
-                        id="reg-confirm"
-                        type="password"
-                        className="mac-form-input"
-                        autoComplete="new-password"
-                        disabled={busy}
-                        value={confirmPassword}
-                        onChange={(e) => setConfirmPassword(e.target.value)}
-                        placeholder="请再次输入密码"
-                      />
-                    </div>
-                  </div>
 
-                  <label className="mac-check mac-auth-check">
-                    <input
-                      type="checkbox"
-                      className="mac-checkbox"
-                      checked={rememberMe}
+                    <div className="mac-auth-field">
+                      <label className="mac-auth-field-label" htmlFor="reg-password">密码</label>
+                      <div className="mac-auth-input-wrap">
+                        <input
+                          id="reg-password"
+                          type={showPassword ? 'text' : 'password'}
+                          className="mac-auth-input mac-auth-input--with-action"
+                          autoComplete="new-password"
+                          disabled={busy}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          placeholder="8–128 位字符，不可纯空格"
+                        />
+                        <button
+                          type="button"
+                          className="mac-auth-eye-btn"
+                          disabled={busy}
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? '隐藏密码' : '显示密码'}
+                          title={showPassword ? '隐藏密码' : '显示密码'}
+                        >
+                          {showPassword ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="mac-auth-field">
+                      <label className="mac-auth-field-label" htmlFor="reg-confirm">确认密码</label>
+                      <div className="mac-auth-input-wrap">
+                        <input
+                          id="reg-confirm"
+                          type={showConfirm ? 'text' : 'password'}
+                          className="mac-auth-input mac-auth-input--with-action"
+                          autoComplete="new-password"
+                          disabled={busy}
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          placeholder="请再次输入密码"
+                        />
+                        <button
+                          type="button"
+                          className="mac-auth-eye-btn"
+                          disabled={busy}
+                          onClick={() => setShowConfirm((v) => !v)}
+                          aria-label={showConfirm ? '隐藏确认密码' : '显示确认密码'}
+                          title={showConfirm ? '隐藏确认密码' : '显示确认密码'}
+                        >
+                          {showConfirm ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    <label className="mac-check mac-auth-check">
+                      <input
+                        type="checkbox"
+                        className="mac-checkbox"
+                        checked={rememberMe}
+                        disabled={busy}
+                        onChange={(e) => setRememberMe(e.target.checked)}
+                      />
+                      <span>记住登录（30 天免登，未勾选默认保持 7 天）</span>
+                    </label>
+
+                    <button
+                      type="submit"
+                      className="mac-btn mac-btn--primary mac-auth-submit"
                       disabled={busy}
-                      onChange={(e) => setRememberMe(e.target.checked)}
-                    />
-                    <span>记住登录（30 天免登，未勾选默认保持 7 天）</span>
-                  </label>
-
-                  <button
-                    type="submit"
-                    className="mac-btn mac-btn--primary mac-btn--lg"
-                    style={{ width: '100%' }}
-                    disabled={busy}
-                  >
-                    {busy ? '正在注册…' : '注册并进入控制台'}
-                  </button>
-                </form>
-              )}
-            </>
-          )}
+                    >
+                      {busy ? '正在注册…' : '注册并进入控制台'}
+                    </button>
+                  </form>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </div>
+
+        <footer className="mac-auth-panel-foot">
+          <span>网站登录仅用于管理控制台，退出网页不会影响后台 QQ 挂机任务。</span>
+        </footer>
+      </main>
     </div>
   );
 }
