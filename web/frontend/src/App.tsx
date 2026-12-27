@@ -45,6 +45,7 @@ export default function App() {
   const [adminUsersOpen, setAdminUsersOpen] = useState(false);
 
   const [accounts, setAccounts] = useState<Account[]>([]);
+  const [accountsLoaded, setAccountsLoaded] = useState(false);
   const accountListRequests = useRef({ next: 0, applied: 0 });
   const [storageWindows] = useState(createStorageWindows);
   const ranchTimeMode = useState(false);
@@ -56,6 +57,7 @@ export default function App() {
     return () => { activeSelection.current = null; };
   }, [selection]);
   const [detail, setDetail] = useState<{ account: Account; options: Options; status: Status } | null>(null);
+  const [detailError, setDetailError] = useState('');
   const [view, setView] = useState<NavView>(() => parseHashView() ?? 'overview');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [prefillQq, setPrefillQq] = useState('');
@@ -115,6 +117,7 @@ export default function App() {
       if (request < accountListRequests.current.applied) return;
       accountListRequests.current.applied = request;
       setAccounts(list);
+      setAccountsLoaded(true);
       setSel((prev) => {
         if (keepLoginOpen.current) return prev;
         if (prev != null) {
@@ -126,7 +129,7 @@ export default function App() {
         return active ? active.id : null;
       });
     } catch {
-      /* ignore */
+      if (request >= accountListRequests.current.applied) setAccountsLoaded(true);
     }
   }, []);
 
@@ -134,11 +137,13 @@ export default function App() {
     if (activeSelection.current !== selection) return;
     if (sel == null) {
       setDetail(null);
+      setDetailError('');
       return;
     }
     try {
       const d = await api.account(sel);
       if (activeSelection.current !== selection || d.account.id !== sel) return;
+      setDetailError('');
       if (!d.status.loggedIn) {
         keepLoginOpen.current = true;
         setDetail(null);
@@ -152,8 +157,9 @@ export default function App() {
         if (!ranch?.experience || ranch.experience.revision <= (d.status.ranch.experience?.revision ?? 0)) return d;
         return { ...d, status: { ...d.status, ranch: { ...d.status.ranch, level: ranch.level, experience: ranch.experience } } };
       });
-    } catch {
-      /* ignore */
+    } catch (err) {
+      if (activeSelection.current !== selection) return;
+      setDetailError(err instanceof Error && err.message ? err.message : '加载账号信息失败，请重试');
     }
   }, [sel, selection]);
 
@@ -163,8 +169,10 @@ export default function App() {
     loginSelectionRevision.current++;
     keepLoginOpen.current = false;
     setAccounts([]);
+    setAccountsLoaded(false);
     setSel(null);
     setDetail(null);
+    setDetailError('');
     setPrefillQq('');
     setLoginNotice('');
     setWorkNotice(null);
@@ -338,7 +346,9 @@ export default function App() {
       ? { ...current, status } : current);
   };
 
+  const selectedAccount = sel != null ? accounts.find((a) => a.id === sel) ?? null : null;
   const hasAccount = sel != null && detail?.account.id === sel && detail.status.loggedIn;
+  const isLoadingAccount = !accountsLoaded || (sel != null && !hasAccount && Boolean(selectedAccount?.loggedIn));
   const st = hasAccount ? detail.status : null;
   const bossKey = hasAccount ? String(detail.options.global.bossKey ?? DEFAULT_BOSS_KEY).trim() : '';
   const bossKeyDialogOpen = hasAccount && bossKeyAccountId === sel && detail.account.id === sel;
@@ -359,8 +369,10 @@ export default function App() {
     }
     document.title = bossHidden ? 'QQ农牧助手' : st
       ? `${st.stateText} · ${detail?.account.qq || 'QQ农牧助手'}`
-      : 'QQ农牧助手 · 添加 QQ 挂机账号';
-  }, [authPhase, st, detail, bossHidden]);
+      : isLoadingAccount
+        ? `QQ农牧助手 · ${selectedAccount?.qq || '加载中'}`
+        : 'QQ农牧助手 · 添加 QQ 挂机账号';
+  }, [authPhase, st, detail, bossHidden, isLoadingAccount, selectedAccount]);
 
   useEffect(() => {
     if (authPhase !== 'app' || !bossKey || bossKeyDialogOpen || changePwdOpen || adminUsersOpen || pendingDeleteAccount) return;
@@ -380,12 +392,14 @@ export default function App() {
       keepLoginOpen.current = true;
       setSel(null);
       setDetail(null);
+      setDetailError('');
       setPrefillQq(a.qq);
       setLoginNotice(`账号 ${a.qq} 当前未登录，请使用快速登录或扫码授权`);
       return;
     }
     keepLoginOpen.current = false;
     setLoginNotice('');
+    setDetailError('');
     setSel(a.id);
   };
 
@@ -584,7 +598,30 @@ export default function App() {
           <div className="mac-notice mac-notice--warn" role="alert"><span>{workNotice.message}</span></div>
         )}
         <main className="mac-stage">
-          {!hasAccount ? (
+          {isLoadingAccount ? (
+            <div className="mac-stage-loading" role="status">
+              <div className="mac-stage-loading-card">
+                <div className="mac-stage-loading-title">
+                  {selectedAccount ? `正在切换至 ${selectedAccount.nickname || selectedAccount.qq}…` : '正在加载挂机账号列表…'}
+                </div>
+                {selectedAccount && (
+                  <div className="mac-stage-loading-sub mono">QQ {selectedAccount.qq}</div>
+                )}
+                {detailError && (
+                  <>
+                    <div className="mac-notice mac-notice--danger" role="alert">{detailError}</div>
+                    <button
+                      type="button"
+                      className="mac-btn mac-btn--primary mac-btn--sm"
+                      onClick={() => { setDetailError(''); void refreshDetail(); }}
+                    >
+                      重新加载
+                    </button>
+                  </>
+                )}
+              </div>
+            </div>
+          ) : !hasAccount ? (
             <LoginView
               accounts={accounts}
               prefillQq={prefillQq}

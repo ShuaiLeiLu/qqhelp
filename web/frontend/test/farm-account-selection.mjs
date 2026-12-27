@@ -12,7 +12,7 @@ const components = {
   }`,
   // 注销 QQ 已从侧栏移到标题栏的账号菜单（onLogoutQq）。
   Titlebar: 'export function Titlebar({onResume,onToggleWork,onLogoutQq}) { return <><button onClick={onResume}>resume</button><button onClick={() => onToggleWork("farm")}>start farm</button><button onClick={onLogoutQq}>logout</button></>; }',
-  LoginView: 'export function LoginView({externalNotice,accounts,onDeleteAccount}) { return <><aside>{externalNotice}</aside>{accounts.map(a => <button key={a.id} onClick={() => onDeleteAccount(a)}>delete {a.qq}</button>)}</>; }',
+  LoginView: 'export function LoginView({externalNotice,accounts,onDeleteAccount}) { window.loginMounts = (window.loginMounts || 0) + 1; return <><aside>{externalNotice}</aside>{accounts.map(a => <button key={a.id} onClick={() => onDeleteAccount(a)}>delete {a.qq}</button>)}</>; }',
   MainWorkspace: `export function MainWorkspace(props) {
     if (props.id === 1 && !window.oldWorkspace) window.oldWorkspace = props;
     return <output>{props.id}/{props.options.global.bossKey}/{props.status.stateText}</output>;
@@ -80,6 +80,7 @@ const bundle = await build({
         account: async id => {
           const data = {account: accounts.find(a => a.id === id), options: {global: {bossKey:'key'+id}}, status: {loggedIn:true,stateText:'state'+id}};
           if (id === 1 && window.holdFirst) return new Promise(resolve => { window.release = loggedIn => resolve({...data,status:{...data.status,loggedIn}}); });
+          if (id === 2 && window.holdSecond) return new Promise(resolve => { window.releaseSecond = () => resolve(data); });
           return data;
         }
       };` }));
@@ -166,5 +167,18 @@ try {
     assert.equal(await page.getByRole('alert').count(), 0);
     await page.close();
   }
-  console.log('Passed 9 account-switch and work-status scenarios.');
+  // Regression: switching between logged-in accounts must NOT mount LoginView (QR scan page) while detail is loading
+  {
+    const page = await openWorkspace();
+    assert.equal(await page.evaluate(() => window.loginMounts || 0), 0, '初始加载已登录账号时不得闪出扫码登录页');
+    await page.evaluate(() => { window.holdSecond = true; });
+    await page.getByRole('button', { name: 'QQ2', exact: true }).click();
+    await page.getByRole('status').getByText(/正在切换至/).waitFor();
+    assert.equal(await page.evaluate(() => window.loginMounts || 0), 0, '切换已登录账号加载期间不得跳出扫码登录页');
+    await page.evaluate(() => window.releaseSecond());
+    await page.getByText('2/key2/state2', { exact: true }).waitFor();
+    assert.equal(await page.evaluate(() => window.loginMounts || 0), 0);
+    await page.close();
+  }
+  console.log('Passed 10 account-switch and work-status scenarios.');
 } finally { await browser.close(); }

@@ -2543,6 +2543,36 @@ button.mac-pill:hover:not(:disabled) {
   gap: 16px;
 }
 
+.mac-stage-loading {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 16px;
+  background: var(--bg-canvas);
+}
+
+.mac-stage-loading-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: 340px;
+  text-align: center;
+}
+
+.mac-stage-loading-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.mac-stage-loading-sub {
+  font-size: 12.5px;
+  color: var(--text-tertiary);
+}
+
 .mac-fluid-input {
   max-width: 100%;
 }
