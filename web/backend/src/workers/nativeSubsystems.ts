@@ -181,6 +181,7 @@ export interface NativeModuleContext {
   magicXingjuJournal?: import('./modules/magicPoolXingju.js').XingjuJournalStore;
   runMagicDragonGate?: () => Promise<import('./modules/magicPoolDragonGate.js').DragonGateRound | undefined>;
   magicDragonGateStore?: import('./modules/magicPoolDragonGate.js').DragonGateStore;
+  dragonGateCoordinator?: import('./modules/magicPoolDragonGate.js').DragonGateCoordinator;
   magicDragonCropName?: (id: number) => string | undefined;
   magicGoldVip?: (now: number) => boolean;
   magicSealShopActive?: () => boolean;

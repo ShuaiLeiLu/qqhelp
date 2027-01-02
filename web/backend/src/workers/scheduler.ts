@@ -16,7 +16,7 @@ import { CROP_NAMES } from '../cropNames.js';
 import { FARM_DEFAULTS, RANCH_DEFAULTS, type FarmOptions, type RanchOptions, type GlobalOptions } from '../config.js';
 import { friendInWhiteList, type FriendsLists } from '../friendLists.js';
 import {
-  claimRanchFarmWake, consumeRanchFriendObservation, getAccountById, getDb, loadOptions, loadRanchFriendObservations, ranchAnimalImportRevision, removeRanchFriendObservation, saveOptions,
+  claimRanchFarmWake, consumeRanchFriendObservation, getAccountById, getDb, listAccounts, listOwnedAccounts, loadOptions, loadRanchFriendObservations, ranchAnimalImportRevision, removeRanchFriendObservation, saveOptions,
   saveRanchFriendObservation, type RanchFriendObservationRow,
 } from '../db.js';
 import { FarmEngine, hasFarmLandDevelopment, type FarmFriendContext, type FarmLandDevelopmentScope } from './farmEngine.js';
@@ -57,7 +57,7 @@ import { EMPTY_ZXZ_OUTFIT, type ZxzOutfitJournal } from './modules/magicPoolZxzO
 import { readZxzPanel, readZxzTeamConfig, type ZxzPanelView } from './modules/magicPoolZxzPanel.js';
 import { EMPTY_FARM_BOARD_JOURNAL, runMagicFarmBoard } from './modules/magicPoolFarmBoard.js';
 import { EMPTY_XINGJU_JOURNAL, runMagicXingju } from './modules/magicPoolXingju.js';
-import { EMPTY_DRAGON_GATE_STATE, readDragonGateHelp, runMagicDragonGate } from './modules/magicPoolDragonGate.js';
+import { EMPTY_DRAGON_GATE_STATE, readDragonGateHelp, runMagicDragonGate, type DragonGateCoordinator, type DragonGatePeerState } from './modules/magicPoolDragonGate.js';
 import { openDesktopMagicLands, upgradeDesktopMagicLands } from './modules/magicPoolLandDevelopment.js';
 import { isGrowing, ordinaryCropMaturesAt, readFarmWithOutput, vipMaturesAt } from './modules/farmOutput.js';
 import { DesktopFarmFertilizer } from './modules/desktopFarmFertilizer.js';
@@ -520,6 +520,61 @@ const HIGH_FEED_STOP = '购买饲养大厅饲料失败';
 
 function emptyMagicPoolSnapshot(): FarmSnapshot['magicPool'] {
   return { altarLevel: 0, towerLayer: 0, maxTowerLayer: 0, lands: [], heroes: [] };
+}
+
+const dragonGateRuntimePeers = new Map<string, DragonGatePeerState>();
+
+function createDragonGateCoordinator(accountId: number): DragonGateCoordinator {
+  return {
+    peers: (event, now) => {
+      try {
+        const self = getAccountById(accountId);
+        if (!self) return [];
+        const ownerKey = String(self.owner_user_id ?? 'legacy');
+        const accounts = self.owner_user_id != null ? listOwnedAccounts(self.owner_user_id) : listAccounts();
+        return accounts.map((acc) => {
+          const farmOpts = loadOptions(acc.id, 'farm', FARM_DEFAULTS);
+          const stored = loadOptions(acc.id, 'magicDragonGateState', EMPTY_DRAGON_GATE_STATE);
+          const sameEvent = stored.event === event;
+          const panel = sameEvent && stored.panel?.until > now ? stored.panel : undefined;
+          const dbHelpers = panel?.helpers ?? [];
+          const dbRequests = panel?.requests ?? [];
+          const dbHelped = sameEvent
+            ? Object.entries(stored.helped ?? {}).filter(([, until]) => Number(until) > now).map(([qq]) => qq)
+            : [];
+          const live = dragonGateRuntimePeers.get(`${ownerKey}:${acc.qq}`);
+          const useLive = Boolean(live && live.event === event && live.weekUntil > now);
+          const active = Boolean(acc.cookie && acc.cookie.trim())
+            && Boolean((farmOpts.mpAutoDailyModules && farmOpts.mpDragonEnable && farmOpts.mpDragonInvite) || farmOpts.actYylmEnable);
+          return {
+            qq: acc.qq,
+            active,
+            helpers: useLive ? live!.helpers : dbHelpers,
+            helped: useLive ? [...new Set([...dbHelped, ...live!.helped])] : dbHelped,
+            requests: useLive ? live!.requests : dbRequests,
+            inviteLimitUntil: Math.max(sameEvent ? Number(stored.inviteLimit) || 0 : 0, useLive ? live!.inviteLimitUntil : 0),
+            remainingHelpSlots: useLive ? live!.remainingHelpSlots : undefined,
+            helpHeight: useLive ? live!.helpHeight : undefined,
+            canHelpNow: useLive ? live!.canHelpNow : undefined,
+            weekUntil: useLive ? live!.weekUntil : (panel?.until ?? 0),
+            event,
+          };
+        });
+      } catch {
+        return [];
+      }
+    },
+    report: (state) => {
+      try {
+        const self = getAccountById(accountId);
+        if (!self) return;
+        const ownerKey = String(self.owner_user_id ?? 'legacy');
+        dragonGateRuntimePeers.set(`${ownerKey}:${state.qq}`, state);
+      } catch {
+        // ignore when running without SQLite (unit tests)
+      }
+    },
+  };
 }
 
 export class AccountWorker {
@@ -1796,6 +1851,7 @@ export class AccountWorker {
         load: () => loadOptions(this.accountId, 'magicDragonGateState', EMPTY_DRAGON_GATE_STATE),
         save: (state: typeof EMPTY_DRAGON_GATE_STATE) => saveOptions(this.accountId, 'magicDragonGateState', state),
       },
+      dragonGateCoordinator: createDragonGateCoordinator(this.accountId),
       magicGemVaultJournal: {
         load: () => loadOptions(this.accountId, 'magicGemVaultJournal', EMPTY_GEM_VAULT_JOURNAL),
         save: (state: typeof EMPTY_GEM_VAULT_JOURNAL) => saveOptions(this.accountId, 'magicGemVaultJournal', state),

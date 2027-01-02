@@ -329,6 +329,123 @@ test('鱼跃龙门只用已读到的名单覆盖互助状态，互动活动不�
   assert.deepEqual(readDragonGateHelp(f.ctx).rows.map(row => row.status), [['未助我'], ['未助我', '待我助']]);
 });
 
+test('鱼跃龙门同意助力按名单优先级排序，大号排第一即使在接口末尾也先被同意', async () => {
+  const f = dragonFixture({
+    mpDragonInvite: true,
+    mpDragonQqList: '9626471,63468563,1315510783',
+  }, (_path, { act }) => {
+    if (act === 2231001) return ok({ helpHeight: 20, phy: 0 });
+    if (act === 2231010) return ok({ helpList: [] });
+    // 模拟腾讯接口按数字/字典序返回，大号 9626471 排在最后，且只有 1 次助力名额
+    if (act === 2231011) return ok({ helpTimesLimit: 1, inviteList: [{ uin: '1315510783', status: 1 }, { uin: '63468563', status: 1 }, { uin: '9626471', status: 1 }] });
+    if (act === 2231003) return ok({ recordList: [] });
+    return ok();
+  });
+  await f.gate('magic');
+  const accepts = f.calls.filter(([, fields]) => fields.act === 2231013 && fields.apply === 1).map(([, fields]) => fields.frienduin);
+  assert.deepEqual(accepts, ['9626471']);
+});
+
+test('鱼跃龙门多账号协同：大号未满前小号暂缓发起其他邀请并预留名额，大号满员后立即放行', async () => {
+  const runtime = new Map();
+  const list = '9626471,63468563,709654557';
+  const makeCoord = () => ({
+    peers: (event, now) => ['9626471', '63468563', '709654557'].map((qq) => {
+      const live = runtime.get(qq);
+      return live && live.event === event && live.weekUntil > now
+        ? live
+        : { qq, active: true, helpers: [], helped: [], requests: [], inviteLimitUntil: 0, weekUntil: now + 86400, event };
+    }),
+    report: (state) => { runtime.set(state.qq, state); },
+  });
+
+  // 1) 小号 63468563 先运行，此时大号 9626471 尚未发来邀请，只有小号 709654557 的邀请
+  let small1State = { ...EMPTY_DRAGON_GATE_STATE };
+  const small1Store = { load: () => small1State, save: (next) => { small1State = next; } };
+  const small1 = dragonFixture({ mpDragonInvite: true, mpDragonQqList: list }, (_path, { act }) => {
+    if (act === 2231001) return ok({ helpHeight: 60, phy: 0 });
+    if (act === 2231010) return ok({ helpList: [] });
+    if (act === 2231011) return ok({ helpTimesLimit: 3, inviteList: [{ uin: '709654557', status: 1 }] });
+    if (act === 2231003) return ok({ recordList: [] });
+    return ok();
+  });
+  small1.ctx.qq = '63468563';
+  small1.ctx.magicDragonGateStore = small1Store;
+  small1.ctx.dragonGateCoordinator = makeCoord();
+  const r1 = await small1.gate('magic');
+  // 暂缓发邀请，也不提前消耗名额去同意 709654557，并缩短重试时间
+  assert.equal(small1.calls.some(([, fields]) => fields.act === 2231012), false);
+  assert.equal(small1.calls.some(([, fields]) => fields.act === 2231013 && fields.apply === 1), false);
+  assert.equal(r1.nextAt, small1.ctx.farmNowSeconds() + 90);
+
+  // 2) 大号 9626471 运行：不受限，立刻邀请全部小号
+  const main = dragonFixture({ mpDragonInvite: true, mpDragonQqList: list }, (_path, { act }) => {
+    if (act === 2231001) return ok({ helpHeight: 60, phy: 0 });
+    if (act === 2231010) return ok({ helpList: [] });
+    if (act === 2231011) return ok({ helpTimesLimit: 3, inviteList: [] });
+    if (act === 2231003) return ok({ recordList: [] });
+    return ok();
+  });
+  main.ctx.qq = '9626471';
+  main.ctx.dragonGateCoordinator = makeCoord();
+  await main.gate('magic');
+  assert.deepEqual(
+    main.calls.filter(([, fields]) => fields.act === 2231012).map(([, fields]) => fields.frienduin),
+    ['63468563', '709654557'],
+  );
+
+  // 3) 两个小号收到大号邀请后：先同意大号 9626471；两个小号都助力完大号后，大号满员，小号放行发出其他邀请
+  const small1Again = dragonFixture({ mpDragonInvite: true, mpDragonQqList: list }, (_path, { act }) => {
+    if (act === 2231001) return ok({ helpHeight: 60, phy: 0 });
+    if (act === 2231010) return ok({ helpList: [] });
+    if (act === 2231011) return ok({ helpTimesLimit: 3, inviteList: [{ uin: '709654557', status: 1 }, { uin: '9626471', status: 1 }] });
+    if (act === 2231003) return ok({ recordList: [] });
+    return ok();
+  });
+  small1Again.ctx.qq = '63468563';
+  small1Again.ctx.magicDragonGateStore = small1Store;
+  small1Again.ctx.dragonGateCoordinator = makeCoord();
+  await small1Again.gate('magic');
+  // 优先同意 9626471，再顺带同意 709654557，但因 709654557 还没帮大号，暂缓发出自己的邀请
+  assert.deepEqual(
+    small1Again.calls.filter(([, fields]) => fields.act === 2231013 && fields.apply === 1).map(([, fields]) => fields.frienduin),
+    ['9626471', '709654557'],
+  );
+  assert.equal(small1Again.calls.some(([, fields]) => fields.act === 2231012), false);
+
+  const small2 = dragonFixture({ mpDragonInvite: true, mpDragonQqList: list }, (_path, { act }) => {
+    if (act === 2231001) return ok({ helpHeight: 60, phy: 0 });
+    if (act === 2231010) return ok({ helpList: [] });
+    if (act === 2231011) return ok({ helpTimesLimit: 3, inviteList: [{ uin: '9626471', status: 1 }] });
+    if (act === 2231003) return ok({ recordList: [] });
+    return ok();
+  });
+  small2.ctx.qq = '709654557';
+  small2.ctx.dragonGateCoordinator = makeCoord();
+  await small2.gate('magic');
+  assert.deepEqual(
+    small2.calls.filter(([, fields]) => fields.act === 2231013 && fields.apply === 1).map(([, fields]) => fields.frienduin),
+    ['9626471'],
+  );
+
+  // 4) 现在所有本机活跃小号都已助力大号 -> 小号再次巡检立即放行发送其他邀请
+  const small1Released = dragonFixture({ mpDragonInvite: true, mpDragonQqList: list }, (_path, { act }) => {
+    if (act === 2231001) return ok({ helpHeight: 40, phy: 0 });
+    if (act === 2231010) return ok({ helpList: [] });
+    if (act === 2231011) return ok({ helpTimesLimit: 1, inviteList: [] });
+    if (act === 2231003) return ok({ recordList: [] });
+    return ok();
+  });
+  small1Released.ctx.qq = '63468563';
+  small1Released.ctx.magicDragonGateStore = small1Store;
+  small1Released.ctx.dragonGateCoordinator = makeCoord();
+  await small1Released.gate('magic');
+  assert.deepEqual(
+    small1Released.calls.filter(([, fields]) => fields.act === 2231012).map(([, fields]) => fields.frienduin),
+    ['9626471', '709654557'],
+  );
+});
+
 test('汴梁星聚按 L 原版十连后单抽，累抽倒序且按选择顺序兑换', async () => {
   const shop = rewardCatalog.xingju.shop;
   assert.deepEqual(rewardCatalog.xingju.cumulative, [10, 50, 100, 150, 200, 250, 300]);

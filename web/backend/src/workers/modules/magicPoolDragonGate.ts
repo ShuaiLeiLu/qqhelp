@@ -5,7 +5,29 @@ import type { SharedActivityClaims } from '../nativeContracts.js';
 import type { NativeModuleContext } from '../nativeSubsystems.js';
 import type { MagicPoolLResult } from './magicPoolL.js';
 
-export type MagicDragonGateContext = NativeModuleContext & { claims?: SharedActivityClaims };
+export interface DragonGatePeerState {
+  qq: string;
+  active: boolean;
+  helpers: readonly string[];
+  helped: readonly string[];
+  requests: readonly string[];
+  inviteLimitUntil: number;
+  remainingHelpSlots?: number;
+  helpHeight?: number;
+  canHelpNow?: boolean;
+  weekUntil: number;
+  event: number;
+}
+
+export interface DragonGateCoordinator {
+  peers: (event: number, now: number) => readonly DragonGatePeerState[];
+  report: (state: DragonGatePeerState) => void;
+}
+
+export type MagicDragonGateContext = NativeModuleContext & {
+  claims?: SharedActivityClaims;
+  dragonGateCoordinator?: DragonGateCoordinator;
+};
 
 export const EMPTY_DRAGON_GATE_STATE = {
   owner: '', event: 0, day: '', invited: [] as string[], tasks: [] as string[], inviteLimit: 0,
@@ -26,6 +48,8 @@ type Row = Record<string, unknown>;
 type Step = { data?: Row; code?: number; direction?: string };
 const runningAccounts = new Set<string>();
 const chinaOffset = 28_800;
+const DRAGON_GATE_MAX_HELPERS = 10;
+const DRAGON_GATE_COORD_RETRY_SEC = 90;
 
 function records(value: unknown): Row[] {
   return Array.isArray(value) ? value.filter((row): row is Row => Boolean(row && typeof row === 'object' && !Array.isArray(row))) : [];
@@ -37,9 +61,64 @@ function qqNumber(value: unknown): string | undefined {
   if (/^[1-9]\d*$/.test(qq)) return qq;
 }
 
+function rawDragonGateQqs(value: string | undefined): string[] {
+  const ids = value?.split(/[\s,，、]+/).map(qqNumber).filter((qq): qq is string => Boolean(qq));
+  return [...new Set(ids)];
+}
+
 function dragonGateQqs(value: string | undefined, ownQq: string): string[] {
-  const ids = value?.split(/[\s,，、]+/).map(qqNumber).filter((qq): qq is string => Boolean(qq && qq !== ownQq));
-  return [...new Set(ids)].slice(0, 10);
+  return rawDragonGateQqs(value).filter(qq => qq !== ownQq).slice(0, DRAGON_GATE_MAX_HELPERS);
+}
+
+interface PrimaryPriorityGate {
+  primaryQq?: string;
+  deferOtherInvites: boolean;
+  reserveSlotForPrimary: boolean;
+  primaryHelpersCount: number;
+  expectedHelpersCount: number;
+}
+
+function evaluatePrimaryPriorityGate(
+  coordinator: DragonGateCoordinator | undefined,
+  rawList: readonly string[],
+  ownQq: string,
+  event: number,
+  now: number,
+  selfHelpedMap: Readonly<Record<string, number>>,
+): PrimaryPriorityGate {
+  const primaryQq = rawList[0];
+  if (!coordinator || !primaryQq || primaryQq === ownQq) {
+    return { deferOtherInvites: false, reserveSlotForPrimary: false, primaryHelpersCount: 0, expectedHelpersCount: 0 };
+  }
+  const peers = coordinator.peers(event, now);
+  const primaryPeer = peers.find(p => p.qq === primaryQq && p.active);
+  if (!primaryPeer) {
+    return { primaryQq, deferOtherInvites: false, reserveSlotForPrimary: false, primaryHelpersCount: 0, expectedHelpersCount: 0 };
+  }
+  const groupSet = new Set(rawList);
+  const primaryHelpers = new Set(primaryPeer.helpers);
+  for (const peer of peers) {
+    if (peer.helped.includes(primaryQq)) primaryHelpers.add(peer.qq);
+  }
+  const selfAlreadyHelpedPrimary = primaryHelpers.has(ownQq) || (selfHelpedMap[primaryQq] ?? 0) > now;
+  const managedHelpersPool = peers.filter(p => p.active && p.qq !== primaryQq && groupSet.has(p.qq));
+  const pendingHelpers = managedHelpersPool.filter(p => {
+    if (primaryHelpers.has(p.qq) || p.helped.includes(primaryQq)) return false;
+    if (p.remainingHelpSlots === 0) return false;
+    if (p.canHelpNow === false) return false;
+    return true;
+  });
+  const anyPeerHasPrimaryRequest = managedHelpersPool.some(p => p.requests.includes(primaryQq));
+  const primaryIsFull = primaryHelpers.size >= DRAGON_GATE_MAX_HELPERS
+    || (primaryPeer.inviteLimitUntil > now && !anyPeerHasPrimaryRequest)
+    || pendingHelpers.length === 0;
+  return {
+    primaryQq,
+    deferOtherInvites: !primaryIsFull,
+    reserveSlotForPrimary: !primaryIsFull && !selfAlreadyHelpedPrimary,
+    primaryHelpersCount: primaryHelpers.size,
+    expectedHelpersCount: Math.min(DRAGON_GATE_MAX_HELPERS, managedHelpersPool.length),
+  };
 }
 
 function nextThursdayMorning(stamp: number): number {
@@ -88,7 +167,11 @@ export async function runMagicDragonGate(
   const interval = Math.max(1, Math.min(9999, integer(farm.mpDragonMinutes) ?? 60)) * 60;
   const period = ctx.magicPoolRewards?.dragonGate;
   const target = Math.max(20, Math.min(25, integer(farm.mpDragonHeight) || 20));
-  const qqs = new Set(dragonGateQqs(plugin ? farm.mpDragonQqList : farm.actYylmInviteQqList, ctx.qq));
+  const configuredList = plugin ? farm.mpDragonQqList : (farm.actYylmInviteQqList || farm.mpDragonQqList);
+  const rawList = rawDragonGateQqs(configuredList);
+  const orderedQqs = rawList.filter(qq => qq !== ctx.qq).slice(0, DRAGON_GATE_MAX_HELPERS);
+  const qqs = new Set(orderedQqs);
+  const rankOf = new Map(orderedQqs.map((qq, idx) => [qq, idx]));
   let actions = 0;
   let authExpired = false;
   let cooldown = false;
@@ -240,10 +323,52 @@ export async function runMagicDragonGate(
     if (!second) return finish('鱼跃龙门互助名单未确认');
     const helper = plugin ? first : second;
     const invites = plugin ? second : first;
+    const helperListIds = [...new Set(records(helper.helpList).flatMap(row => {
+      const qq = qqNumber(row.uin);
+      return qq ? [qq] : [];
+    }))];
+    const requestListIds = [...new Set(records(invites.inviteList).flatMap(row => {
+      const qq = qqNumber(row.uin);
+      return qq ? [qq] : [];
+    }))];
+    const reportCoordinatorState = (
+      curRequests: readonly string[],
+      curHelpLimit: number | undefined,
+      curHelpHeight: number | undefined,
+      curPhy: number | undefined,
+    ) => {
+      if (!ctx.dragonGateCoordinator) return;
+      const ts = now();
+      const helpedNow = Object.entries(stored.helped)
+        .filter(([, until]) => until > ts)
+        .map(([qq]) => qq);
+      const canHelpNow = curHelpLimit === undefined
+        ? undefined
+        : curHelpLimit > 0 && ((curHelpHeight ?? 0) >= 20 || (curPhy ?? 0) > 0);
+      ctx.dragonGateCoordinator.report({
+        qq: ctx.qq,
+        active: true,
+        helpers: helperListIds,
+        helped: helpedNow,
+        requests: curRequests,
+        inviteLimitUntil: stored.inviteLimit,
+        remainingHelpSlots: curHelpLimit,
+        helpHeight: curHelpHeight,
+        canHelpNow,
+        weekUntil: nextThursdayMorning(ts),
+        event: period.start,
+      });
+    };
+    reportCoordinatorState(
+      requestListIds,
+      integer(invites.helpTimesLimit),
+      integer(home.helpHeight),
+      integer(home.phy),
+    );
     let qualifying = 0;
     if (plugin) {
       const requested = readPanelList('requests', invites.inviteList);
-      await loadNames([...qqs, ...helpers, ...requested]);
+      await loadNames([...orderedQqs, ...helpers, ...requested]);
       const ledger = (await request(2231003)).data;
       if (!Array.isArray(ledger?.recordList)) return finish('鱼跃龙门跳跃记录未确认');
       qualifying = records(ledger.recordList).filter(row => (integer(row.height) ?? 0) >= target).length;
@@ -252,6 +377,7 @@ export async function runMagicDragonGate(
 
     let over = false;
     let jumpFailed = false;
+    let shortRetry = false;
     const jump = async () => {
       let phy = integer(home.phy) ?? 0;
       let jumped = false;
@@ -268,6 +394,7 @@ export async function runMagicDragonGate(
         const newPhy = integer(step.data.phy);
         if (newPhy === undefined) break;
         phy = Math.min(phy - 1, newPhy);
+        home.phy = phy;
         if (active() && (plugin || phy > 0)) await wait(plugin ? 4000 : 2000);
       }
       if (plugin && jumped && active()) await request(2231003);
@@ -275,26 +402,40 @@ export async function runMagicDragonGate(
 
     if (!plugin && farm.actYylmAutoJump) await jump();
     if (!plugin && jumpFailed) return finish('鱼跃龙门跳跃未确认');
+    let lastHelpHeight = integer(home.helpHeight) ?? 0;
+    let lastHelpLimit = integer(invites.helpTimesLimit) ?? 0;
+    let lastRequests: readonly string[] = requestListIds;
     if (active() && !over && (!plugin || farm.mpDragonInvite)) {
-      const alreadyHelping = new Set(records(helper.helpList).map(row => qqNumber(row.uin)));
-      for (const qq of qqs) {
-        if (!active() || stored.inviteLimit > now()) break;
-        if (stored.invited.includes(qq) || (plugin && alreadyHelping.has(qq))) continue;
-        const step = await request(2231012, { frienduin: qq }, `鱼跃龙门邀请 ${qq}`);
-        if (plugin) {
-          const attempts = panel().attempts;
-          const result = step.data ? 'sent' : step.code !== undefined && !unresolved ? 'refused' : 'unconfirmed';
-          updatePanel({ attempts: { ...attempts, [qq]: [...(attempts[qq] ?? []), { at: now(), result, message: step.direction }] } });
+      let gate = evaluatePrimaryPriorityGate(ctx.dragonGateCoordinator, rawList, ctx.qq, period.start, now(), stored.helped);
+      const alreadyHelping = new Set(helperListIds);
+      if (gate.deferOtherInvites) {
+        shortRetry = true;
+        notes.push(`等待大号 ${gate.primaryQq} 助力满员(${gate.primaryHelpersCount}/${gate.expectedHelpersCount})后再邀请其他好友`);
+      } else {
+        for (const qq of orderedQqs) {
+          if (!active() || stored.inviteLimit > now()) break;
+          if (stored.invited.includes(qq) || (plugin && alreadyHelping.has(qq))) continue;
+          const step = await request(2231012, { frienduin: qq }, `鱼跃龙门邀请 ${qq}`);
+          if (plugin) {
+            const attempts = panel().attempts;
+            const result = step.data ? 'sent' : step.code !== undefined && !unresolved ? 'refused' : 'unconfirmed';
+            updatePanel({ attempts: { ...attempts, [qq]: [...(attempts[qq] ?? []), { at: now(), result, message: step.direction }] } });
+          }
+          if (step.direction?.includes('本周已无邀请次数')) { update({ inviteLimit: nextThursdayMorning(now()) }); break; }
+          if (plugin || step.data || unresolved || step.direction?.includes('已经邀请')) update({ invited: [...stored.invited, qq] });
+          else return finish('鱼跃龙门邀请未确认');
         }
-        if (step.direction?.includes('本周已无邀请次数')) { update({ inviteLimit: nextThursdayMorning(now()) }); break; }
-        if (plugin || step.data || unresolved || step.direction?.includes('已经邀请')) update({ invited: [...stored.invited, qq] });
-        else return finish('鱼跃龙门邀请未确认');
       }
-      let helpHeight = integer(home.helpHeight) ?? 0;
-      let helpLimit = integer(invites.helpTimesLimit) ?? 0;
+      let helpHeight = lastHelpHeight;
+      let helpLimit = lastHelpLimit;
       const pending = records(invites.inviteList);
       const mode = String(farm.actYylmAgreeModel ?? '0');
-      const ordered = plugin ? [...pending.filter(row => !qqs.has(qqNumber(row.uin) ?? '')), ...pending.filter(row => qqs.has(qqNumber(row.uin) ?? ''))] : pending;
+      const byPriority = (a: Row, b: Row) =>
+        (rankOf.get(qqNumber(a.uin) ?? '') ?? Number.MAX_SAFE_INTEGER)
+        - (rankOf.get(qqNumber(b.uin) ?? '') ?? Number.MAX_SAFE_INTEGER);
+      const inListPending = pending.filter(row => qqs.has(qqNumber(row.uin) ?? '')).sort(byPriority);
+      const nonListPending = pending.filter(row => !qqs.has(qqNumber(row.uin) ?? ''));
+      const ordered = plugin ? [...nonListPending, ...inListPending] : [...inListPending, ...nonListPending];
       const seen = new Set<string>();
       let handled = false;
       for (const item of ordered) {
@@ -304,7 +445,15 @@ export async function runMagicDragonGate(
         if (!plugin && (integer(item.status) !== 1 || helpHeight < 20 || helpLimit <= 0)) continue;
         const onList = qqs.has(qq);
         const apply = plugin ? (onList ? 1 : 2) : mode === '0' || onList ? 1 : mode === '2' ? 2 : 0;
-        if (!apply || (apply === 1 && (helpHeight < 20 || helpLimit <= 0))) continue;
+        if (apply === 1 && gate.reserveSlotForPrimary && qq !== gate.primaryQq) {
+          shortRetry = true;
+          continue;
+        }
+        if (apply === 1 && (helpHeight < 20 || helpLimit <= 0)) {
+          if (qq === gate.primaryQq && helpLimit > 0 && helpHeight < 20 && (integer(home.phy) ?? 0) > 0) shortRetry = true;
+          continue;
+        }
+        if (!apply) continue;
         seen.add(qq);
         const step = await request(2231013, { frienduin: qq, apply }, `鱼跃龙门${apply === 1 ? '同意' : '拒绝'}助力 ${qq}`);
         if (step.data) {
@@ -318,21 +467,31 @@ export async function runMagicDragonGate(
             const list = apply === 1 ? 'accepted' : 'refused';
             updatePanel({ [list]: [...new Set([...panel()[list], qq])] });
           }
+          if (apply === 1 && qq === gate.primaryQq) {
+            gate = evaluatePrimaryPriorityGate(ctx.dragonGateCoordinator, rawList, ctx.qq, period.start, now(), stored.helped);
+          }
         } else if (step.direction?.includes('本周已为好友助力过')) {
           update({ helped: { ...stored.helped, [qq]: nextThursdayMorning(now()) } });
+          if (qq === gate.primaryQq) {
+            gate = evaluatePrimaryPriorityGate(ctx.dragonGateCoordinator, rawList, ctx.qq, period.start, now(), stored.helped);
+          }
         } else if (step.direction?.includes('无法接受助力') || unresolved) {
           update({ helped: { ...stored.helped, [qq]: midnight + 86_400 + chinaOffset } });
           break;
         } else if (!plugin) return finish('鱼跃龙门助力未确认');
       }
+      lastHelpHeight = helpHeight;
+      lastHelpLimit = helpLimit;
       if (plugin && handled && active()) {
         const refreshed = (await request(2231011)).data;
         const requested = readPanelList('requests', refreshed?.inviteList);
+        lastRequests = requested;
         if (refreshed) await loadNames(requested);
       }
     }
 
     if (plugin && farm.mpDragonJump) await jump();
+    reportCoordinatorState(lastRequests, lastHelpLimit, lastHelpHeight, integer(home.phy));
     if (plugin ? farm.mpDragonHeightGift : farm.actYylmAutoGet) {
       const height = integer(home.height) ?? 0;
       let mark = digits(home.getDoorGiftFlag);
@@ -381,7 +540,7 @@ export async function runMagicDragonGate(
         }
       }
     }
-    return finish('鱼跃龙门巡检完成');
+    return finish('鱼跃龙门巡检完成', shortRetry ? Math.min(now() + interval, now() + DRAGON_GATE_COORD_RETRY_SEC) : now() + interval);
   } finally {
     runningAccounts.delete(ctx.qq);
   }
