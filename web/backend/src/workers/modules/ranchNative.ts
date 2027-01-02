@@ -260,7 +260,7 @@ export async function actRanchNative(
 
   if (module === 'ranch_family') {
     if (action === 'sign') {
-      const r = await runRanchFamilySign(mctx);
+      const r = await runRanchFamilySign(mctx, { force: true });
       return { ok: r.ok, actions: r.actions, summary: r.summary, authExpired: r.authExpired };
     }
     if (action === 'task_claim') {

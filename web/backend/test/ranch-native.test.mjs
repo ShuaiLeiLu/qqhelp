@@ -7,6 +7,7 @@ import {
   readRanchNative,
   runRanchNativeRound,
 } from '../src/workers/modules/ranchNative.ts';
+import { resetRanchFamilyRuntimeState } from '../src/workers/modules/ranchFamily.ts';
 import {
   ranchOrdinaryVacancies,
   ranchStockCheckDue,
@@ -263,10 +264,50 @@ test('ranch_family + INV-1: 福袋350~353、赞助箱、共享活动防重账本
   assert.ok(sellCall);
   assert.equal(sellCall.params.num, 5);
 
-  // 同日再次调度：领主日礼已入共享账本，不再重复发 opt=3
+  // 同日再次调度：领主日礼已入共享账本，不再重复发 opt=3；家族签到当日已完成，不再重复发 act=sign
   calls.length = 0;
   await actRanchNative(ctx, 'ranch_family', 'run', {});
   assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_sprite_garden' && c.params.opt === 3).length, 0);
+  assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_family' && c.params.act === 'sign').length, 0);
+
+  // 手动点击立即签到仍可强制发送
+  calls.length = 0;
+  await actRanchNative(ctx, 'ranch_family', 'sign', {});
+  assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_family' && c.params.act === 'sign').length, 1);
+});
+
+test('ranch_family: 未加入家族账号进入 6 小时冷却，不再刷 sign/task 请求，但联动日常正常执行', async () => {
+  resetRanchFamilyRuntimeState(77);
+  let nowSec = Date.UTC(2031, 0, 1, 6, 0, 0) / 1000;
+  const { ctx, calls } = createWorkContext((_ch, ep, params) => {
+    if (ep === 'cgi_pasture_family' && params.act === 'sign') {
+      return makeReply({ ecode: -1, direction: '你还没有加入家族哦~' });
+    }
+    return makeReply({ ecode: 0, list: [] });
+  }, {
+    mcFamilyEnable: true,
+    mcFamilyAutoTask: true,
+    mcFamilySponsorBox: true,
+  }, { accountId: 77, nowSec });
+  ctx.nowSeconds = () => nowSec;
+
+  // 首轮检测到未加入家族 -> 跳过紧随其后的 task 查询，但赞助箱仍执行
+  await actRanchNative(ctx, 'ranch_family', 'run', {});
+  assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_family' && c.params.act === 'sign').length, 1);
+  assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_family' && c.params.act === 'task').length, 0);
+  assert.equal(calls.some((c) => c.endpoint === 'cgi_pasture_multiperforme' && c.params.act === 'sponorShip'), true);
+
+  // 10 分钟后再次轮询 -> sign 和 task 均为 0 请求
+  calls.length = 0;
+  nowSec += 600;
+  await actRanchNative(ctx, 'ranch_family', 'run', {});
+  assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_family').length, 0);
+
+  // 6 小时冷却过后重新探测一次
+  calls.length = 0;
+  nowSec += 6 * 3600;
+  await actRanchNative(ctx, 'ranch_family', 'run', {});
+  assert.equal(calls.filter((c) => c.endpoint === 'cgi_pasture_family' && c.params.act === 'sign').length, 1);
 });
 
 test('普通窝棚超容 Web 安全策略：触发重读但可补空位归零，绝不透传原版 2147483647 购买数量', async () => {

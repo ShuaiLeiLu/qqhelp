@@ -38,7 +38,45 @@ export type RanchFamilyContext = Pick<
   claims?: SharedActivityClaims;
   ranchFamilyRules?: RanchFamilyRulesConfig;
   warehouseSellKeep?: number;
+  nowSec?: () => number;
 };
+
+interface RanchFamilyRuntimeState {
+  signedDay: string;
+  noFamilyUntil: number;
+}
+
+const NO_FAMILY_COOLDOWN_SEC = 6 * 3600;
+const NO_FAMILY_RE = /没有加入家族|未加入家族|还未加入家族|无家族/;
+const ALREADY_SIGNED_RE = /已经签过到|已签到|重复签到/;
+const ranchFamilyRuntime = new Map<string, RanchFamilyRuntimeState>();
+
+function familyAccountKey(ctx: RanchFamilyContext): string {
+  return String(ctx.accountId ?? (ctx.uId || ctx.qq));
+}
+
+function familyNowSec(ctx: RanchFamilyContext): number {
+  return ctx.nowSec ? ctx.nowSec() : Math.floor(Date.now() / 1000);
+}
+
+function beijingDay(nowSec: number): string {
+  return new Date((nowSec + 8 * 3600) * 1000).toISOString().slice(0, 10);
+}
+
+function familyState(ctx: RanchFamilyContext): RanchFamilyRuntimeState {
+  const key = familyAccountKey(ctx);
+  let state = ranchFamilyRuntime.get(key);
+  if (!state) {
+    state = { signedDay: '', noFamilyUntil: 0 };
+    ranchFamilyRuntime.set(key, state);
+  }
+  return state;
+}
+
+export function resetRanchFamilyRuntimeState(accountKey?: string | number): void {
+  if (accountKey === undefined) ranchFamilyRuntime.clear();
+  else ranchFamilyRuntime.delete(String(accountKey));
+}
 
 export const SPRITE_SHOP_ITEMS: Array<{ value: number; label: string }> = [
   { value: 523, label: '普通精灵玩具x3[金钻]' },
@@ -182,8 +220,22 @@ export async function fetchRanchFamilySnapshot(ctx: RanchFamilyContext): Promise
   };
 }
 
-/** 1. 牧场家族签到 (id: 1=普通, 2=粮票) */
-export async function runRanchFamilySign(ctx: RanchFamilyContext): Promise<RanchFamilyRunResult> {
+/** 1. 牧场家族签到 (id: 1=普通, 2=粮票)；支持当日已签/无家族冷却跳过，手动触发时可 force 强制请求 */
+export async function runRanchFamilySign(
+  ctx: RanchFamilyContext,
+  opts?: { force?: boolean },
+): Promise<RanchFamilyRunResult> {
+  const now = familyNowSec(ctx);
+  const today = beijingDay(now);
+  const state = familyState(ctx);
+  if (!opts?.force) {
+    if (state.noFamilyUntil > now) {
+      return { ok: true, actions: 0, summary: '未加入家族（冷却跳过）' };
+    }
+    if (state.signedDay === today) {
+      return { ok: true, actions: 0, summary: '今日已签到（已跳过）' };
+    }
+  }
   const signId = ctx.ranch.mcFamilySignMode === 'ticket' ? 2 : 1;
   const r = await ctx.cgi.callShark('mc', 'cgi_pasture_family', { act: 'sign', id: signId });
   if (r.authExpired) {
@@ -193,7 +245,14 @@ export async function runRanchFamilySign(ctx: RanchFamilyContext): Promise<Ranch
   if (r.banUntil || r.freqCooldownUntil) return { ok: false, actions: 1, summary: r.message };
   const d = rec(r.data);
   const ok = num(d.ecode, 1) === 0 || num(d.code) === 1;
-  const summary = ok ? `${signId === 2 ? '粮票' : '普通'}签到成功` : String(d.direction || r.message || '已签到');
+  const msg = String(d.direction || r.message || '');
+  if (ok || ALREADY_SIGNED_RE.test(msg)) {
+    state.signedDay = today;
+    state.noFamilyUntil = 0;
+  } else if (NO_FAMILY_RE.test(msg)) {
+    state.noFamilyUntil = now + NO_FAMILY_COOLDOWN_SEC;
+  }
+  const summary = ok ? `${signId === 2 ? '粮票' : '普通'}签到成功` : (msg || '已签到');
   ctx.log('ranch', `[牧场家族·签到] ${summary}`);
   ctx.noteAction('牧场家族签到');
   return { ok, actions: 1, summary };
@@ -218,9 +277,20 @@ export async function runRanchFamilyTasks(
     return { ok: claimed > 0, actions, summary: claimed ? `领取任务#${singleDrawId}成功` : String(rec(r.data).direction || '未达条件') };
   }
 
+  const now = familyNowSec(ctx);
+  const state = familyState(ctx);
+  if (state.noFamilyUntil > now) {
+    return { ok: true, actions: 0, summary: '未加入家族（冷却跳过）' };
+  }
+
   const rQ = await ctx.cgi.callShark('mc', 'cgi_pasture_family', { act: 'task', task_type: 'query' });
   actions++;
   if (rQ.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  const qMsg = String(rec(rQ.data).direction || rQ.message || '');
+  if (NO_FAMILY_RE.test(qMsg)) {
+    state.noFamilyUntil = now + NO_FAMILY_COOLDOWN_SEC;
+    return { ok: true, actions, summary: qMsg };
+  }
   const tasks = arr(rec(rQ.data).task ?? rec(rQ.data).tasks ?? rec(rQ.data).list);
   for (let i = 0; i < tasks.length; i++) {
     const t = tasks[i];
@@ -266,9 +336,20 @@ export async function runRanchFamilyShop(
   const wantedNames = parseCsvList(ctx.ranch.mcFamilyShopItems);
   if (wantedNames.length === 0) return { ok: true, actions: 0, summary: '未配置商店兑换物品' };
 
+  const now = familyNowSec(ctx);
+  const state = familyState(ctx);
+  if (state.noFamilyUntil > now) {
+    return { ok: true, actions: 0, summary: '未加入家族（冷却跳过）' };
+  }
+
   const rQ = await ctx.cgi.callShark('mc', 'cgi_pasture_family', { act: 'shop', shop_type: 'query' });
   actions++;
   if (rQ.authExpired) return { ok: false, authExpired: true, actions, summary: '授权已过期' };
+  const qMsg = String(rec(rQ.data).direction || rQ.message || '');
+  if (NO_FAMILY_RE.test(qMsg)) {
+    state.noFamilyUntil = now + NO_FAMILY_COOLDOWN_SEC;
+    return { ok: true, actions, summary: qMsg };
+  }
   const goods = arr(rec(rQ.data).gifts ?? rec(rQ.data).goods ?? rec(rQ.data).shop ?? rec(rQ.data).list);
   for (const [i, g] of goods.entries()) {
     const gName = String(g.name ?? g.goodsName ?? '');

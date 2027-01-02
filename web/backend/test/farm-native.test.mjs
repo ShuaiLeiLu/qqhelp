@@ -295,7 +295,7 @@ test('INV-2 防重与写未知即停：普通地策略与 VIP 花园、土地面
     }
     if (path === 'cgi_farm_getuserseed') return { ok: true, raw: '', message: 'ok', data: [{ cId: 501, amount: 2 }, { cId: 502, amount: 2 }] };
     if (path === 'cgi_farm_seedhb' && params.act === 9) return okReply({ seedList: [{ id: 501 }, { id: 502 }] });
-    if (path === 'cgi_farm_opt' && params.act === 'planting') {
+    if (path === 'cgi_farm_plant' && params.act === 'planting') {
       order.push(`plant_${params.place}_${params.cId}`);
       if (params.place === 2) return unknownReply; // unknown write must stop plot 3!
       return okReply({ code: 1 });
@@ -322,7 +322,7 @@ test('INV-2 防重与写未知即停：普通地策略与 VIP 花园、土地面
   assert.match(r1.summary, /未确认/);
   assert.equal(r2.ok, true);
   // Refused harvest (10001) and refused dig (502) were skipped; unknown write at place=2 prevented place=3
-  assert.ok(!calls.some(([, , p, params]) => p === 'cgi_farm_opt' && (params.act === 'harvest' || params.act === 'scarify')));
+  assert.ok(!calls.some(([, , p, params]) => p === 'cgi_farm_plant' && (params.act === 'harvest' || params.act === 'scarify')));
   assert.ok(!order.includes('plant_3_502'));
   // vip_garden only started after land_plant finished
   assert.ok(order.indexOf('plant_2_501') < order.indexOf('vip_garden_start'));
@@ -396,7 +396,7 @@ test('actLandPanel / actFarmHelperPanel / readTimeYard / actTimeYard 契约与�
   resetTimeRuntimeState(906);
   const { ctx } = makeCtx(906, async (kind, path) => {
     if (path === 'cgi_farm_index') return okReply({ farmlandStatus: [{ landid: 1, a: 10001, b: 3, q: NOW - 100 }] });
-    if (path === 'cgi_farm_opt') return okReply({ code: 1 });
+    if (path === 'cgi_farm_plant') return okReply({ code: 1 });
     if (path === 'cgi_farm_sx_list') return okReply({ list: [] });
   });
 
@@ -423,4 +423,44 @@ test('actLandPanel / actFarmHelperPanel / readTimeYard / actTimeYard 契约与�
   // Full native round completes cleanly with zero errors
   const round = await runFarmNativeRound(ctx, 'scheduled');
   assert.equal(round.ok, true);
+});
+
+test('runNativeLandPlant 施肥走 cgi_farm_plant，跳过已施肥阶段且已知业务拒绝不中止循环', async () => {
+  resetFarmRuntimeState(907);
+  const { ctx, calls } = makeCtx(907, async (_kind, path, params) => {
+    if (path === 'cgi_farm_index') {
+      return okReply({
+        farmlandStatus: [
+          { landid: 0, a: 10001, b: 2, j: 0, o: 2 }, // stage 2 already fertilized -> skip
+          { landid: 1, a: 10001, b: 2, j: 0, o: 0 }, // business rejection -> record cooldown, do NOT abort
+          { landid: 2, a: 10001, b: 3, j: 0, o: 0 }, // succeeds via cgi_farm_plant
+        ],
+      });
+    }
+    if (path === 'cgi_farm_getuserseed') return { ok: true, raw: '', message: 'ok', data: [{ type: 3, tId: 1, amount: 10 }] };
+    if (path === 'cgi_farm_seedhb' && params.act === 9) return okReply({ seedList: [] });
+    if (path === 'cgi_farm_plant' && params.act === 'fertilize') {
+      if (params.place === 1) return { ok: true, raw: '', message: '已施过肥', data: { code: 0, direction: '当前阶段已施过肥' } };
+      return { ok: true, raw: '', message: 'ok', data: { code: 1, status: { o: 3 } } };
+    }
+  }, {
+    landPlantRulesEnable: true,
+    fertilizeMode: 'stage',
+    farmLandFertilizeToolId: 1,
+  });
+
+  const first = await actFarmNative(ctx, 'farm_ext', 'land_plant', {});
+  assert.equal(first.ok, true);
+  assert.equal(first.actions, 1);
+  assert.match(first.summary, /肥×1/);
+  const fertCalls = calls.filter(([, , p, params]) => p === 'cgi_farm_plant' && params.act === 'fertilize');
+  assert.deepEqual(fertCalls.map(([, , , p]) => p.place), [1, 2]);
+  assert.ok(!calls.some(([, , p, params]) => p === 'cgi_farm_opt' && params.act === 'fertilize'));
+
+  // Same round again -> both place 1 (cooldown recorded on rejection) and place 2 (fertilized) are skipped
+  calls.length = 0;
+  const second = await actFarmNative(ctx, 'farm_ext', 'land_plant', {});
+  assert.equal(second.ok, true);
+  assert.equal(second.actions, 0);
+  assert.equal(calls.filter(([, , p, params]) => p === 'cgi_farm_plant' && params.act === 'fertilize').length, 0);
 });

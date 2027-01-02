@@ -29,6 +29,7 @@ import {
   saveWindowCloseOptions,
   appendLog,
   readLogs,
+  pruneOldLogs,
   toPublicAccount,
   farmFriendObservationStore,
   accountExperienceLimits,
@@ -1632,6 +1633,9 @@ app.listen(PORT, () => {
   void gamedata.refresh();
 
   restoreOwnedWorkers();
+
+  try { pruneOldLogs(); } catch { /* ignore */ }
+  setInterval(() => { try { pruneOldLogs(); } catch { /* ignore */ } }, 60 * 60_000);
 
   const retryEmpty = setInterval(() => {
     if (!gamedata.crops.length || !gamedata.animals.length) void gamedata.refresh();

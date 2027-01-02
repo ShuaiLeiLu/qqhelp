@@ -570,11 +570,39 @@ export function appendLog(accountId: number, channel: string, text: string): voi
 }
 
 export function readLogs(accountId: number, channel: string | null, afterId: number, limit = 500): unknown[] {
+  if (afterId <= 0) {
+    return getDb().prepare(`WITH recent AS (
+      SELECT id, account_id, channel, ts, text
+      FROM logs
+      WHERE account_id = ? AND (? IS NULL OR channel = ?)
+      ORDER BY id DESC LIMIT ?
+    ) SELECT row_number() OVER (ORDER BY id) AS id, account_id, channel, ts, text
+      FROM recent ORDER BY id`).all(accountId, channel, channel, limit);
+  }
   return getDb().prepare(`WITH account_logs AS (
     SELECT row_number() OVER (ORDER BY id) AS id, account_id, channel, ts, text
     FROM logs WHERE account_id = ?
   ) SELECT * FROM account_logs WHERE id > ? AND (? IS NULL OR channel = ?)
     ORDER BY id LIMIT ?`).all(accountId, afterId, channel, channel, limit);
+}
+
+/** 按账号保留最近 maxPerAccount 条运行日志，避免 SQLite 无限膨胀。 */
+export function pruneOldLogs(maxPerAccount = 5000): number {
+  const keep = Math.max(100, Math.floor(maxPerAccount));
+  const d = getDb();
+  const accounts = d.prepare('SELECT DISTINCT account_id FROM logs').all() as Array<{ account_id: number }>;
+  let deleted = 0;
+  const cutoffStmt = d.prepare('SELECT id FROM logs WHERE account_id = ? ORDER BY id DESC LIMIT 1 OFFSET ?');
+  const deleteStmt = d.prepare('DELETE FROM logs WHERE account_id = ? AND id <= ?');
+  for (const { account_id } of accounts) {
+    const cutoff = cutoffStmt.get(account_id, keep) as { id: number } | undefined;
+    if (!cutoff) continue;
+    deleted += Number(deleteStmt.run(account_id, cutoff.id).changes);
+  }
+  if (deleted > 0) {
+    try { d.exec('PRAGMA wal_checkpoint(PASSIVE)'); } catch { /* ignore */ }
+  }
+  return deleted;
 }
 
 export function upsertLands(rows: LandRow[]): void {

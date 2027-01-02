@@ -164,6 +164,36 @@ function unknownWriteReply(reply: CgiReply): boolean {
   return integer(data.ecode) === undefined && integer(data.code) === undefined;
 }
 
+function farmPlantRows(reply: CgiReply): Row[] {
+  if (!reply.ok || stoppedReply(reply)) return [];
+  if (Array.isArray(reply.data)) return asRows(reply.data);
+  const single = asRow(reply.data);
+  return single ? [single] : [];
+}
+
+function farmPlantUnknownReply(reply: CgiReply): boolean {
+  if (stoppedReply(reply) || !reply.ok) return true;
+  const rows = farmPlantRows(reply);
+  if (rows.length === 0) return true;
+  return rows.some((row) =>
+    integer(row.ecode) === undefined
+    && integer(row.code) === undefined
+    && row.status === undefined
+    && row.planttime === undefined
+    && row.term24SkillData === undefined,
+  );
+}
+
+function farmPlantConfirmed(reply: CgiReply): boolean {
+  const rows = farmPlantRows(reply);
+  if (rows.length === 0) return false;
+  return rows.some((row) =>
+    integer(row.code) === 1
+    || integer(row.ecode) === 0
+    || (row.status !== undefined && integer(row.code) !== 0 && (integer(row.ecode) ?? 0) === 0),
+  );
+}
+
 function bjWeekday(nowSec: number): number {
   return new Date((nowSec + 8 * 3600) * 1000).getUTCDay();
 }
@@ -1436,7 +1466,8 @@ export async function runNativeLandPlant(ctx: FarmWorkContext, manual = false): 
     const gloveId = f.gloveHarvestType === 'bronze' ? 148 : f.gloveHarvestType === 'gold' ? 85 : 0;
     const useGlove = gloveId > 0 && weekdayAllowed(strategy.gloveWeekdays, now);
     const secondSeasonReady = f.instantCookedSecondSeason && weekdayAllowed(strategy.secondSeasonWeekdays, now);
-    const owner = { uIdx: ctx.uid || ctx.qq, uinY: ctx.qq };
+    const ownerId = ctx.uid || ctx.qq;
+    const owner = { ownerId, uIdx: ownerId, uinY: ctx.qq, v_client: 1 };
 
     let actions = 0;
     const notes: string[] = [];
@@ -1455,10 +1486,10 @@ export async function runNativeLandPlant(ctx: FarmWorkContext, manual = false): 
 
       // 1) Mature harvest (respect refuseHarvestIds and glove batch harvest)
       if (cropId > 0 && stage === 6 && !refuseHarvest.has(cropId) && !useGlove) {
-        const hr = await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'harvest', place, ...owner });
+        const hr = await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'harvest', place, ...owner });
         if (!checkReplyAuth(ctx, hr)) return { ok: false, actions, summary: hr.message, authExpired: hr.authExpired };
-        if (unknownWriteReply(hr)) return { ok: false, actions, summary: `第${place + 1}块地收获未确认，已中止` };
-        if (integer(asRow(hr.data)?.code) === 1 || confirmedEcode(hr)) {
+        if (farmPlantUnknownReply(hr)) return { ok: false, actions, summary: `第${place + 1}块地收获未确认，已中止` };
+        if (farmPlantConfirmed(hr)) {
           actions++; harvested++;
           land.b = 7;
         }
@@ -1467,10 +1498,10 @@ export async function runNativeLandPlant(ctx: FarmWorkContext, manual = false): 
 
       // 2) Withered dig (respect refuseDigIds)
       if (cropId > 0 && stage === 7 && !refuseDig.has(cropId)) {
-        const dr = await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'scarify', place, ...owner });
+        const dr = await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'scarify', place, ...owner });
         if (!checkReplyAuth(ctx, dr)) return { ok: false, actions, summary: dr.message, authExpired: dr.authExpired };
-        if (unknownWriteReply(dr)) return { ok: false, actions, summary: `第${place + 1}块地铲除未确认，已中止` };
-        if (integer(asRow(dr.data)?.code) === 1 || confirmedEcode(dr)) {
+        if (farmPlantUnknownReply(dr)) return { ok: false, actions, summary: `第${place + 1}块地铲除未确认，已中止` };
+        if (farmPlantConfirmed(dr)) {
           actions++; dug++;
           land.a = 0; land.b = 0;
         }
@@ -1503,10 +1534,10 @@ export async function runNativeLandPlant(ctx: FarmWorkContext, manual = false): 
           }
         }
         if (have > 0) {
-          const pr = await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'planting', place, cId: chosen, ...owner });
+          const pr = await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'planting', place, cId: chosen, ...owner });
           if (!checkReplyAuth(ctx, pr)) return { ok: false, actions, summary: pr.message, authExpired: pr.authExpired };
-          if (unknownWriteReply(pr)) return { ok: false, actions, summary: `第${place + 1}块地播种未确认，已中止` };
-          if (integer(asRow(pr.data)?.code) === 1 || confirmedEcode(pr)) {
+          if (farmPlantUnknownReply(pr)) return { ok: false, actions, summary: `第${place + 1}块地播种未确认，已中止` };
+          if (farmPlantConfirmed(pr)) {
             seedStock.set(chosen, have - 1);
             land.a = chosen; land.b = 1;
             actions++; planted++;
@@ -1520,19 +1551,23 @@ export async function runNativeLandPlant(ctx: FarmWorkContext, manual = false): 
         const isFirstDaySeasonal = f.instantCookedJieqi && seasonalSet.has(cropId) && (state.firstSeasonDone.get(i) ?? 0) <= now;
         const doInstant = isFirstDaySeasonal || (secondSeasonReady && seasonIdx === 1);
         const toolId = f.farmLandFertilizeToolId || 1;
-        if ((doInstant || f.fertilizeMode === 'time' || f.fertilizeMode === 'stage') && (toolStock.get(toolId) ?? 0) > 0) {
+        const alreadyStageFertilized = !doInstant && f.fertilizeMode === 'stage' && num(land.o) >= stage;
+        if (!alreadyStageFertilized && (doInstant || f.fertilizeMode === 'time' || f.fertilizeMode === 'stage') && (toolStock.get(toolId) ?? 0) > 0) {
           const fertKey = `${i}:${cropId}:${seasonIdx}:${stage}`;
           const lastAt = state.lastFertilizeAt.get(fertKey) ?? 0;
           const cooldown = f.fertilizeMode === 'time' ? Math.max(1, f.fertilizeInterval || 30) * 60 : (FERTILIZER_DURATIONS[toolId] ?? 3600);
           if (doInstant || now - lastAt >= cooldown) {
-            const fr = await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'fertilize', place, tId: toolId, ...owner });
+            const fr = await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'fertilize', place, tId: toolId, ...owner });
             if (!checkReplyAuth(ctx, fr)) return { ok: false, actions, summary: fr.message, authExpired: fr.authExpired };
-            if (unknownWriteReply(fr)) return { ok: false, actions, summary: `第${place + 1}块地施肥未确认，已中止` };
-            if (integer(asRow(fr.data)?.code) === 1 || confirmedEcode(fr)) {
+            if (farmPlantUnknownReply(fr)) return { ok: false, actions, summary: `第${place + 1}块地施肥未确认，已中止` };
+            if (farmPlantConfirmed(fr)) {
               toolStock.set(toolId, (toolStock.get(toolId) ?? 1) - 1);
               state.lastFertilizeAt.set(fertKey, now);
               if (isFirstDaySeasonal) state.firstSeasonDone.set(i, now + 86400);
               actions++; fertilized++;
+            } else {
+              // 已知业务拒绝（例如本阶段已施过肥）：记入冷却，避免每轮重复请求同一地块
+              state.lastFertilizeAt.set(fertKey, now);
             }
           }
         }
@@ -1552,10 +1587,10 @@ export async function runNativeLandPlant(ctx: FarmWorkContext, manual = false): 
           if (confirmedEcode(g)) state.gloveUntil.set(gloveId, now + Math.max(60, num(asRow(g.data)?.stamp, 300)) - 10);
         }
         const places = eligible.map((l, idx) => num(l.landid, idx)).join(',');
-        const hr = await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'harvest', place: places, ...owner });
+        const hr = await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'harvest', place: places, ...owner });
         if (!checkReplyAuth(ctx, hr)) return { ok: false, actions, summary: hr.message, authExpired: hr.authExpired };
-        if (unknownWriteReply(hr)) return { ok: false, actions, summary: '手套批量收获未确认，已中止' };
-        if (integer(asRow(hr.data)?.code) === 1 || confirmedEcode(hr)) {
+        if (farmPlantUnknownReply(hr)) return { ok: false, actions, summary: '手套批量收获未确认，已中止' };
+        if (farmPlantConfirmed(hr)) {
           actions++; harvested += eligible.length;
           notes.push(`手套收×${eligible.length}`);
         }
@@ -1627,7 +1662,8 @@ export async function executeNativeLandPanel(ctx: FarmWorkContext, input: LandPa
     }
 
     let actions = 0;
-    const owner = { uIdx: ctx.uid || ctx.qq, uinY: ctx.qq };
+    const ownerId = ctx.uid || ctx.qq;
+    const owner = { ownerId, uIdx: ownerId, uinY: ctx.qq, v_client: 1 };
     for (const [idx, land] of targets.entries()) {
       if (!ctx.active()) break;
       const landId = num(land.landid, idx + 1);
@@ -1636,23 +1672,23 @@ export async function executeNativeLandPanel(ctx: FarmWorkContext, input: LandPa
       if (input.action === 'dig') {
         r = input.time
           ? await ctx.cgi.callShark('nc', 'cgi_farm_time_space', { act: 'dig', landid: landId })
-          : await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'scarify', place, ...owner });
+          : await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'scarify', place, ...owner });
       } else {
         const toolId = input.time ? (ctx.options.timeFertilizeToolId || 7) : (ctx.options.farmLandFertilizeToolId || 7);
         r = input.time
           ? await ctx.cgi.timeFertilize(landId, toolId)
-          : await ctx.cgi.callShark('nc', 'cgi_farm_opt', { mod: 'farmlandstatus', act: 'fertilize', place, tId: toolId, ...owner });
+          : await ctx.cgi.callShark('nc', 'cgi_farm_plant', { mod: 'farmlandstatus', act: 'fertilize', place, tId: toolId, ...owner });
       }
       if (!checkReplyAuth(ctx, r)) {
         return { ok: false, actions, summary: r.message, authExpired: r.authExpired, wake: now + 300 };
       }
-      const unknown = input.time ? timeYardWriteUnknown(r) || timeYardBlocked(r) : unknownWriteReply(r);
+      const unknown = input.time ? timeYardWriteUnknown(r) || timeYardBlocked(r) : farmPlantUnknownReply(r);
       if (unknown) {
         return { ok: false, actions, summary: `地块 #${landId} 写入结果未确认，已中止`, wake: now + 300, refreshPanel: true };
       }
       const okWrite = input.time
         ? timeFarmReplyOutcome(r) === 'confirmed'
-        : integer(asRow(r.data)?.code) === 1 || Boolean(confirmedEcode(r));
+        : farmPlantConfirmed(r);
       if (okWrite) actions++;
     }
     return {
